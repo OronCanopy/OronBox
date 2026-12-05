@@ -2,6 +2,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:html2md/html2md.dart' as html2md;
+import 'package:url_launcher/url_launcher.dart';
 
 import 'markdown_style_sheet.dart';
 
@@ -47,9 +48,17 @@ class ReleaseNotesView extends StatelessWidget {
       codeblockPadding: EdgeInsets.zero,
       codeblockDecoration: const BoxDecoration(),
     );
-    final listBuilder = _ReleaseNotesListBuilder(sheet);
+    void openLink(String text, String? href, String title) {
+      final uri = Uri.tryParse(href ?? '');
+      if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+        launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    }
+
+    final listBuilder = _ReleaseNotesListBuilder(sheet, openLink);
     return MarkdownBody(
       data: data,
+      onTapLink: openLink,
       selectable: true,
       softLineBreak: true,
       styleSheet: sheet,
@@ -64,9 +73,10 @@ class ReleaseNotesView extends StatelessWidget {
 
 // Keep list rows contiguous while retaining the 10px gap between top-level blocks.
 class _ReleaseNotesListBuilder extends MarkdownElementBuilder {
-  _ReleaseNotesListBuilder(this.sheet);
+  _ReleaseNotesListBuilder(this.sheet, this.onTapLink);
 
   final MarkdownStyleSheet sheet;
+  final MarkdownTapLinkCallback onTapLink;
 
   @override
   Widget visitElementAfterWithContext(
@@ -86,6 +96,7 @@ class _ReleaseNotesListBuilder extends MarkdownElementBuilder {
     marker.dispose();
     return MarkdownBody(
       data: html2md.convert(md.renderToHtml([element])),
+      onTapLink: onTapLink,
       selectable: true,
       softLineBreak: true,
       styleSheet: sheet.copyWith(blockSpacing: 0, listIndent: markerWidth),
