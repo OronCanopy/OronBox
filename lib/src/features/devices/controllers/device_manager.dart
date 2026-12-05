@@ -422,7 +422,7 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
   Future<void> setXiaomiAlarmEnabled(int id, bool enabled);
   Future<void> syncXiaomiWeather(XiaomiWeatherData weather);
   Future<void> fetchWatchfaces();
-  Future<void> fetchModules();
+  Future<void> fetchModules({bool probe = false});
   Future<void> setModuleEnabled(String moduleId, bool enabled);
   Future<void> removeModule(String moduleId);
   Future<void> openApp(AppInfo app, {String page = ''});
@@ -2732,7 +2732,7 @@ class LocalDeviceManager extends DeviceManager {
       ('watchfaces', fetchWatchfaces),
       ('apps', fetchApps),
       if (entity.system<XiaomiCanopusSystem>() != null)
-        ('modules', fetchModules),
+        ('modules', () => fetchModules(probe: !state.hasCanopus)),
     ];
     for (final operation in operations) {
       if (_currentEntity != entity) return;
@@ -3851,7 +3851,7 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<void> fetchModules() async {
+  Future<void> fetchModules({bool probe = false}) async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
@@ -3863,7 +3863,10 @@ class LocalDeviceManager extends DeviceManager {
         'This connection cannot communicate with Canopus Supervisor',
       );
     }
-    final info = await canopusSystem.queryDeviceInfo();
+    final info = probe
+        ? await canopusSystem.probeDeviceInfo()
+        : await canopusSystem.queryDeviceInfo();
+    if (info == null) return;
     final modules = await canopusSystem.listModules(deviceInfo: info);
     if (!identical(entity, _currentEntity) ||
         state.protocolState != ProtocolState.ready) {

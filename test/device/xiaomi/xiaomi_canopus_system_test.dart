@@ -523,6 +523,51 @@ void main() {
     },
   );
 
+  test('optional discovery tolerates silence, retries, and reports malformed replies', () async {
+    const timeout = Duration(milliseconds: 20);
+    expect(await system.probeDeviceInfo(timeout: timeout), isNull);
+    await expectLater(
+      system.queryDeviceInfo(timeout: timeout),
+      throwsA(
+        isA<CanopusException>().having(
+          (error) => error.code,
+          'code',
+          'canopus_timeout',
+        ),
+      ),
+    );
+    var validResponse = true;
+    component.onSend = (channel, frame) {
+      final response = _makeCpcResponse(
+        frame,
+        result: 5,
+        payload: validResponse
+            ? _makeCqd1Payload(
+                magic: 0x43514431,
+                size: 84,
+                targetId: 'xiaomi-band-10-3.1.28',
+                moduleCount: 2,
+              )
+            : Uint8List(0),
+      );
+      scheduleMicrotask(() {
+        system.onLayer2Packet(channel, L2OpCode.writeEnc, response);
+      });
+    };
+    expect((await system.probeDeviceInfo(timeout: timeout))?.moduleCount, 2);
+    validResponse = false;
+    await expectLater(
+      system.probeDeviceInfo(timeout: timeout),
+      throwsA(
+        isA<CanopusException>().having(
+          (error) => error.code,
+          'code',
+          'canopus_invalid_response',
+        ),
+      ),
+    );
+  });
+
   test('queryDeviceInfo queries device and parses CanopusDeviceInfo', () async {
     component.onSend = (channel, frame) {
       final reqData = ByteData.sublistView(frame);

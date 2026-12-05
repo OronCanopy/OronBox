@@ -428,6 +428,18 @@ class XiaomiCanopusSystem extends XiaomiSystem {
     }
   }
 
+  Future<CanopusDeviceInfo?> probeDeviceInfo({
+    Duration timeout = const Duration(seconds: 5),
+  }) async {
+    try {
+      return await queryDeviceInfo(timeout: timeout);
+    } on CanopusException catch (error) {
+      if (error.code != 'canopus_timeout') rethrow;
+      _log.fine('[${entity.id}] Canopus Supervisor was not detected');
+      return null;
+    }
+  }
+
   Future<CanopusDeviceInfo> queryDeviceInfo({
     Duration timeout = const Duration(seconds: 5),
   }) async {
