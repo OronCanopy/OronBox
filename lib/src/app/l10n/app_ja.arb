@@ -2632,5 +2632,6 @@
   "updateReminderSilence": "次の更新まで通知しない",
   "updateReminderInstall": "更新",
   "updateReminderInstallAll": "すべて更新",
-  "updateReminderChanged": "現在、この更新は実行できません"
+  "updateReminderChanged": "現在、この更新は実行できません",
+  "massTransferTooManyParts": "デバイスと合意した転送ブロックが小さすぎるため、このファイルを送信できません"
 }

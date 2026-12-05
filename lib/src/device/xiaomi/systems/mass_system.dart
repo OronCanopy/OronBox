@@ -5,7 +5,8 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:oronbox/src/device/xiaomi/systems/xiaomi_system.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
-import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart' as pb;
+import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart'
+    as pb;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_common.pbenum.dart'
     as pb_common;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_mass.pb.dart';
@@ -13,13 +14,12 @@ import 'package:oronbox/src/device/xiaomi/protocol/packet/l2_packet.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/packet/mass_packet.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/transport/mass_transfer.dart';
 
-typedef XiaomiMassSendExecutor =
-    Future<void> Function({
-      required Uint8List fileData,
-      required MassDataType dataType,
-      int? expectedSliceLength,
-      void Function(SendMassCallbackData data)? onProgress,
-    });
+typedef XiaomiMassSendExecutor = Future<void> Function({
+  required Uint8List fileData,
+  required MassDataType dataType,
+  int? expectedSliceLength,
+  void Function(SendMassCallbackData data)? onProgress,
+});
 
 class XiaomiMassSendQueue {
   XiaomiMassSendQueue({required this.execute});
@@ -255,30 +255,30 @@ class XiaomiMassSystem extends XiaomiSystem {
         (response.hasExpectedSliceLength()
             ? response.expectedSliceLength
             : 2048);
-    final payload = MassPacket.build(
-      fileData,
-      dataType,
-    ).encodeWithCrc32(sentLength: resume);
+    final packet = MassPacket.build(fileData, dataType, md5: md5);
     final partSize = chunkSize - 4;
-    if (partSize <= 0) throw ProtocolException('Invalid SPP v1 chunk size');
-    final total = (payload.length / partSize).ceil();
-    for (var index = 0; index < total; index++) {
-      final current = index + 1;
-      final start = index * partSize;
-      final end = (start + partSize).clamp(0, payload.length);
+    final total = packet.fragmentCount(partSize, sentLength: resume);
+    var current = 0;
+    for (final fragment in packet.fragments(
+      fragmentSize: partSize,
+      sentLength: resume,
+    )) {
+      current++;
       final chunk = BytesBuilder()
         ..addByte(total & 0xff)
         ..addByte((total >> 8) & 0xff)
         ..addByte(current & 0xff)
         ..addByte((current >> 8) & 0xff)
-        ..add(Uint8List.sublistView(payload, start, end));
+        ..add(fragment);
       await component.sendSppV1MassChunk(chunk.toBytes());
       onProgress?.call(
         SendMassCallbackData(
-          progress: current / total,
+          progress:
+              (resume + (fileData.length - resume) * current / total) /
+              fileData.length,
           totalParts: total,
           currentPartNum: current,
-          actualDataPayloadLen: end - start,
+          actualDataPayloadLen: fragment.length,
         ),
       );
     }

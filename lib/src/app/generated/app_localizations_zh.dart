@@ -6518,6 +6518,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateReminderChanged => '当前无法执行此更新';
+
+  @override
+  String get massTransferTooManyParts => '设备协商的传输分片过小，无法发送此文件';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -12376,4 +12379,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get updateReminderChanged => '目前無法執行此更新';
+
+  @override
+  String get massTransferTooManyParts => '裝置協商的傳輸分片過小，無法傳送此檔案';
 }

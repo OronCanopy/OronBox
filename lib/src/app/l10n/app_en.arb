@@ -3067,5 +3067,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "massTransferTooManyParts": "The transfer fragments negotiated by the device are too small for this file"
 }

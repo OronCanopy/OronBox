@@ -2965,5 +2965,6 @@
   "updateReminderSilence": "不再提示直到下次更新",
   "updateReminderInstall": "更新",
   "updateReminderInstallAll": "更新全部",
-  "updateReminderChanged": "当前无法执行此更新"
+  "updateReminderChanged": "当前无法执行此更新",
+  "massTransferTooManyParts": "设备协商的传输分片过小，无法发送此文件"
 }

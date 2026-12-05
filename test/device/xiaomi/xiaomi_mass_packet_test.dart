@@ -23,6 +23,41 @@ void main() {
     );
   });
 
+  test(
+    'streams identical MASS bytes across fragment and resume boundaries',
+    () {
+      final data = Uint8List.fromList(List.generate(137, (index) => index));
+      final packet = MassPacket.build(data, MassDataType.firmware);
+      for (final resume in [0, 5, data.length]) {
+        final encoded = packet.encodeWithCrc32(sentLength: resume);
+        for (final size in [1, 4, 22, 24, 64, 4096]) {
+          final parts = packet
+              .fragments(fragmentSize: size, sentLength: resume)
+              .toList();
+          expect(parts.expand((part) => part), encoded);
+          expect(parts.length, packet.fragmentCount(size, sentLength: resume));
+        }
+      }
+      final boundary = MassPacket(
+        dataType: MassDataType.firmware,
+        md5: Uint8List(16),
+        length: 65535 * 244 - 26,
+        originalFileData: Uint8List(0),
+      );
+      expect(boundary.fragmentCount(244), 65535);
+      expect(
+        () => boundary.fragmentCount(243),
+        throwsA(
+          predicate(
+            (error) =>
+                error.toString().contains('mass_transfer_too_many_parts'),
+          ),
+        ),
+      );
+      expect(boundary.fragmentCount(244, sentLength: 244), 65534);
+    },
+  );
+
   test('serializes different MASS jobs and coalesces duplicate data', () async {
     final releaseFirst = Completer<void>();
     final started = <MassDataType>[];

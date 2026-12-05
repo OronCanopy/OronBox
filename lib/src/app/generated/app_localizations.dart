@@ -12366,6 +12366,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The update is no longer available for the connected device'**
   String get updateReminderChanged;
+
+  /// No description provided for @massTransferTooManyParts.
+  ///
+  /// In en, this message translates to:
+  /// **'The transfer fragments negotiated by the device are too small for this file'**
+  String get massTransferTooManyParts;
 }
 
 class _AppLocalizationsDelegate

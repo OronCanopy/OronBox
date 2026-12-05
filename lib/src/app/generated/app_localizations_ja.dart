@@ -6605,4 +6605,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get updateReminderChanged => '現在、この更新は実行できません';
+
+  @override
+  String get massTransferTooManyParts =>
+      'デバイスと合意した転送ブロックが小さすぎるため、このファイルを送信できません';
 }

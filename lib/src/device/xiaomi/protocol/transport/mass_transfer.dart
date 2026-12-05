@@ -7,7 +7,8 @@ import 'package:crypto/crypto.dart' as crypto;
 
 import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
-import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart' as pb;
+import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart'
+    as pb;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_common.pbenum.dart'
     as pb_common;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_mass.pb.dart';
@@ -329,6 +330,7 @@ class MassTransfer {
         dataType: dataType,
         expectedSliceLength: sliceLength,
         sentLength: sentLength,
+        md5: fileMd5,
         operation: operation,
         onProgress: onProgress,
       );
@@ -467,6 +469,7 @@ class MassTransfer {
     required MassDataType dataType,
     required int expectedSliceLength,
     required int sentLength,
+    required Uint8List md5,
     XiaomiTraceOperation? operation,
     void Function(SendMassCallbackData data)? onProgress,
   }) async {
@@ -476,28 +479,12 @@ class MassTransfer {
         ? 0.0
         : (effectiveSentLength / fileLen).clamp(0.0, 1.0);
 
-    final massPacket = MassPacket.build(fileData, dataType);
-    final massInnerPayloadWithCrc32 = massPacket.encodeWithCrc32(
+    final massPacket = MassPacket.build(fileData, dataType, md5: md5);
+    final massFragmentMaxLen = expectedSliceLength - 6;
+    final totalParts = massPacket.fragmentCount(
+      massFragmentMaxLen,
       sentLength: effectiveSentLength,
     );
-
-    final massFragmentMaxLen = expectedSliceLength - (1 + 1 + 2 + 2);
-    if (massFragmentMaxLen <= 0) {
-      throw ProtocolException(
-        'Calculated mass_fragment_max_len is 0. Device limit ($expectedSliceLength) is too small.',
-      );
-    }
-
-    final totalParts =
-        ((massInnerPayloadWithCrc32.length / massFragmentMaxLen).ceil()).clamp(
-          0,
-          65535,
-        );
-    if (totalParts == 0 && massInnerPayloadWithCrc32.isNotEmpty) {
-      throw ProtocolException(
-        'Calculated total_parts is 0 for non-empty payload.',
-      );
-    }
 
     final txWindowHint = sar.txWindowSize;
     final rawTxWindow = sar.rawTxWindowSize;
@@ -522,18 +509,12 @@ class MassTransfer {
     var lastProgressAt = DateTime.now();
     var flushCount = 0;
 
-    for (var i = 0; i < totalParts; i++) {
-      final currentPartNum = i + 1;
-      final startIndex = i * massFragmentMaxLen;
-      final endIndex =
-          (startIndex + massFragmentMaxLen < massInnerPayloadWithCrc32.length)
-          ? startIndex + massFragmentMaxLen
-          : massInnerPayloadWithCrc32.length;
-      final fragment = Uint8List.sublistView(
-        massInnerPayloadWithCrc32,
-        startIndex,
-        endIndex,
-      );
+    var currentPartNum = 0;
+    for (final fragment in massPacket.fragments(
+      fragmentSize: massFragmentMaxLen,
+      sentLength: effectiveSentLength,
+    )) {
+      currentPartNum++;
 
       final actualDataPayload = BytesBuilder();
       _writeUint16LE(actualDataPayload, totalParts);

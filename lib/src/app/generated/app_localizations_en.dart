@@ -6856,4 +6856,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateReminderChanged =>
       'The update is no longer available for the connected device';
+
+  @override
+  String get massTransferTooManyParts =>
+      'The transfer fragments negotiated by the device are too small for this file';
 }

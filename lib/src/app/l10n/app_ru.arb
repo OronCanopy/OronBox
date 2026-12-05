@@ -2639,5 +2639,6 @@
   "updateReminderSilence": "Не напоминать до следующего обновления",
   "updateReminderInstall": "Обновить",
   "updateReminderInstallAll": "Обновить всё",
-  "updateReminderChanged": "Сейчас это обновление недоступно"
+  "updateReminderChanged": "Сейчас это обновление недоступно",
+  "massTransferTooManyParts": "Размер блоков передачи, согласованный с устройством, слишком мал для этого файла"
 }

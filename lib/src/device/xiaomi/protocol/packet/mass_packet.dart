@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:oronbox/src/device/core/device_state.dart';
 
 enum MassDataType {
   /// GNSS files use data type 0 and a detail type from 0 to 5.
@@ -56,10 +57,14 @@ class MassPacket {
   final int length;
   final Uint8List originalFileData;
 
-  factory MassPacket.build(Uint8List fileData, MassDataType dataType) {
+  factory MassPacket.build(
+    Uint8List fileData,
+    MassDataType dataType, {
+    Uint8List? md5,
+  }) {
     return MassPacket(
       dataType: dataType,
-      md5: _md5(fileData),
+      md5: md5 ?? _md5(fileData),
       length: fileData.length,
       originalFileData: fileData,
     );
@@ -69,23 +74,77 @@ class MassPacket {
     int sentLength = 0,
     bool preserveOriginalLength = false,
   }) {
+    final builder = BytesBuilder(copy: false);
+    for (final fragment in fragments(
+      fragmentSize: 64 * 1024,
+      sentLength: sentLength,
+      preserveOriginalLength: preserveOriginalLength,
+    )) {
+      builder.add(fragment);
+    }
+    return builder.takeBytes();
+  }
+
+  int fragmentCount(int fragmentSize, {int sentLength = 0}) {
+    if (fragmentSize <= 0) {
+      throw const ProtocolException('Invalid MASS fragment size');
+    }
+    final remaining = length - sentLength.clamp(0, length);
+    final count = (remaining + 26 + fragmentSize - 1) ~/ fragmentSize;
+    if (count > 0xffff) {
+      throw ProtocolException(
+        'mass_transfer_too_many_parts',
+        cause: 'bytes=$remaining fragmentSize=$fragmentSize parts=$count',
+      );
+    }
+    return count;
+  }
+
+  Iterable<Uint8List> fragments({
+    required int fragmentSize,
+    int sentLength = 0,
+    bool preserveOriginalLength = false,
+  }) sync* {
+    if (fragmentSize <= 0) {
+      throw ArgumentError.value(fragmentSize, 'fragmentSize');
+    }
     final start = sentLength.clamp(0, originalFileData.length);
     final remaining = Uint8List.sublistView(originalFileData, start);
-
-    final crcPayload = BytesBuilder();
-    crcPayload.addByte(0x00);
-    crcPayload.addByte(dataType.value);
-    crcPayload.add(md5);
-    _writeUint32LE(
-      crcPayload,
-      preserveOriginalLength ? originalFileData.length : remaining.length,
+    final header = Uint8List(22)
+      ..[1] = dataType.value
+      ..setRange(2, 18, md5);
+    ByteData.sublistView(header).setUint32(
+      18,
+      preserveOriginalLength ? length : remaining.length,
+      Endian.little,
     );
-    crcPayload.add(remaining);
-
-    final crc32Val = _crc32(Uint8List.fromList(crcPayload.toBytes()));
-    _writeUint32LE(crcPayload, crc32Val);
-
-    return crcPayload.toBytes();
+    final crc = calculateCrc32(remaining, initial: calculateCrc32(header));
+    final tail = Uint8List(4);
+    ByteData.sublistView(tail).setUint32(0, crc, Endian.little);
+    final segments = [header, remaining, tail];
+    var segmentIndex = 0;
+    var segmentOffset = 0;
+    var remainingLength = remaining.length + 26;
+    while (remainingLength > 0) {
+      final fragment = Uint8List(remainingLength.clamp(0, fragmentSize));
+      var written = 0;
+      while (written < fragment.length) {
+        final segment = segments[segmentIndex];
+        final count = (segment.length - segmentOffset).clamp(
+          0,
+          fragment.length - written,
+        );
+        fragment.setRange(written, written + count, segment, segmentOffset);
+        written += count;
+        segmentOffset += count;
+        if (segmentOffset == segment.length) {
+          segmentIndex++;
+          segmentOffset = 0;
+        }
+      }
+      remainingLength -= fragment.length;
+      yield fragment;
+    }
   }
 
   static Uint8List _md5(Uint8List data) {
@@ -93,16 +152,7 @@ class MassPacket {
   }
 }
 
-void _writeUint32LE(BytesBuilder builder, int value) {
-  builder.addByte(value & 0xFF);
-  builder.addByte((value >> 8) & 0xFF);
-  builder.addByte((value >> 16) & 0xFF);
-  builder.addByte((value >> 24) & 0xFF);
-}
-
-int _crc32(Uint8List data) => calculateCrc32(data);
-
-int calculateCrc32(Uint8List data) {
+int calculateCrc32(Uint8List data, {int initial = 0}) {
   const table = [
     0x00000000,
     0x77073096,
@@ -362,7 +412,7 @@ int calculateCrc32(Uint8List data) {
     0x2d02ef8d,
   ];
 
-  var crc = 0xFFFFFFFF;
+  var crc = initial ^ 0xFFFFFFFF;
   for (final byte in data) {
     crc = (crc >> 8) ^ table[(crc ^ byte) & 0xFF];
   }

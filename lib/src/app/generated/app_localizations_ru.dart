@@ -6895,4 +6895,8 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateReminderChanged => 'Сейчас это обновление недоступно';
+
+  @override
+  String get massTransferTooManyParts =>
+      'Размер блоков передачи, согласованный с устройством, слишком мал для этого файла';
 }
