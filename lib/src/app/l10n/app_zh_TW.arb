@@ -2633,6 +2633,7 @@
   "updateReminderInstall": "更新",
   "updateReminderInstallAll": "更新全部",
   "updateReminderChanged": "目前無法執行此更新",
+  "pairingOnline": "線上綁定",
   "engineeringPsnHint": "最多 20 個 ASCII 字元",
   "engineeringPsnWrite": "修改裝置序號",
   "engineeringMoreActions": "更多操作",
@@ -2945,5 +2946,7 @@
   "engineeringFamily90": "生產日期",
   "engineeringWaitSeconds": "等待時間（秒，0 表示持續等待）",
   "engineeringInvalidWait": "請輸入非负整數作為等待時間",
-  "engineeringChecksumError": "檔案校驗失敗，請重新下載"
+  "engineeringChecksumError": "檔案校驗失敗，請重新下載",
+  "engineeringRestartUnbound": "重新啟動至工程模式",
+  "engineeringSendingRestart": "正在傳送重新啟動指令"
 }

@@ -12367,6 +12367,12 @@ abstract class AppLocalizations {
   /// **'The update is no longer available for the connected device'**
   String get updateReminderChanged;
 
+  /// No description provided for @pairingOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online binding'**
+  String get pairingOnline;
+
   /// No description provided for @engineeringPsnHint.
   ///
   /// In en, this message translates to:
@@ -14184,6 +14190,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File verification failed. Download the file again'**
   String get engineeringChecksumError;
+
+  /// No description provided for @engineeringRestartUnbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart to engineering mode'**
+  String get engineeringRestartUnbound;
+
+  /// No description provided for @engineeringSendingRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending restart command'**
+  String get engineeringSendingRestart;
 }
 
 class _AppLocalizationsDelegate

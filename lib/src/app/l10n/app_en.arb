@@ -3068,6 +3068,7 @@
       }
     }
   },
+  "pairingOnline": "Online binding",
   "engineeringPsnHint": "Up to 20 ASCII characters",
   "engineeringPsnWrite": "Edit device serial number",
   "engineeringMoreActions": "More actions",
@@ -3380,5 +3381,7 @@
   "engineeringFamily90": "Manufacturing date",
   "engineeringWaitSeconds": "Wait time (seconds, 0 to keep waiting)",
   "engineeringInvalidWait": "Enter a non-negative integer for the wait time",
-  "engineeringChecksumError": "File verification failed. Download the file again"
+  "engineeringChecksumError": "File verification failed. Download the file again",
+  "engineeringRestartUnbound": "Restart to engineering mode",
+  "engineeringSendingRestart": "Sending restart command"
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'miwear_engineering_transfer_files.dart';
+import 'miwear_engineering_restart.dart';
 
 import 'package:oronbox/src/device/core/bluetooth_platform.dart';
 import 'package:oronbox/src/device/core/connect_type.dart';
@@ -42,6 +43,38 @@ class MiWearEngineeringSession {
   String _replyText = '';
   String? _operationTarget;
   final transferFiles = MiWearEngineeringTransferFiles();
+
+  MiWearEngineeringRestart? _restart;
+
+  Future<void> restartUnbound(
+    String address,
+    String name,
+    Future<void> Function() prepare,
+  ) async {
+    if (busy || connected || _closing || _restart != null) {
+      throw const MiWearEngineeringException(
+        'engineering_busy',
+        'engineering_busy',
+      );
+    }
+    final generation = ++_generation;
+    final restart = MiWearEngineeringRestart(bluetooth);
+    _restart = restart;
+    _set('connecting');
+    try {
+      await prepare();
+      if (generation != _generation) {
+        throw const MiWearEngineeringException('cancelled', 'cancelled');
+      }
+      await restart.run(address, name, (phase) {
+        if (generation == _generation) _set(phase);
+      });
+      if (generation == _generation) expectRestart(engineering: true);
+    } finally {
+      _restart = null;
+      if (generation == _generation && _phase != 'waiting') _set('idle');
+    }
+  }
 
   bool get connected => _entity != null;
   bool get busy =>
@@ -491,6 +524,7 @@ class MiWearEngineeringSession {
 
   Future<void> _close(String phase) async {
     _closing = true;
+    _restart?.cancel();
     ++_generation;
     final entity = _entity;
     _entity = null;

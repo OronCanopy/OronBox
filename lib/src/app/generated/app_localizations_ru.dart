@@ -6897,6 +6897,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateReminderChanged => 'Сейчас это обновление недоступно';
 
   @override
+  String get pairingOnline => 'Привязка онлайн';
+
+  @override
   String get engineeringPsnHint => 'До 20 символов ASCII';
 
   @override
@@ -7839,4 +7842,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get engineeringChecksumError =>
       'Проверка файла не пройдена Скачайте файл ещё раз';
+
+  @override
+  String get engineeringRestartUnbound => 'Перезагрузить в инженерный режим';
+
+  @override
+  String get engineeringSendingRestart => 'Отправка команды перезагрузки';
 }

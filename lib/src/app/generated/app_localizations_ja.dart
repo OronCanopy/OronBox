@@ -6607,6 +6607,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateReminderChanged => '現在、この更新は実行できません';
 
   @override
+  String get pairingOnline => 'オンラインでバインド';
+
+  @override
   String get engineeringPsnHint => 'ASCII文字を20文字以内で入力';
 
   @override
@@ -7517,4 +7520,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get engineeringChecksumError => 'ファイルの検証に失敗しました 再度ダウンロードしてください';
+
+  @override
+  String get engineeringRestartUnbound => 'エンジニアリングモードで再起動';
+
+  @override
+  String get engineeringSendingRestart => '再起動コマンドを送信中';
 }

@@ -2633,6 +2633,7 @@
   "updateReminderInstall": "更新",
   "updateReminderInstallAll": "すべて更新",
   "updateReminderChanged": "現在、この更新は実行できません",
+  "pairingOnline": "オンラインでバインド",
   "engineeringPsnHint": "ASCII文字を20文字以内で入力",
   "engineeringPsnWrite": "デバイスのシリアル番号を変更",
   "engineeringMoreActions": "その他の操作",
@@ -2945,5 +2946,7 @@
   "engineeringFamily90": "製造日",
   "engineeringWaitSeconds": "待機時間（秒、0で無期限）",
   "engineeringInvalidWait": "待機時間には0以上の整数を入力してください",
-  "engineeringChecksumError": "ファイルの検証に失敗しました 再度ダウンロードしてください"
+  "engineeringChecksumError": "ファイルの検証に失敗しました 再度ダウンロードしてください",
+  "engineeringRestartUnbound": "エンジニアリングモードで再起動",
+  "engineeringSendingRestart": "再起動コマンドを送信中"
 }

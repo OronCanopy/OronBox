@@ -6858,6 +6858,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The update is no longer available for the connected device';
 
   @override
+  String get pairingOnline => 'Online binding';
+
+  @override
   String get engineeringPsnHint => 'Up to 20 ASCII characters';
 
   @override
@@ -7774,4 +7777,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get engineeringChecksumError =>
       'File verification failed. Download the file again';
+
+  @override
+  String get engineeringRestartUnbound => 'Restart to engineering mode';
+
+  @override
+  String get engineeringSendingRestart => 'Sending restart command';
 }

@@ -1,5 +1,5 @@
-import 'package:oronbox/src/app/widgets/dialog_helper.dart';
-import 'package:oronbox/src/features/devices/pages/switch/xiaomi_pairing_page.dart' show offerXiaomiRebind;
+import 'package:oronbox/src/features/devices/pages/switch/xiaomi_pairing_page.dart'
+    show XiaomiDeviceAction, showXiaomiBindingChoice, offerXiaomiRebind;
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/features/devices/widgets/device_import_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -1320,24 +1320,17 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
       return;
     }
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await OronBoxDialog.show<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.pairingTitle),
-        content: Text(l10n.pairingStartPrompt),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.pairingContinue),
-          ),
-        ],
-      ),
+    final strategy = await showXiaomiBindingChoice(
+      context,
+      title: l10n.pairingTitle,
+      device: widget.device.copyWith(addr: endpoint.addr, name: endpoint.name),
+      content: l10n.pairingStartPrompt,
     );
-    if (confirmed != true || !mounted) return;
+    if (strategy == null || !mounted) return;
+    if (strategy == XiaomiDeviceAction.engineering) {
+      await context.push('/settings/labs/miwear-engineering');
+      return;
+    }
     final manual = await context.push<bool>(
       '/devices/pair',
       extra: widget.device.copyWith(
@@ -1483,7 +1476,8 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
       widget.device.addr,
     );
     final isConnectingThisDevice = state.connecting && isConnectionTarget;
-    final isUnbound = !widget.saved &&
+    final isUnbound =
+        !widget.saved &&
         profile.kind == DeviceKind.xiaomi &&
         !isUnrecognized &&
         widget.xiaomiRegistered == false;
@@ -1592,9 +1586,8 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
                       padding: const EdgeInsetsDirectional.only(start: 8),
                       child: Text(
                         l10n.pairingUnbound,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: colorScheme.onSurfaceVariant),
                       ),
                     ),
                   if (isConnectingThisDevice)

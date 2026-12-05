@@ -10,6 +10,8 @@ import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
+import 'package:oronbox/src/commands/command_protocol.dart';
+import 'package:oronbox/src/host/application_host_provider.dart';
 import 'package:oronbox/src/core/models/device.dart';
 import 'package:oronbox/src/core/utils/layout.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
@@ -37,30 +39,159 @@ enum _Stage {
 }
 
 Future<void> offerXiaomiRebind(BuildContext context, MiWearState device) async {
-  final accepted = await OronBoxDialog.show<bool>(
-    context: context,
-    builder: (dialogContext) {
-      final l10n = AppLocalizations.of(dialogContext)!;
-      return AlertDialog(
-        title: Text(l10n.pairingRebind),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.pairingTitle),
-          ),
-        ],
-      );
-    },
+  final strategy = await showXiaomiBindingChoice(
+    context,
+    title: AppLocalizations.of(context)!.pairingRebind,
+    device: device,
   );
-  if (accepted != true || !context.mounted) return;
+  if (strategy == null || !context.mounted) return;
+  if (strategy == XiaomiDeviceAction.engineering) {
+    await context.push('/settings/labs/miwear-engineering');
+    return;
+  }
   await context.push<bool>(
     '/devices/pair',
     extra: device.copyWith(authkey: null, appDeviceId: null, bindingOob: null),
   );
+}
+
+enum XiaomiDeviceAction { online, engineering }
+
+Future<XiaomiDeviceAction?> showXiaomiBindingChoice(
+  BuildContext context, {
+  required String title,
+  required MiWearState device,
+  String? content,
+}) => OronBoxDialog.show<XiaomiDeviceAction>(
+  context: context,
+  builder: (_) => _XiaomiBindingChoiceDialog(
+    title: title,
+    content: content,
+    device: device,
+  ),
+);
+
+class _XiaomiBindingChoiceDialog extends ConsumerStatefulWidget {
+  const _XiaomiBindingChoiceDialog({
+    required this.title,
+    required this.device,
+    this.content,
+  });
+  final String title;
+  final String? content;
+  final MiWearState device;
+
+  @override
+  ConsumerState<_XiaomiBindingChoiceDialog> createState() =>
+      _XiaomiBindingChoiceDialogState();
+}
+
+class _XiaomiBindingChoiceDialogState
+    extends ConsumerState<_XiaomiBindingChoiceDialog> {
+  late final _host = ref.read(applicationHostProvider);
+  StreamSubscription<CommandEvent>? _subscription;
+  bool _running = false;
+  String _phase = 'connecting';
+  Object? _error;
+
+  Future<void> _restart() async {
+    setState(() {
+      _running = true;
+      _error = null;
+      _phase = 'connecting';
+    });
+    _subscription = _host.events.listen((event) {
+      if (event.event == 'miwear.engineering.state' && mounted && _running) {
+        setState(() => _phase = event.data['phase']?.toString() ?? _phase);
+      }
+    });
+    try {
+      final result = await _host.execute(
+        OronBoxCommand(
+          method: 'miwear.engineering.restart-unbound',
+          params: {'address': widget.device.addr, 'name': widget.device.name},
+        ),
+      );
+      if (!mounted || !_running) return;
+      if (!result.ok) throw result.error!;
+      setState(() => _running = false);
+      Navigator.pop(context, XiaomiDeviceAction.engineering);
+    } catch (error) {
+      if (mounted && _running) {
+        setState(() {
+          _running = false;
+          _error = error;
+        });
+      }
+    } finally {
+      await _subscription?.cancel();
+      _subscription = null;
+    }
+  }
+
+  void _cancel() {
+    if (_running) {
+      _running = false;
+      unawaited(
+        _host.execute(
+          const OronBoxCommand(method: 'miwear.engineering.cancel'),
+        ),
+      );
+    }
+    Navigator.pop(context);
+  }
+
+  @override
+  void dispose() {
+    if (_running) {
+      unawaited(
+        _host.execute(
+          const OronBoxCommand(method: 'miwear.engineering.cancel'),
+        ),
+      );
+    }
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(widget.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_running) ...[
+            const LinearProgressIndicator(),
+            const SizedBox(height: 12),
+            Text(
+              _phase == 'restarting'
+                  ? l10n.engineeringSendingRestart
+                  : l10n.engineeringConnecting,
+            ),
+          ] else if (_error != null)
+            Text(localizedErrorMessage(l10n, _error!))
+          else if (widget.content != null)
+            Text(widget.content!),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: _cancel, child: Text(l10n.cancel)),
+        TextButton(
+          onPressed: _running ? null : _restart,
+          child: Text(l10n.engineeringRestartUnbound),
+        ),
+        FilledButton(
+          onPressed: _running
+              ? null
+              : () => Navigator.pop(context, XiaomiDeviceAction.online),
+          child: Text(l10n.pairingOnline),
+        ),
+      ],
+    );
+  }
 }
 
 class XiaomiPairingPage extends ConsumerStatefulWidget {

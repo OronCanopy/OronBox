@@ -6520,6 +6520,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateReminderChanged => '当前无法执行此更新';
 
   @override
+  String get pairingOnline => '在线绑定';
+
+  @override
   String get engineeringPsnHint => '最多 20 个 ASCII 字符';
 
   @override
@@ -7429,6 +7432,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get engineeringChecksumError => '文件校验失败，请重新下载';
+
+  @override
+  String get engineeringRestartUnbound => '重启到工程模式';
+
+  @override
+  String get engineeringSendingRestart => '正在发送重启指令';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -13289,6 +13298,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get updateReminderChanged => '目前無法執行此更新';
 
   @override
+  String get pairingOnline => '線上綁定';
+
+  @override
   String get engineeringPsnHint => '最多 20 個 ASCII 字元';
 
   @override
@@ -14198,4 +14210,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get engineeringChecksumError => '檔案校驗失敗，請重新下載';
+
+  @override
+  String get engineeringRestartUnbound => '重新啟動至工程模式';
+
+  @override
+  String get engineeringSendingRestart => '正在傳送重新啟動指令';
 }

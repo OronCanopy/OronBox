@@ -27,6 +27,13 @@ class XiaomiFactorySystem extends XiaomiPbSystem {
     return component.sendPbPacket(_packet(0, mode));
   }
 
+  Future<void> restartEngineeringUnbound() {
+    if (component.authKeys != null) {
+      throw StateError('Session is authenticated');
+    }
+    return component.sendPbPacket(_packet(0, 2), waitForAck: true);
+  }
+
   @override
   void onWearPacket(pb.WearPacket packet) {}
 }

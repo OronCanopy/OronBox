@@ -2640,6 +2640,7 @@
   "updateReminderInstall": "Обновить",
   "updateReminderInstallAll": "Обновить всё",
   "updateReminderChanged": "Сейчас это обновление недоступно",
+  "pairingOnline": "Привязка онлайн",
   "engineeringPsnHint": "До 20 символов ASCII",
   "engineeringPsnWrite": "Изменить серийный номер устройства",
   "engineeringMoreActions": "Другие действия",
@@ -2952,5 +2953,7 @@
   "engineeringFamily90": "Дата производства",
   "engineeringWaitSeconds": "Время ожидания (секунды, 0 — без ограничения)",
   "engineeringInvalidWait": "Введите целое неотрицательное время ожидания",
-  "engineeringChecksumError": "Проверка файла не пройдена Скачайте файл ещё раз"
+  "engineeringChecksumError": "Проверка файла не пройдена Скачайте файл ещё раз",
+  "engineeringRestartUnbound": "Перезагрузить в инженерный режим",
+  "engineeringSendingRestart": "Отправка команды перезагрузки"
 }

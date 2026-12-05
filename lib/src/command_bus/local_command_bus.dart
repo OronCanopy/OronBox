@@ -1571,6 +1571,22 @@ class LocalCommandBus
     switch (method) {
       case 'miwear.engineering.status':
         return _engineering.snapshot;
+      case 'miwear.engineering.restart-unbound':
+        final address = params['address']?.toString() ?? '';
+        if (address.isEmpty) {
+          throw const CommandFailure('usage', 'Missing address');
+        }
+        await _engineering.restartUnbound(
+          address,
+          params['name']?.toString() ?? '',
+          () async {
+            await _manager.stopBluetoothScan();
+            await _manager.disconnect();
+            for (final connected in _manager.connectedAddresses) {
+              await _manager.disconnect(connected);
+            }
+          },
+        );
       case 'miwear.engineering.mode.get':
         return {'mode': await _manager.getMiWearMode()};
       case 'miwear.engineering.mode.set':
