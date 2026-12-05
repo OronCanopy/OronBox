@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:segmented_list/segmented_list.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
@@ -245,6 +246,50 @@ class _MiWearEngineeringPageState extends ConsumerState<MiWearEngineeringPage> {
     });
   }
 
+  Future<void> _readPsn() => _run('psn.read');
+
+  Future<String?> _showPsnDialog() async {
+    final controller = TextEditingController(
+      text: _state['psn']?.toString() ?? '',
+    );
+    try {
+      return await OronBoxDialog.show<String>(
+        context: context,
+        builder: (dialogContext) {
+          final l10n = AppLocalizations.of(dialogContext)!;
+          return AlertDialog(
+            title: Text(l10n.engineeringPsnWrite),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              maxLength: 20,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(hintText: l10n.engineeringPsnHint),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, controller.text),
+                child: Text(l10n.save),
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _writePsn() async {
+    final value = await _showPsnDialog();
+    if (value == null || !mounted) return;
+    await _run('psn.write', {'value': value});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -416,6 +461,19 @@ class _MiWearEngineeringPageState extends ConsumerState<MiWearEngineeringPage> {
                     ),
                   ),
                   SegmentedTile(
+                    title: Text(l10n.fieldSerial),
+                    description: Text(_state['psn']?.toString() ?? '—'),
+                    trailing: IconButton(
+                      onPressed: !_busy ? _readPsn : null,
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ),
+                  SegmentedTile(
+                    title: Text(l10n.engineeringPsnWrite),
+                    enabled: !_busy,
+                    onPressed: (_) => _writePsn(),
+                  ),
+                  SegmentedTile(
                     title: Text(l10n.engineeringReturn),
                     enabled: !_busy,
                     onPressed: (_) async {
@@ -424,6 +482,12 @@ class _MiWearEngineeringPageState extends ConsumerState<MiWearEngineeringPage> {
                         await _run('return');
                       }
                     },
+                  ),
+                  SegmentedTile(
+                    title: Text(l10n.engineeringMoreActions),
+                    enabled: !_busy,
+                    onPressed: (_) =>
+                        context.push('/settings/labs/miwear-engineering/more'),
                   ),
                   SegmentedTile(
                     title: Text(l10n.deviceActionsDisconnect),
@@ -471,30 +535,51 @@ class _MiWearEngineeringPageState extends ConsumerState<MiWearEngineeringPage> {
                   ),
               ],
             ),
-            SegmentedSection(
-              title: Text(l10n.logs),
-              tiles: [
-                SegmentedTile(
-                  title: Text(l10n.copy),
-                  enabled: (_state['logs'] as List?)?.isNotEmpty ?? false,
-                  onPressed: (_) async {
-                    await Clipboard.setData(
-                      ClipboardData(text: (_state['logs'] as List).join('\n')),
-                    );
-                    if (context.mounted) {
-                      appScaffoldMessengerOf(context)
-                          .showSnackBar(SnackBar(content: Text(l10n.copied)));
-                    }
-                  },
-                ),
-                if ((_state['logs'] as List?)?.isNotEmpty ?? false)
-                  SegmentedTile(
-                    title: SelectableText(
-                      (_state['logs'] as List).reversed.take(12).join('\n'),
-                      style: Theme.of(context).textTheme.bodySmall,
+            CustomSegmentedSection(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.logs,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l10n.copy,
+                          onPressed:
+                              ((_state['logs'] as List?)?.isNotEmpty ?? false)
+                              ? () async {
+                                  await Clipboard.setData(
+                                    ClipboardData(
+                                      text: (_state['logs'] as List).join('\n'),
+                                    ),
+                                  );
+                                  if (context.mounted) {
+                                    appScaffoldMessengerOf(context)
+                                        .showSnackBar(
+                                          SnackBar(content: Text(l10n.copied)),
+                                        );
+                                  }
+                                }
+                              : null,
+                          icon: const Icon(Icons.copy),
+                        ),
+                      ],
                     ),
-                  ),
-              ],
+                    if ((_state['logs'] as List?)?.isNotEmpty ?? false)
+                      SelectableText(
+                        (_state['logs'] as List).join('\n'),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontFamily: 'monospace'),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

@@ -6858,6 +6858,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'The update is no longer available for the connected device';
 
   @override
+  String get engineeringPsnHint => 'Up to 20 ASCII characters';
+
+  @override
+  String get engineeringPsnWrite => 'Edit device serial number';
+
+  @override
+  String get engineeringMoreActions => 'More actions';
+
+  @override
+  String get engineeringCommands => 'AT commands';
+
+  @override
+  String get engineeringFiles => 'Files';
+
+  @override
+  String get engineeringDeviceInfo => 'Device information';
+
+  @override
+  String get engineeringFileSystem => 'File system';
+
+  @override
+  String get engineeringEmptyDirectory => 'Empty';
+
+  @override
+  String get engineeringPsnError => 'Enter 1 to 20 ASCII characters';
+
+  @override
   String get resourceArchiveInvalid =>
       'The archive is damaged or has invalid contents';
 
@@ -6868,4 +6895,883 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get massTransferTooManyParts =>
       'The transfer fragments negotiated by the device are too small for this file';
+
+  @override
+  String get engineeringGroupFiles => 'Files and logs';
+
+  @override
+  String get engineeringGroupInfo => 'Device and production information';
+
+  @override
+  String get engineeringGroupSystem => 'System and startup';
+
+  @override
+  String get engineeringGroupDisplay => 'Display and touch';
+
+  @override
+  String get engineeringGroupPower => 'Battery and charging';
+
+  @override
+  String get engineeringGroupSensors => 'Sensors and calibration';
+
+  @override
+  String get engineeringGroupRadio => 'Bluetooth and radio';
+
+  @override
+  String get engineeringGroupAudio => 'Audio and vibration';
+
+  @override
+  String get engineeringGroupLocation => 'Satellite positioning';
+
+  @override
+  String get engineeringGroupNfc => 'NFC';
+
+  @override
+  String get engineeringGroupFactory => 'Production tests';
+
+  @override
+  String get engineeringAction0 => 'List directory';
+
+  @override
+  String get engineeringAction1 => 'Create directory';
+
+  @override
+  String get engineeringAction2 => 'Delete file or directory';
+
+  @override
+  String get engineeringAction3 => 'Start firmware update';
+
+  @override
+  String get engineeringAction4 => 'Start engineering session';
+
+  @override
+  String get engineeringAction5 => 'End engineering session';
+
+  @override
+  String get engineeringAction6 => 'Run accelerometer example';
+
+  @override
+  String get engineeringAction7 => 'Start test thread';
+
+  @override
+  String get engineeringAction8 => 'Stop test thread';
+
+  @override
+  String get engineeringAction9 => 'Enable UART responses';
+
+  @override
+  String get engineeringAction10 => 'Enable BLE responses';
+
+  @override
+  String get engineeringAction11 => 'Enable Bluetooth responses';
+
+  @override
+  String get engineeringAction12 => 'Read device identifier';
+
+  @override
+  String get engineeringAction13 => 'Write device identifier';
+
+  @override
+  String get engineeringAction14 => 'Read device key field';
+
+  @override
+  String get engineeringAction15 => 'Write device key field';
+
+  @override
+  String get engineeringAction16 => 'Read bluetooth address';
+
+  @override
+  String get engineeringAction17 => 'Write bluetooth address';
+
+  @override
+  String get engineeringAction18 => 'Read product serial number';
+
+  @override
+  String get engineeringAction19 => 'Write product serial number';
+
+  @override
+  String get engineeringAction20 => 'Read board serial number';
+
+  @override
+  String get engineeringAction21 => 'Write board serial number';
+
+  @override
+  String get engineeringAction22 => 'Read hardware version';
+
+  @override
+  String get engineeringAction23 => 'Write hardware version';
+
+  @override
+  String get engineeringAction24 => 'Select boot target';
+
+  @override
+  String get engineeringAction25 => 'Restore factory settings';
+
+  @override
+  String get engineeringAction26 => 'Power off';
+
+  @override
+  String get engineeringAction27 => 'Restart';
+
+  @override
+  String get engineeringAction28 => 'Clear regular files in directory';
+
+  @override
+  String get engineeringAction29 => 'Generate test file';
+
+  @override
+  String get engineeringAction30 => 'Trigger crash';
+
+  @override
+  String get engineeringAction31 => 'Compress logs';
+
+  @override
+  String get engineeringAction32 => 'Show memory status';
+
+  @override
+  String get engineeringAction33 => 'Set MCU I2C mode';
+
+  @override
+  String get engineeringAction34 => 'Query component version';
+
+  @override
+  String get engineeringAction35 => 'Set gesture parameters';
+
+  @override
+  String get engineeringAction36 => 'Read gesture parameters';
+
+  @override
+  String get engineeringAction37 => 'Calibrate gestures';
+
+  @override
+  String get engineeringAction38 => 'Set factory update mode';
+
+  @override
+  String get engineeringAction39 => 'Read whole device test';
+
+  @override
+  String get engineeringAction40 => 'Read assembly test';
+
+  @override
+  String get engineeringAction41 => 'Assembly test';
+
+  @override
+  String get engineeringAction42 => 'Read DBC test';
+
+  @override
+  String get engineeringAction43 => 'DBC test';
+
+  @override
+  String get engineeringAction44 => 'Read WT test';
+
+  @override
+  String get engineeringAction45 => 'WT test';
+
+  @override
+  String get engineeringAction46 => 'ATA test';
+
+  @override
+  String get engineeringAction47 => 'Read ATA test';
+
+  @override
+  String get engineeringAction48 => 'Read current test';
+
+  @override
+  String get engineeringAction49 => 'Current test';
+
+  @override
+  String get engineeringAction50 => 'Read PL test';
+
+  @override
+  String get engineeringAction51 => 'PL test';
+
+  @override
+  String get engineeringAction52 => 'Read HRB test';
+
+  @override
+  String get engineeringAction53 => 'HRB test';
+
+  @override
+  String get engineeringAction54 => 'Read stage one interaction test';
+
+  @override
+  String get engineeringAction55 => 'Stage one interaction test';
+
+  @override
+  String get engineeringAction56 => 'Read run in test';
+
+  @override
+  String get engineeringAction57 => 'Run in test';
+
+  @override
+  String get engineeringAction58 => 'Read run in test time';
+
+  @override
+  String get engineeringAction59 => 'Run in test time';
+
+  @override
+  String get engineeringAction60 => 'Read stage two interaction test';
+
+  @override
+  String get engineeringAction61 => 'Stage two interaction test';
+
+  @override
+  String get engineeringAction62 => 'Read stage three interaction test';
+
+  @override
+  String get engineeringAction63 => 'Stage three interaction test';
+
+  @override
+  String get engineeringAction64 => 'Read antenna production test';
+
+  @override
+  String get engineeringAction65 => 'Antenna production test';
+
+  @override
+  String get engineeringAction66 => 'Read AUO test';
+
+  @override
+  String get engineeringAction67 => 'AUO test';
+
+  @override
+  String get engineeringAction68 => 'Read reset production test';
+
+  @override
+  String get engineeringAction69 => 'Reset production test';
+
+  @override
+  String get engineeringAction70 => 'Production completion state';
+
+  @override
+  String get engineeringAction71 => 'Read production completion state';
+
+  @override
+  String get engineeringAction72 => 'Write sales region';
+
+  @override
+  String get engineeringAction73 => 'Read sales region';
+
+  @override
+  String get engineeringAction74 => 'Read board test';
+
+  @override
+  String get engineeringAction75 => 'Board test';
+
+  @override
+  String get engineeringAction76 => 'RMT test';
+
+  @override
+  String get engineeringAction77 => 'Read RMT test';
+
+  @override
+  String get engineeringAction78 => 'PAVFT test';
+
+  @override
+  String get engineeringAction79 => 'Read PAVFT test';
+
+  @override
+  String get engineeringAction80 => 'Radio production test';
+
+  @override
+  String get engineeringAction81 => 'Read radio production test';
+
+  @override
+  String get engineeringAction82 => 'FFT test';
+
+  @override
+  String get engineeringAction83 => 'Read FFT test';
+
+  @override
+  String get engineeringAction84 => 'Combined button test';
+
+  @override
+  String get engineeringAction85 => 'Check combined buttons';
+
+  @override
+  String get engineeringAction86 =>
+      'Run production verification and enter user mode';
+
+  @override
+  String get engineeringAction87 => 'Read product SKU';
+
+  @override
+  String get engineeringAction88 => 'Write product SKU';
+
+  @override
+  String get engineeringAction89 => 'Write manufacturing date';
+
+  @override
+  String get engineeringAction90 => 'Read manufacturing date';
+
+  @override
+  String get engineeringAction91 => 'Show white test pattern';
+
+  @override
+  String get engineeringAction92 => 'Show black test pattern';
+
+  @override
+  String get engineeringAction93 => 'Show red test pattern';
+
+  @override
+  String get engineeringAction94 => 'Show green test pattern';
+
+  @override
+  String get engineeringAction95 => 'Show blue test pattern';
+
+  @override
+  String get engineeringAction96 => 'Show low level red';
+
+  @override
+  String get engineeringAction97 => 'Show low level green';
+
+  @override
+  String get engineeringAction98 => 'Show low level blue';
+
+  @override
+  String get engineeringAction99 => 'Show gray level 64';
+
+  @override
+  String get engineeringAction100 => 'Show gray level 128';
+
+  @override
+  String get engineeringAction101 => 'Show custom gray level';
+
+  @override
+  String get engineeringAction102 => 'Show low brightness gray';
+
+  @override
+  String get engineeringAction103 => 'Set white test area';
+
+  @override
+  String get engineeringAction104 => 'Keep display on';
+
+  @override
+  String get engineeringAction105 => 'Exit display test';
+
+  @override
+  String get engineeringAction106 => 'Show grid test pattern';
+
+  @override
+  String get engineeringAction107 => 'Show QR code';
+
+  @override
+  String get engineeringAction108 => 'Set display on time';
+
+  @override
+  String get engineeringAction109 => 'Keep display off';
+
+  @override
+  String get engineeringAction110 => 'Read flash model';
+
+  @override
+  String get engineeringAction111 => 'Read touch information';
+
+  @override
+  String get engineeringAction112 => 'Read touch calibration';
+
+  @override
+  String get engineeringAction113 => 'Update touch firmware';
+
+  @override
+  String get engineeringAction114 => 'Touch self test';
+
+  @override
+  String get engineeringAction115 => 'Read touch differential data';
+
+  @override
+  String get engineeringAction116 => 'Read raw touch data';
+
+  @override
+  String get engineeringAction117 => 'Restore normal touch mode';
+
+  @override
+  String get engineeringAction118 => 'Read display identifier';
+
+  @override
+  String get engineeringAction119 => 'Turn display on';
+
+  @override
+  String get engineeringAction120 => 'Turn display off';
+
+  @override
+  String get engineeringAction121 => 'Control display idle mode';
+
+  @override
+  String get engineeringAction122 => 'Control high brightness mode';
+
+  @override
+  String get engineeringAction123 => 'Set brightness';
+
+  @override
+  String get engineeringAction124 => 'Control shipping mode';
+
+  @override
+  String get engineeringAction125 => 'Bluetooth radio test';
+
+  @override
+  String get engineeringAction126 => 'Bluetooth signal test';
+
+  @override
+  String get engineeringAction127 => 'Enter Bluetooth HCI mode';
+
+  @override
+  String get engineeringAction128 => 'Reset Bluetooth test';
+
+  @override
+  String get engineeringAction129 => 'Bluetooth antenna transmit test';
+
+  @override
+  String get engineeringAction130 => 'Bluetooth antenna receive test';
+
+  @override
+  String get engineeringAction131 => 'BLE antenna transmit test';
+
+  @override
+  String get engineeringAction132 => 'BLE antenna receive test';
+
+  @override
+  String get engineeringAction133 => 'Read Bluetooth antenna result';
+
+  @override
+  String get engineeringAction134 => 'Read BLE antenna result';
+
+  @override
+  String get engineeringAction135 => 'Bluetooth signal test';
+
+  @override
+  String get engineeringAction136 => 'BLE signal test';
+
+  @override
+  String get engineeringAction137 => 'Scan Bluetooth devices';
+
+  @override
+  String get engineeringAction138 => 'Read ambient illuminance';
+
+  @override
+  String get engineeringAction139 => 'Read raw ambient light';
+
+  @override
+  String get engineeringAction140 => 'Calibrate ambient light';
+
+  @override
+  String get engineeringAction141 => 'Read ambient light calibration';
+
+  @override
+  String get engineeringAction142 => 'Capture ambient light data';
+
+  @override
+  String get engineeringAction143 => 'Read light sensor identifier';
+
+  @override
+  String get engineeringAction144 => 'Clear ambient light calibration';
+
+  @override
+  String get engineeringAction145 => 'Control charging';
+
+  @override
+  String get engineeringAction146 => 'Query charging status';
+
+  @override
+  String get engineeringAction147 => 'Read charging diagnostics';
+
+  @override
+  String get engineeringAction148 => 'Shipping mode';
+
+  @override
+  String get engineeringAction149 => 'Read battery calibration parameters';
+
+  @override
+  String get engineeringAction150 => 'Write battery calibration parameters';
+
+  @override
+  String get engineeringAction151 => 'Read calibrated battery voltage';
+
+  @override
+  String get engineeringAction152 => 'Read battery voltage';
+
+  @override
+  String get engineeringAction153 => 'Read battery temperature';
+
+  @override
+  String get engineeringAction154 => 'Read case temperature';
+
+  @override
+  String get engineeringAction155 => 'Read battery level';
+
+  @override
+  String get engineeringAction156 => 'Read board identifier';
+
+  @override
+  String get engineeringAction157 => 'Read supply voltage';
+
+  @override
+  String get engineeringAction158 => 'Read region identifier';
+
+  @override
+  String get engineeringAction159 => 'Read test battery level';
+
+  @override
+  String get engineeringAction160 => 'Set device clock';
+
+  @override
+  String get engineeringAction161 => 'Read device clock';
+
+  @override
+  String get engineeringAction162 => 'Start recording';
+
+  @override
+  String get engineeringAction163 => 'Stop recording';
+
+  @override
+  String get engineeringAction164 => 'Read recording path';
+
+  @override
+  String get engineeringAction165 => 'Read recording size';
+
+  @override
+  String get engineeringAction166 => 'Clear recording directory';
+
+  @override
+  String get engineeringAction167 => 'Run microphone check';
+
+  @override
+  String get engineeringAction168 => 'Read magnetic difference';
+
+  @override
+  String get engineeringAction169 => 'Enter low power mode';
+
+  @override
+  String get engineeringAction170 => 'Exit low power mode';
+
+  @override
+  String get engineeringAction171 => 'Open test channel';
+
+  @override
+  String get engineeringAction172 => 'Close test channel';
+
+  @override
+  String get engineeringAction173 => 'Read optical light leakage';
+
+  @override
+  String get engineeringAction174 => 'Read optical sensor noise';
+
+  @override
+  String get engineeringAction175 => 'Optical sensor gray card test';
+
+  @override
+  String get engineeringAction176 => 'Start satellite positioning';
+
+  @override
+  String get engineeringAction177 => 'Stop satellite positioning';
+
+  @override
+  String get engineeringAction178 => 'Satellite antenna test';
+
+  @override
+  String get engineeringAction179 => 'Read positioning frequency offset';
+
+  @override
+  String get engineeringAction180 => 'Positioning cold start';
+
+  @override
+  String get engineeringAction181 => 'Positioning hot start';
+
+  @override
+  String get engineeringAction182 => 'Use BeiDou only';
+
+  @override
+  String get engineeringAction183 => 'Use GLONASS only';
+
+  @override
+  String get engineeringAction184 => 'Calibrate vibration motor';
+
+  @override
+  String get engineeringAction185 => 'Read motor calibration';
+
+  @override
+  String get engineeringAction186 => 'Start vibration test';
+
+  @override
+  String get engineeringAction187 => 'Stop vibration test';
+
+  @override
+  String get engineeringAction188 => 'Read motor information';
+
+  @override
+  String get engineeringAction189 => 'Read accelerometer difference';
+
+  @override
+  String get engineeringAction190 => 'Clear accelerometer calibration';
+
+  @override
+  String get engineeringAction191 => 'Calibrate accelerometer';
+
+  @override
+  String get engineeringAction192 => 'Read accelerometer calibration';
+
+  @override
+  String get engineeringAction193 => 'Start accelerometer test';
+
+  @override
+  String get engineeringAction194 => 'Stop accelerometer test';
+
+  @override
+  String get engineeringAction195 => 'Read raw acceleration';
+
+  @override
+  String get engineeringAction196 => 'Read accelerometer information';
+
+  @override
+  String get engineeringAction197 => 'Read accelerometer sampling rate';
+
+  @override
+  String get engineeringAction198 => 'Set accelerometer range';
+
+  @override
+  String get engineeringAction199 => 'Initialize NFC';
+
+  @override
+  String get engineeringAction200 => 'Deinitialize NFC';
+
+  @override
+  String get engineeringAction201 => 'Read NFC chip information';
+
+  @override
+  String get engineeringAction202 => 'NFC card reading test';
+
+  @override
+  String get engineeringAction203 => 'Update NFC';
+
+  @override
+  String get engineeringAction204 => 'Reset NFC secure element';
+
+  @override
+  String get engineeringAction205 => 'Read optical sensor information';
+
+  @override
+  String get engineeringExecute => 'Execute';
+
+  @override
+  String get engineeringParameter => 'Parameter';
+
+  @override
+  String get engineeringUseParameter => 'Append parameter';
+
+  @override
+  String get engineeringRawResponse => 'Full response';
+
+  @override
+  String get engineeringRequest => 'Request';
+
+  @override
+  String get engineeringNoResult => 'Not executed yet';
+
+  @override
+  String get engineeringExecuting => 'Executing';
+
+  @override
+  String get engineeringStopDisconnect => 'Stop and disconnect';
+
+  @override
+  String get engineeringPath => 'Device path';
+
+  @override
+  String get engineeringParentDirectory => 'Parent directory';
+
+  @override
+  String get engineeringCreateDirectory => 'New directory';
+
+  @override
+  String get engineeringUpload => 'Upload file';
+
+  @override
+  String get engineeringFile => 'File';
+
+  @override
+  String get engineeringUnknownEntry => 'Directory or other node';
+
+  @override
+  String get engineeringSaved => 'File saved';
+
+  @override
+  String get engineeringUploaded => 'File uploaded';
+
+  @override
+  String get engineeringOpenPath => 'Open path';
+
+  @override
+  String get engineeringOutput => 'Result';
+
+  @override
+  String get engineeringNoMatches => 'No matching operations';
+
+  @override
+  String engineeringTransferProgress(int done, int total) {
+    return 'Transferred $done / $total bytes';
+  }
+
+  @override
+  String get engineeringParameterHint =>
+      'Enter the parameter in the format supported by the device';
+
+  @override
+  String get engineeringRequestSent => 'Request sent';
+
+  @override
+  String get engineeringResponseReceived => 'Device response received';
+
+  @override
+  String get engineeringDownloadLogs => 'Download compressed logs';
+
+  @override
+  String get engineeringRecordingFiles => 'Open recording directory';
+
+  @override
+  String get engineeringComponentApp => 'User system';
+
+  @override
+  String get engineeringComponentFactory => 'Factory system';
+
+  @override
+  String get engineeringComponentOta => 'Update system';
+
+  @override
+  String get engineeringComponentSensor => 'Sensor firmware';
+
+  @override
+  String get engineeringComponentBoot => 'Bootloader';
+
+  @override
+  String get engineeringComponentSmt => 'Production test firmware';
+
+  @override
+  String get engineeringEnter => 'Enter';
+
+  @override
+  String get engineeringExit => 'Exit';
+
+  @override
+  String get engineeringShortVibration => 'Short vibration';
+
+  @override
+  String get engineeringLongVibration => 'Long vibration';
+
+  @override
+  String get engineeringContinuousVibration => 'Continuous vibration';
+
+  @override
+  String get engineeringPass => 'Pass';
+
+  @override
+  String get engineeringFail => 'Fail';
+
+  @override
+  String get engineeringNfcCommon => 'Common mode';
+
+  @override
+  String get engineeringNfcCardEmulation => 'Card emulation mode';
+
+  @override
+  String get engineeringEpochSeconds => 'Timestamp (seconds)';
+
+  @override
+  String get engineeringBrightness => 'Brightness value';
+
+  @override
+  String get engineeringFamily12 => 'Device identifier';
+
+  @override
+  String get engineeringFamily14 => 'Device key field';
+
+  @override
+  String get engineeringFamily16 => 'Bluetooth address';
+
+  @override
+  String get engineeringFamily18 => 'Product serial number';
+
+  @override
+  String get engineeringFamily20 => 'Board serial number';
+
+  @override
+  String get engineeringFamily40 => 'Assembly test';
+
+  @override
+  String get engineeringFamily42 => 'DBC test';
+
+  @override
+  String get engineeringFamily44 => 'WT test';
+
+  @override
+  String get engineeringFamily47 => 'ATA test';
+
+  @override
+  String get engineeringFamily48 => 'Current test';
+
+  @override
+  String get engineeringFamily50 => 'PL test';
+
+  @override
+  String get engineeringFamily52 => 'HRB test';
+
+  @override
+  String get engineeringFamily54 => 'Stage one interaction test';
+
+  @override
+  String get engineeringFamily56 => 'Run in test';
+
+  @override
+  String get engineeringFamily58 => 'Run in test time';
+
+  @override
+  String get engineeringFamily60 => 'Stage two interaction test';
+
+  @override
+  String get engineeringFamily62 => 'Stage three interaction test';
+
+  @override
+  String get engineeringFamily64 => 'Antenna production test';
+
+  @override
+  String get engineeringFamily66 => 'AUO test';
+
+  @override
+  String get engineeringFamily68 => 'Reset production test';
+
+  @override
+  String get engineeringFamily71 => 'Production completion state';
+
+  @override
+  String get engineeringFamily73 => 'Sales region';
+
+  @override
+  String get engineeringFamily74 => 'Board test';
+
+  @override
+  String get engineeringFamily77 => 'RMT test';
+
+  @override
+  String get engineeringFamily79 => 'PAVFT test';
+
+  @override
+  String get engineeringFamily81 => 'Radio production test';
+
+  @override
+  String get engineeringFamily83 => 'FFT test';
+
+  @override
+  String get engineeringFamily87 => 'Product SKU';
+
+  @override
+  String get engineeringFamily90 => 'Manufacturing date';
+
+  @override
+  String get engineeringWaitSeconds => 'Wait time (seconds, 0 to keep waiting)';
+
+  @override
+  String get engineeringInvalidWait =>
+      'Enter a non-negative integer for the wait time';
+
+  @override
+  String get engineeringChecksumError =>
+      'File verification failed. Download the file again';
 }

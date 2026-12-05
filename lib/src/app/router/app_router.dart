@@ -1,8 +1,11 @@
+import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/devices/pages/tools/device_settings_page.dart';
 import 'package:oronbox/src/features/devices/pages/switch/xiaomi_pairing_page.dart';
-import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/features/settings/pages/labs/miwear_engineering_page.dart';
+import 'package:oronbox/src/features/settings/pages/labs/miwear_engineering_more_page.dart';
+import 'package:oronbox/src/features/settings/pages/labs/miwear_engineering_files_page.dart';
+import 'package:oronbox/src/features/settings/pages/labs/miwear_engineering_operation_page.dart';
 import 'package:oronbox/src/features/settings/pages/app_permissions_page.dart';
 import 'package:oronbox/src/features/devices/pages/tools/xiaomi_app_arrangement_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -634,6 +637,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         path: 'miwear-engineering',
                         builder: (context, state) =>
                             const MiWearEngineeringPage(),
+                        routes: [
+                          GoRoute(
+                            path: 'more',
+                            builder: (context, state) =>
+                                const MiWearEngineeringMorePage(),
+                            routes: [
+                              GoRoute(
+                                path: 'operations/:id',
+                                builder: (context, state) =>
+                                    MiWearEngineeringOperationPage(
+                                      operationId: state.pathParameters['id']!,
+                                    ),
+                              ),
+                              GoRoute(
+                                path: 'files',
+                                builder: (context, state) =>
+                                    MiWearEngineeringFilesPage(
+                                      initialPath:
+                                          state.uri.queryParameters['path'] ??
+                                          '/data',
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                       GoRoute(
                         path: 'voice-assistant',

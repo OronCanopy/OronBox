@@ -12367,6 +12367,60 @@ abstract class AppLocalizations {
   /// **'The update is no longer available for the connected device'**
   String get updateReminderChanged;
 
+  /// No description provided for @engineeringPsnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 20 ASCII characters'**
+  String get engineeringPsnHint;
+
+  /// No description provided for @engineeringPsnWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit device serial number'**
+  String get engineeringPsnWrite;
+
+  /// No description provided for @engineeringMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get engineeringMoreActions;
+
+  /// No description provided for @engineeringCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'AT commands'**
+  String get engineeringCommands;
+
+  /// No description provided for @engineeringFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get engineeringFiles;
+
+  /// No description provided for @engineeringDeviceInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device information'**
+  String get engineeringDeviceInfo;
+
+  /// No description provided for @engineeringFileSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'File system'**
+  String get engineeringFileSystem;
+
+  /// No description provided for @engineeringEmptyDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get engineeringEmptyDirectory;
+
+  /// No description provided for @engineeringPsnError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 to 20 ASCII characters'**
+  String get engineeringPsnError;
+
   /// No description provided for @resourceArchiveInvalid.
   ///
   /// In en, this message translates to:
@@ -12384,6 +12438,1752 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The transfer fragments negotiated by the device are too small for this file'**
   String get massTransferTooManyParts;
+
+  /// No description provided for @engineeringGroupFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files and logs'**
+  String get engineeringGroupFiles;
+
+  /// No description provided for @engineeringGroupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device and production information'**
+  String get engineeringGroupInfo;
+
+  /// No description provided for @engineeringGroupSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System and startup'**
+  String get engineeringGroupSystem;
+
+  /// No description provided for @engineeringGroupDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display and touch'**
+  String get engineeringGroupDisplay;
+
+  /// No description provided for @engineeringGroupPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery and charging'**
+  String get engineeringGroupPower;
+
+  /// No description provided for @engineeringGroupSensors.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensors and calibration'**
+  String get engineeringGroupSensors;
+
+  /// No description provided for @engineeringGroupRadio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth and radio'**
+  String get engineeringGroupRadio;
+
+  /// No description provided for @engineeringGroupAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio and vibration'**
+  String get engineeringGroupAudio;
+
+  /// No description provided for @engineeringGroupLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Satellite positioning'**
+  String get engineeringGroupLocation;
+
+  /// No description provided for @engineeringGroupNfc.
+  ///
+  /// In en, this message translates to:
+  /// **'NFC'**
+  String get engineeringGroupNfc;
+
+  /// No description provided for @engineeringGroupFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Production tests'**
+  String get engineeringGroupFactory;
+
+  /// No description provided for @engineeringAction0.
+  ///
+  /// In en, this message translates to:
+  /// **'List directory'**
+  String get engineeringAction0;
+
+  /// No description provided for @engineeringAction1.
+  ///
+  /// In en, this message translates to:
+  /// **'Create directory'**
+  String get engineeringAction1;
+
+  /// No description provided for @engineeringAction2.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete file or directory'**
+  String get engineeringAction2;
+
+  /// No description provided for @engineeringAction3.
+  ///
+  /// In en, this message translates to:
+  /// **'Start firmware update'**
+  String get engineeringAction3;
+
+  /// No description provided for @engineeringAction4.
+  ///
+  /// In en, this message translates to:
+  /// **'Start engineering session'**
+  String get engineeringAction4;
+
+  /// No description provided for @engineeringAction5.
+  ///
+  /// In en, this message translates to:
+  /// **'End engineering session'**
+  String get engineeringAction5;
+
+  /// No description provided for @engineeringAction6.
+  ///
+  /// In en, this message translates to:
+  /// **'Run accelerometer example'**
+  String get engineeringAction6;
+
+  /// No description provided for @engineeringAction7.
+  ///
+  /// In en, this message translates to:
+  /// **'Start test thread'**
+  String get engineeringAction7;
+
+  /// No description provided for @engineeringAction8.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop test thread'**
+  String get engineeringAction8;
+
+  /// No description provided for @engineeringAction9.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable UART responses'**
+  String get engineeringAction9;
+
+  /// No description provided for @engineeringAction10.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable BLE responses'**
+  String get engineeringAction10;
+
+  /// No description provided for @engineeringAction11.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Bluetooth responses'**
+  String get engineeringAction11;
+
+  /// No description provided for @engineeringAction12.
+  ///
+  /// In en, this message translates to:
+  /// **'Read device identifier'**
+  String get engineeringAction12;
+
+  /// No description provided for @engineeringAction13.
+  ///
+  /// In en, this message translates to:
+  /// **'Write device identifier'**
+  String get engineeringAction13;
+
+  /// No description provided for @engineeringAction14.
+  ///
+  /// In en, this message translates to:
+  /// **'Read device key field'**
+  String get engineeringAction14;
+
+  /// No description provided for @engineeringAction15.
+  ///
+  /// In en, this message translates to:
+  /// **'Write device key field'**
+  String get engineeringAction15;
+
+  /// No description provided for @engineeringAction16.
+  ///
+  /// In en, this message translates to:
+  /// **'Read bluetooth address'**
+  String get engineeringAction16;
+
+  /// No description provided for @engineeringAction17.
+  ///
+  /// In en, this message translates to:
+  /// **'Write bluetooth address'**
+  String get engineeringAction17;
+
+  /// No description provided for @engineeringAction18.
+  ///
+  /// In en, this message translates to:
+  /// **'Read product serial number'**
+  String get engineeringAction18;
+
+  /// No description provided for @engineeringAction19.
+  ///
+  /// In en, this message translates to:
+  /// **'Write product serial number'**
+  String get engineeringAction19;
+
+  /// No description provided for @engineeringAction20.
+  ///
+  /// In en, this message translates to:
+  /// **'Read board serial number'**
+  String get engineeringAction20;
+
+  /// No description provided for @engineeringAction21.
+  ///
+  /// In en, this message translates to:
+  /// **'Write board serial number'**
+  String get engineeringAction21;
+
+  /// No description provided for @engineeringAction22.
+  ///
+  /// In en, this message translates to:
+  /// **'Read hardware version'**
+  String get engineeringAction22;
+
+  /// No description provided for @engineeringAction23.
+  ///
+  /// In en, this message translates to:
+  /// **'Write hardware version'**
+  String get engineeringAction23;
+
+  /// No description provided for @engineeringAction24.
+  ///
+  /// In en, this message translates to:
+  /// **'Select boot target'**
+  String get engineeringAction24;
+
+  /// No description provided for @engineeringAction25.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore factory settings'**
+  String get engineeringAction25;
+
+  /// No description provided for @engineeringAction26.
+  ///
+  /// In en, this message translates to:
+  /// **'Power off'**
+  String get engineeringAction26;
+
+  /// No description provided for @engineeringAction27.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get engineeringAction27;
+
+  /// No description provided for @engineeringAction28.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear regular files in directory'**
+  String get engineeringAction28;
+
+  /// No description provided for @engineeringAction29.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate test file'**
+  String get engineeringAction29;
+
+  /// No description provided for @engineeringAction30.
+  ///
+  /// In en, this message translates to:
+  /// **'Trigger crash'**
+  String get engineeringAction30;
+
+  /// No description provided for @engineeringAction31.
+  ///
+  /// In en, this message translates to:
+  /// **'Compress logs'**
+  String get engineeringAction31;
+
+  /// No description provided for @engineeringAction32.
+  ///
+  /// In en, this message translates to:
+  /// **'Show memory status'**
+  String get engineeringAction32;
+
+  /// No description provided for @engineeringAction33.
+  ///
+  /// In en, this message translates to:
+  /// **'Set MCU I2C mode'**
+  String get engineeringAction33;
+
+  /// No description provided for @engineeringAction34.
+  ///
+  /// In en, this message translates to:
+  /// **'Query component version'**
+  String get engineeringAction34;
+
+  /// No description provided for @engineeringAction35.
+  ///
+  /// In en, this message translates to:
+  /// **'Set gesture parameters'**
+  String get engineeringAction35;
+
+  /// No description provided for @engineeringAction36.
+  ///
+  /// In en, this message translates to:
+  /// **'Read gesture parameters'**
+  String get engineeringAction36;
+
+  /// No description provided for @engineeringAction37.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrate gestures'**
+  String get engineeringAction37;
+
+  /// No description provided for @engineeringAction38.
+  ///
+  /// In en, this message translates to:
+  /// **'Set factory update mode'**
+  String get engineeringAction38;
+
+  /// No description provided for @engineeringAction39.
+  ///
+  /// In en, this message translates to:
+  /// **'Read whole device test'**
+  String get engineeringAction39;
+
+  /// No description provided for @engineeringAction40.
+  ///
+  /// In en, this message translates to:
+  /// **'Read assembly test'**
+  String get engineeringAction40;
+
+  /// No description provided for @engineeringAction41.
+  ///
+  /// In en, this message translates to:
+  /// **'Assembly test'**
+  String get engineeringAction41;
+
+  /// No description provided for @engineeringAction42.
+  ///
+  /// In en, this message translates to:
+  /// **'Read DBC test'**
+  String get engineeringAction42;
+
+  /// No description provided for @engineeringAction43.
+  ///
+  /// In en, this message translates to:
+  /// **'DBC test'**
+  String get engineeringAction43;
+
+  /// No description provided for @engineeringAction44.
+  ///
+  /// In en, this message translates to:
+  /// **'Read WT test'**
+  String get engineeringAction44;
+
+  /// No description provided for @engineeringAction45.
+  ///
+  /// In en, this message translates to:
+  /// **'WT test'**
+  String get engineeringAction45;
+
+  /// No description provided for @engineeringAction46.
+  ///
+  /// In en, this message translates to:
+  /// **'ATA test'**
+  String get engineeringAction46;
+
+  /// No description provided for @engineeringAction47.
+  ///
+  /// In en, this message translates to:
+  /// **'Read ATA test'**
+  String get engineeringAction47;
+
+  /// No description provided for @engineeringAction48.
+  ///
+  /// In en, this message translates to:
+  /// **'Read current test'**
+  String get engineeringAction48;
+
+  /// No description provided for @engineeringAction49.
+  ///
+  /// In en, this message translates to:
+  /// **'Current test'**
+  String get engineeringAction49;
+
+  /// No description provided for @engineeringAction50.
+  ///
+  /// In en, this message translates to:
+  /// **'Read PL test'**
+  String get engineeringAction50;
+
+  /// No description provided for @engineeringAction51.
+  ///
+  /// In en, this message translates to:
+  /// **'PL test'**
+  String get engineeringAction51;
+
+  /// No description provided for @engineeringAction52.
+  ///
+  /// In en, this message translates to:
+  /// **'Read HRB test'**
+  String get engineeringAction52;
+
+  /// No description provided for @engineeringAction53.
+  ///
+  /// In en, this message translates to:
+  /// **'HRB test'**
+  String get engineeringAction53;
+
+  /// No description provided for @engineeringAction54.
+  ///
+  /// In en, this message translates to:
+  /// **'Read stage one interaction test'**
+  String get engineeringAction54;
+
+  /// No description provided for @engineeringAction55.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage one interaction test'**
+  String get engineeringAction55;
+
+  /// No description provided for @engineeringAction56.
+  ///
+  /// In en, this message translates to:
+  /// **'Read run in test'**
+  String get engineeringAction56;
+
+  /// No description provided for @engineeringAction57.
+  ///
+  /// In en, this message translates to:
+  /// **'Run in test'**
+  String get engineeringAction57;
+
+  /// No description provided for @engineeringAction58.
+  ///
+  /// In en, this message translates to:
+  /// **'Read run in test time'**
+  String get engineeringAction58;
+
+  /// No description provided for @engineeringAction59.
+  ///
+  /// In en, this message translates to:
+  /// **'Run in test time'**
+  String get engineeringAction59;
+
+  /// No description provided for @engineeringAction60.
+  ///
+  /// In en, this message translates to:
+  /// **'Read stage two interaction test'**
+  String get engineeringAction60;
+
+  /// No description provided for @engineeringAction61.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage two interaction test'**
+  String get engineeringAction61;
+
+  /// No description provided for @engineeringAction62.
+  ///
+  /// In en, this message translates to:
+  /// **'Read stage three interaction test'**
+  String get engineeringAction62;
+
+  /// No description provided for @engineeringAction63.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage three interaction test'**
+  String get engineeringAction63;
+
+  /// No description provided for @engineeringAction64.
+  ///
+  /// In en, this message translates to:
+  /// **'Read antenna production test'**
+  String get engineeringAction64;
+
+  /// No description provided for @engineeringAction65.
+  ///
+  /// In en, this message translates to:
+  /// **'Antenna production test'**
+  String get engineeringAction65;
+
+  /// No description provided for @engineeringAction66.
+  ///
+  /// In en, this message translates to:
+  /// **'Read AUO test'**
+  String get engineeringAction66;
+
+  /// No description provided for @engineeringAction67.
+  ///
+  /// In en, this message translates to:
+  /// **'AUO test'**
+  String get engineeringAction67;
+
+  /// No description provided for @engineeringAction68.
+  ///
+  /// In en, this message translates to:
+  /// **'Read reset production test'**
+  String get engineeringAction68;
+
+  /// No description provided for @engineeringAction69.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset production test'**
+  String get engineeringAction69;
+
+  /// No description provided for @engineeringAction70.
+  ///
+  /// In en, this message translates to:
+  /// **'Production completion state'**
+  String get engineeringAction70;
+
+  /// No description provided for @engineeringAction71.
+  ///
+  /// In en, this message translates to:
+  /// **'Read production completion state'**
+  String get engineeringAction71;
+
+  /// No description provided for @engineeringAction72.
+  ///
+  /// In en, this message translates to:
+  /// **'Write sales region'**
+  String get engineeringAction72;
+
+  /// No description provided for @engineeringAction73.
+  ///
+  /// In en, this message translates to:
+  /// **'Read sales region'**
+  String get engineeringAction73;
+
+  /// No description provided for @engineeringAction74.
+  ///
+  /// In en, this message translates to:
+  /// **'Read board test'**
+  String get engineeringAction74;
+
+  /// No description provided for @engineeringAction75.
+  ///
+  /// In en, this message translates to:
+  /// **'Board test'**
+  String get engineeringAction75;
+
+  /// No description provided for @engineeringAction76.
+  ///
+  /// In en, this message translates to:
+  /// **'RMT test'**
+  String get engineeringAction76;
+
+  /// No description provided for @engineeringAction77.
+  ///
+  /// In en, this message translates to:
+  /// **'Read RMT test'**
+  String get engineeringAction77;
+
+  /// No description provided for @engineeringAction78.
+  ///
+  /// In en, this message translates to:
+  /// **'PAVFT test'**
+  String get engineeringAction78;
+
+  /// No description provided for @engineeringAction79.
+  ///
+  /// In en, this message translates to:
+  /// **'Read PAVFT test'**
+  String get engineeringAction79;
+
+  /// No description provided for @engineeringAction80.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio production test'**
+  String get engineeringAction80;
+
+  /// No description provided for @engineeringAction81.
+  ///
+  /// In en, this message translates to:
+  /// **'Read radio production test'**
+  String get engineeringAction81;
+
+  /// No description provided for @engineeringAction82.
+  ///
+  /// In en, this message translates to:
+  /// **'FFT test'**
+  String get engineeringAction82;
+
+  /// No description provided for @engineeringAction83.
+  ///
+  /// In en, this message translates to:
+  /// **'Read FFT test'**
+  String get engineeringAction83;
+
+  /// No description provided for @engineeringAction84.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined button test'**
+  String get engineeringAction84;
+
+  /// No description provided for @engineeringAction85.
+  ///
+  /// In en, this message translates to:
+  /// **'Check combined buttons'**
+  String get engineeringAction85;
+
+  /// No description provided for @engineeringAction86.
+  ///
+  /// In en, this message translates to:
+  /// **'Run production verification and enter user mode'**
+  String get engineeringAction86;
+
+  /// No description provided for @engineeringAction87.
+  ///
+  /// In en, this message translates to:
+  /// **'Read product SKU'**
+  String get engineeringAction87;
+
+  /// No description provided for @engineeringAction88.
+  ///
+  /// In en, this message translates to:
+  /// **'Write product SKU'**
+  String get engineeringAction88;
+
+  /// No description provided for @engineeringAction89.
+  ///
+  /// In en, this message translates to:
+  /// **'Write manufacturing date'**
+  String get engineeringAction89;
+
+  /// No description provided for @engineeringAction90.
+  ///
+  /// In en, this message translates to:
+  /// **'Read manufacturing date'**
+  String get engineeringAction90;
+
+  /// No description provided for @engineeringAction91.
+  ///
+  /// In en, this message translates to:
+  /// **'Show white test pattern'**
+  String get engineeringAction91;
+
+  /// No description provided for @engineeringAction92.
+  ///
+  /// In en, this message translates to:
+  /// **'Show black test pattern'**
+  String get engineeringAction92;
+
+  /// No description provided for @engineeringAction93.
+  ///
+  /// In en, this message translates to:
+  /// **'Show red test pattern'**
+  String get engineeringAction93;
+
+  /// No description provided for @engineeringAction94.
+  ///
+  /// In en, this message translates to:
+  /// **'Show green test pattern'**
+  String get engineeringAction94;
+
+  /// No description provided for @engineeringAction95.
+  ///
+  /// In en, this message translates to:
+  /// **'Show blue test pattern'**
+  String get engineeringAction95;
+
+  /// No description provided for @engineeringAction96.
+  ///
+  /// In en, this message translates to:
+  /// **'Show low level red'**
+  String get engineeringAction96;
+
+  /// No description provided for @engineeringAction97.
+  ///
+  /// In en, this message translates to:
+  /// **'Show low level green'**
+  String get engineeringAction97;
+
+  /// No description provided for @engineeringAction98.
+  ///
+  /// In en, this message translates to:
+  /// **'Show low level blue'**
+  String get engineeringAction98;
+
+  /// No description provided for @engineeringAction99.
+  ///
+  /// In en, this message translates to:
+  /// **'Show gray level 64'**
+  String get engineeringAction99;
+
+  /// No description provided for @engineeringAction100.
+  ///
+  /// In en, this message translates to:
+  /// **'Show gray level 128'**
+  String get engineeringAction100;
+
+  /// No description provided for @engineeringAction101.
+  ///
+  /// In en, this message translates to:
+  /// **'Show custom gray level'**
+  String get engineeringAction101;
+
+  /// No description provided for @engineeringAction102.
+  ///
+  /// In en, this message translates to:
+  /// **'Show low brightness gray'**
+  String get engineeringAction102;
+
+  /// No description provided for @engineeringAction103.
+  ///
+  /// In en, this message translates to:
+  /// **'Set white test area'**
+  String get engineeringAction103;
+
+  /// No description provided for @engineeringAction104.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep display on'**
+  String get engineeringAction104;
+
+  /// No description provided for @engineeringAction105.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit display test'**
+  String get engineeringAction105;
+
+  /// No description provided for @engineeringAction106.
+  ///
+  /// In en, this message translates to:
+  /// **'Show grid test pattern'**
+  String get engineeringAction106;
+
+  /// No description provided for @engineeringAction107.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR code'**
+  String get engineeringAction107;
+
+  /// No description provided for @engineeringAction108.
+  ///
+  /// In en, this message translates to:
+  /// **'Set display on time'**
+  String get engineeringAction108;
+
+  /// No description provided for @engineeringAction109.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep display off'**
+  String get engineeringAction109;
+
+  /// No description provided for @engineeringAction110.
+  ///
+  /// In en, this message translates to:
+  /// **'Read flash model'**
+  String get engineeringAction110;
+
+  /// No description provided for @engineeringAction111.
+  ///
+  /// In en, this message translates to:
+  /// **'Read touch information'**
+  String get engineeringAction111;
+
+  /// No description provided for @engineeringAction112.
+  ///
+  /// In en, this message translates to:
+  /// **'Read touch calibration'**
+  String get engineeringAction112;
+
+  /// No description provided for @engineeringAction113.
+  ///
+  /// In en, this message translates to:
+  /// **'Update touch firmware'**
+  String get engineeringAction113;
+
+  /// No description provided for @engineeringAction114.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch self test'**
+  String get engineeringAction114;
+
+  /// No description provided for @engineeringAction115.
+  ///
+  /// In en, this message translates to:
+  /// **'Read touch differential data'**
+  String get engineeringAction115;
+
+  /// No description provided for @engineeringAction116.
+  ///
+  /// In en, this message translates to:
+  /// **'Read raw touch data'**
+  String get engineeringAction116;
+
+  /// No description provided for @engineeringAction117.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore normal touch mode'**
+  String get engineeringAction117;
+
+  /// No description provided for @engineeringAction118.
+  ///
+  /// In en, this message translates to:
+  /// **'Read display identifier'**
+  String get engineeringAction118;
+
+  /// No description provided for @engineeringAction119.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn display on'**
+  String get engineeringAction119;
+
+  /// No description provided for @engineeringAction120.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn display off'**
+  String get engineeringAction120;
+
+  /// No description provided for @engineeringAction121.
+  ///
+  /// In en, this message translates to:
+  /// **'Control display idle mode'**
+  String get engineeringAction121;
+
+  /// No description provided for @engineeringAction122.
+  ///
+  /// In en, this message translates to:
+  /// **'Control high brightness mode'**
+  String get engineeringAction122;
+
+  /// No description provided for @engineeringAction123.
+  ///
+  /// In en, this message translates to:
+  /// **'Set brightness'**
+  String get engineeringAction123;
+
+  /// No description provided for @engineeringAction124.
+  ///
+  /// In en, this message translates to:
+  /// **'Control shipping mode'**
+  String get engineeringAction124;
+
+  /// No description provided for @engineeringAction125.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth radio test'**
+  String get engineeringAction125;
+
+  /// No description provided for @engineeringAction126.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth signal test'**
+  String get engineeringAction126;
+
+  /// No description provided for @engineeringAction127.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Bluetooth HCI mode'**
+  String get engineeringAction127;
+
+  /// No description provided for @engineeringAction128.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Bluetooth test'**
+  String get engineeringAction128;
+
+  /// No description provided for @engineeringAction129.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth antenna transmit test'**
+  String get engineeringAction129;
+
+  /// No description provided for @engineeringAction130.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth antenna receive test'**
+  String get engineeringAction130;
+
+  /// No description provided for @engineeringAction131.
+  ///
+  /// In en, this message translates to:
+  /// **'BLE antenna transmit test'**
+  String get engineeringAction131;
+
+  /// No description provided for @engineeringAction132.
+  ///
+  /// In en, this message translates to:
+  /// **'BLE antenna receive test'**
+  String get engineeringAction132;
+
+  /// No description provided for @engineeringAction133.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Bluetooth antenna result'**
+  String get engineeringAction133;
+
+  /// No description provided for @engineeringAction134.
+  ///
+  /// In en, this message translates to:
+  /// **'Read BLE antenna result'**
+  String get engineeringAction134;
+
+  /// No description provided for @engineeringAction135.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth signal test'**
+  String get engineeringAction135;
+
+  /// No description provided for @engineeringAction136.
+  ///
+  /// In en, this message translates to:
+  /// **'BLE signal test'**
+  String get engineeringAction136;
+
+  /// No description provided for @engineeringAction137.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Bluetooth devices'**
+  String get engineeringAction137;
+
+  /// No description provided for @engineeringAction138.
+  ///
+  /// In en, this message translates to:
+  /// **'Read ambient illuminance'**
+  String get engineeringAction138;
+
+  /// No description provided for @engineeringAction139.
+  ///
+  /// In en, this message translates to:
+  /// **'Read raw ambient light'**
+  String get engineeringAction139;
+
+  /// No description provided for @engineeringAction140.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrate ambient light'**
+  String get engineeringAction140;
+
+  /// No description provided for @engineeringAction141.
+  ///
+  /// In en, this message translates to:
+  /// **'Read ambient light calibration'**
+  String get engineeringAction141;
+
+  /// No description provided for @engineeringAction142.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture ambient light data'**
+  String get engineeringAction142;
+
+  /// No description provided for @engineeringAction143.
+  ///
+  /// In en, this message translates to:
+  /// **'Read light sensor identifier'**
+  String get engineeringAction143;
+
+  /// No description provided for @engineeringAction144.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear ambient light calibration'**
+  String get engineeringAction144;
+
+  /// No description provided for @engineeringAction145.
+  ///
+  /// In en, this message translates to:
+  /// **'Control charging'**
+  String get engineeringAction145;
+
+  /// No description provided for @engineeringAction146.
+  ///
+  /// In en, this message translates to:
+  /// **'Query charging status'**
+  String get engineeringAction146;
+
+  /// No description provided for @engineeringAction147.
+  ///
+  /// In en, this message translates to:
+  /// **'Read charging diagnostics'**
+  String get engineeringAction147;
+
+  /// No description provided for @engineeringAction148.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping mode'**
+  String get engineeringAction148;
+
+  /// No description provided for @engineeringAction149.
+  ///
+  /// In en, this message translates to:
+  /// **'Read battery calibration parameters'**
+  String get engineeringAction149;
+
+  /// No description provided for @engineeringAction150.
+  ///
+  /// In en, this message translates to:
+  /// **'Write battery calibration parameters'**
+  String get engineeringAction150;
+
+  /// No description provided for @engineeringAction151.
+  ///
+  /// In en, this message translates to:
+  /// **'Read calibrated battery voltage'**
+  String get engineeringAction151;
+
+  /// No description provided for @engineeringAction152.
+  ///
+  /// In en, this message translates to:
+  /// **'Read battery voltage'**
+  String get engineeringAction152;
+
+  /// No description provided for @engineeringAction153.
+  ///
+  /// In en, this message translates to:
+  /// **'Read battery temperature'**
+  String get engineeringAction153;
+
+  /// No description provided for @engineeringAction154.
+  ///
+  /// In en, this message translates to:
+  /// **'Read case temperature'**
+  String get engineeringAction154;
+
+  /// No description provided for @engineeringAction155.
+  ///
+  /// In en, this message translates to:
+  /// **'Read battery level'**
+  String get engineeringAction155;
+
+  /// No description provided for @engineeringAction156.
+  ///
+  /// In en, this message translates to:
+  /// **'Read board identifier'**
+  String get engineeringAction156;
+
+  /// No description provided for @engineeringAction157.
+  ///
+  /// In en, this message translates to:
+  /// **'Read supply voltage'**
+  String get engineeringAction157;
+
+  /// No description provided for @engineeringAction158.
+  ///
+  /// In en, this message translates to:
+  /// **'Read region identifier'**
+  String get engineeringAction158;
+
+  /// No description provided for @engineeringAction159.
+  ///
+  /// In en, this message translates to:
+  /// **'Read test battery level'**
+  String get engineeringAction159;
+
+  /// No description provided for @engineeringAction160.
+  ///
+  /// In en, this message translates to:
+  /// **'Set device clock'**
+  String get engineeringAction160;
+
+  /// No description provided for @engineeringAction161.
+  ///
+  /// In en, this message translates to:
+  /// **'Read device clock'**
+  String get engineeringAction161;
+
+  /// No description provided for @engineeringAction162.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get engineeringAction162;
+
+  /// No description provided for @engineeringAction163.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get engineeringAction163;
+
+  /// No description provided for @engineeringAction164.
+  ///
+  /// In en, this message translates to:
+  /// **'Read recording path'**
+  String get engineeringAction164;
+
+  /// No description provided for @engineeringAction165.
+  ///
+  /// In en, this message translates to:
+  /// **'Read recording size'**
+  String get engineeringAction165;
+
+  /// No description provided for @engineeringAction166.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear recording directory'**
+  String get engineeringAction166;
+
+  /// No description provided for @engineeringAction167.
+  ///
+  /// In en, this message translates to:
+  /// **'Run microphone check'**
+  String get engineeringAction167;
+
+  /// No description provided for @engineeringAction168.
+  ///
+  /// In en, this message translates to:
+  /// **'Read magnetic difference'**
+  String get engineeringAction168;
+
+  /// No description provided for @engineeringAction169.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter low power mode'**
+  String get engineeringAction169;
+
+  /// No description provided for @engineeringAction170.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit low power mode'**
+  String get engineeringAction170;
+
+  /// No description provided for @engineeringAction171.
+  ///
+  /// In en, this message translates to:
+  /// **'Open test channel'**
+  String get engineeringAction171;
+
+  /// No description provided for @engineeringAction172.
+  ///
+  /// In en, this message translates to:
+  /// **'Close test channel'**
+  String get engineeringAction172;
+
+  /// No description provided for @engineeringAction173.
+  ///
+  /// In en, this message translates to:
+  /// **'Read optical light leakage'**
+  String get engineeringAction173;
+
+  /// No description provided for @engineeringAction174.
+  ///
+  /// In en, this message translates to:
+  /// **'Read optical sensor noise'**
+  String get engineeringAction174;
+
+  /// No description provided for @engineeringAction175.
+  ///
+  /// In en, this message translates to:
+  /// **'Optical sensor gray card test'**
+  String get engineeringAction175;
+
+  /// No description provided for @engineeringAction176.
+  ///
+  /// In en, this message translates to:
+  /// **'Start satellite positioning'**
+  String get engineeringAction176;
+
+  /// No description provided for @engineeringAction177.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop satellite positioning'**
+  String get engineeringAction177;
+
+  /// No description provided for @engineeringAction178.
+  ///
+  /// In en, this message translates to:
+  /// **'Satellite antenna test'**
+  String get engineeringAction178;
+
+  /// No description provided for @engineeringAction179.
+  ///
+  /// In en, this message translates to:
+  /// **'Read positioning frequency offset'**
+  String get engineeringAction179;
+
+  /// No description provided for @engineeringAction180.
+  ///
+  /// In en, this message translates to:
+  /// **'Positioning cold start'**
+  String get engineeringAction180;
+
+  /// No description provided for @engineeringAction181.
+  ///
+  /// In en, this message translates to:
+  /// **'Positioning hot start'**
+  String get engineeringAction181;
+
+  /// No description provided for @engineeringAction182.
+  ///
+  /// In en, this message translates to:
+  /// **'Use BeiDou only'**
+  String get engineeringAction182;
+
+  /// No description provided for @engineeringAction183.
+  ///
+  /// In en, this message translates to:
+  /// **'Use GLONASS only'**
+  String get engineeringAction183;
+
+  /// No description provided for @engineeringAction184.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrate vibration motor'**
+  String get engineeringAction184;
+
+  /// No description provided for @engineeringAction185.
+  ///
+  /// In en, this message translates to:
+  /// **'Read motor calibration'**
+  String get engineeringAction185;
+
+  /// No description provided for @engineeringAction186.
+  ///
+  /// In en, this message translates to:
+  /// **'Start vibration test'**
+  String get engineeringAction186;
+
+  /// No description provided for @engineeringAction187.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop vibration test'**
+  String get engineeringAction187;
+
+  /// No description provided for @engineeringAction188.
+  ///
+  /// In en, this message translates to:
+  /// **'Read motor information'**
+  String get engineeringAction188;
+
+  /// No description provided for @engineeringAction189.
+  ///
+  /// In en, this message translates to:
+  /// **'Read accelerometer difference'**
+  String get engineeringAction189;
+
+  /// No description provided for @engineeringAction190.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear accelerometer calibration'**
+  String get engineeringAction190;
+
+  /// No description provided for @engineeringAction191.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibrate accelerometer'**
+  String get engineeringAction191;
+
+  /// No description provided for @engineeringAction192.
+  ///
+  /// In en, this message translates to:
+  /// **'Read accelerometer calibration'**
+  String get engineeringAction192;
+
+  /// No description provided for @engineeringAction193.
+  ///
+  /// In en, this message translates to:
+  /// **'Start accelerometer test'**
+  String get engineeringAction193;
+
+  /// No description provided for @engineeringAction194.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop accelerometer test'**
+  String get engineeringAction194;
+
+  /// No description provided for @engineeringAction195.
+  ///
+  /// In en, this message translates to:
+  /// **'Read raw acceleration'**
+  String get engineeringAction195;
+
+  /// No description provided for @engineeringAction196.
+  ///
+  /// In en, this message translates to:
+  /// **'Read accelerometer information'**
+  String get engineeringAction196;
+
+  /// No description provided for @engineeringAction197.
+  ///
+  /// In en, this message translates to:
+  /// **'Read accelerometer sampling rate'**
+  String get engineeringAction197;
+
+  /// No description provided for @engineeringAction198.
+  ///
+  /// In en, this message translates to:
+  /// **'Set accelerometer range'**
+  String get engineeringAction198;
+
+  /// No description provided for @engineeringAction199.
+  ///
+  /// In en, this message translates to:
+  /// **'Initialize NFC'**
+  String get engineeringAction199;
+
+  /// No description provided for @engineeringAction200.
+  ///
+  /// In en, this message translates to:
+  /// **'Deinitialize NFC'**
+  String get engineeringAction200;
+
+  /// No description provided for @engineeringAction201.
+  ///
+  /// In en, this message translates to:
+  /// **'Read NFC chip information'**
+  String get engineeringAction201;
+
+  /// No description provided for @engineeringAction202.
+  ///
+  /// In en, this message translates to:
+  /// **'NFC card reading test'**
+  String get engineeringAction202;
+
+  /// No description provided for @engineeringAction203.
+  ///
+  /// In en, this message translates to:
+  /// **'Update NFC'**
+  String get engineeringAction203;
+
+  /// No description provided for @engineeringAction204.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset NFC secure element'**
+  String get engineeringAction204;
+
+  /// No description provided for @engineeringAction205.
+  ///
+  /// In en, this message translates to:
+  /// **'Read optical sensor information'**
+  String get engineeringAction205;
+
+  /// No description provided for @engineeringExecute.
+  ///
+  /// In en, this message translates to:
+  /// **'Execute'**
+  String get engineeringExecute;
+
+  /// No description provided for @engineeringParameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Parameter'**
+  String get engineeringParameter;
+
+  /// No description provided for @engineeringUseParameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Append parameter'**
+  String get engineeringUseParameter;
+
+  /// No description provided for @engineeringRawResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Full response'**
+  String get engineeringRawResponse;
+
+  /// No description provided for @engineeringRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get engineeringRequest;
+
+  /// No description provided for @engineeringNoResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Not executed yet'**
+  String get engineeringNoResult;
+
+  /// No description provided for @engineeringExecuting.
+  ///
+  /// In en, this message translates to:
+  /// **'Executing'**
+  String get engineeringExecuting;
+
+  /// No description provided for @engineeringStopDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and disconnect'**
+  String get engineeringStopDisconnect;
+
+  /// No description provided for @engineeringPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Device path'**
+  String get engineeringPath;
+
+  /// No description provided for @engineeringParentDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent directory'**
+  String get engineeringParentDirectory;
+
+  /// No description provided for @engineeringCreateDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'New directory'**
+  String get engineeringCreateDirectory;
+
+  /// No description provided for @engineeringUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get engineeringUpload;
+
+  /// No description provided for @engineeringFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get engineeringFile;
+
+  /// No description provided for @engineeringUnknownEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory or other node'**
+  String get engineeringUnknownEntry;
+
+  /// No description provided for @engineeringSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get engineeringSaved;
+
+  /// No description provided for @engineeringUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'File uploaded'**
+  String get engineeringUploaded;
+
+  /// No description provided for @engineeringOpenPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Open path'**
+  String get engineeringOpenPath;
+
+  /// No description provided for @engineeringOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get engineeringOutput;
+
+  /// No description provided for @engineeringNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching operations'**
+  String get engineeringNoMatches;
+
+  /// No description provided for @engineeringTransferProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred {done} / {total} bytes'**
+  String engineeringTransferProgress(int done, int total);
+
+  /// No description provided for @engineeringParameterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the parameter in the format supported by the device'**
+  String get engineeringParameterHint;
+
+  /// No description provided for @engineeringRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get engineeringRequestSent;
+
+  /// No description provided for @engineeringResponseReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Device response received'**
+  String get engineeringResponseReceived;
+
+  /// No description provided for @engineeringDownloadLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Download compressed logs'**
+  String get engineeringDownloadLogs;
+
+  /// No description provided for @engineeringRecordingFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Open recording directory'**
+  String get engineeringRecordingFiles;
+
+  /// No description provided for @engineeringComponentApp.
+  ///
+  /// In en, this message translates to:
+  /// **'User system'**
+  String get engineeringComponentApp;
+
+  /// No description provided for @engineeringComponentFactory.
+  ///
+  /// In en, this message translates to:
+  /// **'Factory system'**
+  String get engineeringComponentFactory;
+
+  /// No description provided for @engineeringComponentOta.
+  ///
+  /// In en, this message translates to:
+  /// **'Update system'**
+  String get engineeringComponentOta;
+
+  /// No description provided for @engineeringComponentSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor firmware'**
+  String get engineeringComponentSensor;
+
+  /// No description provided for @engineeringComponentBoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Bootloader'**
+  String get engineeringComponentBoot;
+
+  /// No description provided for @engineeringComponentSmt.
+  ///
+  /// In en, this message translates to:
+  /// **'Production test firmware'**
+  String get engineeringComponentSmt;
+
+  /// No description provided for @engineeringEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get engineeringEnter;
+
+  /// No description provided for @engineeringExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get engineeringExit;
+
+  /// No description provided for @engineeringShortVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Short vibration'**
+  String get engineeringShortVibration;
+
+  /// No description provided for @engineeringLongVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Long vibration'**
+  String get engineeringLongVibration;
+
+  /// No description provided for @engineeringContinuousVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous vibration'**
+  String get engineeringContinuousVibration;
+
+  /// No description provided for @engineeringPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass'**
+  String get engineeringPass;
+
+  /// No description provided for @engineeringFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Fail'**
+  String get engineeringFail;
+
+  /// No description provided for @engineeringNfcCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Common mode'**
+  String get engineeringNfcCommon;
+
+  /// No description provided for @engineeringNfcCardEmulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Card emulation mode'**
+  String get engineeringNfcCardEmulation;
+
+  /// No description provided for @engineeringEpochSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Timestamp (seconds)'**
+  String get engineeringEpochSeconds;
+
+  /// No description provided for @engineeringBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness value'**
+  String get engineeringBrightness;
+
+  /// No description provided for @engineeringFamily12.
+  ///
+  /// In en, this message translates to:
+  /// **'Device identifier'**
+  String get engineeringFamily12;
+
+  /// No description provided for @engineeringFamily14.
+  ///
+  /// In en, this message translates to:
+  /// **'Device key field'**
+  String get engineeringFamily14;
+
+  /// No description provided for @engineeringFamily16.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth address'**
+  String get engineeringFamily16;
+
+  /// No description provided for @engineeringFamily18.
+  ///
+  /// In en, this message translates to:
+  /// **'Product serial number'**
+  String get engineeringFamily18;
+
+  /// No description provided for @engineeringFamily20.
+  ///
+  /// In en, this message translates to:
+  /// **'Board serial number'**
+  String get engineeringFamily20;
+
+  /// No description provided for @engineeringFamily40.
+  ///
+  /// In en, this message translates to:
+  /// **'Assembly test'**
+  String get engineeringFamily40;
+
+  /// No description provided for @engineeringFamily42.
+  ///
+  /// In en, this message translates to:
+  /// **'DBC test'**
+  String get engineeringFamily42;
+
+  /// No description provided for @engineeringFamily44.
+  ///
+  /// In en, this message translates to:
+  /// **'WT test'**
+  String get engineeringFamily44;
+
+  /// No description provided for @engineeringFamily47.
+  ///
+  /// In en, this message translates to:
+  /// **'ATA test'**
+  String get engineeringFamily47;
+
+  /// No description provided for @engineeringFamily48.
+  ///
+  /// In en, this message translates to:
+  /// **'Current test'**
+  String get engineeringFamily48;
+
+  /// No description provided for @engineeringFamily50.
+  ///
+  /// In en, this message translates to:
+  /// **'PL test'**
+  String get engineeringFamily50;
+
+  /// No description provided for @engineeringFamily52.
+  ///
+  /// In en, this message translates to:
+  /// **'HRB test'**
+  String get engineeringFamily52;
+
+  /// No description provided for @engineeringFamily54.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage one interaction test'**
+  String get engineeringFamily54;
+
+  /// No description provided for @engineeringFamily56.
+  ///
+  /// In en, this message translates to:
+  /// **'Run in test'**
+  String get engineeringFamily56;
+
+  /// No description provided for @engineeringFamily58.
+  ///
+  /// In en, this message translates to:
+  /// **'Run in test time'**
+  String get engineeringFamily58;
+
+  /// No description provided for @engineeringFamily60.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage two interaction test'**
+  String get engineeringFamily60;
+
+  /// No description provided for @engineeringFamily62.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage three interaction test'**
+  String get engineeringFamily62;
+
+  /// No description provided for @engineeringFamily64.
+  ///
+  /// In en, this message translates to:
+  /// **'Antenna production test'**
+  String get engineeringFamily64;
+
+  /// No description provided for @engineeringFamily66.
+  ///
+  /// In en, this message translates to:
+  /// **'AUO test'**
+  String get engineeringFamily66;
+
+  /// No description provided for @engineeringFamily68.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset production test'**
+  String get engineeringFamily68;
+
+  /// No description provided for @engineeringFamily71.
+  ///
+  /// In en, this message translates to:
+  /// **'Production completion state'**
+  String get engineeringFamily71;
+
+  /// No description provided for @engineeringFamily73.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales region'**
+  String get engineeringFamily73;
+
+  /// No description provided for @engineeringFamily74.
+  ///
+  /// In en, this message translates to:
+  /// **'Board test'**
+  String get engineeringFamily74;
+
+  /// No description provided for @engineeringFamily77.
+  ///
+  /// In en, this message translates to:
+  /// **'RMT test'**
+  String get engineeringFamily77;
+
+  /// No description provided for @engineeringFamily79.
+  ///
+  /// In en, this message translates to:
+  /// **'PAVFT test'**
+  String get engineeringFamily79;
+
+  /// No description provided for @engineeringFamily81.
+  ///
+  /// In en, this message translates to:
+  /// **'Radio production test'**
+  String get engineeringFamily81;
+
+  /// No description provided for @engineeringFamily83.
+  ///
+  /// In en, this message translates to:
+  /// **'FFT test'**
+  String get engineeringFamily83;
+
+  /// No description provided for @engineeringFamily87.
+  ///
+  /// In en, this message translates to:
+  /// **'Product SKU'**
+  String get engineeringFamily87;
+
+  /// No description provided for @engineeringFamily90.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturing date'**
+  String get engineeringFamily90;
+
+  /// No description provided for @engineeringWaitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait time (seconds, 0 to keep waiting)'**
+  String get engineeringWaitSeconds;
+
+  /// No description provided for @engineeringInvalidWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a non-negative integer for the wait time'**
+  String get engineeringInvalidWait;
+
+  /// No description provided for @engineeringChecksumError.
+  ///
+  /// In en, this message translates to:
+  /// **'File verification failed. Download the file again'**
+  String get engineeringChecksumError;
 }
 
 class _AppLocalizationsDelegate

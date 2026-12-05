@@ -11,7 +11,7 @@ const miwearEngineeringCharacteristic = BleRequiredCharacteristic(
   characteristicUuid: '8ac32d3f-5cb9-4d44-bec2-ee689169f626',
 );
 
-class MiWearEngineeringTransport implements Transport {
+class MiWearEngineeringTransport implements Transport, WriteModeTransport {
   MiWearEngineeringTransport(this.connection);
   final BluetoothConnection connection;
   @override
@@ -23,12 +23,17 @@ class MiWearEngineeringTransport implements Transport {
   @override
   Stream<bool> get connectionState => connection.connectionState;
   @override
-  Future<void> send(Uint8List data) => connection.send(
-    data,
-    characteristic: connection.connectType == ConnectType.ble
-        ? miwearEngineeringCharacteristic
-        : null,
-  );
+  Future<void> send(Uint8List data) =>
+      sendWithResponse(data, withResponse: false);
+  @override
+  Future<void> sendWithResponse(Uint8List data, {required bool withResponse}) =>
+      connection.send(
+        data,
+        characteristic: connection.connectType == ConnectType.ble
+            ? miwearEngineeringCharacteristic
+            : null,
+        withResponse: withResponse,
+      );
   @override
   Future<void> dispose() => connection.dispose();
 }

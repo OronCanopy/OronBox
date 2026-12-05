@@ -6520,6 +6520,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateReminderChanged => '当前无法执行此更新';
 
   @override
+  String get engineeringPsnHint => '最多 20 个 ASCII 字符';
+
+  @override
+  String get engineeringPsnWrite => '修改设备序列号';
+
+  @override
+  String get engineeringMoreActions => '更多操作';
+
+  @override
+  String get engineeringCommands => 'AT 命令';
+
+  @override
+  String get engineeringFiles => '文件管理';
+
+  @override
+  String get engineeringDeviceInfo => '设备信息';
+
+  @override
+  String get engineeringFileSystem => '文件系统';
+
+  @override
+  String get engineeringEmptyDirectory => '目录为空';
+
+  @override
+  String get engineeringPsnError => '序列号必须是 1 到 20 个 ASCII 字符';
+
+  @override
   String get resourceArchiveInvalid => '压缩包已损坏或内容无效';
 
   @override
@@ -6527,6 +6554,881 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get massTransferTooManyParts => '设备协商的传输分片过小，无法发送此文件';
+
+  @override
+  String get engineeringGroupFiles => '文件与日志';
+
+  @override
+  String get engineeringGroupInfo => '设备与生产信息';
+
+  @override
+  String get engineeringGroupSystem => '系统与启动';
+
+  @override
+  String get engineeringGroupDisplay => '屏幕与触摸';
+
+  @override
+  String get engineeringGroupPower => '电池与充电';
+
+  @override
+  String get engineeringGroupSensors => '传感器与校准';
+
+  @override
+  String get engineeringGroupRadio => '蓝牙与射频';
+
+  @override
+  String get engineeringGroupAudio => '音频与振动';
+
+  @override
+  String get engineeringGroupLocation => '卫星定位';
+
+  @override
+  String get engineeringGroupNfc => 'NFC';
+
+  @override
+  String get engineeringGroupFactory => '生产测试';
+
+  @override
+  String get engineeringAction0 => '查看目录';
+
+  @override
+  String get engineeringAction1 => '新建文件夹';
+
+  @override
+  String get engineeringAction2 => '删除文件或目录';
+
+  @override
+  String get engineeringAction3 => '启动固件更新';
+
+  @override
+  String get engineeringAction4 => '开始工程会话';
+
+  @override
+  String get engineeringAction5 => '结束工程会话';
+
+  @override
+  String get engineeringAction6 => '运行加速度示例';
+
+  @override
+  String get engineeringAction7 => '启动测试线程';
+
+  @override
+  String get engineeringAction8 => '停止测试线程';
+
+  @override
+  String get engineeringAction9 => '启用串口响应';
+
+  @override
+  String get engineeringAction10 => '启用低功耗蓝牙响应';
+
+  @override
+  String get engineeringAction11 => '启用经典蓝牙响应';
+
+  @override
+  String get engineeringAction12 => '读取设备标识';
+
+  @override
+  String get engineeringAction13 => '写入设备标识';
+
+  @override
+  String get engineeringAction14 => '读取设备密钥字段';
+
+  @override
+  String get engineeringAction15 => '写入设备密钥字段';
+
+  @override
+  String get engineeringAction16 => '读取蓝牙地址';
+
+  @override
+  String get engineeringAction17 => '写入蓝牙地址';
+
+  @override
+  String get engineeringAction18 => '读取产品序列号';
+
+  @override
+  String get engineeringAction19 => '写入产品序列号';
+
+  @override
+  String get engineeringAction20 => '读取主板序列号';
+
+  @override
+  String get engineeringAction21 => '写入主板序列号';
+
+  @override
+  String get engineeringAction22 => '读取硬件版本';
+
+  @override
+  String get engineeringAction23 => '写入硬件版本';
+
+  @override
+  String get engineeringAction24 => '切换启动目标';
+
+  @override
+  String get engineeringAction25 => '恢复出厂设置';
+
+  @override
+  String get engineeringAction26 => '关机';
+
+  @override
+  String get engineeringAction27 => '重启';
+
+  @override
+  String get engineeringAction28 => '清除目录中的普通文件';
+
+  @override
+  String get engineeringAction29 => '生成测试文件';
+
+  @override
+  String get engineeringAction30 => '触发崩溃';
+
+  @override
+  String get engineeringAction31 => '压缩日志';
+
+  @override
+  String get engineeringAction32 => '查看内存状态';
+
+  @override
+  String get engineeringAction33 => '设置 MCU I²C 模式';
+
+  @override
+  String get engineeringAction34 => '查询组件版本';
+
+  @override
+  String get engineeringAction35 => '设置手势参数';
+
+  @override
+  String get engineeringAction36 => '读取手势参数';
+
+  @override
+  String get engineeringAction37 => '校准手势';
+
+  @override
+  String get engineeringAction38 => '设置工厂更新模式';
+
+  @override
+  String get engineeringAction39 => '读取整机测试';
+
+  @override
+  String get engineeringAction40 => '读取装配测试';
+
+  @override
+  String get engineeringAction41 => '装配测试';
+
+  @override
+  String get engineeringAction42 => '读取DBC 测试';
+
+  @override
+  String get engineeringAction43 => 'DBC 测试';
+
+  @override
+  String get engineeringAction44 => '读取WT 测试';
+
+  @override
+  String get engineeringAction45 => 'WT 测试';
+
+  @override
+  String get engineeringAction46 => 'ATA 测试';
+
+  @override
+  String get engineeringAction47 => '读取ATA 测试';
+
+  @override
+  String get engineeringAction48 => '读取电流测试';
+
+  @override
+  String get engineeringAction49 => '电流测试';
+
+  @override
+  String get engineeringAction50 => '读取PL 测试';
+
+  @override
+  String get engineeringAction51 => 'PL 测试';
+
+  @override
+  String get engineeringAction52 => '读取HRB 测试';
+
+  @override
+  String get engineeringAction53 => 'HRB 测试';
+
+  @override
+  String get engineeringAction54 => '读取第一阶段交互测试';
+
+  @override
+  String get engineeringAction55 => '第一阶段交互测试';
+
+  @override
+  String get engineeringAction56 => '读取老化测试';
+
+  @override
+  String get engineeringAction57 => '老化测试';
+
+  @override
+  String get engineeringAction58 => '读取老化测试时间';
+
+  @override
+  String get engineeringAction59 => '老化测试时间';
+
+  @override
+  String get engineeringAction60 => '读取第二阶段交互测试';
+
+  @override
+  String get engineeringAction61 => '第二阶段交互测试';
+
+  @override
+  String get engineeringAction62 => '读取第三阶段交互测试';
+
+  @override
+  String get engineeringAction63 => '第三阶段交互测试';
+
+  @override
+  String get engineeringAction64 => '读取天线生产测试';
+
+  @override
+  String get engineeringAction65 => '天线生产测试';
+
+  @override
+  String get engineeringAction66 => '读取AUO 测试';
+
+  @override
+  String get engineeringAction67 => 'AUO 测试';
+
+  @override
+  String get engineeringAction68 => '读取重置生产测试';
+
+  @override
+  String get engineeringAction69 => '重置生产测试';
+
+  @override
+  String get engineeringAction70 => '生产测试完成状态';
+
+  @override
+  String get engineeringAction71 => '读取生产测试完成状态';
+
+  @override
+  String get engineeringAction72 => '写入销售区域';
+
+  @override
+  String get engineeringAction73 => '读取销售区域';
+
+  @override
+  String get engineeringAction74 => '读取主板测试';
+
+  @override
+  String get engineeringAction75 => '主板测试';
+
+  @override
+  String get engineeringAction76 => 'RMT 测试';
+
+  @override
+  String get engineeringAction77 => '读取RMT 测试';
+
+  @override
+  String get engineeringAction78 => 'PAVFT 测试';
+
+  @override
+  String get engineeringAction79 => '读取PAVFT 测试';
+
+  @override
+  String get engineeringAction80 => '射频生产测试';
+
+  @override
+  String get engineeringAction81 => '读取射频生产测试';
+
+  @override
+  String get engineeringAction82 => 'FFT 测试';
+
+  @override
+  String get engineeringAction83 => '读取FFT 测试';
+
+  @override
+  String get engineeringAction84 => '组合按键测试';
+
+  @override
+  String get engineeringAction85 => '检查组合按键';
+
+  @override
+  String get engineeringAction86 => '执行生产校验并进入用户模式';
+
+  @override
+  String get engineeringAction87 => '读取产品规格编号';
+
+  @override
+  String get engineeringAction88 => '写入产品规格编号';
+
+  @override
+  String get engineeringAction89 => '写入生产日期';
+
+  @override
+  String get engineeringAction90 => '读取生产日期';
+
+  @override
+  String get engineeringAction91 => '显示白色测试图';
+
+  @override
+  String get engineeringAction92 => '显示黑色测试图';
+
+  @override
+  String get engineeringAction93 => '显示红色测试图';
+
+  @override
+  String get engineeringAction94 => '显示绿色测试图';
+
+  @override
+  String get engineeringAction95 => '显示蓝色测试图';
+
+  @override
+  String get engineeringAction96 => '显示低灰阶红色';
+
+  @override
+  String get engineeringAction97 => '显示低灰阶绿色';
+
+  @override
+  String get engineeringAction98 => '显示低灰阶蓝色';
+
+  @override
+  String get engineeringAction99 => '显示灰阶 64';
+
+  @override
+  String get engineeringAction100 => '显示灰阶 128';
+
+  @override
+  String get engineeringAction101 => '显示自定义灰阶';
+
+  @override
+  String get engineeringAction102 => '显示低亮度灰阶';
+
+  @override
+  String get engineeringAction103 => '设置白色测试面积';
+
+  @override
+  String get engineeringAction104 => '保持屏幕点亮';
+
+  @override
+  String get engineeringAction105 => '退出屏幕显示测试';
+
+  @override
+  String get engineeringAction106 => '显示网格测试图';
+
+  @override
+  String get engineeringAction107 => '显示二维码';
+
+  @override
+  String get engineeringAction108 => '设置亮屏时间';
+
+  @override
+  String get engineeringAction109 => '保持屏幕关闭';
+
+  @override
+  String get engineeringAction110 => '读取闪存型号';
+
+  @override
+  String get engineeringAction111 => '读取触摸信息';
+
+  @override
+  String get engineeringAction112 => '读取触摸校准值';
+
+  @override
+  String get engineeringAction113 => '更新触摸固件';
+
+  @override
+  String get engineeringAction114 => '触摸自检';
+
+  @override
+  String get engineeringAction115 => '读取触摸差分数据';
+
+  @override
+  String get engineeringAction116 => '读取触摸原始数据';
+
+  @override
+  String get engineeringAction117 => '恢复触摸常规模式';
+
+  @override
+  String get engineeringAction118 => '读取屏幕标识';
+
+  @override
+  String get engineeringAction119 => '打开屏幕';
+
+  @override
+  String get engineeringAction120 => '关闭屏幕';
+
+  @override
+  String get engineeringAction121 => '控制屏幕待机模式';
+
+  @override
+  String get engineeringAction122 => '控制高亮模式';
+
+  @override
+  String get engineeringAction123 => '设置亮度';
+
+  @override
+  String get engineeringAction124 => '控制运输模式';
+
+  @override
+  String get engineeringAction125 => '蓝牙射频测试';
+
+  @override
+  String get engineeringAction126 => '蓝牙信号测试';
+
+  @override
+  String get engineeringAction127 => '进入蓝牙 HCI 模式';
+
+  @override
+  String get engineeringAction128 => '重置蓝牙测试';
+
+  @override
+  String get engineeringAction129 => '经典蓝牙天线发射测试';
+
+  @override
+  String get engineeringAction130 => '经典蓝牙天线接收测试';
+
+  @override
+  String get engineeringAction131 => '低功耗蓝牙天线发射测试';
+
+  @override
+  String get engineeringAction132 => '低功耗蓝牙天线接收测试';
+
+  @override
+  String get engineeringAction133 => '读取经典蓝牙天线结果';
+
+  @override
+  String get engineeringAction134 => '读取低功耗蓝牙天线结果';
+
+  @override
+  String get engineeringAction135 => '经典蓝牙信号测试';
+
+  @override
+  String get engineeringAction136 => '低功耗蓝牙信号测试';
+
+  @override
+  String get engineeringAction137 => '扫描蓝牙设备';
+
+  @override
+  String get engineeringAction138 => '读取环境光照度';
+
+  @override
+  String get engineeringAction139 => '读取环境光原始值';
+
+  @override
+  String get engineeringAction140 => '校准环境光';
+
+  @override
+  String get engineeringAction141 => '读取环境光校准值';
+
+  @override
+  String get engineeringAction142 => '采集环境光数据';
+
+  @override
+  String get engineeringAction143 => '读取光线传感器标识';
+
+  @override
+  String get engineeringAction144 => '清除环境光校准';
+
+  @override
+  String get engineeringAction145 => '控制充电开关';
+
+  @override
+  String get engineeringAction146 => '查询充电状态';
+
+  @override
+  String get engineeringAction147 => '读取充电诊断';
+
+  @override
+  String get engineeringAction148 => '运输模式';
+
+  @override
+  String get engineeringAction149 => '读取电量校准参数';
+
+  @override
+  String get engineeringAction150 => '写入电量校准参数';
+
+  @override
+  String get engineeringAction151 => '读取校准电池电压';
+
+  @override
+  String get engineeringAction152 => '读取电池电压';
+
+  @override
+  String get engineeringAction153 => '读取电池温度';
+
+  @override
+  String get engineeringAction154 => '读取外壳温度';
+
+  @override
+  String get engineeringAction155 => '读取电量';
+
+  @override
+  String get engineeringAction156 => '读取主板标识';
+
+  @override
+  String get engineeringAction157 => '读取供电电压';
+
+  @override
+  String get engineeringAction158 => '读取区域标识';
+
+  @override
+  String get engineeringAction159 => '读取测试电量';
+
+  @override
+  String get engineeringAction160 => '设置设备时钟';
+
+  @override
+  String get engineeringAction161 => '读取设备时钟';
+
+  @override
+  String get engineeringAction162 => '开始录音';
+
+  @override
+  String get engineeringAction163 => '停止录音';
+
+  @override
+  String get engineeringAction164 => '读取录音文件路径';
+
+  @override
+  String get engineeringAction165 => '读取录音文件大小';
+
+  @override
+  String get engineeringAction166 => '清除录音目录';
+
+  @override
+  String get engineeringAction167 => '执行麦克风检查';
+
+  @override
+  String get engineeringAction168 => '读取磁场差值';
+
+  @override
+  String get engineeringAction169 => '进入低功耗模式';
+
+  @override
+  String get engineeringAction170 => '退出低功耗模式';
+
+  @override
+  String get engineeringAction171 => '打开测试通道';
+
+  @override
+  String get engineeringAction172 => '关闭测试通道';
+
+  @override
+  String get engineeringAction173 => '读取光学传感器漏光结果';
+
+  @override
+  String get engineeringAction174 => '读取光学传感器噪声';
+
+  @override
+  String get engineeringAction175 => '光学传感器灰卡测试';
+
+  @override
+  String get engineeringAction176 => '启动卫星定位';
+
+  @override
+  String get engineeringAction177 => '停止卫星定位';
+
+  @override
+  String get engineeringAction178 => '卫星定位天线测试';
+
+  @override
+  String get engineeringAction179 => '读取定位频偏';
+
+  @override
+  String get engineeringAction180 => '定位冷启动';
+
+  @override
+  String get engineeringAction181 => '定位热启动';
+
+  @override
+  String get engineeringAction182 => '仅使用北斗定位';
+
+  @override
+  String get engineeringAction183 => '仅使用 GLONASS 定位';
+
+  @override
+  String get engineeringAction184 => '校准振动马达';
+
+  @override
+  String get engineeringAction185 => '读取马达校准值';
+
+  @override
+  String get engineeringAction186 => '开始振动测试';
+
+  @override
+  String get engineeringAction187 => '停止振动测试';
+
+  @override
+  String get engineeringAction188 => '读取马达信息';
+
+  @override
+  String get engineeringAction189 => '读取加速度差值';
+
+  @override
+  String get engineeringAction190 => '清除加速度校准';
+
+  @override
+  String get engineeringAction191 => '校准加速度计';
+
+  @override
+  String get engineeringAction192 => '读取加速度校准值';
+
+  @override
+  String get engineeringAction193 => '开始加速度测试';
+
+  @override
+  String get engineeringAction194 => '停止加速度测试';
+
+  @override
+  String get engineeringAction195 => '读取原始加速度';
+
+  @override
+  String get engineeringAction196 => '读取加速度计信息';
+
+  @override
+  String get engineeringAction197 => '读取加速度采样率';
+
+  @override
+  String get engineeringAction198 => '设置加速度量程';
+
+  @override
+  String get engineeringAction199 => '初始化 NFC';
+
+  @override
+  String get engineeringAction200 => '关闭 NFC';
+
+  @override
+  String get engineeringAction201 => '读取 NFC 芯片信息';
+
+  @override
+  String get engineeringAction202 => 'NFC 读卡测试';
+
+  @override
+  String get engineeringAction203 => '更新 NFC';
+
+  @override
+  String get engineeringAction204 => '重置 NFC 安全元件';
+
+  @override
+  String get engineeringAction205 => '读取光学传感器信息';
+
+  @override
+  String get engineeringExecute => '执行';
+
+  @override
+  String get engineeringParameter => '参数';
+
+  @override
+  String get engineeringUseParameter => '附加参数';
+
+  @override
+  String get engineeringRawResponse => '完整响应';
+
+  @override
+  String get engineeringRequest => '发送内容';
+
+  @override
+  String get engineeringNoResult => '尚未执行';
+
+  @override
+  String get engineeringExecuting => '正在执行';
+
+  @override
+  String get engineeringStopDisconnect => '停止并断开连接';
+
+  @override
+  String get engineeringPath => '设备路径';
+
+  @override
+  String get engineeringParentDirectory => '上一级';
+
+  @override
+  String get engineeringCreateDirectory => '新建文件夹';
+
+  @override
+  String get engineeringUpload => '上传文件';
+
+  @override
+  String get engineeringFile => '文件';
+
+  @override
+  String get engineeringUnknownEntry => '目录或其他节点';
+
+  @override
+  String get engineeringSaved => '文件已保存';
+
+  @override
+  String get engineeringUploaded => '文件已上传';
+
+  @override
+  String get engineeringOpenPath => '打开路径';
+
+  @override
+  String get engineeringOutput => '执行结果';
+
+  @override
+  String get engineeringNoMatches => '没有匹配的操作';
+
+  @override
+  String engineeringTransferProgress(int done, int total) {
+    return '已传输 $done / $total 字节';
+  }
+
+  @override
+  String get engineeringParameterHint => '按设备支持的格式输入参数';
+
+  @override
+  String get engineeringRequestSent => '请求已发送';
+
+  @override
+  String get engineeringResponseReceived => '已收到设备回复';
+
+  @override
+  String get engineeringDownloadLogs => '下载压缩日志';
+
+  @override
+  String get engineeringRecordingFiles => '打开录音文件所在目录';
+
+  @override
+  String get engineeringComponentApp => '用户系统';
+
+  @override
+  String get engineeringComponentFactory => '工程系统';
+
+  @override
+  String get engineeringComponentOta => '更新系统';
+
+  @override
+  String get engineeringComponentSensor => '传感器固件';
+
+  @override
+  String get engineeringComponentBoot => '引导程序';
+
+  @override
+  String get engineeringComponentSmt => '生产测试固件';
+
+  @override
+  String get engineeringEnter => '进入';
+
+  @override
+  String get engineeringExit => '退出';
+
+  @override
+  String get engineeringShortVibration => '短振动';
+
+  @override
+  String get engineeringLongVibration => '长振动';
+
+  @override
+  String get engineeringContinuousVibration => '持续振动';
+
+  @override
+  String get engineeringPass => '通过';
+
+  @override
+  String get engineeringFail => '不通过';
+
+  @override
+  String get engineeringNfcCommon => '常规模式';
+
+  @override
+  String get engineeringNfcCardEmulation => '卡模拟模式';
+
+  @override
+  String get engineeringEpochSeconds => '时间戳（秒）';
+
+  @override
+  String get engineeringBrightness => '亮度值';
+
+  @override
+  String get engineeringFamily12 => '设备标识';
+
+  @override
+  String get engineeringFamily14 => '设备密钥字段';
+
+  @override
+  String get engineeringFamily16 => '蓝牙地址';
+
+  @override
+  String get engineeringFamily18 => '产品序列号';
+
+  @override
+  String get engineeringFamily20 => '主板序列号';
+
+  @override
+  String get engineeringFamily40 => '装配测试';
+
+  @override
+  String get engineeringFamily42 => 'DBC 测试';
+
+  @override
+  String get engineeringFamily44 => 'WT 测试';
+
+  @override
+  String get engineeringFamily47 => 'ATA 测试';
+
+  @override
+  String get engineeringFamily48 => '电流测试';
+
+  @override
+  String get engineeringFamily50 => 'PL 测试';
+
+  @override
+  String get engineeringFamily52 => 'HRB 测试';
+
+  @override
+  String get engineeringFamily54 => '第一阶段交互测试';
+
+  @override
+  String get engineeringFamily56 => '老化测试';
+
+  @override
+  String get engineeringFamily58 => '老化测试时间';
+
+  @override
+  String get engineeringFamily60 => '第二阶段交互测试';
+
+  @override
+  String get engineeringFamily62 => '第三阶段交互测试';
+
+  @override
+  String get engineeringFamily64 => '天线生产测试';
+
+  @override
+  String get engineeringFamily66 => 'AUO 测试';
+
+  @override
+  String get engineeringFamily68 => '重置生产测试';
+
+  @override
+  String get engineeringFamily71 => '生产测试完成状态';
+
+  @override
+  String get engineeringFamily73 => '销售区域';
+
+  @override
+  String get engineeringFamily74 => '主板测试';
+
+  @override
+  String get engineeringFamily77 => 'RMT 测试';
+
+  @override
+  String get engineeringFamily79 => 'PAVFT 测试';
+
+  @override
+  String get engineeringFamily81 => '射频生产测试';
+
+  @override
+  String get engineeringFamily83 => 'FFT 测试';
+
+  @override
+  String get engineeringFamily87 => '产品规格编号';
+
+  @override
+  String get engineeringFamily90 => '生产日期';
+
+  @override
+  String get engineeringWaitSeconds => '等待时间（秒，0 表示持续等待）';
+
+  @override
+  String get engineeringInvalidWait => '请输入非负整数作为等待时间';
+
+  @override
+  String get engineeringChecksumError => '文件校验失败，请重新下载';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -12387,6 +13289,33 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get updateReminderChanged => '目前無法執行此更新';
 
   @override
+  String get engineeringPsnHint => '最多 20 個 ASCII 字元';
+
+  @override
+  String get engineeringPsnWrite => '修改裝置序號';
+
+  @override
+  String get engineeringMoreActions => '更多操作';
+
+  @override
+  String get engineeringCommands => 'AT 命令';
+
+  @override
+  String get engineeringFiles => '檔案管理';
+
+  @override
+  String get engineeringDeviceInfo => '裝置資訊';
+
+  @override
+  String get engineeringFileSystem => '檔案系統';
+
+  @override
+  String get engineeringEmptyDirectory => '目錄為空';
+
+  @override
+  String get engineeringPsnError => '序號必須是 1 到 20 個 ASCII 字元';
+
+  @override
   String get resourceArchiveInvalid => '壓縮檔已損壞或內容無效';
 
   @override
@@ -12394,4 +13323,879 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get massTransferTooManyParts => '裝置協商的傳輸分片過小，無法傳送此檔案';
+
+  @override
+  String get engineeringGroupFiles => '檔案與日志';
+
+  @override
+  String get engineeringGroupInfo => '裝置與生產信息';
+
+  @override
+  String get engineeringGroupSystem => '系统與啟動';
+
+  @override
+  String get engineeringGroupDisplay => '螢幕與觸控';
+
+  @override
+  String get engineeringGroupPower => '電池與充電';
+
+  @override
+  String get engineeringGroupSensors => '感測器與校準';
+
+  @override
+  String get engineeringGroupRadio => '藍牙與射頻';
+
+  @override
+  String get engineeringGroupAudio => '音頻與振動';
+
+  @override
+  String get engineeringGroupLocation => '卫星定位';
+
+  @override
+  String get engineeringGroupNfc => 'NFC';
+
+  @override
+  String get engineeringGroupFactory => '生產測試';
+
+  @override
+  String get engineeringAction0 => '查看目錄';
+
+  @override
+  String get engineeringAction1 => '新建資料夾';
+
+  @override
+  String get engineeringAction2 => '刪除檔案或目錄';
+
+  @override
+  String get engineeringAction3 => '啟動韌體更新';
+
+  @override
+  String get engineeringAction4 => '開始工程會话';
+
+  @override
+  String get engineeringAction5 => '結束工程會话';
+
+  @override
+  String get engineeringAction6 => '運行加速度示例';
+
+  @override
+  String get engineeringAction7 => '啟動測試線程';
+
+  @override
+  String get engineeringAction8 => '停止測試線程';
+
+  @override
+  String get engineeringAction9 => '啟用串口響應';
+
+  @override
+  String get engineeringAction10 => '啟用低功耗藍牙響應';
+
+  @override
+  String get engineeringAction11 => '啟用经典藍牙響應';
+
+  @override
+  String get engineeringAction12 => '讀取裝置標識';
+
+  @override
+  String get engineeringAction13 => '寫入裝置標識';
+
+  @override
+  String get engineeringAction14 => '讀取裝置密钥字段';
+
+  @override
+  String get engineeringAction15 => '寫入裝置密钥字段';
+
+  @override
+  String get engineeringAction16 => '讀取藍牙地址';
+
+  @override
+  String get engineeringAction17 => '寫入藍牙地址';
+
+  @override
+  String get engineeringAction18 => '讀取產品序號';
+
+  @override
+  String get engineeringAction19 => '寫入產品序號';
+
+  @override
+  String get engineeringAction20 => '讀取主機板序號';
+
+  @override
+  String get engineeringAction21 => '寫入主機板序號';
+
+  @override
+  String get engineeringAction22 => '讀取硬體版本';
+
+  @override
+  String get engineeringAction23 => '寫入硬體版本';
+
+  @override
+  String get engineeringAction24 => '切換啟動目標';
+
+  @override
+  String get engineeringAction25 => '恢複出厂設置';
+
+  @override
+  String get engineeringAction26 => '關機';
+
+  @override
+  String get engineeringAction27 => '重啟';
+
+  @override
+  String get engineeringAction28 => '清除目錄中的普通檔案';
+
+  @override
+  String get engineeringAction29 => '生成測試檔案';
+
+  @override
+  String get engineeringAction30 => '触发崩溃';
+
+  @override
+  String get engineeringAction31 => '壓縮日志';
+
+  @override
+  String get engineeringAction32 => '查看記憶體状態';
+
+  @override
+  String get engineeringAction33 => '設置 MCU I²C 模式';
+
+  @override
+  String get engineeringAction34 => '查询元件版本';
+
+  @override
+  String get engineeringAction35 => '設置手势參數';
+
+  @override
+  String get engineeringAction36 => '讀取手势參數';
+
+  @override
+  String get engineeringAction37 => '校準手势';
+
+  @override
+  String get engineeringAction38 => '設置工厂更新模式';
+
+  @override
+  String get engineeringAction39 => '讀取整機測試';
+
+  @override
+  String get engineeringAction40 => '讀取装配測試';
+
+  @override
+  String get engineeringAction41 => '装配測試';
+
+  @override
+  String get engineeringAction42 => '讀取DBC 測試';
+
+  @override
+  String get engineeringAction43 => 'DBC 測試';
+
+  @override
+  String get engineeringAction44 => '讀取WT 測試';
+
+  @override
+  String get engineeringAction45 => 'WT 測試';
+
+  @override
+  String get engineeringAction46 => 'ATA 測試';
+
+  @override
+  String get engineeringAction47 => '讀取ATA 測試';
+
+  @override
+  String get engineeringAction48 => '讀取電流測試';
+
+  @override
+  String get engineeringAction49 => '電流測試';
+
+  @override
+  String get engineeringAction50 => '讀取PL 測試';
+
+  @override
+  String get engineeringAction51 => 'PL 測試';
+
+  @override
+  String get engineeringAction52 => '讀取HRB 測試';
+
+  @override
+  String get engineeringAction53 => 'HRB 測試';
+
+  @override
+  String get engineeringAction54 => '讀取第一階段交互測試';
+
+  @override
+  String get engineeringAction55 => '第一階段交互測試';
+
+  @override
+  String get engineeringAction56 => '讀取老化測試';
+
+  @override
+  String get engineeringAction57 => '老化測試';
+
+  @override
+  String get engineeringAction58 => '讀取老化測試時間';
+
+  @override
+  String get engineeringAction59 => '老化測試時間';
+
+  @override
+  String get engineeringAction60 => '讀取第二階段交互測試';
+
+  @override
+  String get engineeringAction61 => '第二階段交互測試';
+
+  @override
+  String get engineeringAction62 => '讀取第三階段交互測試';
+
+  @override
+  String get engineeringAction63 => '第三階段交互測試';
+
+  @override
+  String get engineeringAction64 => '讀取天線生產測試';
+
+  @override
+  String get engineeringAction65 => '天線生產測試';
+
+  @override
+  String get engineeringAction66 => '讀取AUO 測試';
+
+  @override
+  String get engineeringAction67 => 'AUO 測試';
+
+  @override
+  String get engineeringAction68 => '讀取重置生產測試';
+
+  @override
+  String get engineeringAction69 => '重置生產測試';
+
+  @override
+  String get engineeringAction70 => '生產測試完成状態';
+
+  @override
+  String get engineeringAction71 => '讀取生產測試完成状態';
+
+  @override
+  String get engineeringAction72 => '寫入销售區域';
+
+  @override
+  String get engineeringAction73 => '讀取销售區域';
+
+  @override
+  String get engineeringAction74 => '讀取主機板測試';
+
+  @override
+  String get engineeringAction75 => '主機板測試';
+
+  @override
+  String get engineeringAction76 => 'RMT 測試';
+
+  @override
+  String get engineeringAction77 => '讀取RMT 測試';
+
+  @override
+  String get engineeringAction78 => 'PAVFT 測試';
+
+  @override
+  String get engineeringAction79 => '讀取PAVFT 測試';
+
+  @override
+  String get engineeringAction80 => '射頻生產測試';
+
+  @override
+  String get engineeringAction81 => '讀取射頻生產測試';
+
+  @override
+  String get engineeringAction82 => 'FFT 測試';
+
+  @override
+  String get engineeringAction83 => '讀取FFT 測試';
+
+  @override
+  String get engineeringAction84 => '组合按键測試';
+
+  @override
+  String get engineeringAction85 => '检查组合按键';
+
+  @override
+  String get engineeringAction86 => '執行生產校驗并進入使用者模式';
+
+  @override
+  String get engineeringAction87 => '讀取產品规格编號';
+
+  @override
+  String get engineeringAction88 => '寫入產品规格编號';
+
+  @override
+  String get engineeringAction89 => '寫入生產日期';
+
+  @override
+  String get engineeringAction90 => '讀取生產日期';
+
+  @override
+  String get engineeringAction91 => '顯示白色測試圖';
+
+  @override
+  String get engineeringAction92 => '顯示黑色測試圖';
+
+  @override
+  String get engineeringAction93 => '顯示红色測試圖';
+
+  @override
+  String get engineeringAction94 => '顯示绿色測試圖';
+
+  @override
+  String get engineeringAction95 => '顯示藍色測試圖';
+
+  @override
+  String get engineeringAction96 => '顯示低灰階红色';
+
+  @override
+  String get engineeringAction97 => '顯示低灰階绿色';
+
+  @override
+  String get engineeringAction98 => '顯示低灰階藍色';
+
+  @override
+  String get engineeringAction99 => '顯示灰階 64';
+
+  @override
+  String get engineeringAction100 => '顯示灰階 128';
+
+  @override
+  String get engineeringAction101 => '顯示自定义灰階';
+
+  @override
+  String get engineeringAction102 => '顯示低亮度灰階';
+
+  @override
+  String get engineeringAction103 => '設置白色測試面积';
+
+  @override
+  String get engineeringAction104 => '保持螢幕点亮';
+
+  @override
+  String get engineeringAction105 => '退出螢幕顯示測試';
+
+  @override
+  String get engineeringAction106 => '顯示網格測試圖';
+
+  @override
+  String get engineeringAction107 => '顯示二维码';
+
+  @override
+  String get engineeringAction108 => '設置亮屏時間';
+
+  @override
+  String get engineeringAction109 => '保持螢幕關閉';
+
+  @override
+  String get engineeringAction110 => '讀取快閃記憶體型號';
+
+  @override
+  String get engineeringAction111 => '讀取觸控信息';
+
+  @override
+  String get engineeringAction112 => '讀取觸控校準值';
+
+  @override
+  String get engineeringAction113 => '更新觸控韌體';
+
+  @override
+  String get engineeringAction114 => '觸控自检';
+
+  @override
+  String get engineeringAction115 => '讀取觸控差分資料';
+
+  @override
+  String get engineeringAction116 => '讀取觸控原始資料';
+
+  @override
+  String get engineeringAction117 => '恢複觸控常规模式';
+
+  @override
+  String get engineeringAction118 => '讀取螢幕標識';
+
+  @override
+  String get engineeringAction119 => '打開螢幕';
+
+  @override
+  String get engineeringAction120 => '關閉螢幕';
+
+  @override
+  String get engineeringAction121 => '控製螢幕待機模式';
+
+  @override
+  String get engineeringAction122 => '控製高亮模式';
+
+  @override
+  String get engineeringAction123 => '設置亮度';
+
+  @override
+  String get engineeringAction124 => '控製運輸模式';
+
+  @override
+  String get engineeringAction125 => '藍牙射頻測試';
+
+  @override
+  String get engineeringAction126 => '藍牙信號測試';
+
+  @override
+  String get engineeringAction127 => '進入藍牙 HCI 模式';
+
+  @override
+  String get engineeringAction128 => '重置藍牙測試';
+
+  @override
+  String get engineeringAction129 => '经典藍牙天線发射測試';
+
+  @override
+  String get engineeringAction130 => '经典藍牙天線接收測試';
+
+  @override
+  String get engineeringAction131 => '低功耗藍牙天線发射測試';
+
+  @override
+  String get engineeringAction132 => '低功耗藍牙天線接收測試';
+
+  @override
+  String get engineeringAction133 => '讀取经典藍牙天線結果';
+
+  @override
+  String get engineeringAction134 => '讀取低功耗藍牙天線結果';
+
+  @override
+  String get engineeringAction135 => '经典藍牙信號測試';
+
+  @override
+  String get engineeringAction136 => '低功耗藍牙信號測試';
+
+  @override
+  String get engineeringAction137 => '扫描藍牙裝置';
+
+  @override
+  String get engineeringAction138 => '讀取環境光照度';
+
+  @override
+  String get engineeringAction139 => '讀取環境光原始值';
+
+  @override
+  String get engineeringAction140 => '校準環境光';
+
+  @override
+  String get engineeringAction141 => '讀取環境光校準值';
+
+  @override
+  String get engineeringAction142 => '采集環境光資料';
+
+  @override
+  String get engineeringAction143 => '讀取光線感測器標識';
+
+  @override
+  String get engineeringAction144 => '清除環境光校準';
+
+  @override
+  String get engineeringAction145 => '控製充電開關';
+
+  @override
+  String get engineeringAction146 => '查询充電状態';
+
+  @override
+  String get engineeringAction147 => '讀取充電诊斷';
+
+  @override
+  String get engineeringAction148 => '運輸模式';
+
+  @override
+  String get engineeringAction149 => '讀取電量校準參數';
+
+  @override
+  String get engineeringAction150 => '寫入電量校準參數';
+
+  @override
+  String get engineeringAction151 => '讀取校準電池電壓';
+
+  @override
+  String get engineeringAction152 => '讀取電池電壓';
+
+  @override
+  String get engineeringAction153 => '讀取電池溫度';
+
+  @override
+  String get engineeringAction154 => '讀取外壳溫度';
+
+  @override
+  String get engineeringAction155 => '讀取電量';
+
+  @override
+  String get engineeringAction156 => '讀取主機板標識';
+
+  @override
+  String get engineeringAction157 => '讀取供電電壓';
+
+  @override
+  String get engineeringAction158 => '讀取區域標識';
+
+  @override
+  String get engineeringAction159 => '讀取測試電量';
+
+  @override
+  String get engineeringAction160 => '設置裝置時鐘';
+
+  @override
+  String get engineeringAction161 => '讀取裝置時鐘';
+
+  @override
+  String get engineeringAction162 => '開始錄音';
+
+  @override
+  String get engineeringAction163 => '停止錄音';
+
+  @override
+  String get engineeringAction164 => '讀取錄音檔案路徑';
+
+  @override
+  String get engineeringAction165 => '讀取錄音檔案大小';
+
+  @override
+  String get engineeringAction166 => '清除錄音目錄';
+
+  @override
+  String get engineeringAction167 => '執行麥克風检查';
+
+  @override
+  String get engineeringAction168 => '讀取磁场差值';
+
+  @override
+  String get engineeringAction169 => '進入低功耗模式';
+
+  @override
+  String get engineeringAction170 => '退出低功耗模式';
+
+  @override
+  String get engineeringAction171 => '打開測試通道';
+
+  @override
+  String get engineeringAction172 => '關閉測試通道';
+
+  @override
+  String get engineeringAction173 => '讀取光学感測器漏光結果';
+
+  @override
+  String get engineeringAction174 => '讀取光学感測器噪声';
+
+  @override
+  String get engineeringAction175 => '光学感測器灰卡測試';
+
+  @override
+  String get engineeringAction176 => '啟動卫星定位';
+
+  @override
+  String get engineeringAction177 => '停止卫星定位';
+
+  @override
+  String get engineeringAction178 => '卫星定位天線測試';
+
+  @override
+  String get engineeringAction179 => '讀取定位頻偏';
+
+  @override
+  String get engineeringAction180 => '定位冷啟動';
+
+  @override
+  String get engineeringAction181 => '定位热啟動';
+
+  @override
+  String get engineeringAction182 => '仅使用北斗定位';
+
+  @override
+  String get engineeringAction183 => '仅使用 GLONASS 定位';
+
+  @override
+  String get engineeringAction184 => '校準振動馬達';
+
+  @override
+  String get engineeringAction185 => '讀取馬達校準值';
+
+  @override
+  String get engineeringAction186 => '開始振動測試';
+
+  @override
+  String get engineeringAction187 => '停止振動測試';
+
+  @override
+  String get engineeringAction188 => '讀取馬達信息';
+
+  @override
+  String get engineeringAction189 => '讀取加速度差值';
+
+  @override
+  String get engineeringAction190 => '清除加速度校準';
+
+  @override
+  String get engineeringAction191 => '校準加速度計';
+
+  @override
+  String get engineeringAction192 => '讀取加速度校準值';
+
+  @override
+  String get engineeringAction193 => '開始加速度測試';
+
+  @override
+  String get engineeringAction194 => '停止加速度測試';
+
+  @override
+  String get engineeringAction195 => '讀取原始加速度';
+
+  @override
+  String get engineeringAction196 => '讀取加速度計信息';
+
+  @override
+  String get engineeringAction197 => '讀取加速度采樣率';
+
+  @override
+  String get engineeringAction198 => '設置加速度量程';
+
+  @override
+  String get engineeringAction199 => '初始化 NFC';
+
+  @override
+  String get engineeringAction200 => '關閉 NFC';
+
+  @override
+  String get engineeringAction201 => '讀取 NFC 芯片信息';
+
+  @override
+  String get engineeringAction202 => 'NFC 讀卡測試';
+
+  @override
+  String get engineeringAction203 => '更新 NFC';
+
+  @override
+  String get engineeringAction204 => '重置 NFC 安全元件';
+
+  @override
+  String get engineeringAction205 => '讀取光学感測器信息';
+
+  @override
+  String get engineeringExecute => '執行';
+
+  @override
+  String get engineeringParameter => '參數';
+
+  @override
+  String get engineeringUseParameter => '附加參數';
+
+  @override
+  String get engineeringRawResponse => '完整響應';
+
+  @override
+  String get engineeringRequest => '发送内容';
+
+  @override
+  String get engineeringNoResult => '尚未執行';
+
+  @override
+  String get engineeringExecuting => '正在執行';
+
+  @override
+  String get engineeringStopDisconnect => '停止并斷開連接';
+
+  @override
+  String get engineeringPath => '裝置路徑';
+
+  @override
+  String get engineeringParentDirectory => '上一級';
+
+  @override
+  String get engineeringCreateDirectory => '新建資料夾';
+
+  @override
+  String get engineeringUpload => '上傳檔案';
+
+  @override
+  String get engineeringFile => '檔案';
+
+  @override
+  String get engineeringUnknownEntry => '目錄或其他節点';
+
+  @override
+  String get engineeringSaved => '檔案已保存';
+
+  @override
+  String get engineeringUploaded => '檔案已上傳';
+
+  @override
+  String get engineeringOpenPath => '打開路徑';
+
+  @override
+  String get engineeringOutput => '執行結果';
+
+  @override
+  String get engineeringNoMatches => '没有匹配的操作';
+
+  @override
+  String engineeringTransferProgress(int done, int total) {
+    return '已傳輸 $done / $total 字節';
+  }
+
+  @override
+  String get engineeringParameterHint => '按裝置支持的格式輸入參數';
+
+  @override
+  String get engineeringRequestSent => '請求已发送';
+
+  @override
+  String get engineeringResponseReceived => '已收到裝置回複';
+
+  @override
+  String get engineeringDownloadLogs => '下載壓縮日志';
+
+  @override
+  String get engineeringRecordingFiles => '打開錄音檔案所在目錄';
+
+  @override
+  String get engineeringComponentApp => '使用者系统';
+
+  @override
+  String get engineeringComponentFactory => '工程系统';
+
+  @override
+  String get engineeringComponentOta => '更新系统';
+
+  @override
+  String get engineeringComponentSensor => '感測器韌體';
+
+  @override
+  String get engineeringComponentBoot => '引導程序';
+
+  @override
+  String get engineeringComponentSmt => '生產測試韌體';
+
+  @override
+  String get engineeringEnter => '進入';
+
+  @override
+  String get engineeringExit => '退出';
+
+  @override
+  String get engineeringShortVibration => '短振動';
+
+  @override
+  String get engineeringLongVibration => '長振動';
+
+  @override
+  String get engineeringContinuousVibration => '持續振動';
+
+  @override
+  String get engineeringPass => '通過';
+
+  @override
+  String get engineeringFail => '不通過';
+
+  @override
+  String get engineeringNfcCommon => '常规模式';
+
+  @override
+  String get engineeringNfcCardEmulation => '卡模拟模式';
+
+  @override
+  String get engineeringEpochSeconds => '時間戳（秒）';
+
+  @override
+  String get engineeringBrightness => '亮度值';
+
+  @override
+  String get engineeringFamily12 => '裝置標識';
+
+  @override
+  String get engineeringFamily14 => '裝置密钥字段';
+
+  @override
+  String get engineeringFamily16 => '藍牙地址';
+
+  @override
+  String get engineeringFamily18 => '產品序號';
+
+  @override
+  String get engineeringFamily20 => '主機板序號';
+
+  @override
+  String get engineeringFamily40 => '装配測試';
+
+  @override
+  String get engineeringFamily42 => 'DBC 測試';
+
+  @override
+  String get engineeringFamily44 => 'WT 測試';
+
+  @override
+  String get engineeringFamily47 => 'ATA 測試';
+
+  @override
+  String get engineeringFamily48 => '電流測試';
+
+  @override
+  String get engineeringFamily50 => 'PL 測試';
+
+  @override
+  String get engineeringFamily52 => 'HRB 測試';
+
+  @override
+  String get engineeringFamily54 => '第一階段交互測試';
+
+  @override
+  String get engineeringFamily56 => '老化測試';
+
+  @override
+  String get engineeringFamily58 => '老化測試時間';
+
+  @override
+  String get engineeringFamily60 => '第二階段交互測試';
+
+  @override
+  String get engineeringFamily62 => '第三階段交互測試';
+
+  @override
+  String get engineeringFamily64 => '天線生產測試';
+
+  @override
+  String get engineeringFamily66 => 'AUO 測試';
+
+  @override
+  String get engineeringFamily68 => '重置生產測試';
+
+  @override
+  String get engineeringFamily71 => '生產測試完成状態';
+
+  @override
+  String get engineeringFamily73 => '销售區域';
+
+  @override
+  String get engineeringFamily74 => '主機板測試';
+
+  @override
+  String get engineeringFamily77 => 'RMT 測試';
+
+  @override
+  String get engineeringFamily79 => 'PAVFT 測試';
+
+  @override
+  String get engineeringFamily81 => '射頻生產測試';
+
+  @override
+  String get engineeringFamily83 => 'FFT 測試';
+
+  @override
+  String get engineeringFamily87 => '產品规格编號';
+
+  @override
+  String get engineeringFamily90 => '生產日期';
+
+  @override
+  String get engineeringWaitSeconds => '等待時間（秒，0 表示持續等待）';
+
+  @override
+  String get engineeringInvalidWait => '請輸入非负整數作為等待時間';
+
+  @override
+  String get engineeringChecksumError => '檔案校驗失敗，請重新下載';
 }

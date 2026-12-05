@@ -6897,6 +6897,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateReminderChanged => 'Сейчас это обновление недоступно';
 
   @override
+  String get engineeringPsnHint => 'До 20 символов ASCII';
+
+  @override
+  String get engineeringPsnWrite => 'Изменить серийный номер устройства';
+
+  @override
+  String get engineeringMoreActions => 'Другие действия';
+
+  @override
+  String get engineeringCommands => 'Команды AT';
+
+  @override
+  String get engineeringFiles => 'Файлы';
+
+  @override
+  String get engineeringDeviceInfo => 'Сведения об устройстве';
+
+  @override
+  String get engineeringFileSystem => 'Файловая система';
+
+  @override
+  String get engineeringEmptyDirectory => 'Каталог пуст';
+
+  @override
+  String get engineeringPsnError => 'Введите от 1 до 20 символов ASCII';
+
+  @override
   String get resourceArchiveInvalid =>
       'Архив повреждён или содержит недопустимые данные';
 
@@ -6907,4 +6934,909 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get massTransferTooManyParts =>
       'Размер блоков передачи, согласованный с устройством, слишком мал для этого файла';
+
+  @override
+  String get engineeringGroupFiles => 'Файлы и журналы';
+
+  @override
+  String get engineeringGroupInfo => 'Устройство и производство';
+
+  @override
+  String get engineeringGroupSystem => 'Система и загрузка';
+
+  @override
+  String get engineeringGroupDisplay => 'Экран и сенсор';
+
+  @override
+  String get engineeringGroupPower => 'Аккумулятор и зарядка';
+
+  @override
+  String get engineeringGroupSensors => 'Датчики и калибровка';
+
+  @override
+  String get engineeringGroupRadio => 'Bluetooth и радиосвязь';
+
+  @override
+  String get engineeringGroupAudio => 'Звук и вибрация';
+
+  @override
+  String get engineeringGroupLocation => 'Спутниковое позиционирование';
+
+  @override
+  String get engineeringGroupNfc => 'NFC';
+
+  @override
+  String get engineeringGroupFactory => 'Производственные проверки';
+
+  @override
+  String get engineeringAction0 => 'Показать содержимое каталога';
+
+  @override
+  String get engineeringAction1 => 'Создать каталог';
+
+  @override
+  String get engineeringAction2 => 'Удалить файл или каталог';
+
+  @override
+  String get engineeringAction3 => 'Начать обновление прошивки';
+
+  @override
+  String get engineeringAction4 => 'Начать инженерный сеанс';
+
+  @override
+  String get engineeringAction5 => 'Завершить инженерный сеанс';
+
+  @override
+  String get engineeringAction6 => 'Запустить пример акселерометра';
+
+  @override
+  String get engineeringAction7 => 'Запустить тестовый поток';
+
+  @override
+  String get engineeringAction8 => 'Остановить тестовый поток';
+
+  @override
+  String get engineeringAction9 => 'Включить ответы по UART';
+
+  @override
+  String get engineeringAction10 => 'Включить ответы по BLE';
+
+  @override
+  String get engineeringAction11 => 'Включить ответы по Bluetooth';
+
+  @override
+  String get engineeringAction12 => 'Прочитать идентификатор устройства';
+
+  @override
+  String get engineeringAction13 => 'Записать идентификатор устройства';
+
+  @override
+  String get engineeringAction14 => 'Прочитать поле ключа устройства';
+
+  @override
+  String get engineeringAction15 => 'Записать поле ключа устройства';
+
+  @override
+  String get engineeringAction16 => 'Прочитать адрес Bluetooth';
+
+  @override
+  String get engineeringAction17 => 'Записать адрес Bluetooth';
+
+  @override
+  String get engineeringAction18 => 'Прочитать серийный номер изделия';
+
+  @override
+  String get engineeringAction19 => 'Записать серийный номер изделия';
+
+  @override
+  String get engineeringAction20 => 'Прочитать серийный номер платы';
+
+  @override
+  String get engineeringAction21 => 'Записать серийный номер платы';
+
+  @override
+  String get engineeringAction22 => 'Прочитать версию оборудования';
+
+  @override
+  String get engineeringAction23 => 'Записать версию оборудования';
+
+  @override
+  String get engineeringAction24 => 'Выбрать систему для загрузки';
+
+  @override
+  String get engineeringAction25 => 'Восстановить заводские настройки';
+
+  @override
+  String get engineeringAction26 => 'Выключить питание';
+
+  @override
+  String get engineeringAction27 => 'Перезагрузить';
+
+  @override
+  String get engineeringAction28 => 'Удалить обычные файлы в каталоге';
+
+  @override
+  String get engineeringAction29 => 'Создать тестовый файл';
+
+  @override
+  String get engineeringAction30 => 'Вызвать сбой';
+
+  @override
+  String get engineeringAction31 => 'Сжать журналы';
+
+  @override
+  String get engineeringAction32 => 'Показать состояние памяти';
+
+  @override
+  String get engineeringAction33 => 'Задать режим I2C микроконтроллера';
+
+  @override
+  String get engineeringAction34 => 'Узнать версию компонента';
+
+  @override
+  String get engineeringAction35 => 'Задать параметры жестов';
+
+  @override
+  String get engineeringAction36 => 'Прочитать параметры жестов';
+
+  @override
+  String get engineeringAction37 => 'Откалибровать жесты';
+
+  @override
+  String get engineeringAction38 => 'Задать режим заводского обновления';
+
+  @override
+  String get engineeringAction39 =>
+      'Прочитать результат проверки всего устройства';
+
+  @override
+  String get engineeringAction40 => 'Прочитать результат проверки сборки';
+
+  @override
+  String get engineeringAction41 => 'Проверка сборки';
+
+  @override
+  String get engineeringAction42 => 'Прочитать результат проверки DBC';
+
+  @override
+  String get engineeringAction43 => 'Проверка DBC';
+
+  @override
+  String get engineeringAction44 => 'Прочитать результат проверки WT';
+
+  @override
+  String get engineeringAction45 => 'Проверка WT';
+
+  @override
+  String get engineeringAction46 => 'Проверка ATA';
+
+  @override
+  String get engineeringAction47 => 'Прочитать результат проверки ATA';
+
+  @override
+  String get engineeringAction48 => 'Прочитать результат проверки тока';
+
+  @override
+  String get engineeringAction49 => 'Проверка тока';
+
+  @override
+  String get engineeringAction50 => 'Прочитать результат проверки PL';
+
+  @override
+  String get engineeringAction51 => 'Проверка PL';
+
+  @override
+  String get engineeringAction52 => 'Прочитать результат проверки HRB';
+
+  @override
+  String get engineeringAction53 => 'Проверка HRB';
+
+  @override
+  String get engineeringAction54 =>
+      'Прочитать результат проверки взаимодействия, этап 1';
+
+  @override
+  String get engineeringAction55 => 'Проверка взаимодействия, этап 1';
+
+  @override
+  String get engineeringAction56 =>
+      'Прочитать результат испытания на приработку';
+
+  @override
+  String get engineeringAction57 => 'Испытание на приработку';
+
+  @override
+  String get engineeringAction58 => 'Прочитать время приработки';
+
+  @override
+  String get engineeringAction59 => 'Время приработки';
+
+  @override
+  String get engineeringAction60 =>
+      'Прочитать результат проверки взаимодействия, этап 2';
+
+  @override
+  String get engineeringAction61 => 'Проверка взаимодействия, этап 2';
+
+  @override
+  String get engineeringAction62 =>
+      'Прочитать результат проверки взаимодействия, этап 3';
+
+  @override
+  String get engineeringAction63 => 'Проверка взаимодействия, этап 3';
+
+  @override
+  String get engineeringAction64 =>
+      'Прочитать результат производственной проверки антенны';
+
+  @override
+  String get engineeringAction65 => 'Производственная проверка антенны';
+
+  @override
+  String get engineeringAction66 => 'Прочитать результат проверки AUO';
+
+  @override
+  String get engineeringAction67 => 'Проверка AUO';
+
+  @override
+  String get engineeringAction68 =>
+      'Прочитать результат производственной проверки сброса';
+
+  @override
+  String get engineeringAction69 => 'Производственная проверка сброса';
+
+  @override
+  String get engineeringAction70 => 'Состояние завершения производства';
+
+  @override
+  String get engineeringAction71 =>
+      'Прочитать состояние завершения производства';
+
+  @override
+  String get engineeringAction72 => 'Записать регион продаж';
+
+  @override
+  String get engineeringAction73 => 'Прочитать регион продаж';
+
+  @override
+  String get engineeringAction74 => 'Прочитать результат проверки платы';
+
+  @override
+  String get engineeringAction75 => 'Проверка платы';
+
+  @override
+  String get engineeringAction76 => 'Проверка RMT';
+
+  @override
+  String get engineeringAction77 => 'Прочитать результат проверки RMT';
+
+  @override
+  String get engineeringAction78 => 'Проверка PAVFT';
+
+  @override
+  String get engineeringAction79 => 'Прочитать результат проверки PAVFT';
+
+  @override
+  String get engineeringAction80 => 'Производственная проверка радиосвязи';
+
+  @override
+  String get engineeringAction81 =>
+      'Прочитать результат производственной проверки радиосвязи';
+
+  @override
+  String get engineeringAction82 => 'Проверка FFT';
+
+  @override
+  String get engineeringAction83 => 'Прочитать результат проверки FFT';
+
+  @override
+  String get engineeringAction84 => 'Проверка сочетания кнопок';
+
+  @override
+  String get engineeringAction85 => 'Проверить сочетание кнопок';
+
+  @override
+  String get engineeringAction86 =>
+      'Выполнить производственную проверку и перейти в пользовательский режим';
+
+  @override
+  String get engineeringAction87 => 'Прочитать SKU изделия';
+
+  @override
+  String get engineeringAction88 => 'Записать SKU изделия';
+
+  @override
+  String get engineeringAction89 => 'Записать дату производства';
+
+  @override
+  String get engineeringAction90 => 'Прочитать дату производства';
+
+  @override
+  String get engineeringAction91 => 'Показать белый тестовый экран';
+
+  @override
+  String get engineeringAction92 => 'Показать чёрный тестовый экран';
+
+  @override
+  String get engineeringAction93 => 'Показать красный тестовый экран';
+
+  @override
+  String get engineeringAction94 => 'Показать зелёный тестовый экран';
+
+  @override
+  String get engineeringAction95 => 'Показать синий тестовый экран';
+
+  @override
+  String get engineeringAction96 =>
+      'Показать красный цвет низкой интенсивности';
+
+  @override
+  String get engineeringAction97 =>
+      'Показать зелёный цвет низкой интенсивности';
+
+  @override
+  String get engineeringAction98 => 'Показать синий цвет низкой интенсивности';
+
+  @override
+  String get engineeringAction99 => 'Показать серый цвет уровня 64';
+
+  @override
+  String get engineeringAction100 => 'Показать серый цвет уровня 128';
+
+  @override
+  String get engineeringAction101 => 'Показать серый цвет заданного уровня';
+
+  @override
+  String get engineeringAction102 => 'Показать серый цвет низкой яркости';
+
+  @override
+  String get engineeringAction103 => 'Задать белую тестовую область';
+
+  @override
+  String get engineeringAction104 => 'Оставить экран включённым';
+
+  @override
+  String get engineeringAction105 => 'Завершить проверку экрана';
+
+  @override
+  String get engineeringAction106 => 'Показать тестовую сетку';
+
+  @override
+  String get engineeringAction107 => 'Показать QR-код';
+
+  @override
+  String get engineeringAction108 => 'Задать время работы экрана';
+
+  @override
+  String get engineeringAction109 => 'Оставить экран выключенным';
+
+  @override
+  String get engineeringAction110 => 'Прочитать модель флеш-памяти';
+
+  @override
+  String get engineeringAction111 => 'Прочитать данные сенсорного экрана';
+
+  @override
+  String get engineeringAction112 => 'Прочитать калибровку сенсорного экрана';
+
+  @override
+  String get engineeringAction113 => 'Обновить прошивку сенсорного экрана';
+
+  @override
+  String get engineeringAction114 => 'Самопроверка сенсорного экрана';
+
+  @override
+  String get engineeringAction115 =>
+      'Прочитать разностные данные сенсорного экрана';
+
+  @override
+  String get engineeringAction116 =>
+      'Прочитать исходные данные сенсорного экрана';
+
+  @override
+  String get engineeringAction117 =>
+      'Восстановить обычный режим сенсорного экрана';
+
+  @override
+  String get engineeringAction118 => 'Прочитать идентификатор дисплея';
+
+  @override
+  String get engineeringAction119 => 'Включить экран';
+
+  @override
+  String get engineeringAction120 => 'Выключить экран';
+
+  @override
+  String get engineeringAction121 => 'Управлять режимом ожидания экрана';
+
+  @override
+  String get engineeringAction122 => 'Управлять режимом высокой яркости';
+
+  @override
+  String get engineeringAction123 => 'Задать яркость';
+
+  @override
+  String get engineeringAction124 => 'Управлять транспортировочным режимом';
+
+  @override
+  String get engineeringAction125 => 'Проверка радиоканала Bluetooth';
+
+  @override
+  String get engineeringAction126 => 'Проверка сигнала Bluetooth';
+
+  @override
+  String get engineeringAction127 => 'Перейти в режим Bluetooth HCI';
+
+  @override
+  String get engineeringAction128 => 'Сбросить проверку Bluetooth';
+
+  @override
+  String get engineeringAction129 => 'Проверка передачи антенны Bluetooth';
+
+  @override
+  String get engineeringAction130 => 'Проверка приёма антенны Bluetooth';
+
+  @override
+  String get engineeringAction131 => 'Проверка передачи антенны BLE';
+
+  @override
+  String get engineeringAction132 => 'Проверка приёма антенны BLE';
+
+  @override
+  String get engineeringAction133 =>
+      'Прочитать результат проверки антенны Bluetooth';
+
+  @override
+  String get engineeringAction134 => 'Прочитать результат проверки антенны BLE';
+
+  @override
+  String get engineeringAction135 => 'Проверка сигнала Bluetooth';
+
+  @override
+  String get engineeringAction136 => 'Проверка сигнала BLE';
+
+  @override
+  String get engineeringAction137 => 'Найти устройства Bluetooth';
+
+  @override
+  String get engineeringAction138 => 'Прочитать окружающую освещённость';
+
+  @override
+  String get engineeringAction139 =>
+      'Прочитать исходные данные датчика освещения';
+
+  @override
+  String get engineeringAction140 => 'Откалибровать датчик освещения';
+
+  @override
+  String get engineeringAction141 => 'Прочитать калибровку датчика освещения';
+
+  @override
+  String get engineeringAction142 => 'Собрать данные датчика освещения';
+
+  @override
+  String get engineeringAction143 =>
+      'Прочитать идентификатор датчика освещения';
+
+  @override
+  String get engineeringAction144 => 'Стереть калибровку датчика освещения';
+
+  @override
+  String get engineeringAction145 => 'Управлять зарядкой';
+
+  @override
+  String get engineeringAction146 => 'Узнать состояние зарядки';
+
+  @override
+  String get engineeringAction147 => 'Прочитать диагностику зарядки';
+
+  @override
+  String get engineeringAction148 => 'Транспортировочный режим';
+
+  @override
+  String get engineeringAction149 =>
+      'Прочитать параметры калибровки аккумулятора';
+
+  @override
+  String get engineeringAction150 =>
+      'Записать параметры калибровки аккумулятора';
+
+  @override
+  String get engineeringAction151 =>
+      'Прочитать откалиброванное напряжение аккумулятора';
+
+  @override
+  String get engineeringAction152 => 'Прочитать напряжение аккумулятора';
+
+  @override
+  String get engineeringAction153 => 'Прочитать температуру аккумулятора';
+
+  @override
+  String get engineeringAction154 => 'Прочитать температуру корпуса';
+
+  @override
+  String get engineeringAction155 => 'Прочитать уровень заряда аккумулятора';
+
+  @override
+  String get engineeringAction156 => 'Прочитать идентификатор платы';
+
+  @override
+  String get engineeringAction157 => 'Прочитать напряжение питания';
+
+  @override
+  String get engineeringAction158 => 'Прочитать идентификатор региона';
+
+  @override
+  String get engineeringAction159 =>
+      'Прочитать тестовый уровень заряда аккумулятора';
+
+  @override
+  String get engineeringAction160 => 'Задать время устройства';
+
+  @override
+  String get engineeringAction161 => 'Прочитать время устройства';
+
+  @override
+  String get engineeringAction162 => 'Начать запись звука';
+
+  @override
+  String get engineeringAction163 => 'Остановить запись звука';
+
+  @override
+  String get engineeringAction164 => 'Прочитать путь записи звука';
+
+  @override
+  String get engineeringAction165 => 'Прочитать размер записи звука';
+
+  @override
+  String get engineeringAction166 => 'Очистить каталог записей звука';
+
+  @override
+  String get engineeringAction167 => 'Проверить микрофон';
+
+  @override
+  String get engineeringAction168 => 'Прочитать разность магнитного поля';
+
+  @override
+  String get engineeringAction169 => 'Включить энергосберегающий режим';
+
+  @override
+  String get engineeringAction170 => 'Выключить энергосберегающий режим';
+
+  @override
+  String get engineeringAction171 => 'Открыть тестовый канал';
+
+  @override
+  String get engineeringAction172 => 'Закрыть тестовый канал';
+
+  @override
+  String get engineeringAction173 =>
+      'Прочитать утечку света оптического датчика';
+
+  @override
+  String get engineeringAction174 => 'Прочитать шум оптического датчика';
+
+  @override
+  String get engineeringAction175 =>
+      'Проверка оптического датчика с серой картой';
+
+  @override
+  String get engineeringAction176 => 'Начать спутниковое позиционирование';
+
+  @override
+  String get engineeringAction177 => 'Остановить спутниковое позиционирование';
+
+  @override
+  String get engineeringAction178 => 'Проверка спутниковой антенны';
+
+  @override
+  String get engineeringAction179 =>
+      'Прочитать частотное смещение позиционирования';
+
+  @override
+  String get engineeringAction180 => 'Холодный старт позиционирования';
+
+  @override
+  String get engineeringAction181 => 'Горячий старт позиционирования';
+
+  @override
+  String get engineeringAction182 => 'Использовать только BeiDou';
+
+  @override
+  String get engineeringAction183 => 'Использовать только GLONASS';
+
+  @override
+  String get engineeringAction184 => 'Откалибровать вибромотор';
+
+  @override
+  String get engineeringAction185 => 'Прочитать калибровку мотора';
+
+  @override
+  String get engineeringAction186 => 'Начать проверку вибрации';
+
+  @override
+  String get engineeringAction187 => 'Остановить проверку вибрации';
+
+  @override
+  String get engineeringAction188 => 'Прочитать сведения о моторе';
+
+  @override
+  String get engineeringAction189 =>
+      'Прочитать разность показаний акселерометра';
+
+  @override
+  String get engineeringAction190 => 'Стереть калибровку акселерометра';
+
+  @override
+  String get engineeringAction191 => 'Откалибровать акселерометр';
+
+  @override
+  String get engineeringAction192 => 'Прочитать калибровку акселерометра';
+
+  @override
+  String get engineeringAction193 => 'Начать проверку акселерометра';
+
+  @override
+  String get engineeringAction194 => 'Остановить проверку акселерометра';
+
+  @override
+  String get engineeringAction195 => 'Прочитать исходные данные ускорения';
+
+  @override
+  String get engineeringAction196 => 'Прочитать сведения об акселерометре';
+
+  @override
+  String get engineeringAction197 => 'Прочитать частоту выборки акселерометра';
+
+  @override
+  String get engineeringAction198 => 'Задать диапазон акселерометра';
+
+  @override
+  String get engineeringAction199 => 'Инициализировать NFC';
+
+  @override
+  String get engineeringAction200 => 'Завершить работу NFC';
+
+  @override
+  String get engineeringAction201 => 'Прочитать сведения о чипе NFC';
+
+  @override
+  String get engineeringAction202 => 'Проверка чтения NFC-карт';
+
+  @override
+  String get engineeringAction203 => 'Обновить NFC';
+
+  @override
+  String get engineeringAction204 => 'Сбросить защищённый элемент NFC';
+
+  @override
+  String get engineeringAction205 => 'Прочитать сведения об оптическом датчике';
+
+  @override
+  String get engineeringExecute => 'Выполнить';
+
+  @override
+  String get engineeringParameter => 'Параметр';
+
+  @override
+  String get engineeringUseParameter => 'Добавить параметр';
+
+  @override
+  String get engineeringRawResponse => 'Полный ответ';
+
+  @override
+  String get engineeringRequest => 'Запрос';
+
+  @override
+  String get engineeringNoResult => 'Ещё не выполнено';
+
+  @override
+  String get engineeringExecuting => 'Выполняется';
+
+  @override
+  String get engineeringStopDisconnect => 'Остановить и отключиться';
+
+  @override
+  String get engineeringPath => 'Путь на устройстве';
+
+  @override
+  String get engineeringParentDirectory => 'Родительский каталог';
+
+  @override
+  String get engineeringCreateDirectory => 'Новый каталог';
+
+  @override
+  String get engineeringUpload => 'Загрузить файл на устройство';
+
+  @override
+  String get engineeringFile => 'Файл';
+
+  @override
+  String get engineeringUnknownEntry => 'Каталог или другой узел';
+
+  @override
+  String get engineeringSaved => 'Файл сохранён';
+
+  @override
+  String get engineeringUploaded => 'Файл загружен на устройство';
+
+  @override
+  String get engineeringOpenPath => 'Открыть путь';
+
+  @override
+  String get engineeringOutput => 'Результат';
+
+  @override
+  String get engineeringNoMatches => 'Подходящих операций нет';
+
+  @override
+  String engineeringTransferProgress(int done, int total) {
+    return 'Передано $done / $total байт';
+  }
+
+  @override
+  String get engineeringParameterHint =>
+      'Введите параметр в формате, который поддерживает устройство';
+
+  @override
+  String get engineeringRequestSent => 'Запрос отправлен';
+
+  @override
+  String get engineeringResponseReceived => 'Получен ответ устройства';
+
+  @override
+  String get engineeringDownloadLogs => 'Скачать сжатые журналы';
+
+  @override
+  String get engineeringRecordingFiles => 'Открыть каталог записей звука';
+
+  @override
+  String get engineeringComponentApp => 'Пользовательская система';
+
+  @override
+  String get engineeringComponentFactory => 'Заводская система';
+
+  @override
+  String get engineeringComponentOta => 'Система обновления';
+
+  @override
+  String get engineeringComponentSensor => 'Прошивка датчиков';
+
+  @override
+  String get engineeringComponentBoot => 'Загрузчик';
+
+  @override
+  String get engineeringComponentSmt => 'Прошивка производственных проверок';
+
+  @override
+  String get engineeringEnter => 'Войти';
+
+  @override
+  String get engineeringExit => 'Выйти';
+
+  @override
+  String get engineeringShortVibration => 'Короткая вибрация';
+
+  @override
+  String get engineeringLongVibration => 'Длинная вибрация';
+
+  @override
+  String get engineeringContinuousVibration => 'Непрерывная вибрация';
+
+  @override
+  String get engineeringPass => 'Пройдено';
+
+  @override
+  String get engineeringFail => 'Не пройдено';
+
+  @override
+  String get engineeringNfcCommon => 'Обычный режим';
+
+  @override
+  String get engineeringNfcCardEmulation => 'Режим эмуляции карты';
+
+  @override
+  String get engineeringEpochSeconds => 'Метка времени (секунды)';
+
+  @override
+  String get engineeringBrightness => 'Значение яркости';
+
+  @override
+  String get engineeringFamily12 => 'Идентификатор устройства';
+
+  @override
+  String get engineeringFamily14 => 'Поле ключа устройства';
+
+  @override
+  String get engineeringFamily16 => 'Адрес Bluetooth';
+
+  @override
+  String get engineeringFamily18 => 'Серийный номер изделия';
+
+  @override
+  String get engineeringFamily20 => 'Серийный номер платы';
+
+  @override
+  String get engineeringFamily40 => 'Проверка сборки';
+
+  @override
+  String get engineeringFamily42 => 'Проверка DBC';
+
+  @override
+  String get engineeringFamily44 => 'Проверка WT';
+
+  @override
+  String get engineeringFamily47 => 'Проверка ATA';
+
+  @override
+  String get engineeringFamily48 => 'Проверка тока';
+
+  @override
+  String get engineeringFamily50 => 'Проверка PL';
+
+  @override
+  String get engineeringFamily52 => 'Проверка HRB';
+
+  @override
+  String get engineeringFamily54 => 'Проверка взаимодействия, этап 1';
+
+  @override
+  String get engineeringFamily56 => 'Испытание на приработку';
+
+  @override
+  String get engineeringFamily58 => 'Время приработки';
+
+  @override
+  String get engineeringFamily60 => 'Проверка взаимодействия, этап 2';
+
+  @override
+  String get engineeringFamily62 => 'Проверка взаимодействия, этап 3';
+
+  @override
+  String get engineeringFamily64 => 'Производственной проверки антенны';
+
+  @override
+  String get engineeringFamily66 => 'Проверка AUO';
+
+  @override
+  String get engineeringFamily68 => 'Производственной проверки сброса';
+
+  @override
+  String get engineeringFamily71 => 'Состояние завершения производства';
+
+  @override
+  String get engineeringFamily73 => 'Регион продаж';
+
+  @override
+  String get engineeringFamily74 => 'Проверка платы';
+
+  @override
+  String get engineeringFamily77 => 'Проверка RMT';
+
+  @override
+  String get engineeringFamily79 => 'Проверка PAVFT';
+
+  @override
+  String get engineeringFamily81 => 'Производственной проверки радиосвязи';
+
+  @override
+  String get engineeringFamily83 => 'Проверка FFT';
+
+  @override
+  String get engineeringFamily87 => 'SKU изделия';
+
+  @override
+  String get engineeringFamily90 => 'Дата производства';
+
+  @override
+  String get engineeringWaitSeconds =>
+      'Время ожидания (секунды, 0 — без ограничения)';
+
+  @override
+  String get engineeringInvalidWait =>
+      'Введите целое неотрицательное время ожидания';
+
+  @override
+  String get engineeringChecksumError =>
+      'Проверка файла не пройдена Скачайте файл ещё раз';
 }

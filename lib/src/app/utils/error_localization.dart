@@ -201,6 +201,10 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.massTransferTooManyParts;
     case 'engineering_firmware':
       return l10n.engineeringFirmwareError;
+    case 'engineering_psn':
+      return l10n.engineeringPsnError;
+    case 'engineering_checksum':
+      return l10n.engineeringChecksumError;
     case 'engineering_response':
       return l10n.engineeringResponseError;
     case 'engineering_timeout':

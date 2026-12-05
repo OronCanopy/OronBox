@@ -70,6 +70,10 @@ abstract class Transport {
   Future<void> dispose();
 }
 
+abstract interface class WriteModeTransport {
+  Future<void> sendWithResponse(Uint8List data, {required bool withResponse});
+}
+
 abstract interface class TrafficReportingTransport {
   Stream<LinkTraffic> get traffic;
 }

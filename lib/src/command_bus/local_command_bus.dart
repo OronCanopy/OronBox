@@ -416,6 +416,10 @@ class LocalCommandBus
             'miwear.engineering.scan',
             'miwear.engineering.cancel',
             'miwear.engineering.close',
+            'miwear.engineering.file.create',
+            'miwear.engineering.file.append',
+            'miwear.engineering.file.read',
+            'miwear.engineering.file.release',
           ].contains(method)) ||
       method == 'install.local' ||
       method == 'resource.install' ||
@@ -532,7 +536,9 @@ class LocalCommandBus
       };
       return CommandResult.success(wireValue);
     } on MiWearEngineeringException catch (error) {
-      return CommandResult.failure(CommandError(error.code, error.message));
+      return CommandResult.failure(
+        CommandError(error.code, error.message, details: error.details),
+      );
     } on CanopusException catch (error) {
       return CommandResult.failure(
         CommandError(error.code, error.message, details: error.details),
@@ -1595,12 +1601,55 @@ class LocalCommandBus
         );
       case 'miwear.engineering.refresh':
         await _engineering.refresh();
+      case 'miwear.engineering.psn.read':
+        await _engineering.readPsn();
+      case 'miwear.engineering.psn.write':
+        final value = params['value']?.toString() ?? '';
+        await _engineering.writePsn(value);
+      case 'miwear.engineering.at':
+        final command = params['command']?.toString() ?? '';
+        if (command.isEmpty) {
+          throw const CommandFailure('usage', 'command is required');
+        }
+        return _engineering.sendAt(
+          command,
+          expected: params['expected'] as String?,
+          timeout: params['timeoutSeconds'] == 0
+              ? null
+              : Duration(
+                  seconds: (params['timeoutSeconds'] as num?)?.toInt() ?? 10,
+                ),
+        );
+      case 'miwear.engineering.ls':
+        final path = params['path']?.toString() ?? '/data';
+        return {'path': path, 'entries': await _engineering.listPath(path)};
+      case 'miwear.engineering.file.create':
+        return _engineering.transferFiles.create();
+      case 'miwear.engineering.file.append':
+        await _engineering.transferFiles.append(
+          params['id'] as String,
+          params['bytes'] as String,
+        );
+      case 'miwear.engineering.file.read':
+        return _engineering.transferFiles.read(
+          params['id'] as String,
+          (params['offset'] as num).toInt(),
+        );
+      case 'miwear.engineering.file.release':
+        await _engineering.transferFiles.release(params['id'] as String);
+      case 'miwear.engineering.file.upload':
+        await _engineering.uploadFile(
+          params['id'] as String,
+          params['path'] as String,
+        );
+      case 'miwear.engineering.file.download':
+        return _engineering.downloadFile(params['path'] as String);
       case 'miwear.engineering.return':
         await _engineering.returnToUser();
       case 'miwear.engineering.install':
         final path = params['path']?.toString();
         final bytes = path != null
-            ? await _readEngineeringFirmware(path)
+            ? await File(path).readAsBytes()
             : base64Decode(params['bytes']?.toString() ?? '');
         if (bytes.isEmpty) {
           throw const CommandFailure(
@@ -1633,17 +1682,6 @@ class LocalCommandBus
         throw const CommandFailure('usage', 'Unknown engineering command');
     }
     return _engineering.snapshot;
-  }
-
-  Future<Uint8List> _readEngineeringFirmware(String path) async {
-    final file = File(path);
-    if (await file.length() > 128 * 1024 * 1024) {
-      throw const CommandFailure(
-        'engineering_firmware',
-        'engineering_firmware',
-      );
-    }
-    return file.readAsBytes();
   }
 
   Future<Object?> _sendRaw(Map<String, Object?> params) async {

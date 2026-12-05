@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'miwear_engineering_transfer_files.dart';
+
 import 'package:oronbox/src/device/core/bluetooth_platform.dart';
 import 'package:oronbox/src/device/core/connect_type.dart';
 import 'package:oronbox/src/device/core/entity.dart';
 import 'package:oronbox/src/device/core/event_bus.dart';
 import 'package:oronbox/src/device/core/system.dart';
 import 'package:oronbox/src/device/xiaomi/engineering/miwear_engineering_system.dart';
+import 'package:oronbox/src/device/xiaomi/engineering/engineering_operations.dart';
 import 'package:oronbox/src/device/xiaomi/engineering/miwear_engineering_transport.dart';
 
 class MiWearEngineeringSession {
@@ -28,17 +31,29 @@ class MiWearEngineeringSession {
   Future<void>? _scanFuture;
   String? _version;
   String? _battery;
+  String? _psn;
   bool _closing = false;
   Future<void>? _closeFuture;
   int _generation = 0;
   bool _hasScanned = false;
   bool _waitingForEngineering = false;
 
+  String? _operation;
+  String _replyText = '';
+  String? _operationTarget;
+  final transferFiles = MiWearEngineeringTransferFiles();
+
   bool get connected => _entity != null;
   bool get busy =>
-      ['scanning', 'connecting', 'uploading', 'restarting'].contains(_phase);
+      (_operation != null ||
+      ['scanning', 'connecting', 'uploading', 'restarting'].contains(_phase));
   Map<String, Object?> get snapshot => {
     'phase': _phase,
+    'generation': _generation,
+    'busy': busy,
+    'operation': _operation,
+    'reply': _replyText,
+    'operationTarget': _operationTarget,
     'hasScanned': _hasScanned,
     'waitingForEngineering': _waitingForEngineering,
     'progress': _progress,
@@ -50,6 +65,7 @@ class MiWearEngineeringSession {
     'connected': connected,
     'version': _version,
     'battery': _battery,
+    'psn': _psn,
     'devices': [
       for (final d in _devices.values)
         {'name': d.name, 'address': d.address, 'type': d.connectType.name},
@@ -59,7 +75,6 @@ class MiWearEngineeringSession {
   void _emit() => onChanged(snapshot);
   void _log(String text) {
     _logs.add('${DateTime.now().toIso8601String()} $text');
-    if (_logs.length > 100) _logs.removeAt(0);
     _emit();
   }
 
@@ -190,6 +205,10 @@ class MiWearEngineeringSession {
           ble: ble,
           writeLength: ble ? connection.maxWriteLength ?? 20 : 1024,
           onLog: _log,
+          onReply: (text) {
+            _replyText = text;
+            _emit();
+          },
         ),
       );
       _entity = entity;
@@ -247,6 +266,145 @@ class MiWearEngineeringSession {
     _battery = _battery!.substring('GETBATPERCENT=OK,'.length);
     _emit();
   }
+
+  Future<void> readPsn() async {
+    _psn = await _system.readPsn();
+    _emit();
+  }
+
+  Future<void> writePsn(String value) async {
+    _psn = await _system.writePsn(value);
+    _emit();
+  }
+
+  Future<T> _perform<T>(
+    String operation,
+    String target,
+    Future<T> Function() action,
+  ) async {
+    if (busy || _closing) {
+      throw const MiWearEngineeringException(
+        'engineering_busy',
+        'engineering_busy',
+      );
+    }
+    final generation = _generation;
+    _operation = operation;
+    _replyText = '';
+    _operationTarget = target.startsWith('AT^KEY') ? 'AT^KEY' : target;
+    _progress = 0;
+    _sentBytes = 0;
+    _totalBytes = 0;
+    _emit();
+    try {
+      return await action();
+    } on MiWearEngineeringException catch (error) {
+      if (error.code == 'engineering_timeout') {
+        await close(phase: 'disconnected');
+      }
+      rethrow;
+    } finally {
+      if (generation == _generation) {
+        _operation = null;
+        _operationTarget = null;
+        _emit();
+      }
+    }
+  }
+
+  Future<Map<String, Object?>> sendAt(
+    String command, {
+    String? expected,
+    Duration? timeout = const Duration(seconds: 10),
+  }) => _perform('command', command, () async {
+    final match = RegExp(r'^AT\^([A-Z0-9_]+)').firstMatch(command);
+    if (match == null) {
+      throw const MiWearEngineeringException(
+        'engineering_command',
+        'engineering_command',
+      );
+    }
+    final name = command.substring(3).split('=').first;
+    if (const {'THREAD_START', 'THREAD_STOP', 'SET_ACC_SCALE'}.contains(name)) {
+      await _system.sendOnly(command);
+      return const EngineeringCommandReply('').toJson();
+    }
+    final lines = await _system.atLines(
+      command,
+      expected ?? engineeringResponsePrefix(name),
+      timeout: timeout,
+    );
+    final reply = lines.join('\n');
+    if (lines.any(engineeringResponseIsError)) {
+      throw MiWearEngineeringException(
+        'engineering_response',
+        'engineering_response',
+        reply,
+      );
+    }
+    return EngineeringCommandReply(reply).toJson();
+  });
+
+  Future<List<Map<String, Object?>>> listPath(String path) => _perform(
+    'listing',
+    path,
+    () async => [
+      for (final entry in await _system.listDirectory(path)) entry.toJson(),
+    ],
+  );
+
+  DateTime? _lastProgressUpdate;
+
+  void _transferProgress(int sent, int total) {
+    _sentBytes = sent;
+    _totalBytes = total;
+    _progress = total == 0 ? 1 : sent / total;
+    final now = DateTime.now();
+    if (sent == total ||
+        _lastProgressUpdate == null ||
+        now.difference(_lastProgressUpdate!).inMilliseconds >= 100) {
+      _lastProgressUpdate = now;
+      _emit();
+    }
+  }
+
+  Future<void> uploadFile(String id, String path) =>
+      _perform('upload', path, () async {
+        final file = transferFiles.file(id);
+        try {
+          await _system.uploadFile(
+            path,
+            file.openRead(),
+            await file.length(),
+            _transferProgress,
+          );
+        } catch (_) {
+          await close(phase: 'disconnected');
+          rethrow;
+        } finally {
+          await transferFiles.release(id);
+        }
+      });
+
+  Future<Map<String, Object?>> downloadFile(String path) =>
+      _perform('download', path, () async {
+        final result = await transferFiles.create();
+        final id = result['id']! as String;
+        final sink = transferFiles.file(id).openWrite();
+        var success = false;
+        try {
+          await _system.downloadFile(path, sink.add, _transferProgress);
+          await sink.flush();
+          success = true;
+          return {...result, 'length': _totalBytes};
+        } catch (_) {
+          await close(phase: 'disconnected');
+          rethrow;
+        } finally {
+          await sink.close();
+          if (!success) await transferFiles.release(id);
+        }
+      });
 
   Future<void> install(Uint8List bytes) async {
     final system = _system;
@@ -351,6 +509,8 @@ class MiWearEngineeringSession {
       }
     } finally {
       _closing = false;
+      _operation = null;
+      _operationTarget = null;
       if (phase != 'waiting') _endpoint = null;
       _set(phase);
     }
@@ -358,6 +518,7 @@ class MiWearEngineeringSession {
 
   Future<void> dispose() async {
     await close();
+    await transferFiles.dispose();
     _events.dispose();
   }
 }
