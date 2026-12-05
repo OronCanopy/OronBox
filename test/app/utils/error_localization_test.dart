@@ -9,12 +9,33 @@ import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/core/wasm/wasm_compatibility.dart';
 import 'package:oronbox/src/core/errors/platform_capability_error.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
+import 'package:oronbox/src/device/core/device_state.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart';
 
 void main() {
   final en = AppLocalizationsEn();
   final zh = AppLocalizationsZh();
 
   group('localizedErrorMessage', () {
+    test(
+      'device session errors remain localized through plugin boundaries',
+      () {
+        const disconnected = DeviceNotConnectedException('watch');
+        for (final error in [
+          disconnected,
+          disconnected.toString(),
+          PluginExecutionException('plugin', 'Plugin', disconnected.toString()),
+          const PluginRuntimeException(
+            'Device is not connected',
+            code: 'device_not_connected',
+          ),
+        ]) {
+          expect(localizedErrorMessage(zh, error), zh.errorDeviceNotReady);
+          expect(localizedErrorMessage(en, error), en.errorDeviceNotReady);
+        }
+      },
+    );
+
     test(
       'installation failures explain the cause in every supported language',
       () {
@@ -274,6 +295,7 @@ void main() {
             _TestCodedError(code, 'actual backend message'),
           ),
           switch (code) {
+            'device_not_connected' => en.errorDeviceNotReady,
             'comment_blocked' => en.commentBlocked,
             'astrobox_access_check_failed' =>
               en.resourceAstroBoxAccessCheckFailed,

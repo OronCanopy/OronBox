@@ -1,10 +1,10 @@
 part of 'plugin_manager.dart';
 
 String _pluginAddress(String addr) =>
-    addr.trim().replaceAll('-', ':').toUpperCase();
+    formatDeviceAddress(addr.trim()).toUpperCase();
 
 bool _samePluginAddress(String left, String right) =>
-    _pluginAddress(left) == _pluginAddress(right);
+    deviceAddressEquals(left.trim(), right.trim());
 
 extension _PluginInterconnect on PluginManager {
   bool _matchesInterconnect(

@@ -5,12 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart';
 
 /// Error codes understood by the OronBox client.
 ///
 /// Keep this list in sync with the server's `errorBody` codes. It is also
 /// used when a code is embedded in a plain exception string.
 const oronBoxKnownErrorCodes = <String>{
+  'device_not_connected',
   'astrobox_access_check_failed',
   'astrobox_decryption_failed',
   'astrobox_purchase_required',
@@ -160,6 +162,9 @@ const _browserErrorCodes = <String>{
 };
 
 String localizedErrorMessage(AppLocalizations l10n, Object? error) {
+  if (error case PluginExecutionException(:final message)) {
+    return localizedErrorMessage(l10n, message);
+  }
   if (error is String) {
     final prefix = l10n
         .errorUnknownWithDetail('')
@@ -183,6 +188,8 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     return l10n.wasmCompatibilityRequired;
   }
   switch (code) {
+    case 'device_not_connected':
+      return l10n.errorDeviceNotReady;
     case 'engineering_firmware':
       return l10n.engineeringFirmwareError;
     case 'engineering_response':

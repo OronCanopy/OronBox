@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oronbox/src/features/plugins/runtime/plugin_runtime_wasm.dart';
 import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart';
 import 'package:oronbox/src/features/plugins/storage/plugin_storage.dart';
 import 'package:oronbox/src/features/plugins/storage/plugin_storage_io.dart';
 import 'package:wasm_abp/wasm_abp.dart';
@@ -14,6 +15,32 @@ import '../../../support/wasm_abp_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('host errors cross the component worker without repeated wrappers or stack text', () async {
+    final runtime = WasmPluginRuntime(storage: const _DummyPluginStorage());
+    addTearDown(runtime.close);
+    await expectLater(
+      runtime.start(
+        pluginId: 'host_failure',
+        pluginName: 'Host failure',
+        pluginVersion: '1',
+        runtimeVersion: '1',
+        apiLevel: 4,
+        entryBytes: readWasmAbpFixture('sync_host.wasm'),
+        hostCall: (_, _) => throw StateError('Device is not connected'),
+      ),
+      throwsA(
+        predicate<Object>((error) {
+          final message = error.toString();
+          expect(message, contains('Device is not connected'));
+          expect(message, isNot(contains('Bad state:')));
+          expect(message, isNot(contains('WasmAbpException:')));
+          expect(message, isNot(contains('plugin_component_worker.dart')));
+          return true;
+        }),
+      ),
+    );
+  });
 
   for (final api in [3, 4]) {
     test(
@@ -127,7 +154,7 @@ void main() {
         entryBytes: bytes.sublist(0, bytes.length - 1),
         hostCall: (_, _) => null,
       ),
-      throwsStateError,
+      throwsA(isA<PluginRuntimeException>()),
     );
     await runtime.start(
       pluginId: 'retry',

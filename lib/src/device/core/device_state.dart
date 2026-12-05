@@ -1,3 +1,5 @@
+import 'package:oronbox/src/core/errors/coded_error.dart';
+
 /// Device connection and protocol lifecycle state.
 enum ProtocolState {
   disconnected,
@@ -17,4 +19,20 @@ class ProtocolException implements Exception {
 
   @override
   String toString() => cause == null ? message : '$message (caused by $cause)';
+}
+
+class DeviceNotConnectedException implements CodedError {
+  const DeviceNotConnectedException(this.deviceId);
+
+  final String deviceId;
+
+  @override
+  String get code => 'device_not_connected';
+  @override
+  String get message => 'Device is not connected';
+  @override
+  Object get details => {'deviceId': deviceId};
+
+  @override
+  String toString() => '$code: $message';
 }

@@ -2,7 +2,17 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:oronbox/src/core/errors/coded_error.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart';
 import 'package:wasm_abp/wasm_abp.dart';
+
+PluginRuntimeException _runtimeError(Object error) => switch (error) {
+  PluginRuntimeException() => error,
+  CodedError() => PluginRuntimeException(error.message, code: error.code),
+  WasmAbpException() => PluginRuntimeException(error.message),
+  StateError() => PluginRuntimeException(error.message.toString()),
+  _ => PluginRuntimeException(error.toString()),
+};
 
 /// Owns all component FFI calls on a dedicated isolate, including compilation
 /// and disposal. Host requests and UI snapshots cross the isolate boundary.
@@ -40,9 +50,13 @@ final class PluginComponentWorker {
     final worker = PluginComponentWorker._(onUi, hostCall, onFailure);
     unawaited(worker._ready.future.then<void>((_) {}, onError: (_, _) {}));
     worker._messages.listen(worker._receive);
-    worker._errors.listen(
-      (error) => worker._workerExited(StateError('$error')),
-    );
+    worker._errors.listen((dynamic error) {
+      final values = error as List;
+      worker._workerExited(
+        PluginRuntimeException(values[0] as String),
+        StackTrace.fromString(values[1] as String),
+      );
+    });
     worker._exits.listen((_) {
       if (!worker._closed) {
         worker._workerExited(StateError('Plugin component worker exited'));
@@ -79,13 +93,16 @@ final class PluginComponentWorker {
         if (_closed || _stopping) return;
         unawaited(_serveHost(values));
       case 'error':
-        _fail(StateError(values[1] as String));
+        _fail(PluginRuntimeException.fromJson(values[1] as Map));
       case 'result':
         nativeDiagnostics = (values[4] as Map).cast<String, Object?>();
         final completer = _pending.remove(values[1]);
         if (completer == null) return;
         if (values[3] != null) {
-          completer.completeError(StateError(values[3] as String));
+          completer.completeError(
+            PluginRuntimeException.fromJson(values[3] as Map),
+            StackTrace.fromString(values[5] as String),
+          );
         } else {
           completer.complete(values[2]);
         }
@@ -94,14 +111,14 @@ final class PluginComponentWorker {
 
   Future<void> _serveHost(List request) async {
     Object? value;
-    String? error;
+    Map<String, Object?>? error;
     try {
       value = await _hostCall(
         request[2] as String,
         (request[3] as List).cast<Object?>(),
       );
     } catch (failure) {
-      error = failure.toString();
+      error = _runtimeError(failure).toJson();
     }
     if (!_closed && !_stopping) {
       _commands?.send([
@@ -112,20 +129,20 @@ final class PluginComponentWorker {
     }
   }
 
-  void _fail(Object error) {
+  void _fail(Object error, [StackTrace? stackTrace]) {
     final firstFailure = _failure == null;
     _failure ??= error;
-    if (!_ready.isCompleted) _ready.completeError(error);
+    if (!_ready.isCompleted) _ready.completeError(error, stackTrace);
     for (final completer in _pending.values) {
-      completer.completeError(error);
+      completer.completeError(error, stackTrace);
     }
     _pending.clear();
     if (firstFailure && !_closed && !_stopping) _onFailure(error);
   }
 
-  void _workerExited(Object error) {
+  void _workerExited(Object error, [StackTrace? stackTrace]) {
     _exited = true;
-    _fail(error);
+    _fail(error, stackTrace);
   }
 
   Future<Object?> _call(String command, List<Object?> arguments) {
@@ -199,7 +216,9 @@ void _runComponent(SendPort output) async {
         case 'host-response':
           final request = hostRequests.remove(args[0]);
           if (args[2] != null) {
-            request?.completeError(StateError(args[2] as String));
+            request?.completeError(
+              PluginRuntimeException.fromJson(args[2] as Map),
+            );
           } else {
             request?.complete(args[1]);
           }
@@ -220,7 +239,7 @@ void _runComponent(SendPort output) async {
             return pending.future;
           };
           instance!.onError = (error) =>
-              output.send(['error', error.toString()]);
+              output.send(['error', _runtimeError(error).toJson()]);
           await instance!.callOnLoad();
         case 'render':
           final ui = await instance!.callOnUiRender(
@@ -265,10 +284,11 @@ void _runComponent(SendPort output) async {
         'result',
         id,
         null,
-        '$error\n$stack',
+        _runtimeError(error).toJson(),
         AbpComponent.isRuntimeLoaded
             ? AbpComponent.runtimeDiagnostics
             : const <String, Object?>{},
+        stack.toString(),
       ]);
     }
     if (command == 'close' && !stopped.isCompleted) stopped.complete();

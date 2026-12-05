@@ -134,17 +134,7 @@ extension PluginDeviceOperations on DeviceManager {
   }
 
   DeviceEntity _pluginEntity(String addr) {
-    if (this case final LocalDeviceManager manager) {
-      final entity =
-          manager._pooledEntities[addr] ??
-          (manager._currentEntity?.id == addr ? manager._currentEntity : null);
-      if (entity != null &&
-          !entity.isDisposed &&
-          connectedAddresses.contains(addr)) {
-        return entity;
-      }
-    }
-    throw StateError('Device is not connected');
+    return connectedEntity(addr) ?? (throw DeviceNotConnectedException(addr));
   }
 
   XiaomiDeviceComponent _pluginXiaomi(String addr) {

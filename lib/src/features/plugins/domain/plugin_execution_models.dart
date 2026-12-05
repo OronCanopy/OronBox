@@ -1,3 +1,26 @@
+import 'package:oronbox/src/core/errors/coded_error.dart';
+
+class PluginRuntimeException implements CodedError {
+  const PluginRuntimeException(this.message, {this.code = 'plugin_error'});
+
+  factory PluginRuntimeException.fromJson(Map error) => PluginRuntimeException(
+    error['message'] as String,
+    code: error['code'] as String,
+  );
+
+  @override
+  final String code;
+  @override
+  final String message;
+  @override
+  Object? get details => null;
+
+  Map<String, Object?> toJson() => {'code': code, 'message': message};
+
+  @override
+  String toString() => code == 'plugin_error' ? message : '$code: $message';
+}
+
 class PluginExecutionFailure {
   const PluginExecutionFailure({
     required this.pluginId,

@@ -12,6 +12,7 @@ import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oronbox/src/core/providers/bluetooth_platform_provider.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
@@ -38,6 +39,22 @@ void main() {
       PrivateAppState.instanceForTesting = null;
       await root.delete(recursive: true);
     });
+  });
+
+  test('stale online state cannot expose a device without a live session', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final container = ProviderContainer(
+      overrides: [
+        deviceManagerProvider.overrideWith(_StaleConnectedDeviceManager.new),
+        bluetoothPlatformProvider.overrideWithValue(
+          _BlockingBluetoothPlatform(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final manager = container.read(deviceManagerProvider.notifier);
+    expect(manager.connectedAddresses, isEmpty);
   });
 
   for (final address in [
@@ -444,4 +461,17 @@ class _LegacyPairedDeviceManager extends LocalDeviceManager {
       currentDevice: devices.first,
     );
   }
+}
+
+class _StaleConnectedDeviceManager extends LocalDeviceManager {
+  @override
+  DeviceManagerState build() => super.build().copyWith(
+    currentDevice: const MiWearState(
+      name: 'Watch',
+      addr: 'AA:BB:CC:DD:EE:FF',
+      connectType: 'ble',
+      disconnected: false,
+    ),
+    protocolState: ProtocolState.ready,
+  );
 }

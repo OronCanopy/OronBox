@@ -479,7 +479,20 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
     String confirmationCode = '',
   });
   Future<int> importMiCloudDevices(List<MiCloudDevice> devices);
-  Set<String> get connectedAddresses;
+  Iterable<DeviceEntity> get connectedEntities;
+
+  Set<String> get connectedAddresses => {
+    for (final entity in connectedEntities)
+      if (!entity.isDisposed) entity.id,
+  };
+
+  DeviceEntity? connectedEntity(String address) => connectedEntities
+      .where(
+        (entity) =>
+            !entity.isDisposed &&
+            deviceAddressEquals(entity.id, address.trim()),
+      )
+      .firstOrNull;
 }
 
 class LocalDeviceManager extends DeviceManager {
@@ -2282,17 +2295,24 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Set<String> get connectedAddresses {
-    final addresses = <String>{};
+  Iterable<DeviceEntity> get connectedEntities sync* {
     final current = state.currentDevice;
+    final entity = _currentEntity;
     if (current != null &&
+        entity != null &&
+        !entity.isDisposed &&
+        _bluetoothConnection != null &&
+        deviceAddressEquals(current.addr, entity.id) &&
         !current.disconnected &&
         state.protocolState == ProtocolState.ready) {
-      addresses.add(current.addr);
+      yield entity;
     }
-    addresses.addAll(_pooledConnections.keys);
-    addresses.addAll(_pooledEntities.keys);
-    return addresses;
+    for (final entry in _pooledEntities.entries) {
+      if (!entry.value.isDisposed &&
+          _pooledConnections.containsKey(entry.key)) {
+        yield entry.value;
+      }
+    }
   }
 
   @override

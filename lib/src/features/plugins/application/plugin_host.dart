@@ -167,13 +167,20 @@ extension _PluginHost on PluginManager {
         return DateTime.now().timeZoneOffset.inMinutes;
       case 'device.get-device-list':
       case 'device.get-connected-device-list':
-        final connected = deviceManager.connectedAddresses;
-        return readDeviceState().pairedDevices
-            .where(
-              (device) =>
-                  method == 'device.get-device-list' ||
-                  connected.contains(device.addr),
-            )
+        final devices = readDeviceState().pairedDevices;
+        if (method == 'device.get-connected-device-list') {
+          return [
+            for (final address in deviceManager.connectedAddresses)
+              if (devices
+                      .where(
+                        (device) => deviceAddressEquals(device.addr, address),
+                      )
+                      .firstOrNull
+                  case final device?)
+                {'name': device.name, 'addr': address},
+          ];
+        }
+        return devices
             .map((device) => {'name': device.name, 'addr': device.addr})
             .toList();
       case 'device.disconnect-device':
