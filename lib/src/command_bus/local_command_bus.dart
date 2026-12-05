@@ -1177,9 +1177,14 @@ class LocalCommandBus
           const [],
     ),
     'plugin.repositories' => Future.value(_pluginRepositories.sources()),
-    'plugin.repository.updates' => _pluginRepositories.updates(
-      force: command.params['force'] == true,
-    ),
+    'plugin.repository.updates' =>
+      _pluginRepositories
+          .updates(force: command.params['force'] == true)
+          .then(
+            (result) => command.params['includeStatus'] == true
+                ? {'items': result.items, 'complete': result.complete}
+                : result.items,
+          ),
     'plugin.repository.catalog' => _pluginRepositories.catalog(
       command.params['source']?.toString() ?? '',
       force: command.params['force'] == true,

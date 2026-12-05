@@ -1,5 +1,11 @@
+import 'package:oronbox/src/device/core/device_kind.dart';
+import 'package:oronbox/src/features/settings/application/update_availability.dart';
+import 'package:oronbox/src/features/settings/services/update_reminder_service.dart';
+import 'package:oronbox/src/features/settings/widgets/update_action_button.dart';
+import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
@@ -35,13 +41,56 @@ class _DeviceAppsPageState extends ConsumerState<DeviceAppsPage> {
     Future.microtask(_refresh);
   }
 
-  Future<void> _refresh() async {
+  Future<void> _refresh({bool forceUpdates = false}) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
+      final previous = ref.read(deviceManagerProvider);
       await ref.read(deviceManagerProvider.notifier).fetchApps();
+      if (!mounted) return;
+      setState(() => _loading = false);
+      final current = ref.read(deviceManagerProvider);
+      final device = current.currentDevice;
+      if (device != null && !device.disconnected) {
+        if (!listEquals(
+          previous.apps
+              .map((app) => (app.packageName, app.versionCode))
+              .toList(),
+          current.apps
+              .map((app) => (app.packageName, app.versionCode))
+              .toList(),
+        )) {
+          ref.read(updateAvailabilityProvider.notifier).invalidate((
+            UpdateReminderKind.resources,
+            device.addr,
+          ));
+        }
+        try {
+          await ref
+              .read(updateAvailabilityProvider.notifier)
+              .check(
+                (UpdateReminderKind.resources, device.addr),
+                () => ref
+                    .read(updateReminderServiceProvider)
+                    .resources(
+                      device.addr,
+                      refreshInventory: false,
+                      canRead: () =>
+                          mounted &&
+                          ref.read(deviceManagerProvider).currentDevice?.addr ==
+                              device.addr &&
+                          ref.read(deviceManagerProvider).protocolState ==
+                              proto.ProtocolState.ready,
+                    ),
+                force: forceUpdates,
+              );
+        } catch (error, stack) {
+          getLogger('DeviceResourceUpdates')
+              .warning('Unable to check updates', error, stack);
+        }
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
@@ -90,7 +139,7 @@ class _DeviceAppsPageState extends ConsumerState<DeviceAppsPage> {
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _refresh,
+            onPressed: () => _refresh(forceUpdates: true),
             tooltip: l10n.refresh,
           ),
           IconButton(
@@ -147,7 +196,24 @@ class _DeviceAppsPageState extends ConsumerState<DeviceAppsPage> {
                     child: ListTile(
                       title: Text(app.appName),
                       subtitle: Text(app.packageName),
-                      trailing: _AppActions(app: app, onRefresh: _refresh),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (state.currentDevice case final device?)
+                            UpdateActionButton(
+                              checkKey: (
+                                UpdateReminderKind.resources,
+                                device.addr,
+                              ),
+                              itemId:
+                                  '${ref.read(deviceManagerProvider.notifier).currentDeviceKind == DeviceKind.zepp ? 'zepp_app' : 'quickapp'}:${app.packageName}',
+                            ),
+                          _AppActions(
+                            app: app,
+                            onRefresh: () => _refresh(forceUpdates: true),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -174,10 +240,13 @@ class _AppActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final appId = _zeppAppId;
-
     return Consumer(
       builder: (context, ref, child) {
+        final appId =
+            ref.read(deviceManagerProvider.notifier).currentDeviceKind ==
+                DeviceKind.zepp
+            ? _zeppAppId
+            : null;
         return FutureBuilder<bool>(
           future: appId == null
               ? Future.value(false)

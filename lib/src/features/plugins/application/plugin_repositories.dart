@@ -9,6 +9,7 @@ class PluginRepositories {
   PluginRepositories({required this.manager});
 
   final PluginManager manager;
+  final _catalogs = <String, List<PluginCatalogEntry>>{};
 
   late final Map<String, PluginRepository> _repositories = {
     'oronbox': OronBoxPluginRepository(),
@@ -45,26 +46,37 @@ class PluginRepositories {
         .toList(growable: false);
   }
 
-  Future<List<Map<String, Object?>>> updates({bool force = false}) async {
+  Future<({List<Map<String, Object?>> items, bool complete})> updates({
+    bool force = false,
+  }) async {
     final versions = await _installedVersions();
-    if (versions.isEmpty) return const [];
+    if (versions.isEmpty) {
+      return (items: const <Map<String, Object?>>[], complete: true);
+    }
+    var complete = true;
     final candidates = await Future.wait(
       _repositories.values.map((repository) async {
         try {
-          return await repository.load(force: force);
+          final entries = await repository.load(force: force);
+          _catalogs[repository.id] = entries;
+          return entries;
         } catch (_) {
-          return const <PluginCatalogEntry>[];
+          complete = false;
+          return _catalogs[repository.id] ?? const <PluginCatalogEntry>[];
         }
       }),
     );
-    return [
-      for (final entries in candidates)
-        for (final entry in entries)
-          if (versions[(entry.runtime, entry.installedId)]
-              case final String version)
-            if (comparePluginVersions(entry.version, version) > 0)
-              {...entry.toJson(), 'installedVersion': version},
-    ];
+    return (
+      items: [
+        for (final entries in candidates)
+          for (final entry in entries)
+            if (versions[(entry.runtime, entry.installedId)]
+                case final String version)
+              if (comparePluginVersions(entry.version, version) > 0)
+                {...entry.toJson(), 'installedVersion': version},
+      ],
+      complete: complete,
+    );
   }
 
   Future<Map<(String, String), String>> _installedVersions() async {

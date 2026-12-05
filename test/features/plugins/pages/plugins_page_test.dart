@@ -51,6 +51,37 @@ void main() {
     expect(find.text('Installed fixture'), findsOneWidget);
   });
 
+  testWidgets(
+    'installed plugin exposes an update and clears it after installation',
+    (tester) async {
+      final host = _MarketHost(update: true, installed: true);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [applicationHostProvider.overrideWithValue(host)],
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const PluginsPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(PluginsPage)),
+      )!;
+      await tester.tap(
+        find.widgetWithText(TextButton, l10n.updateReminderInstall),
+      );
+      await tester.pumpAndSettle();
+      expect(host.installs, 1);
+      expect(
+        find.widgetWithText(TextButton, l10n.updateReminderInstall),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final brightness in Brightness.values) {
     testWidgets('empty plugin catalogs share styling ($brightness)', (
       tester,
@@ -261,6 +292,21 @@ class _MarketHost implements OronBoxCommandBus {
         return const CommandResult.success([
           {'id': 'oronbox', 'name': 'OronBox'},
         ]);
+      case 'plugin.repository.updates':
+        return CommandResult.success({
+          'complete': true,
+          'items': [
+            if (installed && update && installs == 0)
+              {
+                'id': 'fixture',
+                'installedId': 'installed-fixture',
+                'name': 'Installed fixture',
+                'runtime': 'js',
+                'source': 'oronbox',
+                'version': '2.0',
+              },
+          ],
+        });
       case 'plugin.repository.catalog':
         if (emptyMarket) return const CommandResult.success([]);
         return CommandResult.success([

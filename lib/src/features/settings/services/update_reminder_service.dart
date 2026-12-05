@@ -22,6 +22,8 @@ import 'package:oronbox/src/host/application_host_provider.dart';
 
 enum UpdateReminderKind { firmware, resources, plugins, inbox }
 
+typedef UpdateTaskProgress = ({ResourceTaskStatus status, double progress});
+
 class UpdateReminderItem {
   const UpdateReminderItem({
     required this.id,
@@ -36,6 +38,7 @@ class UpdateReminderItem {
     this.group,
     this.purchaseRequired = false,
     this.available,
+    this.taskProgress,
   });
 
   final String id;
@@ -50,6 +53,9 @@ class UpdateReminderItem {
   final String? group;
   final bool purchaseRequired;
   final bool Function()? available;
+  final UpdateTaskProgress? Function()? taskProgress;
+
+  bool get isPending => taskProgress?.call() != null;
 }
 
 final updateReminderServiceProvider = Provider(UpdateReminderService.new);
@@ -60,32 +66,44 @@ class UpdateReminderService {
   static final _log = getLogger('UpdateReminderService');
   final Ref ref;
 
-  bool isQueued(
+  UpdateTaskProgress? _queuedProgress(
     ResourceRef resource,
     String file,
     String deviceId,
     String codename,
-  ) =>
-      ref
-          .read(downloadQueueProvider)
-          .any(
-            (task) =>
-                task.resource.ref == resource &&
-                task.file.id == file &&
-                task.codename == codename &&
-                (task.deviceId == null || task.deviceId == deviceId),
-          ) ||
-      ref
-          .read(installQueueProvider)
-          .tasks
-          .any(
-            (task) =>
-                task.resource?.ref == resource &&
-                task.file?.id == file &&
-                (task.deviceId == deviceId ||
-                    (task.deviceId == null && task.description == codename)) &&
-                task.status != ResourceTaskStatus.completed,
-          );
+  ) {
+    final download = ref
+        .read(downloadQueueProvider)
+        .where(
+          (task) =>
+              task.resource.ref == resource &&
+              task.file.id == file &&
+              task.codename == codename &&
+              (task.deviceId == null || task.deviceId == deviceId) &&
+              task.status != ResourceTaskStatus.failed &&
+              task.status != ResourceTaskStatus.completed,
+        )
+        .firstOrNull;
+    if (download != null) {
+      return (status: download.status, progress: download.progress);
+    }
+    final install = ref
+        .read(installQueueProvider)
+        .tasks
+        .where(
+          (task) =>
+              task.resource?.ref == resource &&
+              task.file?.id == file &&
+              (task.deviceId == deviceId ||
+                  (task.deviceId == null && task.description == codename)) &&
+              task.status != ResourceTaskStatus.failed &&
+              task.status != ResourceTaskStatus.completed,
+        )
+        .firstOrNull;
+    return install == null
+        ? null
+        : (status: install.status, progress: install.progress);
+  }
 
   Future<List<UpdateReminderItem>> firmware(String deviceId) async {
     final state = ref.read(deviceManagerProvider);
@@ -117,22 +135,22 @@ class UpdateReminderService {
     final file = latest.packageFor(current).fileName;
     bool available() =>
         _isCurrent(deviceId) &&
-        ref.read(deviceManagerProvider).systemInfo?.firmwareVersion ==
-            current &&
-        !isQueued(
-          ResourceRef(source: CommunitySourceId.astroboxRepo, id: file),
-          file,
-          deviceId,
-          codename,
-        );
+        ref.read(deviceManagerProvider).systemInfo?.firmwareVersion == current;
     return [
       UpdateReminderItem(
         id: 'firmware',
+        resource: ResourceRef(source: CommunitySourceId.astroboxRepo, id: file),
         name: device.name,
         version: latest.version,
         revision: normalizeFirmwareVersion(latest.version),
         currentVersion: current,
         available: available,
+        taskProgress: () => _queuedProgress(
+          ResourceRef(source: CommunitySourceId.astroboxRepo, id: file),
+          file,
+          deviceId,
+          codename,
+        ),
         install: () async {
           if (!_isCurrent(deviceId) ||
               ref.read(deviceManagerProvider).systemInfo?.firmwareVersion !=
@@ -160,6 +178,7 @@ class UpdateReminderService {
   Future<({List<UpdateReminderItem> items, bool complete})> resources(
     String deviceId, {
     required bool Function() canRead,
+    bool refreshInventory = true,
   }) async {
     final manager = ref.read(deviceManagerProvider.notifier);
     Future<bool> read(Future<void> Function() fetch, String kind) async {
@@ -173,8 +192,9 @@ class UpdateReminderService {
       }
     }
 
-    final watchfacesRead = await read(manager.fetchWatchfaces, 'watchfaces');
-    final appsRead = await read(manager.fetchApps, 'apps');
+    final watchfacesRead =
+        !refreshInventory || await read(manager.fetchWatchfaces, 'watchfaces');
+    final appsRead = !refreshInventory || await read(manager.fetchApps, 'apps');
     if (!ref.mounted || !canRead() || (!appsRead && !watchfacesRead)) {
       return (items: const <UpdateReminderItem>[], complete: false);
     }
@@ -251,8 +271,7 @@ class UpdateReminderService {
       for (final item in latest) {
         bool available() =>
             _isCurrent(deviceId) &&
-            _installedVersion(item.package) == item.package.versionCode &&
-            !isQueued(item.ref, item.fileId, deviceId, codename);
+            _installedVersion(item.package) == item.package.versionCode;
         result.add(
           UpdateReminderItem(
             id: '${entry.key.$1}:${entry.key.$2}:${item.ref.key}:${item.fileId}',
@@ -264,6 +283,8 @@ class UpdateReminderService {
             group: '${entry.key.$1}:${entry.key.$2}',
             purchaseRequired: item.purchaseRequired,
             available: available,
+            taskProgress: () =>
+                _queuedProgress(item.ref, item.fileId, deviceId, codename),
             batch: latest.length == 1 && !item.purchaseRequired,
             install: () async {
               if (!available()) return false;
@@ -296,17 +317,19 @@ class UpdateReminderService {
     return (items: result, complete: complete && appsRead && watchfacesRead);
   }
 
-  Future<List<UpdateReminderItem>> plugins() async {
+  Future<({List<UpdateReminderItem> items, bool complete})> plugins() async {
     final host = ref.read(applicationHostProvider);
     final result = await host.execute(
       const OronBoxCommand(
         method: 'plugin.repository.updates',
-        params: {'force': true},
+        params: {'force': true, 'includeStatus': true},
       ),
     );
     if (!result.ok) throw result.error!;
     final latest = <(String, String), Map>{};
-    for (final item in (result.value as List? ?? const []).whereType<Map>()) {
+    final value = result.value;
+    final entries = value is Map ? value['items'] : value;
+    for (final item in (entries as List? ?? const []).whereType<Map>()) {
       final key = (item['runtime'].toString(), item['installedId'].toString());
       final previous = latest[key];
       if (previous == null ||
@@ -318,29 +341,32 @@ class UpdateReminderService {
         latest[key] = item;
       }
     }
-    return [
-      for (final entry in latest.entries)
-        UpdateReminderItem(
-          id: '${entry.key.$1}:${entry.key.$2}',
-          name: entry.value['name'].toString(),
-          version: entry.value['version'].toString(),
-          revision: entry.value['version'].toString(),
-          install: () async {
-            final installed = await host.execute(
-              OronBoxCommand(
-                method: 'plugin.repository.install',
-                params: {
-                  'source': entry.value['source'],
-                  'id': entry.value['id'],
-                  'expectedVersion': entry.value['version'],
-                },
-              ),
-            );
-            if (!installed.ok) throw installed.error!;
-            return true;
-          },
-        ),
-    ];
+    return (
+      complete: value is! Map || value['complete'] == true,
+      items: [
+        for (final entry in latest.entries)
+          UpdateReminderItem(
+            id: '${entry.key.$1}:${entry.key.$2}',
+            name: entry.value['name'].toString(),
+            version: entry.value['version'].toString(),
+            revision: entry.value['version'].toString(),
+            install: () async {
+              final installed = await host.execute(
+                OronBoxCommand(
+                  method: 'plugin.repository.install',
+                  params: {
+                    'source': entry.value['source'],
+                    'id': entry.value['id'],
+                    'expectedVersion': entry.value['version'],
+                  },
+                ),
+              );
+              if (!installed.ok) throw installed.error!;
+              return true;
+            },
+          ),
+      ],
+    );
   }
 
   int? _installedVersion(InstalledResourceVersion item) {
@@ -370,7 +396,41 @@ class UpdateReminderService {
     String deviceId,
     String codename,
   ) {
-    if (isQueued(detail.ref, file.id, deviceId, codename)) return true;
+    if (_queuedProgress(detail.ref, file.id, deviceId, codename) != null) {
+      return true;
+    }
+    final failedDownload = ref
+        .read(downloadQueueProvider)
+        .where(
+          (task) =>
+              task.resource.ref == detail.ref &&
+              task.file.id == file.id &&
+              task.codename == codename &&
+              task.deviceId == deviceId &&
+              task.status == ResourceTaskStatus.failed,
+        )
+        .firstOrNull;
+    if (failedDownload != null) {
+      ref.read(downloadQueueProvider.notifier).retry(failedDownload.id);
+      return true;
+    }
+    final failedInstall = ref
+        .read(installQueueProvider)
+        .tasks
+        .where(
+          (task) =>
+              task.resource?.ref == detail.ref &&
+              task.file?.id == file.id &&
+              task.deviceId == deviceId &&
+              task.status == ResourceTaskStatus.failed &&
+              task.canRetry,
+        )
+        .firstOrNull;
+    if (failedInstall != null) {
+      ref.read(installQueueProvider.notifier).retry(failedInstall.id);
+      return true;
+    }
+
     return ref
         .read(downloadQueueProvider.notifier)
         .enqueue(

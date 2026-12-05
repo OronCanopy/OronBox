@@ -20,6 +20,9 @@ import 'package:oronbox/src/core/utils/layout.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
 import 'package:oronbox/src/features/plugins/widgets/plugin_install_confirmation.dart';
+import 'package:oronbox/src/features/settings/application/update_availability.dart';
+import 'package:oronbox/src/features/settings/services/update_reminder_service.dart';
+import 'package:oronbox/src/features/settings/widgets/update_action_button.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 
 import '../widgets/plugin_icon.dart';
@@ -61,6 +64,7 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
       _query = widget.targetPluginId;
     }
     _load().then((_) {
+      if (mounted) unawaited(_checkUpdates());
       if (mounted && widget.targetPluginId.isNotEmpty) _loadMarket(force: true);
     });
   }
@@ -107,6 +111,20 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
       if (mounted) _showError(error);
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _checkUpdates({bool force = false}) async {
+    try {
+      await ref
+          .read(updateAvailabilityProvider.notifier)
+          .check(
+            (UpdateReminderKind.plugins, ''),
+            ref.read(updateReminderServiceProvider).plugins,
+            force: force,
+          );
+    } catch (error) {
+      if (mounted) _showError(error);
     }
   }
 
@@ -310,7 +328,12 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
             tooltip: l10n.pluginImport,
           ),
           IconButton(
-            onPressed: _section == 0 ? _load : () => _loadMarket(force: true),
+            onPressed: _section == 0
+                ? () async {
+                    await _load();
+                    if (mounted) await _checkUpdates(force: true);
+                  }
+                : () => _loadMarket(force: true),
             icon: const Icon(Icons.refresh),
             tooltip: l10n.refresh,
           ),
@@ -707,17 +730,27 @@ class _PluginCard extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: PluginSummary(
-            name: plugin['name']?.toString() ?? '',
-            author: plugin['author']?.toString() ?? '',
-            version: plugin['version']?.toString() ?? '',
-            runtime: plugin['runtime']?.toString(),
-            compact: true,
-            icon: PluginIcon(
-              base64: plugin['icon']?.toString(),
-              path: plugin['iconPath']?.toString(),
-              size: 56,
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: PluginSummary(
+                  name: plugin['name']?.toString() ?? '',
+                  author: plugin['author']?.toString() ?? '',
+                  version: plugin['version']?.toString() ?? '',
+                  runtime: plugin['runtime']?.toString(),
+                  compact: true,
+                  icon: PluginIcon(
+                    base64: plugin['icon']?.toString(),
+                    path: plugin['iconPath']?.toString(),
+                    size: 56,
+                  ),
+                ),
+              ),
+              UpdateActionButton(
+                checkKey: (UpdateReminderKind.plugins, ''),
+                itemId: '${plugin['runtime']}:${plugin['id']}',
+              ),
+            ],
           ),
         ),
       ),

@@ -1,3 +1,7 @@
+import 'package:oronbox/src/app/modal/global_modal_coordinator.dart';
+import 'package:oronbox/src/app/modal/global_modal_models.dart';
+import 'package:oronbox/src/features/settings/widgets/update_reminder_dialog.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -102,13 +106,82 @@ void main() {
     expect(devices.inventoryReads, ['watchfaces', 'apps']);
     await tester.pumpWidget(const SizedBox());
   });
+  testWidgets(
+    'background updates wait for foreground and idle, and respect suppression',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await tester.runAsync(() async {
+        SharedPreferences.setMockInitialValues({});
+        await SharedPrefsService.instance.init();
+        await SharedPrefsService.instance.reload();
+        await markLegalAccepted();
+        await markOobeCompleted();
+      });
+      final queue = _IdleQueue();
+      final container = ProviderContainer(
+        overrides: [
+          hostAccountsProvider.overrideWith(_Accounts.new),
+          deviceManagerProvider.overrideWith(_Devices.new),
+          installQueueProvider.overrideWith(() => queue),
+          updateReminderServiceProvider.overrideWith(
+            _AvailableReminderService.new,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const UpdateReminderScheduler(child: SizedBox()),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(minutes: 15));
+      await tester.pump(const Duration(seconds: 2));
+      expect(
+        container.read(globalModalCoordinatorProvider).activeModal,
+        isNull,
+      );
+      queue.setBusy(true);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(seconds: 2));
+      expect(
+        container.read(globalModalCoordinatorProvider).activeModal,
+        isNull,
+      );
+      queue.setBusy(false);
+      await tester.pump(const Duration(seconds: 2));
+      final modal =
+          container.read(globalModalCoordinatorProvider).activeModal
+              as UpdateModalRequest;
+      expect(modal.id, 'update:resources:AA:BB:CC:DD:EE:FF');
+      final dialog = modal.buildDialog(
+        tester.element(find.byType(SizedBox)),
+        () {},
+      ) as UpdateReminderDialog;
+      dialog.onDismiss(dialog.items, true);
+      container.read(globalModalCoordinatorProvider.notifier).dismiss(modal.id);
+      await tester.runAsync(() async => Future<void>.delayed(Duration.zero));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(seconds: 2));
+      expect(
+        container.read(globalModalCoordinatorProvider).activeModal,
+        isNull,
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }
 
 class _ReminderService extends UpdateReminderService {
   const _ReminderService(super.ref);
 
   @override
-  Future<List<UpdateReminderItem>> plugins() async => const [];
+  Future<({List<UpdateReminderItem> items, bool complete})> plugins() async =>
+      (items: const <UpdateReminderItem>[], complete: true);
 }
 
 class _Devices extends LocalDeviceManager {
@@ -164,4 +237,20 @@ class _IdleQueue extends InstallQueueNotifier {
 class _Accounts extends HostAccountsNotifier {
   @override
   HostAccountsState build() => const HostAccountsState();
+}
+
+class _AvailableReminderService extends _ReminderService {
+  const _AvailableReminderService(super.ref);
+
+  @override
+  Future<({List<UpdateReminderItem> items, bool complete})> resources(
+    String deviceId, {
+    required bool Function() canRead,
+    bool refreshInventory = true,
+  }) async => (
+    items: const [
+      UpdateReminderItem(id: 'app', name: 'App', version: '2', revision: '2'),
+    ],
+    complete: true,
+  );
 }

@@ -1,4 +1,9 @@
+import 'package:oronbox/src/features/settings/application/update_availability.dart';
+import 'package:oronbox/src/features/settings/services/update_reminder_service.dart';
+import 'package:oronbox/src/features/settings/widgets/update_action_button.dart';
+import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
@@ -32,13 +37,56 @@ class _DeviceWatchfacesPageState extends ConsumerState<DeviceWatchfacesPage> {
     Future.microtask(_refresh);
   }
 
-  Future<void> _refresh() async {
+  Future<void> _refresh({bool forceUpdates = false}) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
+      final previous = ref.read(deviceManagerProvider);
       await ref.read(deviceManagerProvider.notifier).fetchWatchfaces();
+      if (!mounted) return;
+      setState(() => _loading = false);
+      final current = ref.read(deviceManagerProvider);
+      final device = current.currentDevice;
+      if (device != null && !device.disconnected) {
+        if (!listEquals(
+          previous.watchfaces
+              .map((face) => (face.id, face.versionCode))
+              .toList(),
+          current.watchfaces
+              .map((face) => (face.id, face.versionCode))
+              .toList(),
+        )) {
+          ref.read(updateAvailabilityProvider.notifier).invalidate((
+            UpdateReminderKind.resources,
+            device.addr,
+          ));
+        }
+        try {
+          await ref
+              .read(updateAvailabilityProvider.notifier)
+              .check(
+                (UpdateReminderKind.resources, device.addr),
+                () => ref
+                    .read(updateReminderServiceProvider)
+                    .resources(
+                      device.addr,
+                      refreshInventory: false,
+                      canRead: () =>
+                          mounted &&
+                          ref.read(deviceManagerProvider).currentDevice?.addr ==
+                              device.addr &&
+                          ref.read(deviceManagerProvider).protocolState ==
+                              proto.ProtocolState.ready,
+                    ),
+                force: forceUpdates,
+              );
+        } catch (error, stack) {
+          getLogger('DeviceResourceUpdates')
+              .warning('Unable to check updates', error, stack);
+        }
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
@@ -79,7 +127,7 @@ class _DeviceWatchfacesPageState extends ConsumerState<DeviceWatchfacesPage> {
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _refresh,
+            onPressed: () => _refresh(forceUpdates: true),
             tooltip: l10n.refresh,
           ),
         ],
@@ -123,9 +171,22 @@ class _DeviceWatchfacesPageState extends ConsumerState<DeviceWatchfacesPage> {
                               'ID: ${watchface.id} · ${l10n.currentWatchface}',
                             )
                           : Text('ID: ${watchface.id}'),
-                      trailing: _WatchfaceActions(
-                        watchface: watchface,
-                        onRefresh: _refresh,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (state.currentDevice case final device?)
+                            UpdateActionButton(
+                              checkKey: (
+                                UpdateReminderKind.resources,
+                                device.addr,
+                              ),
+                              itemId: 'watchface:${watchface.id}',
+                            ),
+                          _WatchfaceActions(
+                            watchface: watchface,
+                            onRefresh: () => _refresh(forceUpdates: true),
+                          ),
+                        ],
                       ),
                     ),
                   );

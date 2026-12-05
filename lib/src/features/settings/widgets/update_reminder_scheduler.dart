@@ -20,7 +20,12 @@ import 'package:oronbox/src/features/oobe/oobe_state.dart';
 import 'package:oronbox/src/features/resources/services/install_queue_notifier.dart';
 import 'package:oronbox/src/features/resources/services/download_queue_notifier.dart';
 
+import 'package:oronbox/src/host/application_host_provider.dart';
+import 'package:oronbox/src/commands/command_protocol.dart';
+
 import '../services/update_reminder_service.dart';
+import '../application/update_availability.dart';
+
 import 'update_reminder_dialog.dart';
 
 class UpdateReminderScheduler extends ConsumerStatefulWidget {
@@ -36,9 +41,9 @@ class _UpdateReminderSchedulerState
     extends ConsumerState<UpdateReminderScheduler>
     with WidgetsBindingObserver {
   static final _log = getLogger('UpdateReminderScheduler');
-  static const _cacheDuration = Duration(hours: 6);
-  final _checks =
-      <(UpdateReminderKind, String), (DateTime, List<UpdateReminderItem>)>{};
+  StreamSubscription<CommandEvent>? _pluginEvents;
+  bool _pluginsChanged = true;
+  String? _pluginVersions;
   final _activeIds = <String>{};
   Timer? _timer;
   Timer? _debounce;
@@ -59,6 +64,11 @@ class _UpdateReminderSchedulerState
     _foreground =
         WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    _pluginEvents = ref.read(applicationHostProvider).events.listen((event) {
+      if (event.event != 'plugin.state' || !mounted) return;
+      _pluginsChanged = true;
+      _schedule();
+    });
     _timer = Timer.periodic(const Duration(minutes: 5), (_) => _schedule());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -130,6 +140,7 @@ class _UpdateReminderSchedulerState
 
   @override
   void dispose() {
+    _pluginEvents?.cancel();
     _timer?.cancel();
     _debounce?.cancel();
     WidgetsBinding.instance.removeObserver(this);
@@ -142,7 +153,7 @@ class _UpdateReminderSchedulerState
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
-    _schedule(device: _foreground && _openedUpdate?.device != null);
+    _schedule(device: _foreground);
   }
 
   void _schedule({bool device = false}) {
@@ -159,6 +170,46 @@ class _UpdateReminderSchedulerState
         ref.read(downloadQueueProvider.notifier).runningTask != null ||
         !queue.loaded ||
         queue.hasActiveTasks;
+  }
+
+  Future<void> _refreshPluginVersions() async {
+    if (!_pluginsChanged) return;
+    _pluginsChanged = false;
+    try {
+      final result = await ref
+          .read(applicationHostProvider)
+          .execute(
+            const OronBoxCommand(
+              method: 'plugin.list',
+              params: {'includeIcons': false},
+            ),
+          );
+      if (!mounted) return;
+      if (!result.ok) {
+        _pluginsChanged = true;
+        return;
+      }
+      final versions =
+          (result.value as List)
+              .whereType<Map>()
+              .map(
+                (plugin) =>
+                    '${plugin['runtime']}:${plugin['id']}:${plugin['version']}',
+              )
+              .toList()
+            ..sort();
+      final signature = versions.join('\n');
+      if (signature != _pluginVersions) {
+        _pluginVersions = signature;
+        ref.read(updateAvailabilityProvider.notifier).invalidate((
+          UpdateReminderKind.plugins,
+          '',
+        ));
+      }
+    } catch (error, stack) {
+      _pluginsChanged = true;
+      _log.warning('Unable to read installed plugin versions', error, stack);
+    }
   }
 
   Future<void> _run() async {
@@ -212,7 +263,13 @@ class _UpdateReminderSchedulerState
               current.protocolState == ProtocolState.ready;
         }
 
-        if ((openResources || _periodicResourceCheck) && canReadInventory()) {
+        final cachedResources = ref.read(
+          updateAvailabilityProvider,
+        )[(UpdateReminderKind.resources, device.addr)];
+        final replayResources =
+            _foreground && cachedResources?.items.isNotEmpty == true;
+        if ((openResources || _periodicResourceCheck || replayResources) &&
+            canReadInventory()) {
           final periodicResourceCheck = _periodicResourceCheck;
           _periodicResourceCheck = false;
           await _check(
@@ -239,10 +296,12 @@ class _UpdateReminderSchedulerState
       }
       final openPlugins = opened?.kind == UpdateReminderKind.plugins;
       if (mounted) {
+        await _refreshPluginVersions();
+        if (!mounted) return;
         await _check(
           UpdateReminderKind.plugins,
           '',
-          () async => (items: await service.plugins(), complete: true),
+          service.plugins,
           opened: openPlugins,
         );
       }
@@ -269,34 +328,21 @@ class _UpdateReminderSchedulerState
         (deviceId == null ||
             (_device == deviceId && generation == _deviceGeneration));
     try {
-      final now = DateTime.now();
-      final cached = _checks[(kind, key)];
-      final useCache =
-          cached != null && now.difference(cached.$1) < _cacheDuration;
-      final (items: result, :complete) = useCache
-          ? (items: cached.$2, complete: true)
-          : await load();
+      final (items: result, :complete) = await ref
+          .read(updateAvailabilityProvider.notifier)
+          .check((kind, key), load);
       if (!valid()) return;
       final id = 'update:${kind.name}:${deviceId ?? ''}';
-      _checks.removeWhere(
-        (entry, value) => now.difference(value.$1) >= _cacheDuration,
-      );
-      if (!useCache) {
-        if (complete) {
-          _checks[(kind, key)] = (now, result);
-        } else {
-          _checks.remove((kind, key));
-        }
-      }
       final items = result
           .where(
             (item) =>
                 (item.available?.call() ?? true) &&
+                !item.isPending &&
                 (opened || !_isHidden(id, item)),
           )
           .toList();
-      if (deviceId != null && _transfersBusy) {
-        _deviceRequested = true;
+      if (_transfersBusy) {
+        _deviceRequested |= deviceId != null;
         return;
       }
       if (!_foreground) {
@@ -494,7 +540,10 @@ class _UpdateReminderSchedulerState
           _deviceGeneration++;
           _device = address;
           if (previous != null) {
-            _checks.remove((UpdateReminderKind.resources, previous));
+            ref.read(updateAvailabilityProvider.notifier).invalidate((
+              UpdateReminderKind.resources,
+              previous,
+            ));
             for (final kind in [
               UpdateReminderKind.firmware,
               UpdateReminderKind.resources,
@@ -532,7 +581,11 @@ class _UpdateReminderSchedulerState
       (before, after) {
         if (_device case final device?
             when after.completed > (before?.completed ?? 0)) {
-          _checks.remove((UpdateReminderKind.resources, device));
+          ref.read(updateAvailabilityProvider.notifier).invalidate((
+            UpdateReminderKind.resources,
+            device,
+          ));
+          _periodicResourceCheck = true;
         }
         if (!after.busy && before?.busy == true) _schedule(device: true);
       },

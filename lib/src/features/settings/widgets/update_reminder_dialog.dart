@@ -18,6 +18,7 @@ class UpdateReminderDialog extends ConsumerStatefulWidget {
     required this.items,
     required this.onDismiss,
     required this.onHandled,
+    this.showSilenceOption = true,
   });
 
   final UpdateReminderKind kind;
@@ -25,6 +26,7 @@ class UpdateReminderDialog extends ConsumerStatefulWidget {
   final List<UpdateReminderItem> items;
   final void Function(List<UpdateReminderItem>, bool) onDismiss;
   final VoidCallback onHandled;
+  final bool showSilenceOption;
 
   @override
   ConsumerState<UpdateReminderDialog> createState() =>
@@ -49,7 +51,7 @@ class _UpdateReminderDialogState extends ConsumerState<UpdateReminderDialog> {
       for (final item in items) {
         if (!mounted) return;
         try {
-          if (item.available?.call() == false) {
+          if (item.available?.call() == false || item.isPending) {
             setState(() => _remaining.remove(item));
             continue;
           }
@@ -137,14 +139,15 @@ class _UpdateReminderDialogState extends ConsumerState<UpdateReminderDialog> {
                   ),
                 ),
             ],
-            AppCheckboxRow(
-              expanded: true,
-              value: _silence,
-              onChanged: _running
-                  ? null
-                  : (value) => setState(() => _silence = value ?? false),
-              title: Text(l10n.updateReminderSilence),
-            ),
+            if (widget.showSilenceOption)
+              AppCheckboxRow(
+                expanded: true,
+                value: _silence,
+                onChanged: _running
+                    ? null
+                    : (value) => setState(() => _silence = value ?? false),
+                title: Text(l10n.updateReminderSilence),
+              ),
           ],
         ),
         actions: [
