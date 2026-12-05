@@ -271,6 +271,7 @@ class DownloadQueueNotifier extends Notifier<List<ResourceTask>> {
           CommunityResourceType.resPack => LocalDeviceInstallType.resPack,
         },
         source: 'download-queue',
+        throwOnError: true,
       );
       ref
           .read(installQueueProvider.notifier)

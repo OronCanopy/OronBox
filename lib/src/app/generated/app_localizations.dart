@@ -12367,6 +12367,18 @@ abstract class AppLocalizations {
   /// **'The update is no longer available for the connected device'**
   String get updateReminderChanged;
 
+  /// No description provided for @resourceArchiveInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive is damaged or has invalid contents'**
+  String get resourceArchiveInvalid;
+
+  /// No description provided for @resourceArchiveTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive exceeds the size supported for this resource type'**
+  String get resourceArchiveTooLarge;
+
   /// No description provided for @massTransferTooManyParts.
   ///
   /// In en, this message translates to:

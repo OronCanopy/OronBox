@@ -43,11 +43,13 @@ class ResourceInstallService {
     required Uint8List bytes,
     LocalDeviceInstallType? hint,
     String source = 'manual',
+    bool throwOnError = false,
   }) => _analyzer.analyze(
     fileName: fileName,
     bytes: bytes,
     hint: hint,
     source: source,
+    throwOnError: throwOnError,
   );
 
   Future<DownloadedResource?> downloadResource({
@@ -303,6 +305,7 @@ class ResourceInstallService {
       bytes: bytes,
       hint: typeHint,
       source: source,
+      throwOnError: true,
     );
     if (analysis == null) {
       throw FormatException('Unsupported or unrecognized resource: $fileName');
@@ -418,10 +421,16 @@ class ResourceInstallService {
 
   LocalDeviceInstallType? detectLocalInstallType(
     String fileName,
-    Uint8List bytes,
-  ) {
+    Uint8List bytes, {
+    bool throwOnError = false,
+  }) {
     return _analyzer
-        .analyze(fileName: fileName, bytes: bytes, source: 'type-probe')
+        .analyze(
+          fileName: fileName,
+          bytes: bytes,
+          source: 'type-probe',
+          throwOnError: throwOnError,
+        )
         ?.type;
   }
 

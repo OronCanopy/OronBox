@@ -1,4 +1,5 @@
 const defaultLocalServerPort = 10517;
+const defaultLocalServerMaxUploadBytes = 512 * 1024 * 1024;
 
 /// Wire protocol version for the OronBox Local API Server.
 const localServerProtocolVersion = 1;
@@ -384,7 +385,7 @@ class LocalServerInstallRequest {
         'fileName, type, sha256, and numeric size are required',
       );
     }
-    if (size < 0 || size > 256 * 1024 * 1024) {
+    if (size < 0 || size > defaultLocalServerMaxUploadBytes) {
       throw const FormatException('Resource size is outside the allowed range');
     }
     if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(sha256)) {

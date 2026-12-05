@@ -710,6 +710,7 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
                 bytes: bytes,
                 hint: task.type,
                 source: 'web-queue',
+                throwOnError: true,
               );
           if (analysis == null) {
             throw FormatException('Unrecognized resource: $fileName');

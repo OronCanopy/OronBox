@@ -13,6 +13,8 @@ import 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart
 /// used when a code is embedded in a plain exception string.
 const oronBoxKnownErrorCodes = <String>{
   'device_not_connected',
+  'resource_archive_invalid',
+  'resource_archive_too_large',
   'mass_transfer_too_many_parts',
   'astrobox_access_check_failed',
   'astrobox_decryption_failed',
@@ -191,6 +193,10 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
   switch (code) {
     case 'device_not_connected':
       return l10n.errorDeviceNotReady;
+    case 'resource_archive_invalid':
+      return l10n.resourceArchiveInvalid;
+    case 'resource_archive_too_large':
+      return l10n.resourceArchiveTooLarge;
     case 'mass_transfer_too_many_parts':
       return l10n.massTransferTooManyParts;
     case 'engineering_firmware':

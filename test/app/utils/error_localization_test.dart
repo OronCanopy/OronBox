@@ -51,6 +51,8 @@ void main() {
             'install_low_storage': l10n.installLowStorageMessage,
             'install_low_battery': l10n.installLowBatteryMessage,
             'install_quantity_limit': l10n.installQuantityLimitMessage,
+            'resource_archive_invalid': l10n.resourceArchiveInvalid,
+            'resource_archive_too_large': l10n.resourceArchiveTooLarge,
             'mass_transfer_too_many_parts': l10n.massTransferTooManyParts,
           };
           for (final entry in messages.entries) {
@@ -297,6 +299,8 @@ void main() {
           ),
           switch (code) {
             'device_not_connected' => en.errorDeviceNotReady,
+            'resource_archive_invalid' => en.resourceArchiveInvalid,
+            'resource_archive_too_large' => en.resourceArchiveTooLarge,
             'mass_transfer_too_many_parts' => en.massTransferTooManyParts,
             'comment_blocked' => en.commentBlocked,
             'astrobox_access_check_failed' =>

@@ -28,7 +28,7 @@ class LocalServer {
     required this.host,
     required this.commandBus,
     this.port = defaultLocalServerPort,
-    this.maxUploadBytes = 256 * 1024 * 1024,
+    this.maxUploadBytes = defaultLocalServerMaxUploadBytes,
     DateTime Function()? now,
     this.onChanged,
     Iterable<LocalAuthorizedClient> authorizedClients = const [],

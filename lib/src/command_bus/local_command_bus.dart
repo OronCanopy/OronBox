@@ -2817,7 +2817,11 @@ class LocalCommandBus
       // The payload analyzer is the source of truth; the command's declared
       // type (e.g. quickapp) is only a fallback hint for undetectable files.
       final type =
-          service.detectLocalInstallType(fileName, bytes) ??
+          service.detectLocalInstallType(
+            fileName,
+            bytes,
+            throwOnError: installMode != ResourceInstallMode.forceType,
+          ) ??
           switch (typeName) {
             'auto' => null,
             'quickapp' || 'app' || 'miniprogram' => LocalDeviceInstallType.app,

@@ -2633,5 +2633,7 @@
   "updateReminderInstall": "更新",
   "updateReminderInstallAll": "すべて更新",
   "updateReminderChanged": "現在、この更新は実行できません",
+  "resourceArchiveInvalid": "アーカイブが破損しているか、内容が無効です",
+  "resourceArchiveTooLarge": "この種類のリソースで対応するサイズを超えています",
   "massTransferTooManyParts": "デバイスと合意した転送ブロックが小さすぎるため、このファイルを送信できません"
 }

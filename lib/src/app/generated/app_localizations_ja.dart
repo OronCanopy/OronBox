@@ -6607,6 +6607,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateReminderChanged => '現在、この更新は実行できません';
 
   @override
+  String get resourceArchiveInvalid => 'アーカイブが破損しているか、内容が無効です';
+
+  @override
+  String get resourceArchiveTooLarge => 'この種類のリソースで対応するサイズを超えています';
+
+  @override
   String get massTransferTooManyParts =>
       'デバイスと合意した転送ブロックが小さすぎるため、このファイルを送信できません';
 }

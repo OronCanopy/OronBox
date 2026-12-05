@@ -82,6 +82,22 @@ void main() {
         'sha256': 'a' * 64,
         'size': 1024,
       });
+      expect(
+        LocalServerInstallRequest.fromJson({
+          'fileName': 'firmware.bin',
+          'sha256': 'a' * 64,
+          'size': 288 * 1024 * 1024,
+        }).size,
+        288 * 1024 * 1024,
+      );
+      expect(
+        () => LocalServerInstallRequest.fromJson({
+          'fileName': 'firmware.bin',
+          'sha256': 'a' * 64,
+          'size': defaultLocalServerMaxUploadBytes + 1,
+        }),
+        throwsFormatException,
+      );
       expect(valid.fileName, 'app.rpk');
       expect(valid.size, 1024);
       expect(

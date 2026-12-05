@@ -2966,5 +2966,7 @@
   "updateReminderInstall": "更新",
   "updateReminderInstallAll": "更新全部",
   "updateReminderChanged": "当前无法执行此更新",
+  "resourceArchiveInvalid": "压缩包已损坏或内容无效",
+  "resourceArchiveTooLarge": "压缩包超过此类资源支持的大小",
   "massTransferTooManyParts": "设备协商的传输分片过小，无法发送此文件"
 }

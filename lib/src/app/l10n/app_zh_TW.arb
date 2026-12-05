@@ -2633,5 +2633,7 @@
   "updateReminderInstall": "更新",
   "updateReminderInstallAll": "更新全部",
   "updateReminderChanged": "目前無法執行此更新",
+  "resourceArchiveInvalid": "壓縮檔已損壞或內容無效",
+  "resourceArchiveTooLarge": "壓縮檔超過此類資源支援的大小",
   "massTransferTooManyParts": "裝置協商的傳輸分片過小，無法傳送此檔案"
 }

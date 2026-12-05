@@ -6858,6 +6858,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The update is no longer available for the connected device';
 
   @override
+  String get resourceArchiveInvalid =>
+      'The archive is damaged or has invalid contents';
+
+  @override
+  String get resourceArchiveTooLarge =>
+      'The archive exceeds the size supported for this resource type';
+
+  @override
   String get massTransferTooManyParts =>
       'The transfer fragments negotiated by the device are too small for this file';
 }

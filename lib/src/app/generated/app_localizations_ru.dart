@@ -6897,6 +6897,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateReminderChanged => 'Сейчас это обновление недоступно';
 
   @override
+  String get resourceArchiveInvalid =>
+      'Архив повреждён или содержит недопустимые данные';
+
+  @override
+  String get resourceArchiveTooLarge =>
+      'Архив превышает допустимый размер для этого типа ресурса';
+
+  @override
   String get massTransferTooManyParts =>
       'Размер блоков передачи, согласованный с устройством, слишком мал для этого файла';
 }

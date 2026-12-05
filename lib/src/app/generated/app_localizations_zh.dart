@@ -6520,6 +6520,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateReminderChanged => '当前无法执行此更新';
 
   @override
+  String get resourceArchiveInvalid => '压缩包已损坏或内容无效';
+
+  @override
+  String get resourceArchiveTooLarge => '压缩包超过此类资源支持的大小';
+
+  @override
   String get massTransferTooManyParts => '设备协商的传输分片过小，无法发送此文件';
 }
 
@@ -12379,6 +12385,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get updateReminderChanged => '目前無法執行此更新';
+
+  @override
+  String get resourceArchiveInvalid => '壓縮檔已損壞或內容無效';
+
+  @override
+  String get resourceArchiveTooLarge => '壓縮檔超過此類資源支援的大小';
 
   @override
   String get massTransferTooManyParts => '裝置協商的傳輸分片過小，無法傳送此檔案';

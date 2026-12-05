@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
+import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/core/storage/data_archive.dart';
 import 'package:oronbox/src/device/core/watchface_install_policy.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/canopus/corona_package.dart';
@@ -53,6 +54,19 @@ class ResourcePayloadAnalysis {
       packageKind == ResourcePackageKind.velaWatchfaceProject;
 }
 
+class ResourcePayloadException implements CodedError {
+  const ResourcePayloadException(this.code, [this.details]);
+
+  @override
+  final String code;
+  @override
+  final Object? details;
+  @override
+  String get message => code;
+  @override
+  String toString() => code;
+}
+
 class ResourcePayloadAnalyzer {
   ResourcePayloadAnalyzer();
 
@@ -64,6 +78,7 @@ class ResourcePayloadAnalyzer {
     required Uint8List bytes,
     LocalDeviceInstallType? hint,
     String source = 'local',
+    bool throwOnError = false,
   }) {
     ResourcePayloadAnalysis? result;
     Object? failure;
@@ -83,6 +98,14 @@ class ResourcePayloadAnalyzer {
         'bytes=${bytes.length} hint=${hint?.name ?? 'none'}'
         '${failure == null ? '' : ' error=$failure'}',
       );
+      if (throwOnError && failure != null) {
+        throw failure is ResourcePayloadException
+            ? failure
+            : ResourcePayloadException(
+                'resource_archive_invalid',
+                failure.toString(),
+              );
+      }
       return null;
     }
 
@@ -150,10 +173,7 @@ class ResourcePayloadAnalyzer {
   }
 
   ResourcePayloadAnalysis? _analyzeZip(String fileName, Uint8List bytes) {
-    if (bytes.length > 128 * 1024 * 1024) {
-      throw const FormatException('Archive is too large');
-    }
-    final archive = ZipDecoder().decodeBytes(bytes);
+    final archive = ZipDecoder().decodeBytes(bytes, throwOnError: true);
     final coronaManifests = archive.where(CoronaPackageManifest.isManifest);
     if (coronaManifests.isNotEmpty) {
       validateDataArchive(
@@ -176,11 +196,37 @@ class ResourcePayloadAnalyzer {
         evidence: const ['Corona resource pack v1'],
       );
     }
-    validateDataArchive(bytes, maxBytes: 128 * 1024 * 1024, maxFiles: 4096);
     final names = <String>{
       for (final entry in archive)
         if (entry.isFile) entry.name.replaceAll('\\', '/'),
     };
+
+    final otaJson = _jsonFile(archive, 'ota.json');
+    if (_isVelaOta(names, otaJson)) {
+      return ResourcePayloadAnalysis(
+        type: LocalDeviceInstallType.firmware,
+        platform: ResourcePlatform.vela,
+        packageKind: ResourcePackageKind.velaOta,
+        payload: bytes,
+        version:
+            otaJson?['sw_version']?.toString() ??
+            _propertyValue(_textFile(archive, 'version'), 'res.version'),
+        target: otaJson?['magic_string']?.toString(),
+        evidence: [
+          if (names.contains('ota.json')) 'ota.json sections',
+          if (names.contains('ota.sh')) 'ota.sh partition installer',
+          if (names.contains('META-INF/MANIFEST.MF')) 'signed OTA manifest',
+          if (names.contains('vela_ota.bin')) 'vela_ota.bin',
+        ],
+      );
+    }
+
+    if (bytes.length > 128 * 1024 * 1024 ||
+        archive.fold<int>(0, (total, entry) => total + entry.size) >
+            128 * 1024 * 1024) {
+      throw const ResourcePayloadException('resource_archive_too_large');
+    }
+    validateDataArchive(bytes, maxBytes: 128 * 1024 * 1024, maxFiles: 4096);
 
     if (names.contains('description.xml') &&
         names.contains('capability.json') &&
@@ -216,26 +262,6 @@ class ResourcePayloadAnalyzer {
       );
     } catch (_) {
       // Continue with Vela and generic quick-app containers.
-    }
-
-    final otaJson = _jsonFile(archive, 'ota.json');
-    if (_isVelaOta(names, otaJson)) {
-      return ResourcePayloadAnalysis(
-        type: LocalDeviceInstallType.firmware,
-        platform: ResourcePlatform.vela,
-        packageKind: ResourcePackageKind.velaOta,
-        payload: bytes,
-        version:
-            otaJson?['sw_version']?.toString() ??
-            _propertyValue(_textFile(archive, 'version'), 'res.version'),
-        target: otaJson?['magic_string']?.toString(),
-        evidence: [
-          if (names.contains('ota.json')) 'ota.json sections',
-          if (names.contains('ota.sh')) 'ota.sh partition installer',
-          if (names.contains('META-INF/MANIFEST.MF')) 'signed OTA manifest',
-          if (names.contains('vela_ota.bin')) 'vela_ota.bin',
-        ],
-      );
     }
 
     final manifest = _jsonFile(archive, 'manifest.json');

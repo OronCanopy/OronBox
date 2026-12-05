@@ -2640,5 +2640,7 @@
   "updateReminderInstall": "Обновить",
   "updateReminderInstallAll": "Обновить всё",
   "updateReminderChanged": "Сейчас это обновление недоступно",
+  "resourceArchiveInvalid": "Архив повреждён или содержит недопустимые данные",
+  "resourceArchiveTooLarge": "Архив превышает допустимый размер для этого типа ресурса",
   "massTransferTooManyParts": "Размер блоков передачи, согласованный с устройством, слишком мал для этого файла"
 }

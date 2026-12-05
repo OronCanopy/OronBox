@@ -86,6 +86,55 @@ void main() {
     );
   });
 
+  test('identifies OTA partitions without expanding them', () {
+    final encoded = ZipEncoder().encode(
+      Archive()
+        ..addFile(ArchiveFile.string('ota.sh', '#!/bin/sh'))
+        ..addFile(ArchiveFile('vela_ota.bin', 3, [1, 2, 3])),
+    );
+    final bytes = Uint8List.fromList(encoded);
+    // A partition's reported expansion size must not be read during recognition.
+    final directory = ZipDirectory()..read(InputMemoryStream(bytes));
+    for (
+      var offset = directory.filePosition;
+      offset < bytes.length - 46;
+      offset++
+    ) {
+      final view = ByteData.sublistView(bytes);
+      if (view.getUint32(offset, Endian.little) == 0x02014b50) {
+        final nameLength = view.getUint16(offset + 28, Endian.little);
+        final name = utf8.decode(
+          bytes.sublist(offset + 46, offset + 46 + nameLength),
+        );
+        if (name == 'vela_ota.bin') {
+          view.setUint32(offset + 24, 288 * 1024 * 1024, Endian.little);
+          break;
+        }
+      }
+    }
+    final result = analyzer.analyze(
+      fileName: 'update.bin',
+      bytes: bytes,
+      throwOnError: true,
+    );
+    expect(result?.type, LocalDeviceInstallType.firmware);
+    expect(result?.payload, same(bytes));
+    expect(
+      () => analyzer.analyze(
+        fileName: 'bad.zip',
+        bytes: Uint8List.fromList([0x50, 0x4b, 3, 4]),
+        throwOnError: true,
+      ),
+      throwsA(
+        isA<ResourcePayloadException>().having(
+          (error) => error.code,
+          'code',
+          'resource_archive_invalid',
+        ),
+      ),
+    );
+  });
+
   test('recognizes a CRPack from its manifest and keeps the original ZIP', () {
     final bytes = Uint8List.fromList(
       ZipEncoder().encode(
