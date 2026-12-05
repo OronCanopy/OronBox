@@ -6321,9 +6321,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pairingAccountStep => '绑定账号';
 
   @override
-  String get pairingLocalStep => '本地绑定';
-
-  @override
   String get pairingAuthStep => '设备认证';
 
   @override
@@ -12180,9 +12177,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get pairingAccountStep => '綁定帳號';
-
-  @override
-  String get pairingLocalStep => '本機綁定';
 
   @override
   String get pairingAuthStep => '裝置驗證';

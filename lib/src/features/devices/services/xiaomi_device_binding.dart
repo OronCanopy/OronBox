@@ -22,26 +22,20 @@ class XiaomiBindingInteraction {
     required this.confirmCode,
     required this.waitForDevice,
     required this.locale,
-    required this.appDeviceId,
-    required this.requestOob,
     required this.authenticating,
     required this.binding,
     required this.rememberCredential,
     required this.onlineBindingCompleted,
-    this.oob,
   });
 
   final Future<MiAccountToken> Function() ensureAccount;
   final Future<bool> Function(String) confirmCode;
   final void Function() waitForDevice;
   final String locale;
-  final String appDeviceId;
-  final Future<String?> Function(String deviceMac) requestOob;
   final void Function() authenticating;
   final void Function(VerifyMode) binding;
   final void Function(XiaomiBindingCredential) rememberCredential;
   final void Function(XiaomiOnlineBinding) onlineBindingCompleted;
-  final String? oob;
 }
 
 Future<XiaomiBindingCredential> bindXiaomiDevice({
@@ -58,44 +52,6 @@ Future<XiaomiBindingCredential> bindXiaomiDevice({
         : CompanionDevice_DeviceType.ANDROID,
     deviceName: 'OronBox',
   );
-  if (info.verifyMode == VerifyMode.APP_LOCAL) {
-    var oob = interaction.oob;
-    if (info.oobMode == OOBMode.DYNAMIC_CODE && oob?.isNotEmpty != true) {
-      oob = await interaction.requestOob(info.mac);
-      checkActive();
-      if (oob?.isNotEmpty != true) {
-        throw const XiaomiBindRejected(Account_ErrorCode.CANCEL);
-      }
-    }
-    if (info.oobMode == OOBMode.NUMERIC_COMPARISON) {
-      throw const FormatException('Unsupported local confirmation mode');
-    }
-    final keys = await system.negotiateLocal(
-      appDeviceId: interaction.appDeviceId,
-      oob: oob,
-      waitingForDevice: info.oobMode == OOBMode.BUTTON_CONFIRM
-          ? interaction.waitForDevice
-          : null,
-    );
-    checkActive();
-    final credential = (
-      authKey: _hex(keys.token),
-      appDeviceId: interaction.appDeviceId,
-      oob: oob,
-    );
-    interaction.rememberCredential(credential);
-    final userId = (await accounts.loadStoredToken())?.userId ?? '';
-    checkActive();
-    await system.finish(
-      resultKey: keys.resultKey,
-      resultInfo: BindLocal_ResultInfo(
-        userId: userId,
-        companionDevice: companion,
-      ).writeToBuffer(),
-    );
-    return credential;
-  }
-
   final token = await interaction.ensureAccount();
   checkActive();
   Future<Map<String, dynamic>> request(
@@ -210,6 +166,3 @@ Future<XiaomiBindingCredential?> findXiaomiAccountCredential(
   if (keys.length != 1) return null;
   return (authKey: keys.single, appDeviceId: null, oob: null);
 }
-
-String _hex(List<int> bytes) =>
-    bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();

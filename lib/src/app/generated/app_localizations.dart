@@ -11977,12 +11977,6 @@ abstract class AppLocalizations {
   /// **'Bind account'**
   String get pairingAccountStep;
 
-  /// No description provided for @pairingLocalStep.
-  ///
-  /// In en, this message translates to:
-  /// **'Pair locally'**
-  String get pairingLocalStep;
-
   /// No description provided for @pairingAuthStep.
   ///
   /// In en, this message translates to:

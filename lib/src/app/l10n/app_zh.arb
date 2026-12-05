@@ -1415,7 +1415,13 @@
   "installQuantityLimitMessage": "达到安装数量限制",
   "installQueueReplaceWatchface": "删除后重装",
   "installQueueReplaceWatchfaceMessage": "设备上已有 ID 为 {id} 的表盘\n当前版本无法直接安装\n可以直接重试，或删除原表盘后重新安装\n删除后若安装失败，原表盘无法自动恢复",
-  "@installQueueReplaceWatchfaceMessage": {"placeholders": {"id": {"type": "String"}}},
+  "@installQueueReplaceWatchfaceMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "watchfaceDowngradeMessage": "设备上已有相同 ID 的表盘\n当前版本无法直接安装",
   "authorize": "授权",
   "creatorBandBbsAuthorized": "已获得米坛资源发布授权",
@@ -2895,7 +2901,6 @@
   "resourceFeaturesDisabledTitle": "资源功能已关闭",
   "pairingConnectStep": "连接设备",
   "pairingAccountStep": "绑定账号",
-  "pairingLocalStep": "本地绑定",
   "pairingAuthStep": "设备认证",
   "pairingUnbound": "未绑定",
   "pairingContinue": "继续",

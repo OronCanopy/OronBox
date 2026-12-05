@@ -46,6 +46,7 @@ void main() {
     'c_user_id': 'u',
     'pass_token': 'p',
     'psecurity': 's',
+    'region': 'cn',
   };
   setUp(() async {
     root = await Directory.systemTemp.createTemp('oronbox-private-backup-');

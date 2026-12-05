@@ -6679,9 +6679,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pairingAccountStep => 'Привязка аккаунта';
 
   @override
-  String get pairingLocalStep => 'Локальное сопряжение';
-
-  @override
   String get pairingAuthStep => 'Аутентификация устройства';
 
   @override

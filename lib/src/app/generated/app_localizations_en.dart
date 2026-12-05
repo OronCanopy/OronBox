@@ -6640,9 +6640,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingAccountStep => 'Bind account';
 
   @override
-  String get pairingLocalStep => 'Pair locally';
-
-  @override
   String get pairingAuthStep => 'Authenticate device';
 
   @override

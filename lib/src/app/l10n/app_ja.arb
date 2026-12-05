@@ -996,7 +996,13 @@
   "installQuantityLimitMessage": "デバイスへのインストール数が上限に達しています",
   "installQueueReplaceWatchface": "削除して再インストール",
   "installQueueReplaceWatchfaceMessage": "ID {id} の文字盤がデバイスに存在するため、このバージョンを直接インストールできません\nそのまま再試行するか、既存の文字盤を削除して再インストールできます\n削除後にインストールが失敗した場合、元の文字盤は自動的に復元できません",
-  "@installQueueReplaceWatchfaceMessage": {"placeholders": {"id": {"type": "String"}}},
+  "@installQueueReplaceWatchfaceMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "watchfaceDowngradeMessage": "同じ ID の文字盤がデバイスに存在するため、このバージョンを直接インストールできません",
   "authorize": "認証",
   "creatorBandBbsAuthorized": "BandBBSリソース公開が認証済み",
@@ -2562,7 +2568,6 @@
   "resourceFeaturesDisabledTitle": "リソース機能が無効になっています",
   "pairingConnectStep": "デバイスに接続",
   "pairingAccountStep": "アカウントを連携",
-  "pairingLocalStep": "ローカルでペアリング",
   "pairingAuthStep": "デバイスを認証",
   "pairingUnbound": "未ペアリング",
   "pairingContinue": "続ける",

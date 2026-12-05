@@ -1483,7 +1483,13 @@
   "installQuantityLimitMessage": "已達安裝數量上限",
   "installQueueReplaceWatchface": "刪除後重裝",
   "installQueueReplaceWatchfaceMessage": "裝置上已有 ID 為 {id} 的錶盤\n目前版本無法直接安裝\n可以直接重試，或刪除原錶盤後重新安裝\n刪除後若安裝失敗，原錶盤無法自動還原",
-  "@installQueueReplaceWatchfaceMessage": {"placeholders": {"id": {"type": "String"}}},
+  "@installQueueReplaceWatchfaceMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "watchfaceDowngradeMessage": "裝置上已有相同 ID 的錶盤\n目前版本無法直接安裝",
   "authorize": "授權",
   "creatorBandBbsAuthorized": "BandBBS 資源發佈已授權",
@@ -2562,7 +2568,6 @@
   "resourceFeaturesDisabledTitle": "資源功能已關閉",
   "pairingConnectStep": "連線裝置",
   "pairingAccountStep": "綁定帳號",
-  "pairingLocalStep": "本機綁定",
   "pairingAuthStep": "裝置驗證",
   "pairingUnbound": "未綁定",
   "pairingContinue": "繼續",

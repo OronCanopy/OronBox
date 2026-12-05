@@ -1695,10 +1695,7 @@ class LocalDeviceManager extends DeviceManager {
           final accountService = ref.read(miAccountServiceProvider);
           final token = await accountService.loadStoredToken();
           _throwIfConnectCancelled(generation);
-          final info = await system.query(
-            userId: token?.userId,
-            checkDynamicCode: interaction.oob?.isNotEmpty == true,
-          );
+          final info = await system.query(userId: token?.userId);
           interaction.binding(info.verifyMode);
           _throwIfConnectCancelled(generation);
           credential = await bindXiaomiDevice(

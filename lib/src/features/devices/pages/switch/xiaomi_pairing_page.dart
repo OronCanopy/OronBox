@@ -7,14 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/app/widgets/dialog_helper.dart';
-import 'package:oronbox/src/app/widgets/qr_scanner_page.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/core/models/device.dart';
 import 'package:oronbox/src/core/utils/layout.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
-import 'package:oronbox/src/device/xiaomi/protocol/crypto/miwear_crypto.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_account.pb.dart';
 import 'package:oronbox/src/device/xiaomi/systems/bind_system.dart';
 import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
@@ -75,7 +73,6 @@ class XiaomiPairingPage extends ConsumerStatefulWidget {
 
 class _XiaomiPairingPageState extends ConsumerState<XiaomiPairingPage> {
   late final DeviceManager _manager;
-  late final String _appDeviceId;
   _Stage _stage = _Stage.connecting;
   bool _running = false;
   int _step = 0;
@@ -90,11 +87,6 @@ class _XiaomiPairingPageState extends ConsumerState<XiaomiPairingPage> {
   void initState() {
     super.initState();
     _manager = ref.read(deviceManagerProvider.notifier);
-    _appDeviceId =
-        widget.device.appDeviceId ??
-        generateRandomBytes(16)
-            .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-            .join();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_pair());
     });
@@ -156,26 +148,11 @@ class _XiaomiPairingPageState extends ConsumerState<XiaomiPairingPage> {
     return token;
   }
 
-  Future<String?> _readOob(String deviceMac) async {
-    if (!mounted) return null;
-    final value = await showQrScannerPage(
-      context,
-      title: AppLocalizations.of(context)!.scanQrCode,
-    );
-    final link = Uri.tryParse(value ?? '');
-    if (link == null ||
-        !deviceAddressEquals(link.queryParameters['btmac'], deviceMac)) {
-      return null;
-    }
-    final code = link.queryParameters['oob'];
-    return code == 'null' ? null : code;
-  }
-
   Future<void> _pair({bool useAccountKey = false}) async {
     if (_running) return;
     _running = true;
     _failure = null;
-    _bindingMode = _onlineBinding == null ? null : VerifyMode.SERVER_PSK;
+    _bindingMode = VerifyMode.SERVER_PSK;
     _show(
       useAccountKey || (_onlineBinding != null && _recoveryCredential == null)
           ? _Stage.binding
@@ -215,7 +192,6 @@ class _XiaomiPairingPageState extends ConsumerState<XiaomiPairingPage> {
           XiaomiBindingInteraction(
             ensureAccount: () => _ensureAccount(restartAfterLogin: true),
             confirmCode: (code) => _ask(_Stage.code, code),
-            requestOob: _readOob,
             waitForDevice: () => _show(_Stage.device),
             authenticating: () => _show(_Stage.authenticating),
             binding: (mode) {
@@ -226,8 +202,6 @@ class _XiaomiPairingPageState extends ConsumerState<XiaomiPairingPage> {
                 _recoveryCredential = credential,
             onlineBindingCompleted: (binding) => _onlineBinding = binding,
             locale: Localizations.localeOf(context).toLanguageTag(),
-            appDeviceId: _appDeviceId,
-            oob: device.bindingOob,
           ),
           connectType: device.connectType,
           recoveryCredential: _recoveryCredential,
@@ -345,9 +319,7 @@ class _XiaomiPairingPageState extends ConsumerState<XiaomiPairingPage> {
                     children: [
                       for (final (index, title) in [
                         l10n.pairingConnectStep,
-                        _bindingMode == VerifyMode.APP_LOCAL
-                            ? l10n.pairingLocalStep
-                            : l10n.pairingAccountStep,
+                        l10n.pairingAccountStep,
                         l10n.pairingAuthStep,
                       ].indexed)
                         Padding(

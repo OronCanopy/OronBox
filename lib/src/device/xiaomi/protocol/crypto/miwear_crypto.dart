@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:pointycastle/export.dart';
 
@@ -138,13 +139,8 @@ Uint8List parseAuthKey(String authKeyHex) {
 }
 
 Uint8List generateRandomBytes(int length) {
-  final secureRandom = SecureRandom('Fortuna')
-    ..seed(
-      KeyParameter(
-        Uint8List.fromList(
-          List.generate(32, (_) => DateTime.now().microsecond % 256),
-        ),
-      ),
-    );
-  return secureRandom.nextBytes(length);
+  final secureRandom = math.Random.secure();
+  return Uint8List.fromList(
+    List<int>.generate(length, (_) => secureRandom.nextInt(256)),
+  );
 }

@@ -1439,7 +1439,13 @@
   "installQuantityLimitMessage": "Достигнут лимит количества установок на устройстве",
   "installQueueReplaceWatchface": "Удалить и переустановить",
   "installQueueReplaceWatchfaceMessage": "На устройстве уже есть циферблат с ID {id}, поэтому эту версию нельзя установить напрямую\nМожно повторить попытку или удалить существующий циферблат и переустановить его\nЕсли установка после удаления завершится ошибкой, исходный циферблат не восстановится автоматически",
-  "@installQueueReplaceWatchfaceMessage": {"placeholders": {"id": {"type": "String"}}},
+  "@installQueueReplaceWatchfaceMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "watchfaceDowngradeMessage": "На устройстве уже есть циферблат с таким ID, поэтому эту версию нельзя установить напрямую",
   "authorize": "Авторизовать",
   "creatorBandBbsAuthorized": "Публикация ресурсов BandBBS авторизована",
@@ -2569,7 +2575,6 @@
   "resourceFeaturesDisabledTitle": "Функции ресурсов отключены",
   "pairingConnectStep": "Подключение устройства",
   "pairingAccountStep": "Привязка аккаунта",
-  "pairingLocalStep": "Локальное сопряжение",
   "pairingAuthStep": "Аутентификация устройства",
   "pairingUnbound": "Не сопряжено",
   "pairingContinue": "Продолжить",

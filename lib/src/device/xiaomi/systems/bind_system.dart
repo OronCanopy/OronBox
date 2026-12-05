@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:pointycastle/export.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/crypto/miwear_crypto.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart'
     as wear;
@@ -140,90 +139,6 @@ class XiaomiBindSystem extends XiaomiPbSystem {
       ]),
     );
     return confirmed;
-  }
-
-  Future<({Uint8List token, Uint8List resultKey})> negotiateLocal({
-    required String appDeviceId,
-    String? oob,
-    void Function()? waitingForDevice,
-  }) async {
-    final curve = ECDomainParameters('prime256v1');
-    final secure = FortunaRandom()..seed(KeyParameter(generateRandomBytes(32)));
-    final generator = ECKeyGenerator()
-      ..init(ParametersWithRandom(ECKeyGeneratorParameters(curve), secure));
-    final pair = generator.generateKeyPair();
-    final public = pair.publicKey;
-    final verify = _exchange(
-      account.Account_AccountID.BIND_VERIFY,
-      account.Account(
-        localAppVerify: account.BindLocal_AppVerify(
-          appDeviceId: appDeviceId,
-          appPublicKey: public.Q!.getEncoded(false).sublist(1),
-        ),
-      ),
-    );
-    waitingForDevice?.call();
-    final reply = await verify;
-    if (!reply.hasLocalDeviceVerify()) {
-      throw const FormatException('Missing local binding verification');
-    }
-    final device = reply.localDeviceVerify;
-    if (device.devicePublicKey.length != 64 ||
-        device.deviceRandom.length != 16) {
-      throw const FormatException('Invalid device binding parameters');
-    }
-    final point = curve.curve.decodePoint(
-      Uint8List.fromList([4, ...device.devicePublicKey]),
-    );
-    if (point == null || point.isInfinity) {
-      throw const FormatException('Invalid device public key');
-    }
-    final agreement = ECDHBasicAgreement()
-      ..init(pair.privateKey);
-    final coordinate = agreement.calculateAgreement(ECPublicKey(point, curve));
-    final hex = coordinate.toRadixString(16).padLeft(64, '0');
-    final shared = Uint8List.fromList([
-      for (var i = 0; i < hex.length; i += 2)
-        int.parse(hex.substring(i, i + 2), radix: 16),
-    ]);
-    final deviceRandom = Uint8List.fromList(device.deviceRandom);
-    final oobBytes = Uint8List.fromList(utf8.encode(oob ?? ''));
-    _verifySignature(
-      device.deviceSign,
-      hmacSha256(shared, [deviceRandom, oobBytes]),
-    );
-    final appRandom = generateRandomBytes(16);
-    final keyMaterial = hmacSha256(
-      Uint8List.fromList([...appRandom, ...deviceRandom]),
-      [shared],
-    );
-    final context = Uint8List.fromList(ascii.encode('miwear-bind'));
-    final first = hmacSha256(keyMaterial, [
-      context,
-      Uint8List.fromList([1]),
-    ]);
-    final second = hmacSha256(keyMaterial, [
-      first,
-      context,
-      Uint8List.fromList([2]),
-    ]);
-    final confirmation = await _exchange(
-      account.Account_AccountID.BIND_CONFIRM,
-      account.Account(
-        localAppConfirm: account.BindLocal_AppConfirm(
-          appRandom: appRandom,
-          appSign: hmacSha256(shared, [appRandom, oobBytes]),
-        ),
-      ),
-    );
-    if (!confirmation.hasLocalDeviceConfirm() ||
-        !confirmation.localDeviceConfirm.confirmResult) {
-      throw const XiaomiBindRejected(account.Account_ErrorCode.CANCEL);
-    }
-    return (
-      token: Uint8List.sublistView(second, 8, 24),
-      resultKey: Uint8List.sublistView(first, 16, 32),
-    );
   }
 
   Future<void> finish({

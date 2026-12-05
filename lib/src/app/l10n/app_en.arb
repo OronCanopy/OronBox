@@ -1421,7 +1421,13 @@
   "installQuantityLimitMessage": "The device has reached its installation limit",
   "installQueueReplaceWatchface": "Delete and reinstall",
   "installQueueReplaceWatchfaceMessage": "A watch face with ID {id} is already installed on the device, and this version cannot be installed directly\nYou can retry directly, or delete the existing watch face and reinstall\nIf installation fails after deletion, the original watch face cannot be restored automatically",
-  "@installQueueReplaceWatchfaceMessage": {"placeholders": {"id": {"type": "String"}}},
+  "@installQueueReplaceWatchfaceMessage": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "watchfaceDowngradeMessage": "A watch face with the same ID is already installed on the device, and this version cannot be installed directly",
   "authorize": "Authorize",
   "creatorBandBbsAuthorized": "BandBBS resource publishing is authorized",
@@ -2983,7 +2989,6 @@
   "resourceFeaturesDisabledTitle": "Resource features are disabled",
   "pairingConnectStep": "Connect device",
   "pairingAccountStep": "Bind account",
-  "pairingLocalStep": "Pair locally",
   "pairingAuthStep": "Authenticate device",
   "pairingUnbound": "Unpaired",
   "pairingContinue": "Continue",

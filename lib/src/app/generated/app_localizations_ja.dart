@@ -6406,9 +6406,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pairingAccountStep => 'アカウントを連携';
 
   @override
-  String get pairingLocalStep => 'ローカルでペアリング';
-
-  @override
   String get pairingAuthStep => 'デバイスを認証';
 
   @override

@@ -150,6 +150,7 @@ void _validatePrivateBackup(Map<String, Object?> data) {
             'c_user_id',
             'pass_token',
             'psecurity',
+            'region',
           ].contains(key),
         ) ||
         json.values.any((value) => value is! String) ||
