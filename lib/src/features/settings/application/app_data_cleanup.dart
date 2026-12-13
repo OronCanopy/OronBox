@@ -19,6 +19,8 @@ import 'app_data_inventory.dart';
 
 Future<void> cleanupApplicationDataCategory(AppDataCategory category) async {
   switch (category) {
+    case AppDataCategory.creator:
+      await _clearDirectory(await openAppDataDirectory('creator'));
     case AppDataCategory.health:
       await HealthStore.maintenance(() async {
         await HealthStore.clearActivityFiles();

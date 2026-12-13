@@ -19,18 +19,29 @@ extension GitHubCdnExtension on GitHubCdn {
 }
 
 Uri rewriteGithubCdnUri(Uri uri, GitHubCdn cdn) {
+  final originUri = githubOriginUri(uri);
   if (cdn == GitHubCdn.auto ||
       cdn == GitHubCdn.raw ||
-      !isConvertibleGithubUri(uri)) {
-    return uri;
+      !isConvertibleGithubUri(originUri)) {
+    return originUri;
   }
 
-  final origin = uri.toString();
+  final origin = originUri.toString();
   return switch (cdn) {
     GitHubCdn.auto || GitHubCdn.raw => uri,
     GitHubCdn.ghfast => Uri.parse('https://ghfast.top/$origin'),
     GitHubCdn.ghproxy => Uri.parse('https://gh-proxy.com/$origin'),
   };
+}
+
+Uri githubOriginUri(Uri uri) {
+  for (final prefix in ['https://ghfast.top/', 'https://gh-proxy.com/']) {
+    if (uri.toString().startsWith(prefix)) {
+      final origin = Uri.tryParse(uri.toString().substring(prefix.length));
+      if (origin != null && isConvertibleGithubUri(origin)) return origin;
+    }
+  }
+  return uri;
 }
 
 Future<List<(GitHubCdn cdn, int? milliseconds)>> testGithubCdns({

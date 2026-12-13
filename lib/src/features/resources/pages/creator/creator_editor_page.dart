@@ -1,3 +1,8 @@
+import 'creator_extensions_editor.dart';
+
+import 'package:oronbox/src/features/resources/widgets/resource_update_logs_editor.dart';
+
+import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/app/widgets/app_checkbox_tile.dart';
 
@@ -21,7 +26,6 @@ import 'package:oronbox/src/device/core/watchface_install_policy.dart'
 import 'package:oronbox/src/features/settings/pages/legal_documents_page.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/resources/application/creator/creator_workspace_controller.dart';
-import 'package:oronbox/src/features/resources/application/oronbox_resource_attributes.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/domain/creator_external_binding.dart';
 import 'package:oronbox/src/features/resources/domain/creator_publication_plan.dart';
@@ -90,7 +94,7 @@ String? _invalidPackageIdReason(
 }
 
 class _CreatorEditorViewState extends State<CreatorEditorView> {
-  int _editorStage = 0;
+  late int _editorStage = widget.workspace.preparedSubmission.isEmpty ? 0 : 3;
   late final TextEditingController _name = TextEditingController(
     text:
         widget.workspace.latestRevision?.name ??
@@ -102,6 +106,10 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   late final _description = TextEditingController(
     text: widget.workspace.latestRevision?.description ?? '',
   );
+  late Map<String, dynamic> _extensions = Map<String, dynamic>.from(
+    widget.workspace.sourceManifest['ext'] as Map? ?? {},
+  )..remove('canopusManager');
+  final _extensionAssets = <String, Uint8List>{};
   final _astroItemId = TextEditingController();
   final _astroRepository = TextEditingController();
   final _astroTags = TextEditingController();
@@ -112,8 +120,9 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   final _externalPurchaseLink = TextEditingController();
   final _externalPurchaseAmount = TextEditingController();
   bool _publishBandBbs = false;
-  bool _publishAstroBox = false;
-  bool _astroBindABAccount = true;
+  late bool _encryptDownloads =
+      widget.workspace.latestRevision?.encryptDownloads ?? false;
+  bool _publishAstroBox = true;
   bool _externalPurchaseEnabled = false;
   bool _overwritePreviousBandBbs = false;
   String _astroPaidType = '';
@@ -121,6 +130,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   List<Map<String, Object?>>? _publicationCategories;
   Map<String, Object?>? _publicationOptions;
   CreatorPublicationPlan? _publicationPlan;
+  final _bandBbsFileSelections = <int, String>{};
   bool _loadingPublicationPlan = false;
   String? _processingMediaRole;
   int? _processingPreviewIndex;
@@ -137,8 +147,6 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   late final Set<String> _attributes = {
     ...?widget.workspace.latestRevision?.attributes,
   };
-  List<OronBoxResourceAttribute> _attributeDefinitions = const [];
-  bool _loadingAttributes = true;
   String _lastAutoItemId = '';
   String _lastAutoRepo = '';
   String _publishStage = '';
@@ -147,7 +155,6 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadAttributes());
     _seedAssets();
     // The saved publish intent on the draft revision is the editing baseline;
     // submitted revisions only have dispatch rows, which double as the intent
@@ -179,6 +186,14 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
           : const <String, Object?>{};
       switch (publication['target']) {
         case 'bandbbs':
+          for (final target
+              in (config['targets'] as List? ?? const []).whereType<Map>()) {
+            final category = (target['category_id'] as num?)?.toInt();
+            final file = target['file_id']?.toString();
+            if (category != null && file != null) {
+              _bandBbsFileSelections[category] = file;
+            }
+          }
           if (!_supportsBandBbs) continue;
           _publishBandBbs = true;
           _overwritePreviousBandBbs =
@@ -199,13 +214,22 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
           _astroAuthor.text = config['author']?.toString() ?? '';
           _astroPRBody.text = config['pr_body']?.toString() ?? '';
           _astroPaidType = config['paid_type']?.toString() ?? '';
-          _astroBindABAccount = config['bind_ab_account'] != false;
       }
     }
     final importedIdentities = [
       ...widget.workspace.bindings,
       ...?draft?.bindingClaims,
     ];
+    final selectedRepo =
+        widget.workspace.bindings
+            .where((binding) => binding['provider'] == 'astrobox')
+            .map((binding) => (binding['meta'] as Map?)?['repo_name'])
+            .firstOrNull
+            ?.toString() ??
+        '';
+    if (selectedRepo.isNotEmpty) {
+      _astroRepository.text = selectedRepo;
+    }
     // No publish intent recorded (fresh import, or an empty one): derive it
     // from the imported external identities so their targets start enabled.
     if ((draftPlan == null || draftPlan.isEmpty) &&
@@ -232,18 +256,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
           _astroRepository.text = meta['repo_name']?.toString() ?? '';
         }
         if (_astroTags.text.isEmpty) {
-          final rawTags = meta['tags']?.toString() ?? '';
-          try {
-            _astroTags.text = (jsonDecode(rawTags) as List? ?? const []).join(
-              ';',
-            );
-          } catch (_) {
-            _astroTags.text = rawTags
-                .split(RegExp(r'[,;，；]'))
-                .map((value) => value.trim())
-                .where((value) => value.isNotEmpty)
-                .join(';');
-          }
+          _astroTags.text = meta['tags']?.toString() ?? '';
         }
         if (_astroAuthor.text.isEmpty) {
           _astroAuthor.text = meta['author']?.toString() ?? '';
@@ -261,7 +274,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     }
     if (_astroAuthor.text.isEmpty) {
       _astroAuthor.text =
-          widget.ref.read(hostAccountsProvider).bandbbs.username ?? '';
+          widget.state.grants['astrobox_creator_username']?.toString() ?? '';
     }
     _autoFillAstroItemId();
     if (_publishBandBbs) {
@@ -270,19 +283,6 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       );
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _hydratePreviews());
-  }
-
-  Future<void> _loadAttributes() async {
-    try {
-      final definitions = await widget.ref.read(
-        oronBoxCreatorResourceAttributesProvider.future,
-      );
-      if (mounted) setState(() => _attributeDefinitions = definitions);
-    } catch (error) {
-      if (mounted) showCreatorFailure(context, error);
-    } finally {
-      if (mounted) setState(() => _loadingAttributes = false);
-    }
   }
 
   void _seedAssets() {
@@ -317,6 +317,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
           packageId: artifact.packageId,
           version: artifact.version,
           versionCode: artifact.versionCode,
+          updateLogs: artifact.updateLogs,
           type: artifact.analysisKind == 'watchface'
               ? 'velaos_watchface'
               : 'velaos_quickapp',
@@ -439,6 +440,8 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
                           _stageChip(l10n, l10n.creatorStageInfo, 0),
                           _stageChip(l10n, l10n.creatorStageFiles, 1),
                           _stageChip(l10n, l10n.creatorStagePublish, 2),
+                          if (widget.workspace.preparedSubmission.isNotEmpty)
+                            _stageChip(l10n, l10n.creatorSubmitReview, 3),
                         ],
                       ),
                     ),
@@ -596,6 +599,22 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
                         const SizedBox(height: 16),
                       ],
                     ],
+                    if (_editorStage == 3)
+                      CreatorEditorCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.creatorUploadComplete,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 12),
+                            SelectableText(
+                              '${widget.workspace.preparedSubmission['row']?['repo_owner']}/${widget.workspace.preparedSubmission['row']?['repo_name']}\n${widget.workspace.preparedSubmission['row']?['repo_commit_hash']}',
+                            ),
+                          ],
+                        ),
+                      ),
                     if (_editorStage == 0) ...[
                       CreatorSectionTitle(
                         icon: Icons.description_outlined,
@@ -615,17 +634,6 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
                             ),
                             const SizedBox(height: 12),
                             TextField(
-                              controller: _summary,
-                              maxLength: 120,
-                              onChanged: (_) => setState(() {}),
-                              decoration: InputDecoration(
-                                labelText: l10n.creatorResourceSummary,
-                                helperText: l10n.creatorSummaryHint,
-                                helperMaxLines: 2,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
                               controller: _description,
                               minLines: 6,
                               maxLines: 16,
@@ -635,8 +643,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
                                 helperMaxLines: 2,
                               ),
                             ),
-                            if (_name.text.trim().isEmpty ||
-                                _summary.text.trim().isEmpty)
+                            if (_name.text.trim().isEmpty)
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: Padding(
@@ -681,52 +688,6 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
                                   });
                                 }
                               },
-                            ),
-                            const SizedBox(height: 16),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                l10n.creatorContentAttributes,
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: _loadingAttributes
-                                  ? const SizedBox.square(
-                                      dimension: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Wrap(
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        for (final attribute
-                                            in _attributeDefinitions)
-                                          FilterChip(
-                                            label: Text(
-                                              attribute.labelFor(
-                                                Localizations.localeOf(context),
-                                              ),
-                                            ),
-                                            selected: _attributes.contains(
-                                              attribute.id,
-                                            ),
-                                            onSelected: (selected) => setState(
-                                              () => selected
-                                                  ? _attributes.add(
-                                                      attribute.id,
-                                                    )
-                                                  : _attributes.remove(
-                                                      attribute.id,
-                                                    ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
                             ),
                           ],
                         ),
@@ -947,6 +908,41 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
                       ),
                       const SizedBox(height: 8),
                       _publicationEditor(l10n),
+                      const SizedBox(height: 16),
+                      AppCheckboxTile(
+                        value: _encryptDownloads,
+                        onChanged: widget.state.loading
+                            ? null
+                            : (value) => _update(
+                                () => _encryptDownloads = value == true,
+                              ),
+                        title: Text(l10n.creatorEncryptPackages),
+                        subtitle: Text(l10n.creatorEncryptPackagesDescription),
+                      ),
+                      const SizedBox(height: 12),
+                      CreatorExtensionsEditor(
+                        value: _extensions,
+                        devices: widget.state.devices,
+                        resourceKind: widget.workspace.resource.kind,
+                        analyzePayload:
+                            ({
+                              required String fileName,
+                              required Uint8List bytes,
+                            }) => widget.ref
+                                .read(resourceInstallServiceProvider)
+                                .analyzePayload(
+                                  fileName: fileName,
+                                  bytes: bytes,
+                                  source: 'creator-trial',
+                                ),
+                        onInvalidPackage: () => _showFailure(
+                          AppLocalizations.of(context)!.creatorInvalidPackage,
+                        ),
+                        onChanged: (value) =>
+                            _update(() => _extensions = value),
+                        onAsset: (path, bytes) =>
+                            _extensionAssets[path] = bytes,
+                      ),
                     ],
                   ],
                 ),
@@ -956,25 +952,6 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
         ),
         CreatorBottomBar(
           children: [
-            if (widget.workspace.revisions.any(
-                  (revision) => revision.state != 'draft',
-                ) &&
-                !widget.workspace.resource.isFrozen &&
-                (widget.workspace.resource.moderationState == 'visible' ||
-                    widget.workspace.resource.canRestore))
-              TextButton.icon(
-                onPressed: widget.state.loading ? null : _toggleTakedown,
-                icon: Icon(
-                  widget.workspace.resource.isSuspended
-                      ? Icons.unarchive_outlined
-                      : Icons.archive_outlined,
-                ),
-                label: Text(
-                  widget.workspace.resource.isSuspended
-                      ? l10n.creatorRestoreAction
-                      : l10n.creatorArchiveAction,
-                ),
-              ),
             TextButton.icon(
               onPressed: widget.state.loading ? null : _saveDraft,
               icon: const Icon(Icons.save_outlined),
@@ -1024,7 +1001,11 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   Widget _submitButtonChild(AppLocalizations l10n) {
     if (!widget.state.loading) {
       return Text(
-        _editorStage == 2 ? l10n.creatorSubmitReview : l10n.creatorNextStep,
+        _editorStage == 3
+            ? l10n.creatorSubmitReview
+            : _editorStage == 2
+            ? l10n.creatorUploadRepository
+            : l10n.creatorNextStep,
       );
     }
     return Row(
@@ -1043,8 +1024,12 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   Widget _primaryActionButton(AppLocalizations l10n) {
     final onPressed = widget.state.loading || widget.workspace.resource.isFrozen
         ? null
-        : (_editorStage == 2 ? _publish : () => setState(() => _editorStage++));
-    if (_editorStage == 2) {
+        : (_editorStage == 3
+              ? _submitPrepared
+              : _editorStage == 2
+              ? _publish
+              : () => setState(() => _editorStage++));
+    if (_editorStage >= 2) {
       return FilledButton.icon(
         onPressed: onPressed,
         icon: widget.state.loading
@@ -1056,7 +1041,9 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
         label: Text(
           widget.state.loading
               ? creatorOperationLabel(l10n, widget.state.operation)
-              : l10n.creatorSubmitReview,
+              : _editorStage == 3
+              ? l10n.creatorSubmitReview
+              : l10n.creatorUploadRepository,
         ),
       );
     }
@@ -1198,12 +1185,17 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     final isCanopus = analysis?.type == LocalDeviceInstallType.canopus;
     if (analysis == null ||
         analysis.platform != ResourcePlatform.vela ||
-        (!isApp && !isWatchface && !isCanopus)) {
+        (!isApp &&
+            !isWatchface &&
+            !isCanopus &&
+            analysis.type != LocalDeviceInstallType.resPack)) {
       _showFailure(l10n.creatorInvalidPackage);
       return;
     }
     final kindMatches = switch (widget.workspace.resource.kind) {
       CreatorResourceKind.quickApp => isApp,
+      CreatorResourceKind.resPack =>
+        analysis.type == LocalDeviceInstallType.resPack,
       CreatorResourceKind.watchface => isWatchface,
       CreatorResourceKind.canopus => isCanopus,
     };
@@ -1254,7 +1246,8 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       isWatchface: isWatchface,
       l10n: l10n,
     );
-    if (packageIssue != null) {
+    if (packageIssue != null &&
+        analysis.type != LocalDeviceInstallType.resPack) {
       _showFailure(packageIssue);
       return;
     }
@@ -1265,13 +1258,12 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       packageId: analysis.identifier ?? '',
       version: analysis.version ?? '',
       versionCode: analysis.versionCode,
+      updateLogs: replace?.updateLogs ?? const [],
       type: switch (analysis.type) {
         LocalDeviceInstallType.app => 'velaos_quickapp',
         LocalDeviceInstallType.watchface => 'velaos_watchface',
         LocalDeviceInstallType.canopus => 'velaos_canopus',
-        LocalDeviceInstallType.resPack => throw StateError(
-          'Resource packs cannot be published',
-        ),
+        LocalDeviceInstallType.resPack => 'velaos_respack',
         LocalDeviceInstallType.firmware => 'velaos_firmware',
       },
     );
@@ -1401,8 +1393,34 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     _rebuildPlan();
   }
 
-  bool get _supportsBandBbs =>
-      widget.workspace.resource.kind != CreatorResourceKind.canopus;
+  bool get _supportsBandBbs => const {
+    CreatorResourceKind.quickApp,
+    CreatorResourceKind.watchface,
+  }.contains(widget.workspace.resource.kind);
+
+  Future<void> _hydrateArtifactMetadata() async {
+    final invalidPackageMessage = AppLocalizations.of(context)!
+        .creatorInvalidPackage;
+    if (_externalPurchaseEnabled) return;
+    for (final asset in _artifacts.where((value) => value.packageId.isEmpty)) {
+      final bytes =
+          asset.bytes ??
+          await widget.controller.blob(
+            widget.workspace.resource.id,
+            asset.sha256,
+          );
+      final result = ResourcePayloadAnalyzer().analyze(
+        fileName: asset.name,
+        bytes: bytes,
+        throwOnError: true,
+      );
+      if (result?.identifier == null) {
+        throw StateError(invalidPackageMessage);
+      }
+      asset.packageId = result!.identifier!;
+      asset.versionCode ??= result.versionCode;
+    }
+  }
 
   Future<void> _loadPublicationPlan() async {
     if (_loadingPublicationPlan) return;
@@ -1441,6 +1459,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       devices: widget.state.devices,
       bandBbsCategories: categories,
       publicationOptions: _publicationOptions,
+      selectedFiles: _bandBbsFileSelections,
     );
     if (mounted) setState(() => _publicationPlan = plan);
   }
@@ -1450,6 +1469,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
 
   Map<String, Object?> _bandBbsConfig() => <String, Object?>{
     'agreement': true,
+    'summary': _summary.text.trim(),
     if (_bandBbsVersionTitle.text.trim().isNotEmpty)
       'version_title': _bandBbsVersionTitle.text.trim(),
     if (_bandBbsVersionMessage.text.trim().isNotEmpty)
@@ -1457,22 +1477,29 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     if (_overwritePreviousBandBbs) 'overwrite_previous_version': true,
     if (_externalPurchaseEnabled)
       'price': double.tryParse(_externalPurchaseAmount.text.trim()),
+    if (_externalPurchaseEnabled)
+      'purchase_link': _externalPurchaseLink.text.trim(),
     'targets': [for (final target in _effectiveBandBbsTargets) target.toJson()],
   };
+
+  List<String> get _astroTagValues => _astroTags.text
+      .split(';')
+      .map((value) => value.trim())
+      .where((value) => value.isNotEmpty)
+      .toList();
+
+  bool get _hasInvalidAstroTagSeparator =>
+      _astroTags.text.contains(RegExp(r'[,，；]'));
 
   Map<String, Object?> _astroBoxConfig() => <String, Object?>{
     'item_id': _astroItemId.text.trim(),
     'repo_name': _astroRepository.text.trim(),
-    'tags': _astroTags.text
-        .split(RegExp(r'[,;，；]'))
-        .map((value) => value.trim())
-        .where((value) => value.isNotEmpty)
-        .toList(),
+    'tags': _astroTagValues,
     'author': _astroAuthor.text.trim(),
     'pr_body': _astroPRBody.text.trim(),
     if (_paidType != CommunityPaidType.free)
       'paid_type': communityPaidTypeToWire(_paidType),
-    'bind_ab_account': _astroBindABAccount,
+    'bind_ab_account': true,
     'agreement': true,
   };
 
@@ -1557,10 +1584,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       applyBandBbs = selectedBandBbs;
     }
     if (!mounted) return;
-    final plans = <Map<String, Object?>>[
-      {'target': 'oronbox', 'config': <String, Object?>{}},
-      ..._publishPlans(),
-    ];
+    final plans = <Map<String, Object?>>[..._publishPlans()];
     // Rework with "sync to BandBBS" ticked must send the same complete
     // configuration as a normal BandBBS publish, not an empty one.
     if (applyBandBbs && !_publishBandBbs) {
@@ -1592,22 +1616,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     }
     // Derive the confirmation summary from the plans that will actually be
     // submitted, so the dialog can never promise (or hide) a target.
-    bool planTargets(String target) =>
-        plans.any((plan) => plan['target'] == target);
-    final summary = <String>[
-      l10n.creatorConfirmOronBox,
-      if (planTargets('bandbbs'))
-        l10n.creatorConfirmBandBbs(
-          _effectiveBandBbsTargets
-              .map((target) => target.categoryName)
-              .join(' / '),
-        ),
-      if (planTargets('astrobox'))
-        l10n.creatorConfirmAstroBox(
-          widget.state.grants['github_login']?.toString() ?? 'GitHub',
-          _astroRepository.text.trim(),
-        ),
-    ].join('\n\n');
+    final summary = l10n.creatorUploadConfirm;
     final accepted = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1620,7 +1629,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.creatorSubmitReview),
+            child: Text(l10n.creatorUploadRepository),
           ),
         ],
       ),
@@ -1631,7 +1640,14 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       if (bundle == null) return;
       if (mounted) setState(() => _publishStage = '');
       try {
-        await widget.controller.publish(bundle: bundle);
+        await widget.controller.publish(bundle: bundle, uploadOnly: true);
+        if (mounted) setState(() => _editorStage = 3);
+        if (mounted) {
+          final next = widget.controller.currentState.selected?.resource.id;
+          if (next != null && next != widget.workspace.resource.id) {
+            context.replace('/resources/creator/resources/$next');
+          }
+        }
       } finally {
         if (mounted) {
           setState(() {
@@ -1643,10 +1659,37 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     });
   }
 
+  Future<void> _submitPrepared() async {
+    final l10n = AppLocalizations.of(context)!;
+    final accepted = await OronBoxDialog.show<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.creatorSubmitReview),
+        content: Text(l10n.creatorAstroBoxTermsNotice),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.creatorSubmitReview),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true || !mounted) return;
+    await _run(() async {
+      await widget.controller.submitPrepared();
+    });
+  }
+
   List<String> _publishValidationIssues(AppLocalizations l10n) {
     final issues = <String>[];
     if (_name.text.trim().isEmpty) issues.add(l10n.creatorResourceName);
-    if (_summary.text.trim().isEmpty) issues.add(l10n.creatorResourceSummary);
+    if (_publishBandBbs && _summary.text.trim().isEmpty) {
+      issues.add(l10n.creatorResourceSummary);
+    }
     final purchaseError = _externalPurchaseValidationMessage(
       l10n,
       requireAmount: true,
@@ -1660,7 +1703,11 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
         isWatchface: artifact.type.contains('watchface'),
         l10n: l10n,
       );
-      if (packageIssue != null) issues.add('${artifact.name}: $packageIssue');
+      if (packageIssue != null &&
+          artifact.type != 'velaos_respack' &&
+          !artifact.sha256.startsWith('url:')) {
+        issues.add('${artifact.name}: $packageIssue');
+      }
       if ((_deviceSelections[artifact.key] ?? const <String>{}).isEmpty) {
         issues.add('${l10n.creatorBindDevices}: ${artifact.name}');
       }
@@ -1683,6 +1730,9 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       }
     }
     if (_publishAstroBox) {
+      if (_astroAuthor.text.trim().isEmpty && !_encryptDownloads) {
+        issues.add(l10n.creatorAstroBoxAuthor);
+      }
       if (!_githubPublishingAuthorized) {
         issues.add(l10n.creatorGitHubOwnPublishMissing);
       }
@@ -1694,8 +1744,8 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       if (_astroRepository.text.trim().isEmpty) {
         issues.add(l10n.creatorAstroBoxRepository);
       }
-      if (_astroTags.text.trim().isEmpty) {
-        issues.add(l10n.creatorAstroBoxTags);
+      if (_astroTagValues.isEmpty || _hasInvalidAstroTagSeparator) {
+        issues.add(l10n.creatorAstroTagsHint);
       }
     }
     return issues;
@@ -1762,6 +1812,10 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     final l10n = AppLocalizations.of(context)!;
     if (_name.text.trim().isEmpty) {
       _showFailure(l10n.creatorResourceMetadataRequired);
+      return Future<void>.value();
+    }
+    if (_publishAstroBox && _hasInvalidAstroTagSeparator) {
+      _showFailure(l10n.creatorAstroTagsHint);
       return Future<void>.value();
     }
     final purchaseError = _externalPurchaseValidationMessage(
@@ -1874,19 +1928,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   Future<void> _authorizeGitHub() async {
     await _run(() async {
       try {
-        final started = await widget.controller.startGitHubAuthorization();
-        final flowId = started['flow_id']?.toString() ?? '';
-        final uri = Uri.tryParse(
-          started['authorization_url']?.toString() ?? '',
-        );
-        if (flowId.isEmpty || uri == null || !await launchUrl(uri)) {
-          throw StateError('githubAuthorizationFailed');
-        }
-        for (var attempt = 0; attempt < 60 && mounted; attempt++) {
-          await Future<void>.delayed(const Duration(seconds: 2));
-          if (await widget.controller.pollGitHubAuthorization(flowId)) return;
-        }
-        throw StateError('githubAuthorizationTimedOut');
+        await authorizeCreatorGitHub(context, widget.controller);
       } catch (_) {
         widget.controller.finishAuthorization();
         rethrow;
@@ -1894,17 +1936,22 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     });
   }
 
-  Future<void> _toggleTakedown() async {
+  Future<void> _confirmDelete() async {
     final l10n = AppLocalizations.of(context)!;
-    if (widget.workspace.resource.canRestore) {
-      await _run(() => widget.controller.restore());
-      return;
-    }
-    final accepted = await showDialog<bool>(
+    final published = widget.workspace.revisions.any(
+      (revision) => revision.state != 'draft',
+    );
+    final accepted = await OronBoxDialog.show<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.creatorArchiveAction),
-        content: Text(l10n.creatorArchiveConfirm),
+        title: Text(
+          published ? l10n.creatorRequestDelisting : l10n.creatorDeleteResource,
+        ),
+        content: Text(
+          published
+              ? l10n.creatorDeletePublishedConfirm
+              : l10n.creatorDeleteConfirm,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -1912,156 +1959,19 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.creatorArchiveAction),
+            child: Text(
+              published ? l10n.creatorSubmitReview : l10n.creatorDeleteResource,
+            ),
           ),
         ],
       ),
     );
-    if (accepted == true) {
-      await _run(() => widget.controller.takedown());
-    }
-  }
-
-  Future<void> _confirmDelete() async {
-    final l10n = AppLocalizations.of(context)!;
-    final workspace = widget.workspace;
-    final published = workspace.revisions.any(
-      (revision) => revision.state != 'draft',
-    );
-    final providers = published
-        ? workspace.bindings
-              .map((binding) => binding['provider']?.toString() ?? '')
-              .where((provider) => provider.isNotEmpty)
-              .toSet()
-        : const <String>{};
-    if (providers.isEmpty) {
-      final accepted = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.creatorDeleteResource),
-          content: Text(
-            published
-                ? l10n.creatorDeletePublishedConfirm
-                : l10n.creatorDeleteConfirm,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.creatorDeleteResource),
-            ),
-          ],
-        ),
-      );
-      if (accepted == true) {
-        await _deleteResource();
-      }
-      return;
-    }
-    final selected = <String>{};
-    var countdown = 0;
-    Timer? timer;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          void toggle(String provider, bool checked) {
-            setDialogState(() {
-              if (checked) {
-                if (selected.isEmpty) {
-                  // Hard-block the confirm button for 3 seconds once any
-                  // external deletion gets selected.
-                  countdown = 3;
-                  timer?.cancel();
-                  timer = Timer.periodic(const Duration(seconds: 1), (tick) {
-                    if (countdown <= 1) {
-                      tick.cancel();
-                      setDialogState(() => countdown = 0);
-                    } else {
-                      setDialogState(() => countdown -= 1);
-                    }
-                  });
-                }
-                selected.add(provider);
-              } else {
-                selected.remove(provider);
-                if (selected.isEmpty) {
-                  timer?.cancel();
-                  countdown = 0;
-                }
-              }
-            });
-          }
-
-          return AlertDialog(
-            title: Text(l10n.creatorDeleteResource),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.creatorDeletePublishedConfirm),
-                const SizedBox(height: 8),
-                if (providers.contains('bandbbs'))
-                  AppCheckboxTile(
-                    value: selected.contains('bandbbs'),
-                    onChanged: (value) => toggle('bandbbs', value == true),
-                    title: Text(l10n.creatorDeleteExternalBandbbs),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                if (providers.contains('astrobox'))
-                  AppCheckboxTile(
-                    value: selected.contains('astrobox'),
-                    onChanged: (value) => toggle('astrobox', value == true),
-                    title: Text(l10n.creatorDeleteExternalAstrobox),
-                    controlAffinity: ListTileControlAffinity.leading,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                if (selected.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      l10n.creatorDeleteExternalWarning,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: countdown == 0
-                    ? () => Navigator.pop(context, true)
-                    : null,
-                child: Text(
-                  countdown > 0
-                      ? '${l10n.creatorDeleteResource} ($countdown)'
-                      : l10n.creatorDeleteResource,
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    timer?.cancel();
-    if (confirmed != true) return;
-    if (!mounted) return;
-    final navigator = Navigator.of(context, rootNavigator: true);
-    final rootContext = navigator.context;
-    final result = await _deleteResource(deleteExternal: selected.toList());
-    if (result == null) return;
-    final pr = result['astrobox_removal_pr']?.toString() ?? '';
+    if (accepted != true || !mounted) return;
+    final rootContext = Navigator.of(context, rootNavigator: true).context;
+    final result = await _deleteResource();
+    final pr = result?['astrobox_removal_pr']?.toString() ?? '';
     if (pr.isNotEmpty && rootContext.mounted) {
-      await showDialog<void>(
+      await OronBoxDialog.show<void>(
         context: rootContext,
         builder: (context) => AlertDialog(
           title: Text(l10n.creatorDeletePrSubmitted),

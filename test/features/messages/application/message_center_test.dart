@@ -9,6 +9,55 @@ import 'package:oronbox/src/features/messages/application/message_presentation.d
 import 'package:oronbox/src/host/application_host_provider.dart';
 
 void main() {
+  test('creator inbox maps review targets and keeps operations separate from OronBox messages', () async {
+    final host = _CreatorMessageHost();
+    final container = ProviderContainer(
+      overrides: [applicationHostProvider.overrideWithValue(host)],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(creatorInboxProvider, (_, _) {});
+    addTearDown(subscription.close);
+    final initial = await container.read(creatorInboxProvider.future);
+    expect(
+      initial.messages.single.targetLocation,
+      '/resources/creator/reviews/12',
+    );
+    expect(initial.messages.single.read, isFalse);
+    expect(initial.unread, 1);
+    await container.read(creatorInboxProvider.notifier).read('notice');
+    expect(
+      container.read(creatorInboxProvider).requireValue.messages.single.read,
+      isTrue,
+    );
+    expect(
+      await container.read(creatorInboxProvider.notifier).clear(),
+      isFalse,
+    );
+    await container.read(creatorInboxProvider.notifier).remove('notice');
+    expect(container.read(creatorInboxProvider).requireValue.messages, isEmpty);
+    expect(host.methods, isNot(contains('message.clear')));
+    expect(host.methods, contains('creator.inbox.read'));
+    expect(host.methods, contains('creator.inbox.delete'));
+  });
+  test('creator messages remain visible when unread counting fails', () async {
+    final host = _FailingUnreadHost();
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [applicationHostProvider.overrideWithValue(host)],
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(creatorInboxProvider, (_, _) {});
+    addTearDown(subscription.close);
+    final unread = container.listen(creatorInboxUnreadProvider, (_, _) {});
+    addTearDown(unread.close);
+    await expectLater(
+      container.read(creatorInboxUnreadProvider.future),
+      throwsA(isA<CommandError>()),
+    );
+    final result = await container.read(creatorInboxProvider.future);
+    expect(result.messages.single.id, 'notice');
+    expect(result.unread, 1);
+  });
   test('empty read_at remains unread', () {
     final message = UserMessage.fromJson({'id': 'm', 'read_at': ''});
     expect(message.read, isFalse);
@@ -81,21 +130,17 @@ void main() {
     expect(presentation.body, 'Your submission passed review.');
   });
 
-  test('keeps legacy message targets migrated into metadata', () {
+  test('keeps resource target metadata without comment targets', () {
     final message = UserMessage.fromJson({
       'id': 'm3',
       'kind': 'comment_reply',
       'event': 'legacy.comment_reply',
-      'data': {
-        'ref': 'comment-3',
-        'resource_id': 'resource-3',
-        'comment_id': 'comment-3',
-      },
+      'data': {'ref': 'comment-3', 'resource_id': 'resource-3'},
       'created_at': '2026-08-28T10:00:00Z',
     });
 
     expect(message.targetResourceId, 'resource-3');
-    expect(message.targetCommentId, 'comment-3');
+    expect(message.targetResourceId, 'resource-3');
   });
 
   test('parses review case deep links from message metadata', () {
@@ -113,46 +158,7 @@ void main() {
   test('formats comprehensive rich metadata across message domains', () {
     final en = AppLocalizationsEn();
 
-    // 1. comment.replied with parent quote and resource name
-    final replyMsg = UserMessage.fromJson({
-      'id': 'msg-reply',
-      'kind': 'comment_reply',
-      'event': 'comment.replied',
-      'data': {
-        'resource_name': 'Astral Watch',
-        'author_name': 'alice',
-        'parent_body': 'How do I install this?',
-        'body': 'Copy the bin to /apps',
-      },
-      'created_at': '2026-10-26T01:00:00Z',
-    });
-    final replyPresentation = MessagePresentation.localize(en, replyMsg);
-    expect(replyPresentation.title, 'alice · Astral Watch · New comment reply');
-    expect(
-      replyPresentation.body,
-      '> How do I install this?\n\nCopy the bin to /apps',
-    );
-
-    // 2. comment.hidden with comment quote and reason
-    final hiddenMsg = UserMessage.fromJson({
-      'id': 'msg-hidden',
-      'kind': 'moderation',
-      'event': 'comment.hidden',
-      'data': {
-        'resource_name': 'Astral Watch',
-        'comment_body': 'Spam advertising link',
-        'reason': 'Advertising violation',
-      },
-      'created_at': '2026-10-26T01:00:00Z',
-    });
-    final hiddenPresentation = MessagePresentation.localize(en, hiddenMsg);
-    expect(hiddenPresentation.title, 'Astral Watch · Comment hidden');
-    expect(
-      hiddenPresentation.body,
-      '> Spam advertising link\n\nReason: Advertising violation',
-    );
-
-    // 3. review.approved with reviewer and copublishing targets
+    // Review messages retain their generic review state and reviewer.
     final approvedMsg = UserMessage.fromJson({
       'id': 'msg-approved',
       'kind': 'review_result',
@@ -161,19 +167,12 @@ void main() {
         'resource_name': 'Retro Dial',
         'version': '2.1.0',
         'reviewer_name': 'bob_reviewer',
-        'targets': [
-          {'target': 'oronbox', 'state': 'published'},
-          {'target': 'astrobox', 'state': 'reviewing'},
-        ],
       },
       'created_at': '2026-10-26T01:00:00Z',
     });
     final approvedPresentation = MessagePresentation.localize(en, approvedMsg);
     expect(approvedPresentation.title, 'Retro Dial 2.1.0 · Resource approved');
-    expect(
-      approvedPresentation.body,
-      'Reviewer: bob_reviewer\nChannels: OronBox (Published), AstroBox (External review)',
-    );
+    expect(approvedPresentation.body, 'Reviewer: bob_reviewer');
 
     // 4. review.rejected with checklist items and note
     final rejectedMsg = UserMessage.fromJson({
@@ -185,7 +184,6 @@ void main() {
         'version': '2.1.1',
         'reviewer_name': 'bob_reviewer',
         'note': 'Please re-export icon at 128x128',
-        'items': ['Icon dimensions (needs 128px)'],
       },
       'created_at': '2026-10-26T01:00:00Z',
     });
@@ -196,95 +194,10 @@ void main() {
     );
     expect(
       rejectedPresentation.body,
-      'Review note: Please re-export icon at 128x128\nItems needing changes: Icon dimensions (needs 128px)\nReviewer: bob_reviewer',
+      'Review note: Please re-export icon at 128x128\nReviewer: bob_reviewer',
     );
 
-    // 5. report.updated with subject, quote, and resolution
-    final reportMsg = UserMessage.fromJson({
-      'id': 'msg-report',
-      'kind': 'report_result',
-      'event': 'report.updated',
-      'data': {
-        'ticket_subject': 'Plagiarism report',
-        'ticket_message': 'This resource copies my assets directly',
-        'resolution': 'Assets verified and infringing revision was delisted',
-      },
-      'created_at': '2026-10-26T01:00:00Z',
-    });
-    final reportPresentation = MessagePresentation.localize(en, reportMsg);
-    expect(reportPresentation.title, 'Plagiarism report · Report updated');
-    expect(
-      reportPresentation.body,
-      '> This resource copies my assets directly\n\nAssets verified and infringing revision was delisted',
-    );
-
-    // 6. coin.adjusted with reference_name, reason, and operator_name
-    final coinMsg = UserMessage.fromJson({
-      'id': 'msg-coin',
-      'kind': 'account',
-      'event': 'coin.adjusted',
-      'data': {
-        'delta_units': 50,
-        'reference_name': 'Creator Award 2026',
-        'reason': 'First prize reward',
-        'operator_name': 'admin_team',
-      },
-      'created_at': '2026-10-26T01:00:00Z',
-    });
-    final coinPresentation = MessagePresentation.localize(en, coinMsg);
-    expect(coinPresentation.title, 'Coins added');
-    expect(
-      coinPresentation.body,
-      '5 coins were added to your account.\nRelated: Creator Award 2026\nReason: First prize reward\nOperator: admin_team',
-    );
-
-    // 7. coin.vote_revoked with resource_name, reason, and operator_name
-    final voteRevokedMsg = UserMessage.fromJson({
-      'id': 'msg-vote-revoked',
-      'kind': 'account',
-      'event': 'coin.vote_revoked',
-      'data': {
-        'resource_name': 'Pixel Runner',
-        'coins': 2,
-        'reason': 'Abnormal vote batch detected',
-        'operator_name': 'security_audit',
-      },
-      'created_at': '2026-10-26T01:00:00Z',
-    });
-    final voteRevokedPresentation = MessagePresentation.localize(
-      en,
-      voteRevokedMsg,
-    );
-    expect(
-      voteRevokedPresentation.title,
-      'Pixel Runner · Coin contribution revoked',
-    );
-    expect(
-      voteRevokedPresentation.body,
-      'Your contribution of 2 coins to this resource was revoked.\nReason: Abnormal vote batch detected\nOperator: security_audit',
-    );
-
-    // 8. appeal.overturned with subject_name, quote, and handler_name
-    final appealMsg = UserMessage.fromJson({
-      'id': 'msg-appeal',
-      'kind': 'report_result',
-      'event': 'appeal.overturned',
-      'data': {
-        'subject_name': 'Retro Dial',
-        'appeal_message': 'The original artwork license was attached in repo',
-        'resolution': 'License verified, resource has been restored',
-        'handler_name': 'chief_arbiter',
-      },
-      'created_at': '2026-10-26T01:00:00Z',
-    });
-    final appealPresentation = MessagePresentation.localize(en, appealMsg);
-    expect(appealPresentation.title, 'Retro Dial · Appeal accepted');
-    expect(
-      appealPresentation.body,
-      '> The original artwork license was attached in repo\n\nLicense verified, resource has been restored\nOperator: chief_arbiter',
-    );
-
-    // 9. resource.suspended with operator_name
+    // Resource and account status messages remain supported.
     final suspendedMsg = UserMessage.fromJson({
       'id': 'msg-suspended',
       'kind': 'moderation',
@@ -306,7 +219,6 @@ void main() {
       'Reason: Copyright infringement complaint\nOperator: OrPudding',
     );
 
-    // 10. account.ban with operator_name
     final banMsg = UserMessage.fromJson({
       'id': 'msg-ban',
       'kind': 'account',
@@ -324,6 +236,40 @@ void main() {
       'Reason: Malicious payload in uploaded package\nOperator: OrPudding',
     );
   });
+}
+
+class _CreatorMessageHost implements OronBoxCommandBus {
+  final methods = <String>[];
+  bool removed = false;
+  @override
+  Stream<CommandEvent> get events => const Stream.empty();
+  @override
+  Future<void> close() async {}
+  @override
+  Future<CommandResult> execute(OronBoxCommand command) async {
+    methods.add(command.method);
+    return CommandResult.success(switch (command.method) {
+      'creator.inbox.list' => {
+        'items': [
+          if (!removed)
+            {
+              'id': 'notice',
+              'kind': 'cc-notice',
+              'title': 'Review',
+              'body': 'Changes requested',
+              'createdAt': '2026-12-10T12:00:00Z',
+              'readAt': null,
+              'metadata': {'prNumber': 12},
+            },
+        ],
+        'hasMore': false,
+        'nextCursor': null,
+      },
+      'creator.inbox.unread' => {'count': removed ? 0 : 1},
+      'creator.inbox.delete' => {'ok': removed = true},
+      _ => {'ok': true},
+    });
+  }
 }
 
 class _MessageHost implements OronBoxCommandBus {
@@ -345,7 +291,6 @@ class _MessageHost implements OronBoxCommandBus {
             'body': 'Body',
             'created_at': '2026-07-27T12:00:00Z',
             'target_resource_id': 'resource-1',
-            'target_comment_id': 'comment-1',
           },
         ],
       });
@@ -359,4 +304,12 @@ class _MessageHost implements OronBoxCommandBus {
 
   @override
   Future<void> close() async {}
+}
+
+class _FailingUnreadHost extends _CreatorMessageHost {
+  @override
+  Future<CommandResult> execute(OronBoxCommand command) async =>
+      command.method == 'creator.inbox.unread'
+      ? const CommandResult.failure(CommandError('network_error', 'Offline'))
+      : super.execute(command);
 }

@@ -7,7 +7,23 @@ final messageCenterProvider =
       MessageCenterController.new,
     );
 
+final creatorInboxProvider =
+    AsyncNotifierProvider.autoDispose<
+      MessageCenterController,
+      MessageCenterState
+    >(() => MessageCenterController(creator: true));
+
+final creatorInboxUnreadProvider = FutureProvider.autoDispose<int>((ref) async {
+  final result = await ref
+      .read(applicationHostProvider)
+      .execute(const OronBoxCommand(method: 'creator.inbox.unread'));
+  if (!result.ok) throw result.error!;
+  return ((result.value as Map)['count'] as num?)?.toInt() ?? 0;
+});
+
 class MessageCenterController extends AsyncNotifier<MessageCenterState> {
+  MessageCenterController({this.creator = false});
+  final bool creator;
   int _generation = 0;
   @override
   Future<MessageCenterState> build() => _load();
@@ -17,8 +33,11 @@ class MessageCenterController extends AsyncNotifier<MessageCenterState> {
         .read(applicationHostProvider)
         .execute(
           OronBoxCommand(
-            method: 'message.list',
-            params: {'size': 20, if (before.isNotEmpty) 'before': before},
+            method: creator ? 'creator.inbox.list' : 'message.list',
+            params: {
+              if (!creator) 'size': 20,
+              if (before.isNotEmpty) (creator ? 'cursor' : 'before'): before,
+            },
           ),
         );
     if (!result.ok) {
@@ -29,6 +48,36 @@ class MessageCenterController extends AsyncNotifier<MessageCenterState> {
       throw result.error!;
     }
     final root = (result.value as Map).cast<String, Object?>();
+    if (creator) {
+      return MessageCenterState(
+        unread:
+            ref.read(creatorInboxUnreadProvider).asData?.value ??
+            (root['items'] as List? ?? const [])
+                .whereType<Map>()
+                .where((item) => item['readAt'] == null)
+                .length,
+        messages: [
+          for (final item
+              in (root['items'] as List? ?? const []).whereType<Map>())
+            UserMessage.fromJson({
+              'id': item['id'],
+              'kind': item['kind'],
+              'event': 'cc-notice',
+              'title': item['title'],
+              'body': item['body'],
+              'created_at': item['createdAt'],
+              'read_at': item['readAt'],
+              'data': {
+                'provider': 'astrobox',
+                'pull_request_number': (item['metadata'] as Map?)?['prNumber'],
+                'resource_id': (item['metadata'] as Map?)?['resourceId'],
+              },
+            }),
+        ],
+        nextCursor: root['nextCursor']?.toString() ?? '',
+        hasMore: root['hasMore'] == true,
+      );
+    }
     return MessageCenterState(
       unread: (root['unread'] as num?)?.toInt() ?? 0,
       messages: (root['messages'] as List? ?? const [])
@@ -110,7 +159,10 @@ class MessageCenterController extends AsyncNotifier<MessageCenterState> {
     final result = await ref
         .read(applicationHostProvider)
         .execute(
-          OronBoxCommand(method: 'message.read', params: {'message': id}),
+          OronBoxCommand(
+            method: creator ? 'creator.inbox.read' : 'message.read',
+            params: {'message': id},
+          ),
         );
     if (!result.ok &&
         wasUnread &&
@@ -129,7 +181,24 @@ class MessageCenterController extends AsyncNotifier<MessageCenterState> {
     }
   }
 
+  Future<void> remove(String id) async {
+    if (!creator) {
+      throw UnsupportedError('Individual message deletion is unavailable');
+    }
+    final result = await ref
+        .read(applicationHostProvider)
+        .execute(
+          OronBoxCommand(
+            method: 'creator.inbox.delete',
+            params: {'message': id},
+          ),
+        );
+    if (!result.ok) throw result.error!;
+    if (ref.mounted) await refresh();
+  }
+
   Future<bool> clear() async {
+    if (creator) return false;
     final generation = _generation;
     final result = await ref
         .read(applicationHostProvider)
@@ -179,46 +248,31 @@ class UserMessage {
     required this.createdAt,
     required this.read,
     required this.targetResourceId,
-    required this.targetCommentId,
     required this.targetReviewId,
   });
   final String id, kind, event, legacyTitle, legacyBody;
-  final String targetResourceId, targetCommentId, targetReviewId;
+  final String targetResourceId, targetReviewId;
   final Map<String, Object?> data;
   final DateTime createdAt;
   final bool read;
   String? get targetLocation {
     String text(String key) => data[key]?.toString() ?? '';
     String path(String value) => Uri.encodeComponent(value);
-    if (text('ticket_id').isNotEmpty) {
-      return '/settings/feedback/ticket?id=${path(text('ticket_id'))}';
-    }
-    if (targetReviewId.isNotEmpty) {
-      return '/resources/creator/reviews/${path(targetReviewId)}';
-    }
-    if (text('collection_id').isNotEmpty) {
-      return '/resources/creator/collection/${path(text('collection_id'))}';
-    }
-    if (text('plugin_id').isNotEmpty) {
-      return '/plugins?plugin=${path(text('plugin_id'))}';
-    }
-    if (targetResourceId.isNotEmpty) {
-      if (event.startsWith('review.') ||
-          event.startsWith('resource.') ||
-          text('target_source') == 'creator_resource') {
+    final provider = text('provider').toLowerCase();
+    final source = text('target_source').toLowerCase();
+    final astroBox =
+        provider == 'astrobox' ||
+        const {'astrobox', 'astroboxrepo', 'astrobox-repo'}.contains(source);
+    if (astroBox) {
+      final pr =
+          int.tryParse(text('pull_request_number')) ??
+          int.tryParse(targetReviewId);
+      if (pr != null && pr > 0) {
+        return '/resources/creator/reviews/$pr';
+      }
+      if (targetResourceId.isNotEmpty) {
         return '/resources/creator/resources/${path(targetResourceId)}';
       }
-      final query = Uri(
-        queryParameters: {
-          'source': 'oronBox',
-          if (targetCommentId.isNotEmpty && event != 'comment.hidden')
-            'comment': targetCommentId,
-        },
-      ).query;
-      return '/resources/detail/${path(targetResourceId)}?$query';
-    }
-    if (targetCommentId.isNotEmpty) {
-      return '/resources/comment/${path(targetCommentId)}';
     }
     return null;
   }
@@ -233,7 +287,6 @@ class UserMessage {
     createdAt: createdAt,
     read: read ?? this.read,
     targetResourceId: targetResourceId,
-    targetCommentId: targetCommentId,
     targetReviewId: targetReviewId,
   );
 
@@ -260,11 +313,6 @@ class UserMessage {
           : targetSource == 'resource' || targetSource == 'oronbox'
           ? value('target_id')
           : json['target_resource_id']?.toString() ?? '',
-      targetCommentId: value('comment_id').isNotEmpty
-          ? value('comment_id')
-          : targetSource == 'comment'
-          ? value('target_id')
-          : json['target_comment_id']?.toString() ?? '',
       targetReviewId: value('review_case_id').isNotEmpty
           ? value('review_case_id')
           : value('review_id').isNotEmpty

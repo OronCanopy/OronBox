@@ -4,6 +4,7 @@ import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 Map<String, Object?> communityResourceFileToJson(CommunityResourceFile file) =>
     {
       'id': file.id,
+      if (file.canopus.isNotEmpty) 'canopus': file.canopus,
       'fileName': file.fileName,
       'version': file.version,
       if (file.versionCode != null) 'versionCode': file.versionCode,
@@ -14,12 +15,15 @@ Map<String, Object?> communityResourceFileToJson(CommunityResourceFile file) =>
       'devices': file.supportedDevices.toList(growable: false),
       if (file.encrypted) 'encrypted': true,
       if (file.purchaseRequired) 'purchaseRequired': true,
+      if (file.updateLogs.isNotEmpty)
+        'updatelogs': file.updateLogs.map((entry) => entry.toJson()).toList(),
     };
 
 CommunityResourceFile communityResourceFileFromJson(
   Map<String, Object?> json,
 ) => CommunityResourceFile(
   id: json['id']?.toString() ?? '',
+  canopus: (json['canopus'] as Map?)?.cast<String, dynamic>() ?? const {},
   fileName: json['fileName']?.toString() ?? '',
   version: json['version']?.toString() ?? '',
   versionCode: (json['versionCode'] as num?)?.toInt(),
@@ -30,6 +34,10 @@ CommunityResourceFile communityResourceFileFromJson(
   supportedDevices: _strings(json['devices']).toSet(),
   encrypted: json['encrypted'] == true,
   purchaseRequired: json['purchaseRequired'] == true,
+  updateLogs: (json['updatelogs'] as List? ?? const [])
+      .whereType<Map>()
+      .map(ResourceUpdateLog.fromJson)
+      .toList(),
 );
 
 Map<String, Object?> communityResourceToJson(CommunityResource resource) => {
@@ -110,6 +118,8 @@ Map<String, Object?> communityResourceDetailToJson(
       .map((link) => {'title': link.title, 'url': link.url.toString()})
       .toList(growable: false),
   'canDownload': detail.canDownload,
+  'extensions': detail.extensions,
+  'trialFiles': detail.trialFiles.map(communityResourceFileToJson).toList(),
 };
 
 CommunityResource communityResourceFromJson(Map<String, Object?> json) {
@@ -178,6 +188,10 @@ CommunityResourceDetail communityResourceDetailFromJson(
     purchaseLink: purchaseLink,
     purchasePrice: (json['purchasePrice'] as num?)?.toDouble(),
     purchaseCurrency: purchaseLink == null ? '' : 'CNY',
+    extensions: _map(json['extensions']),
+    trialFiles: _list(json['trialFiles'])
+        .map((row) => communityResourceFileFromJson(_map(row)))
+        .toList(),
     content: CommunityResourceContent(
       format: _enum(ResourceContentFormat.values, content['format']),
       value: content['value']?.toString() ?? '',

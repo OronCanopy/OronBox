@@ -13,7 +13,6 @@ import 'package:oronbox/src/host/application_host_provider.dart';
 enum CreatorOperation {
   refreshing,
   creating,
-  creatingCollection,
   saving,
   publishing,
   deleting,
@@ -23,7 +22,6 @@ enum CreatorOperation {
 class CreatorWorkspaceState {
   const CreatorWorkspaceState({
     this.resources = const [],
-    this.collections = const [],
     this.devices = const [],
     this.grants = const {},
     this.selected,
@@ -34,7 +32,6 @@ class CreatorWorkspaceState {
     this.governance,
   });
   final List<CreatorWorkspace> resources;
-  final List<Map<String, Object?>> collections;
   final List<CreatorDevice> devices;
   final Map<String, Object?> grants;
   final CreatorWorkspace? selected;
@@ -48,7 +45,6 @@ class CreatorWorkspaceState {
 
   CreatorWorkspaceState copyWith({
     List<CreatorWorkspace>? resources,
-    List<Map<String, Object?>>? collections,
     List<CreatorDevice>? devices,
     Map<String, Object?>? grants,
     CreatorWorkspace? selected,
@@ -64,7 +60,6 @@ class CreatorWorkspaceState {
     bool clearGovernance = false,
   }) => CreatorWorkspaceState(
     resources: resources ?? this.resources,
-    collections: collections ?? this.collections,
     devices: devices ?? this.devices,
     grants: grants ?? this.grants,
     selected: clearSelected ? null : selected ?? this.selected,
@@ -106,6 +101,7 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
 
   Future<void> refresh({
     CreatorOperation operation = CreatorOperation.refreshing,
+    bool githubOnly = false,
   }) async {
     final generation = ++_refreshGeneration;
     state = state.copyWith(
@@ -115,19 +111,12 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
       clearGovernance: true,
     );
     try {
-      final resourcesRequest = _execute('creator.list');
-      Object? collectionsValue;
+      final scope = {if (githubOnly) 'githubOnly': true};
+      final resourcesRequest = _execute('creator.list', scope);
       Object? devicesValue;
       Object? grantsValue;
       Object? secondaryError;
       final secondaryRequests = Future.wait([
-        () async {
-          try {
-            collectionsValue = await _execute('creator.collections.list');
-          } catch (error) {
-            secondaryError ??= error;
-          }
-        }(),
         () async {
           try {
             devicesValue = await _execute('creator.devices');
@@ -137,7 +126,7 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
         }(),
         () async {
           try {
-            grantsValue = await _execute('creator.grants');
+            grantsValue = await _execute('creator.grants', scope);
           } catch (error) {
             secondaryError ??= error;
           }
@@ -147,7 +136,9 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
       await secondaryRequests;
       if (!ref.mounted || generation != _refreshGeneration) return;
       final deviceRoot = _map(devicesValue);
-      final grants = grantsValue == null ? state.grants : _map(grantsValue);
+      final grants = grantsValue == null
+          ? state.grants
+          : {if (githubOnly) ...state.grants, ..._map(grantsValue)};
       final resources = (root['resources'] as List? ?? const [])
           .whereType<Map>()
           .map(
@@ -157,12 +148,6 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
       final selectedId = state.selected?.resource.id;
       state = state.copyWith(
         resources: resources,
-        collections: collectionsValue == null
-            ? state.collections
-            : (_map(collectionsValue)['collections'] as List? ?? const [])
-                  .whereType<Map>()
-                  .map((item) => item.cast<String, Object?>())
-                  .toList(),
         devices: devicesValue == null
             ? state.devices
             : (deviceRoot['devices'] as List? ?? const [])
@@ -218,35 +203,51 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
   );
 
   Future<bool> openResource(String resourceId) async {
-    final existing = state.resources
-        .where((item) => item.resource.id == resourceId)
-        .firstOrNull;
-    if (existing != null) {
-      select(existing);
+    state = state.copyWith(clearSelected: true, clearError: true);
+    try {
+      final value = _map(
+        await _execute('creator.get', {'resource': resourceId}),
+      );
+      if (!ref.mounted) return false;
+      select(CreatorWorkspace.fromJson(value));
       return true;
+    } catch (error) {
+      if (ref.mounted) {
+        state = state.copyWith(error: creatorFailureMessage(error));
+      }
+      return false;
     }
-    await refresh();
-    final loaded = state.resources
-        .where((item) => item.resource.id == resourceId)
-        .firstOrNull;
-    select(loaded);
-    return loaded != null;
+  }
+
+  Future<void> pauseCopublication(String id) async {
+    await _execute('creator.pause', {'resource': id});
   }
 
   Future<void> create(
     String slug,
     String name,
-    CreatorResourceKind kind,
-  ) async {
+    CreatorResourceKind kind, {
+    required String repoName,
+    required bool createRepository,
+  }) async {
     final kindWire = switch (kind) {
       CreatorResourceKind.watchface => 'watchface',
       CreatorResourceKind.canopus => 'canopus',
       CreatorResourceKind.quickApp => 'quickapp',
+      CreatorResourceKind.resPack => 'res_pack',
     };
+    final repository = _map(
+      await _execute(
+        createRepository ? 'creator.github.createRepo' : 'creator.github.repo',
+        {'name': repoName, 'description': name},
+      ),
+    );
     await _mutate('creator.create', {
       'slug': slug,
       'name': name,
       'kind': kindWire,
+      'repo_owner': repository['owner'],
+      'repo_name': repository['name'],
     }, operation: CreatorOperation.creating);
     logDiagnostic(
       _log,
@@ -260,74 +261,22 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
     );
   }
 
-  Future<void> createCollection({
-    required String slug,
-    required String name,
-    required String summary,
-    required CreatorResourceKind kind,
+  Future<List<Map<String, Object?>>> githubRepositories() async =>
+      (_map({'items': await _execute('creator.github.repos')})['items'] as List)
+          .whereType<Map>()
+          .where((item) => item['private'] != true)
+          .map((item) => item.cast<String, Object?>())
+          .toList();
+
+  Future<void> removeCopublication(
+    String resourceId, {
+    required bool delete,
   }) async {
-    final kindWire = switch (kind) {
-      CreatorResourceKind.watchface => 'watchface',
-      CreatorResourceKind.canopus => 'canopus',
-      CreatorResourceKind.quickApp => 'quickapp',
-    };
-    await _runCollectionMutation('creator.collections.create', {
-      'slug': slug,
-      'name': name,
-      'summary': summary,
-      'kind': kindWire,
-    }, CreatorOperation.creatingCollection);
-  }
-
-  Future<void> setCollectionResources({
-    required String collectionId,
-    required List<String> resourceIds,
-    required String representativeResourceId,
-  }) => _runCollectionMutation('creator.collections.resources', {
-    'collection': collectionId,
-    'resourceIds': resourceIds,
-    'representativeResourceId': representativeResourceId,
-  }, CreatorOperation.saving);
-
-  Future<void> deleteCollection(String collectionId) => _runCollectionMutation(
-    'creator.collections.delete',
-    {'collection': collectionId},
-    CreatorOperation.deleting,
-  );
-
-  Future<void> updateCollection({
-    required String collectionId,
-    required String name,
-    required String summary,
-  }) => _runCollectionMutation('creator.collections.update', {
-    'collection': collectionId,
-    'name': name,
-    'summary': summary,
-  }, CreatorOperation.saving);
-
-  Future<void> _runCollectionMutation(
-    String method,
-    Map<String, Object?> params,
-    CreatorOperation operation,
-  ) async {
-    state = state.copyWith(
-      loading: true,
-      operation: operation,
-      clearError: true,
-    );
-    try {
-      await _execute(method, params);
-      await refresh(operation: operation);
-    } catch (error) {
-      if (ref.mounted) {
-        state = state.copyWith(
-          loading: false,
-          clearOperation: true,
-          error: creatorFailureMessage(error),
-        );
-      }
-      rethrow;
-    }
+    await _execute(delete ? 'creator.deleteLinked' : 'creator.unlink', {
+      'resource': resourceId,
+    });
+    state = state.copyWith(clearSelected: true);
+    await refresh();
   }
 
   Future<void> retryPublication(String id) async {
@@ -347,7 +296,18 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
   Future<Map<String, Object?>> publicationOptions() async =>
       _map(await _execute('creator.publicationOptions', const {}));
 
-  Future<void> publish({required Uint8List bundle}) async {
+  Future<void> submitPrepared() async {
+    final workspace = state.selected;
+    if (workspace == null) return;
+    await _mutate('creator.submit', {
+      'resource': workspace.resource.id,
+    }, operation: CreatorOperation.publishing);
+  }
+
+  Future<void> publish({
+    required Uint8List bundle,
+    bool uploadOnly = false,
+  }) async {
     final workspace = state.selected;
     if (workspace == null) return;
     final operationId = const Uuid().v4();
@@ -371,14 +331,22 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
       }
     });
     try {
-      final value = await _execute('creator.publish', {
-        'resource': workspace.resource.id,
-        'editVersion': workspace.resource.editVersion,
-        'bundle': base64Encode(bundle),
-        'operationId': operationId,
-      });
+      final value = await _execute(
+        uploadOnly ? 'creator.upload' : 'creator.publish',
+        {
+          'resource': workspace.resource.id,
+          'editVersion': workspace.resource.editVersion,
+          'bundle': base64Encode(bundle),
+          'operationId': operationId,
+        },
+      );
       if (!ref.mounted) return;
       _acceptWorkspace(CreatorWorkspace.fromJson(_map(value)));
+      if (_map(value)['copublication_error'] != null) {
+        state = state.copyWith(
+          error: _map(value)['copublication_error'].toString(),
+        );
+      }
       logDiagnostic(
         _log,
         Level.INFO,
@@ -439,24 +407,16 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
         .toList();
   }
 
-  /// Provenance recorded for this resource (author/source/license), null when
-  /// none was set.
-  Future<Map<String, Object?>?> resourceSource(String resourceId) async {
-    final value = _map(
-      await _execute('creator.relationships', {'resource': resourceId}),
-    );
-    final source = value['source'];
-    return source is Map ? source.cast<String, Object?>() : null;
-  }
-
-  Future<Map<String, Object?>> startGitHubAuthorization() async {
+  Future<Map<String, Object?>> startGitHubAuthorization({
+    String method = 'device',
+  }) async {
     state = state.copyWith(
       loading: true,
       operation: CreatorOperation.authorizing,
       clearError: true,
     );
     try {
-      return _map(await _execute('creator.github.start'));
+      return _map(await _execute('creator.github.start', {'method': method}));
     } catch (error) {
       if (ref.mounted) {
         state = state.copyWith(
@@ -469,18 +429,29 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
     }
   }
 
-  Future<bool> pollGitHubAuthorization(String flowId) async {
+  Future<bool> pollGitHubAuthorization(
+    String flowId, {
+    String method = 'device',
+  }) async {
     final result = _map(
-      await _execute('creator.github.status', {'flowId': flowId}),
+      await _execute('creator.github.status', {
+        'flowId': flowId,
+        'method': method,
+      }),
     );
-    if (result['state'] == 'connected') {
-      await refresh();
+    if (result['state'] == 'connected' && ref.mounted) {
+      await refresh(githubOnly: method == 'device');
       return true;
     }
     return false;
   }
 
+  Future<void> cancelGitHubAuthorization(String flowId) async {
+    await _execute('creator.github.cancel', {'flowId': flowId});
+  }
+
   void finishAuthorization() {
+    if (!ref.mounted) return;
     state = state.copyWith(loading: false, clearOperation: true);
   }
 
@@ -503,21 +474,6 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
       }
       rethrow;
     }
-  }
-
-  Future<void> takedown() => _moderate('creator.takedown', 'takedown');
-
-  Future<void> restore() => _moderate('creator.restore', 'restored');
-
-  Future<void> _moderate(String method, String verb) async {
-    final resourceId = state.selected!.resource.id;
-    await _mutate(method, {'resource': resourceId});
-    logDiagnostic(
-      _log,
-      Level.INFO,
-      'Creator resource $verb',
-      fields: {'resource': resourceId},
-    );
   }
 
   /// Deletes the selected resource. External platforms are only touched when
@@ -580,6 +536,11 @@ class CreatorWorkspaceController extends Notifier<CreatorWorkspaceState> {
       if (!ref.mounted) return;
       final workspace = CreatorWorkspace.fromJson(_map(value));
       _acceptWorkspace(workspace);
+      if (_map(value)['copublication_error'] != null) {
+        state = state.copyWith(
+          error: _map(value)['copublication_error'].toString(),
+        );
+      }
     } catch (error) {
       if (!ref.mounted) return;
       final failure = CreatorCommandException.from(error);

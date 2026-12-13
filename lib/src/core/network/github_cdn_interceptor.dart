@@ -27,13 +27,14 @@ class GithubCdnInterceptor extends Interceptor {
       handler.next(options);
       return;
     }
-    final rewritten = rewriteGithubCdnUri(options.uri, cdn());
+    final origin = githubOriginUri(options.uri);
+    final rewritten = rewriteGithubCdnUri(origin, cdn());
     if (rewritten != options.uri) {
-      options.extra[_originalKey] = options.uri.toString();
+      options.extra[_originalKey] = origin.toString();
       options.path = rewritten.toString();
       options.queryParameters.clear();
-    } else if (isConvertibleGithubUri(options.uri)) {
-      options.extra[_originalKey] = options.uri.toString();
+    } else if (isConvertibleGithubUri(origin)) {
+      options.extra[_originalKey] = origin.toString();
     }
     handler.next(options);
   }

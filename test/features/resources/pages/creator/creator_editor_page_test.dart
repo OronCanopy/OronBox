@@ -5,7 +5,6 @@ import 'package:oronbox/src/app/app_localizations_delegates.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/resources/application/creator/creator_workspace_controller.dart';
-import 'package:oronbox/src/features/resources/application/oronbox_resource_attributes.dart';
 import 'package:oronbox/src/features/resources/domain/creator_workspace.dart';
 import 'package:oronbox/src/features/resources/pages/creator/creator_editor_page.dart';
 import 'package:oronbox/src/features/resources/pages/creator/creator_shared.dart';
@@ -28,9 +27,6 @@ void main() {
           ProviderScope(
             overrides: [
               hostAccountsProvider.overrideWith(_Accounts.new),
-              oronBoxCreatorResourceAttributesProvider.overrideWith(
-                (ref) async => [],
-              ),
             ],
             child: MaterialApp(
               localizationsDelegates: appLocalizationsDelegates,

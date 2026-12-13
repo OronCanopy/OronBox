@@ -37,11 +37,15 @@ void main() {
             'demo-resource',
             'Demo resource',
             CreatorResourceKind.quickApp,
+            repoName: 'demo-resource',
+            createRepository: true,
           );
       final state = container.read(creatorWorkspaceProvider);
       expect(state.resources, hasLength(1));
       expect(state.selected?.resource.slug, 'demo-resource');
       expect(state.selected?.resource.draftName, 'Demo resource');
+      expect(host.repositoryName, 'demo-resource');
+      expect(host.createdRepository, isTrue);
       expect(state.selected?.revisions, isEmpty);
     },
   );
@@ -58,7 +62,13 @@ void main() {
 
     await container
         .read(creatorWorkspaceProvider.notifier)
-        .create('demo-module', 'Demo module', CreatorResourceKind.canopus);
+        .create(
+          'demo-module',
+          'Demo module',
+          CreatorResourceKind.canopus,
+          repoName: 'demo-module',
+          createRepository: true,
+        );
     final state = container.read(creatorWorkspaceProvider);
     expect(state.resources, hasLength(1));
     expect(state.selected?.resource.kind, CreatorResourceKind.canopus);
@@ -77,7 +87,7 @@ void main() {
     expect(host.methods, contains('creator.list'));
     expect(host.methods, contains('creator.devices'));
     expect(host.methods, contains('creator.grants'));
-    expect(host.methods, contains('creator.collections.list'));
+    expect(host.methods, isNot(contains('creator.collections.list')));
   });
 
   test(
@@ -96,7 +106,6 @@ void main() {
           'creator.list',
           'creator.devices',
           'creator.grants',
-          'creator.collections.list',
         }),
       );
       listGate.complete();
@@ -119,21 +128,6 @@ void main() {
     final state = container.read(creatorWorkspaceProvider);
     expect(state.resources.single.resource.id, 'existing-resource');
     expect(state.error, contains('grants unavailable'));
-  });
-
-  test('a collections failure does not discard creator resources', () async {
-    final host = _CreatorHost(collectionsFailure: true, includeResource: true);
-    final container = ProviderContainer(
-      overrides: [applicationHostProvider.overrideWithValue(host)],
-    );
-    addTearDown(container.dispose);
-
-    container.read(creatorWorkspaceProvider);
-    await _eventually(() => !container.read(creatorWorkspaceProvider).loading);
-
-    final state = container.read(creatorWorkspaceProvider);
-    expect(state.resources.single.resource.id, 'existing-resource');
-    expect(state.error, contains('collections unavailable'));
   });
 
   test(
@@ -160,6 +154,8 @@ void main() {
         'demo-resource',
         'Demo resource',
         CreatorResourceKind.quickApp,
+        repoName: 'demo-resource',
+        createRepository: true,
       );
 
       Object? thrown;
@@ -205,6 +201,8 @@ void main() {
       'demo-resource',
       'Demo',
       CreatorResourceKind.quickApp,
+      repoName: 'demo-resource',
+      createRepository: true,
     );
     await expectLater(
       controller.publish(bundle: Uint8List.fromList([1])),
@@ -230,7 +228,6 @@ class _CreatorHost implements OronBoxCommandBus {
   _CreatorHost({
     this.publishFailure,
     this.grantsFailure = false,
-    this.collectionsFailure = false,
     this.includeResource = false,
     this.listGate,
     this.draftSavedBeforeFailure = false,
@@ -239,11 +236,12 @@ class _CreatorHost implements OronBoxCommandBus {
   final CommandError? publishFailure;
   final bool draftSavedBeforeFailure;
   final bool grantsFailure;
-  final bool collectionsFailure;
   final bool includeResource;
   final Completer<void>? listGate;
   final _events = StreamController<CommandEvent>.broadcast();
   final methods = <String>[];
+  String? repositoryName;
+  bool? createdRepository;
 
   @override
   Stream<CommandEvent> get events => _events.stream;
@@ -251,6 +249,19 @@ class _CreatorHost implements OronBoxCommandBus {
   @override
   Future<CommandResult> execute(OronBoxCommand command) async {
     methods.add(command.method);
+    if (command.method == 'creator.github.createRepo' ||
+        command.method == 'creator.github.repo') {
+      repositoryName = command.params['name']?.toString();
+      createdRepository = command.method == 'creator.github.createRepo';
+      return CommandResult.success({
+        'owner': 'creator',
+        'name': command.params['name'],
+        'default_branch': 'main',
+      });
+    }
+    if (command.method == 'creator.github.repos') {
+      return const CommandResult.success(<Object?>[]);
+    }
     if (command.method == 'creator.list') {
       await listGate?.future;
       return CommandResult.success({
@@ -273,14 +284,6 @@ class _CreatorHost implements OronBoxCommandBus {
     }
     if (command.method == 'creator.devices') {
       return const CommandResult.success({'devices': <Object?>[]});
-    }
-    if (command.method == 'creator.collections.list') {
-      if (collectionsFailure) {
-        return const CommandResult.failure(
-          CommandError('collections_failed', 'collections unavailable'),
-        );
-      }
-      return const CommandResult.success({'collections': <Object?>[]});
     }
     if (command.method == 'creator.create') {
       return CommandResult.success({

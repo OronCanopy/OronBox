@@ -20,8 +20,6 @@ class CleanModePage extends ConsumerWidget {
     Future<void> update(CleanSettings next) => notifier.setClean(next);
     final exploreOn = value.exploreEnabled;
     final libraryOn = value.resourceLibraryEnabled;
-    final homeFeedOn = value.homeFeedEnabled;
-    final bandBbsOn = value.bandBbsLoginEnabled;
 
     return Scaffold(
       appBar: SysAppBar(secondary: true, title: Text(l10n.cleanMode)),
@@ -37,7 +35,7 @@ class CleanModePage extends ConsumerWidget {
             tiles: [
               _switch(l10n.cleanExploreEntry, value.exploreEntry, (enabled) {
                 var next = value.copyWith(exploreEntry: enabled);
-                if (enabled && !value.homeFeed && !value.explore) {
+                if (enabled && !value.creator && !value.explore) {
                   next = next.copyWith(explore: true);
                 }
                 update(next);
@@ -53,19 +51,6 @@ class CleanModePage extends ConsumerWidget {
           SegmentedSection(
             title: Text(l10n.cleanExploreContentGroup),
             tiles: [
-              _switch(
-                l10n.cleanHomeFeed,
-                exploreOn && value.homeFeed,
-                (enabled) {
-                  var next = value.copyWith(homeFeed: enabled);
-                  if (enabled && !value.hasHomeSection) {
-                    next = next.copyWith(homeRecommended: true);
-                  }
-                  update(next);
-                },
-                enabled: exploreOn,
-                icon: Icons.home_outlined,
-              ),
               _switch(
                 l10n.cleanExplore,
                 exploreOn && value.explore,
@@ -87,67 +72,11 @@ class CleanModePage extends ConsumerWidget {
                 enabled: exploreOn,
                 icon: Icons.notifications_outlined,
               ),
-              _switch(
-                l10n.cleanComments,
-                libraryOn && value.comments,
-                (enabled) => update(value.copyWith(comments: enabled)),
-                enabled: libraryOn,
-                icon: Icons.forum_outlined,
-              ),
-            ],
-          ),
-          SegmentedSection(
-            title: Text(l10n.cleanHomeSectionsGroup),
-            tiles: [
-              _switch(
-                l10n.cleanHomeBanner,
-                homeFeedOn && value.homeBanner,
-                (enabled) => update(value.copyWith(homeBanner: enabled)),
-                enabled: homeFeedOn,
-                icon: Icons.view_carousel_outlined,
-              ),
-              _switch(
-                l10n.cleanHomeEditorSections,
-                homeFeedOn && value.homeEditorSections,
-                (enabled) =>
-                    update(value.copyWith(homeEditorSections: enabled)),
-                enabled: homeFeedOn,
-                icon: Icons.dashboard_customize_outlined,
-              ),
-              _switch(
-                l10n.resourceHomeFeatured,
-                homeFeedOn && value.homeFeatured,
-                (enabled) => update(value.copyWith(homeFeatured: enabled)),
-                enabled: homeFeedOn,
-                icon: Icons.star_outline,
-              ),
-              _switch(
-                l10n.resourceHomeRecommended,
-                homeFeedOn && value.homeRecommended,
-                (enabled) => update(value.copyWith(homeRecommended: enabled)),
-                enabled: homeFeedOn,
-                icon: Icons.recommend_outlined,
-              ),
-              _switch(
-                l10n.newlyPublished,
-                homeFeedOn && value.homeLatest,
-                (enabled) => update(value.copyWith(homeLatest: enabled)),
-                enabled: homeFeedOn,
-                icon: Icons.schedule,
-              ),
             ],
           ),
           SegmentedSection(
             title: Text(l10n.cleanResourceSourcesGroup),
             tiles: [
-              _sourceSwitch(
-                l10n.cleanSourceOronBox,
-                value.oronBox,
-                libraryOn,
-                (enabled) => update(value.copyWith(oronBox: enabled)),
-                brandAsset: 'assets/images/brands/oronbox.svg',
-                brandLabel: 'OronBox',
-              ),
               _sourceSwitch(
                 l10n.cleanSourceBandBbs,
                 value.bandBbs,
@@ -191,9 +120,8 @@ class CleanModePage extends ConsumerWidget {
               ),
               _switch(
                 l10n.cleanGitHubLogin,
-                bandBbsOn && value.githubLogin,
+                value.githubLogin,
                 (enabled) => update(value.copyWith(githubLogin: enabled)),
-                enabled: bandBbsOn,
                 icon: Icons.code,
               ),
             ],

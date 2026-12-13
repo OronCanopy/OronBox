@@ -170,6 +170,12 @@ _AstroBoxManifestDownload _$AstroBoxManifestDownloadFromJson(
   url: json['url'] as String?,
   sha256: json['sha256'] as String?,
   displayName: json['displayName'] as String?,
+  canopus: json['canopus'] as Map<String, dynamic>? ?? const {},
+  updatelogs:
+      (json['updatelogs'] as List<dynamic>?)
+          ?.map((e) => e as Map<String, dynamic>)
+          .toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$AstroBoxManifestDownloadToJson(
@@ -181,6 +187,8 @@ Map<String, dynamic> _$AstroBoxManifestDownloadToJson(
   'url': instance.url,
   'sha256': instance.sha256,
   'displayName': instance.displayName,
+  'canopus': instance.canopus,
+  'updatelogs': instance.updatelogs,
 };
 
 _AstroBoxDeviceMap _$AstroBoxDeviceMapFromJson(Map<String, dynamic> json) =>

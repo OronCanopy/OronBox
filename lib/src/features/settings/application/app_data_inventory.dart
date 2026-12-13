@@ -7,6 +7,7 @@ import 'app_data_inventory_stub.dart'
     as platform;
 
 enum AppDataCategory {
+  creator,
   health,
   plugins,
   zeppos,
@@ -33,6 +34,7 @@ Future<List<AppDataUsage>> collectAppDataInventory() async {
   sizes[AppDataCategory.health] = activityBytes;
   for (final entry in {
     AppDataCategory.models: ('ai/models', AppStorageLocation.data),
+    AppDataCategory.creator: ('creator', AppStorageLocation.data),
     AppDataCategory.documents: ('documents', AppStorageLocation.cache),
     AppDataCategory.recovery: ('storage/restore', AppStorageLocation.data),
   }.entries) {

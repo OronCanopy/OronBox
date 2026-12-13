@@ -87,7 +87,6 @@ class AboutSoftwarePage extends ConsumerWidget {
                       ('terms', l10n.termsTitle),
                       ('privacy', l10n.privacyTitle),
                       ('resource-publishing', l10n.resourcePublishingTitle),
-                      ('review-rules', l10n.reviewRulesTitle),
                     ])
                       FilledButton.tonalIcon(
                         onPressed: () => context.push(

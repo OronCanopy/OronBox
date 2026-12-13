@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +23,6 @@ import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
-import 'package:oronbox/src/features/resources/application/oronbox_resource_attributes.dart';
 import 'package:oronbox/src/features/resources/controllers/resource_filter_controller.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
@@ -62,7 +60,6 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
   var _resourceLayoutSources = const <String, Rect>{};
   final _items = <CommunityResource>[];
   var _page = 0;
-  var _feedSeed = math.Random.secure().nextInt(0x7fffffff) + 1;
   var _hasMore = true;
   var _loading = true;
   var _loadingMore = false;
@@ -169,7 +166,6 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
 
   Future<void> _reset() async {
     final generation = ++_generation;
-    _feedSeed = math.Random.secure().nextInt(0x7fffffff) + 1;
     setState(() {
       _items.clear();
       _page = 0;
@@ -201,22 +197,18 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
     setState(() => _loadingMore = true);
     try {
       final filters = ref.read(resourceFiltersProvider);
-      final source = ref.read(selectedCommunitySourceProvider);
       final result = await ref
           .read(communityCatalogProvider)
           .getPage(
             CommunityResourceQuery(
               page: _page,
               pageSize: _pageSize,
-              seed: source == CommunitySourceId.oronBox ? _feedSeed : null,
               query: filters.query,
               sort: filters.sort,
               type: filters.type,
               hidePaid: filters.hidePaid,
               hideForcePaid: filters.hideForcePaid,
-              featured: filters.featured,
               selectedDevices: filters.selectedDevices,
-              selectedAttributes: filters.selectedAttributes,
             ),
           );
       if (!mounted || generation != _generation) return;
@@ -594,9 +586,7 @@ List<CommunitySourceId> enabledCommunitySources(
   required bool isZepposDevice,
 }) => [
   for (final candidate in loadedSources ?? CommunitySourceId.values)
-    if ((candidate != CommunitySourceId.oronBox ||
-            (clean.oronBoxSourceEnabled && !isZepposDevice)) &&
-        (candidate != CommunitySourceId.bandbbs ||
+    if ((candidate != CommunitySourceId.bandbbs ||
             clean.bandBbsSourceEnabled) &&
         (candidate != CommunitySourceId.astroboxRepo ||
             (clean.astroBoxSourceEnabled && !isZepposDevice)) &&
@@ -753,16 +743,11 @@ class _FilterBar extends ConsumerWidget {
     if (source == CommunitySourceId.bandbbs) {
       ref.watch(bandbbsCategoryTreeProvider);
     }
-    final hasTypeFilters =
-        filters.type != null ||
-        filters.featured ||
-        filters.selectedAttributes.isNotEmpty;
+    final hasTypeFilters = filters.type != null;
     final hasDeviceFilters = filters.selectedDevices.isNotEmpty;
     final hasPaidFilters =
         filters.hidePaid ||
-        ((source == CommunitySourceId.oronBox ||
-                source == CommunitySourceId.astroboxRepo) &&
-            filters.hideForcePaid);
+        (source == CommunitySourceId.astroboxRepo && filters.hideForcePaid);
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -904,10 +889,6 @@ class _FilterSheet extends ConsumerWidget {
           ? null
           : bandBbsVisibleCategoryFilterIds(categoryTree),
     );
-    final resourceAttributes = source == CommunitySourceId.oronBox
-        ? ref.watch(oronBoxResourceAttributesProvider).value ??
-              const <OronBoxResourceAttribute>[]
-        : const <OronBoxResourceAttribute>[];
     final title = switch (section) {
       _ResourceFilterSection.type => l10n.resourceTypeFilter,
       _ResourceFilterSection.devices => l10n.resourceCompatibleDevicesFilter,
@@ -973,8 +954,7 @@ class _FilterSheet extends ConsumerWidget {
                             : CommunityResourceType.watchface,
                       ),
                 ),
-                if (source != CommunitySourceId.oronBox &&
-                    source != CommunitySourceId.astroboxRepo)
+                if (source != CommunitySourceId.astroboxRepo)
                   FilterChip(
                     showCheckmark: false,
                     label: Text(l10n.firmwareTools),
@@ -987,8 +967,7 @@ class _FilterSheet extends ConsumerWidget {
                               : CommunityResourceType.firmware,
                         ),
                   ),
-                if (source == CommunitySourceId.astroboxRepo ||
-                    source == CommunitySourceId.oronBox)
+                if (source == CommunitySourceId.astroboxRepo)
                   FilterChip(
                     showCheckmark: false,
                     label: Text(l10n.module),
@@ -1016,41 +995,6 @@ class _FilterSheet extends ConsumerWidget {
                   ),
               ],
             ),
-            if (source == CommunitySourceId.oronBox) ...[
-              const SizedBox(height: 16),
-              Text(
-                l10n.creatorContentAttributes,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilterChip(
-                    showCheckmark: false,
-                    label: Text(l10n.resourceHomeFeatured),
-                    selected: filters.featured,
-                    onSelected: (value) => ref
-                        .read(resourceFiltersProvider.notifier)
-                        .setFeatured(value),
-                  ),
-                  for (final attribute in resourceAttributes)
-                    FilterChip(
-                      showCheckmark: false,
-                      label: Text(
-                        attribute.labelFor(Localizations.localeOf(context)),
-                      ),
-                      selected: filters.selectedAttributes.contains(
-                        attribute.id,
-                      ),
-                      onSelected: (_) => ref
-                          .read(resourceFiltersProvider.notifier)
-                          .toggleAttribute(attribute.id),
-                    ),
-                ],
-              ),
-            ],
           ],
           if (section == _ResourceFilterSection.devices) ...[
             Wrap(
@@ -1091,8 +1035,7 @@ class _FilterSheet extends ConsumerWidget {
                       .read(resourceFiltersProvider.notifier)
                       .setHidePaid(value),
                 ),
-                if (source == CommunitySourceId.oronBox ||
-                    source == CommunitySourceId.astroboxRepo)
+                if (source == CommunitySourceId.astroboxRepo)
                   FilterChip(
                     showCheckmark: false,
                     label: Text('${l10n.hide}${l10n.forcePaid}'),

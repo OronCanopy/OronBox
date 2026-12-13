@@ -29,16 +29,21 @@ $AstroBoxIndexItemCopyWith<AstroBoxIndexItem> get copyWith => _$AstroBoxIndexIte
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxIndexItem&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.repoOwner, repoOwner) || other.repoOwner == repoOwner)&&(identical(other.repoName, repoName) || other.repoName == repoName)&&(identical(other.repoCommitHash, repoCommitHash) || other.repoCommitHash == repoCommitHash)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.cover, cover) || other.cover == cover)&&const DeepCollectionEquality().equals(other.tags, tags)&&const DeepCollectionEquality().equals(other.deviceVendors, deviceVendors)&&const DeepCollectionEquality().equals(other.devices, devices)&&(identical(other.paidType, paidType) || other.paidType == paidType));
+  final _this = this as AstroBoxIndexItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxIndexItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.repoOwner, _this.repoOwner) || other.repoOwner == _this.repoOwner)&&(identical(other.repoName, _this.repoName) || other.repoName == _this.repoName)&&(identical(other.repoCommitHash, _this.repoCommitHash) || other.repoCommitHash == _this.repoCommitHash)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.cover, _this.cover) || other.cover == _this.cover)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&const DeepCollectionEquality().equals(other.deviceVendors, _this.deviceVendors)&&const DeepCollectionEquality().equals(other.devices, _this.devices)&&(identical(other.paidType, _this.paidType) || other.paidType == _this.paidType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,type,repoOwner,repoName,repoCommitHash,icon,cover,const DeepCollectionEquality().hash(tags),const DeepCollectionEquality().hash(deviceVendors),const DeepCollectionEquality().hash(devices),paidType);
+int get hashCode {
+  final _this = this as AstroBoxIndexItem;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.type,_this.repoOwner,_this.repoName,_this.repoCommitHash,_this.icon,_this.cover,const DeepCollectionEquality().hash(_this.tags),const DeepCollectionEquality().hash(_this.deviceVendors),const DeepCollectionEquality().hash(_this.devices),_this.paidType);
+}
 
 @override
 String toString() {
-  return 'AstroBoxIndexItem(id: $id, name: $name, type: $type, repoOwner: $repoOwner, repoName: $repoName, repoCommitHash: $repoCommitHash, icon: $icon, cover: $cover, tags: $tags, deviceVendors: $deviceVendors, devices: $devices, paidType: $paidType)';
+  final _this = this as AstroBoxIndexItem;
+  return 'AstroBoxIndexItem(id: ${_this.id}, name: ${_this.name}, type: ${_this.type}, repoOwner: ${_this.repoOwner}, repoName: ${_this.repoName}, repoCommitHash: ${_this.repoCommitHash}, icon: ${_this.icon}, cover: ${_this.cover}, tags: ${_this.tags}, deviceVendors: ${_this.deviceVendors}, devices: ${_this.devices}, paidType: ${_this.paidType})';
 }
 
 
@@ -268,16 +273,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxIndexItem&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.repoOwner, repoOwner) || other.repoOwner == repoOwner)&&(identical(other.repoName, repoName) || other.repoName == repoName)&&(identical(other.repoCommitHash, repoCommitHash) || other.repoCommitHash == repoCommitHash)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.cover, cover) || other.cover == cover)&&const DeepCollectionEquality().equals(other._tags, _tags)&&const DeepCollectionEquality().equals(other._deviceVendors, _deviceVendors)&&const DeepCollectionEquality().equals(other._devices, _devices)&&(identical(other.paidType, paidType) || other.paidType == paidType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxIndexItem&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.type, type) || other.type == type)&&(identical(other.repoOwner, repoOwner) || other.repoOwner == repoOwner)&&(identical(other.repoName, repoName) || other.repoName == repoName)&&(identical(other.repoCommitHash, repoCommitHash) || other.repoCommitHash == repoCommitHash)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.cover, cover) || other.cover == cover)&&const DeepCollectionEquality().equals(other.tags, _tags)&&const DeepCollectionEquality().equals(other.deviceVendors, _deviceVendors)&&const DeepCollectionEquality().equals(other.devices, _devices)&&(identical(other.paidType, paidType) || other.paidType == paidType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,type,repoOwner,repoName,repoCommitHash,icon,cover,const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_deviceVendors),const DeepCollectionEquality().hash(_devices),paidType);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,type,repoOwner,repoName,repoCommitHash,icon,cover,const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_deviceVendors),const DeepCollectionEquality().hash(_devices),paidType);
+}
 
 @override
 String toString() {
-  return 'AstroBoxIndexItem(id: $id, name: $name, type: $type, repoOwner: $repoOwner, repoName: $repoName, repoCommitHash: $repoCommitHash, icon: $icon, cover: $cover, tags: $tags, deviceVendors: $deviceVendors, devices: $devices, paidType: $paidType)';
+    return 'AstroBoxIndexItem(id: $id, name: $name, type: $type, repoOwner: $repoOwner, repoName: $repoName, repoCommitHash: $repoCommitHash, icon: $icon, cover: $cover, tags: $tags, deviceVendors: $deviceVendors, devices: $devices, paidType: $paidType)';
 }
 
 
@@ -343,16 +350,21 @@ $AstroBoxManifestCopyWith<AstroBoxManifest> get copyWith => _$AstroBoxManifestCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifest&&(identical(other.item, item) || other.item == item)&&const DeepCollectionEquality().equals(other.links, links)&&const DeepCollectionEquality().equals(other.downloads, downloads)&&const DeepCollectionEquality().equals(other.ext, ext));
+  final _this = this as AstroBoxManifest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifest&&(identical(other.item, _this.item) || other.item == _this.item)&&const DeepCollectionEquality().equals(other.links, _this.links)&&const DeepCollectionEquality().equals(other.downloads, _this.downloads)&&const DeepCollectionEquality().equals(other.ext, _this.ext));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,item,const DeepCollectionEquality().hash(links),const DeepCollectionEquality().hash(downloads),const DeepCollectionEquality().hash(ext));
+int get hashCode {
+  final _this = this as AstroBoxManifest;
+  return Object.hash(runtimeType,_this.item,const DeepCollectionEquality().hash(_this.links),const DeepCollectionEquality().hash(_this.downloads),const DeepCollectionEquality().hash(_this.ext));
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifest(item: $item, links: $links, downloads: $downloads, ext: $ext)';
+  final _this = this as AstroBoxManifest;
+  return 'AstroBoxManifest(item: ${_this.item}, links: ${_this.links}, downloads: ${_this.downloads}, ext: ${_this.ext})';
 }
 
 
@@ -575,16 +587,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifest&&(identical(other.item, item) || other.item == item)&&const DeepCollectionEquality().equals(other._links, _links)&&const DeepCollectionEquality().equals(other._downloads, _downloads)&&const DeepCollectionEquality().equals(other._ext, _ext));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifest&&(identical(other.item, item) || other.item == item)&&const DeepCollectionEquality().equals(other.links, _links)&&const DeepCollectionEquality().equals(other.downloads, _downloads)&&const DeepCollectionEquality().equals(other.ext, _ext));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,item,const DeepCollectionEquality().hash(_links),const DeepCollectionEquality().hash(_downloads),const DeepCollectionEquality().hash(_ext));
+int get hashCode {
+    return Object.hash(runtimeType,item,const DeepCollectionEquality().hash(_links),const DeepCollectionEquality().hash(_downloads),const DeepCollectionEquality().hash(_ext));
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifest(item: $item, links: $links, downloads: $downloads, ext: $ext)';
+    return 'AstroBoxManifest(item: $item, links: $links, downloads: $downloads, ext: $ext)';
 }
 
 
@@ -651,16 +665,21 @@ $AstroBoxManifestItemCopyWith<AstroBoxManifestItem> get copyWith => _$AstroBoxMa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifestItem&&(identical(other.id, id) || other.id == id)&&(identical(other.restype, restype) || other.restype == restype)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.descriptionHtml, descriptionHtml) || other.descriptionHtml == descriptionHtml)&&(identical(other.descriptionBaseUrl, descriptionBaseUrl) || other.descriptionBaseUrl == descriptionBaseUrl)&&const DeepCollectionEquality().equals(other.preview, preview)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.cover, cover) || other.cover == cover)&&(identical(other.paidType, paidType) || other.paidType == paidType)&&const DeepCollectionEquality().equals(other.author, author));
+  final _this = this as AstroBoxManifestItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifestItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.restype, _this.restype) || other.restype == _this.restype)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.descriptionHtml, _this.descriptionHtml) || other.descriptionHtml == _this.descriptionHtml)&&(identical(other.descriptionBaseUrl, _this.descriptionBaseUrl) || other.descriptionBaseUrl == _this.descriptionBaseUrl)&&const DeepCollectionEquality().equals(other.preview, _this.preview)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.cover, _this.cover) || other.cover == _this.cover)&&(identical(other.paidType, _this.paidType) || other.paidType == _this.paidType)&&const DeepCollectionEquality().equals(other.author, _this.author));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,restype,name,description,descriptionHtml,descriptionBaseUrl,const DeepCollectionEquality().hash(preview),icon,cover,paidType,const DeepCollectionEquality().hash(author));
+int get hashCode {
+  final _this = this as AstroBoxManifestItem;
+  return Object.hash(runtimeType,_this.id,_this.restype,_this.name,_this.description,_this.descriptionHtml,_this.descriptionBaseUrl,const DeepCollectionEquality().hash(_this.preview),_this.icon,_this.cover,_this.paidType,const DeepCollectionEquality().hash(_this.author));
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifestItem(id: $id, restype: $restype, name: $name, description: $description, descriptionHtml: $descriptionHtml, descriptionBaseUrl: $descriptionBaseUrl, preview: $preview, icon: $icon, cover: $cover, paidType: $paidType, author: $author)';
+  final _this = this as AstroBoxManifestItem;
+  return 'AstroBoxManifestItem(id: ${_this.id}, restype: ${_this.restype}, name: ${_this.name}, description: ${_this.description}, descriptionHtml: ${_this.descriptionHtml}, descriptionBaseUrl: ${_this.descriptionBaseUrl}, preview: ${_this.preview}, icon: ${_this.icon}, cover: ${_this.cover}, paidType: ${_this.paidType}, author: ${_this.author})';
 }
 
 
@@ -882,16 +901,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifestItem&&(identical(other.id, id) || other.id == id)&&(identical(other.restype, restype) || other.restype == restype)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.descriptionHtml, descriptionHtml) || other.descriptionHtml == descriptionHtml)&&(identical(other.descriptionBaseUrl, descriptionBaseUrl) || other.descriptionBaseUrl == descriptionBaseUrl)&&const DeepCollectionEquality().equals(other._preview, _preview)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.cover, cover) || other.cover == cover)&&(identical(other.paidType, paidType) || other.paidType == paidType)&&const DeepCollectionEquality().equals(other._author, _author));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifestItem&&(identical(other.id, id) || other.id == id)&&(identical(other.restype, restype) || other.restype == restype)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.descriptionHtml, descriptionHtml) || other.descriptionHtml == descriptionHtml)&&(identical(other.descriptionBaseUrl, descriptionBaseUrl) || other.descriptionBaseUrl == descriptionBaseUrl)&&const DeepCollectionEquality().equals(other.preview, _preview)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.cover, cover) || other.cover == cover)&&(identical(other.paidType, paidType) || other.paidType == paidType)&&const DeepCollectionEquality().equals(other.author, _author));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,restype,name,description,descriptionHtml,descriptionBaseUrl,const DeepCollectionEquality().hash(_preview),icon,cover,paidType,const DeepCollectionEquality().hash(_author));
+int get hashCode {
+    return Object.hash(runtimeType,id,restype,name,description,descriptionHtml,descriptionBaseUrl,const DeepCollectionEquality().hash(_preview),icon,cover,paidType,const DeepCollectionEquality().hash(_author));
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifestItem(id: $id, restype: $restype, name: $name, description: $description, descriptionHtml: $descriptionHtml, descriptionBaseUrl: $descriptionBaseUrl, preview: $preview, icon: $icon, cover: $cover, paidType: $paidType, author: $author)';
+    return 'AstroBoxManifestItem(id: $id, restype: $restype, name: $name, description: $description, descriptionHtml: $descriptionHtml, descriptionBaseUrl: $descriptionBaseUrl, preview: $preview, icon: $icon, cover: $cover, paidType: $paidType, author: $author)';
 }
 
 
@@ -956,16 +977,21 @@ $AstroBoxManifestAuthorCopyWith<AstroBoxManifestAuthor> get copyWith => _$AstroB
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifestAuthor&&(identical(other.name, name) || other.name == name)&&(identical(other.bindAbAccount, bindAbAccount) || other.bindAbAccount == bindAbAccount));
+  final _this = this as AstroBoxManifestAuthor;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifestAuthor&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.bindAbAccount, _this.bindAbAccount) || other.bindAbAccount == _this.bindAbAccount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,bindAbAccount);
+int get hashCode {
+  final _this = this as AstroBoxManifestAuthor;
+  return Object.hash(runtimeType,_this.name,_this.bindAbAccount);
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifestAuthor(name: $name, bindAbAccount: $bindAbAccount)';
+  final _this = this as AstroBoxManifestAuthor;
+  return 'AstroBoxManifestAuthor(name: ${_this.name}, bindAbAccount: ${_this.bindAbAccount})';
 }
 
 
@@ -1157,16 +1183,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifestAuthor&&(identical(other.name, name) || other.name == name)&&(identical(other.bindAbAccount, bindAbAccount) || other.bindAbAccount == bindAbAccount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifestAuthor&&(identical(other.name, name) || other.name == name)&&(identical(other.bindAbAccount, bindAbAccount) || other.bindAbAccount == bindAbAccount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,bindAbAccount);
+int get hashCode {
+    return Object.hash(runtimeType,name,bindAbAccount);
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifestAuthor(name: $name, bindAbAccount: $bindAbAccount)';
+    return 'AstroBoxManifestAuthor(name: $name, bindAbAccount: $bindAbAccount)';
 }
 
 
@@ -1222,16 +1250,21 @@ $AstroBoxManifestLinkCopyWith<AstroBoxManifestLink> get copyWith => _$AstroBoxMa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifestLink&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url));
+  final _this = this as AstroBoxManifestLink;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifestLink&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.url, _this.url) || other.url == _this.url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,icon,title,url);
+int get hashCode {
+  final _this = this as AstroBoxManifestLink;
+  return Object.hash(runtimeType,_this.icon,_this.title,_this.url);
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifestLink(icon: $icon, title: $title, url: $url)';
+  final _this = this as AstroBoxManifestLink;
+  return 'AstroBoxManifestLink(icon: ${_this.icon}, title: ${_this.title}, url: ${_this.url})';
 }
 
 
@@ -1425,16 +1458,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifestLink&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifestLink&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.title, title) || other.title == title)&&(identical(other.url, url) || other.url == url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,icon,title,url);
+int get hashCode {
+    return Object.hash(runtimeType,icon,title,url);
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifestLink(icon: $icon, title: $title, url: $url)';
+    return 'AstroBoxManifestLink(icon: $icon, title: $title, url: $url)';
 }
 
 
@@ -1478,7 +1513,7 @@ as String,
 /// @nodoc
 mixin _$AstroBoxManifestDownload {
 
- String get version;@JsonKey(name: 'file_name') String get fileName;@JsonKey(name: 'version_code', fromJson: _versionCodeFromJson) int? get versionCode; String? get url; String? get sha256; String? get displayName;
+ String get version;@JsonKey(name: 'file_name') String get fileName;@JsonKey(name: 'version_code', fromJson: _versionCodeFromJson) int? get versionCode; String? get url; String? get sha256; String? get displayName; Map<String, dynamic> get canopus; List<Map<String, dynamic>> get updatelogs;
 /// Create a copy of AstroBoxManifestDownload
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1491,16 +1526,21 @@ $AstroBoxManifestDownloadCopyWith<AstroBoxManifestDownload> get copyWith => _$As
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifestDownload&&(identical(other.version, version) || other.version == version)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.versionCode, versionCode) || other.versionCode == versionCode)&&(identical(other.url, url) || other.url == url)&&(identical(other.sha256, sha256) || other.sha256 == sha256)&&(identical(other.displayName, displayName) || other.displayName == displayName));
+  final _this = this as AstroBoxManifestDownload;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxManifestDownload&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.fileName, _this.fileName) || other.fileName == _this.fileName)&&(identical(other.versionCode, _this.versionCode) || other.versionCode == _this.versionCode)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.sha256, _this.sha256) || other.sha256 == _this.sha256)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&const DeepCollectionEquality().equals(other.canopus, _this.canopus)&&const DeepCollectionEquality().equals(other.updatelogs, _this.updatelogs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,fileName,versionCode,url,sha256,displayName);
+int get hashCode {
+  final _this = this as AstroBoxManifestDownload;
+  return Object.hash(runtimeType,_this.version,_this.fileName,_this.versionCode,_this.url,_this.sha256,_this.displayName,const DeepCollectionEquality().hash(_this.canopus),const DeepCollectionEquality().hash(_this.updatelogs));
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifestDownload(version: $version, fileName: $fileName, versionCode: $versionCode, url: $url, sha256: $sha256, displayName: $displayName)';
+  final _this = this as AstroBoxManifestDownload;
+  return 'AstroBoxManifestDownload(version: ${_this.version}, fileName: ${_this.fileName}, versionCode: ${_this.versionCode}, url: ${_this.url}, sha256: ${_this.sha256}, displayName: ${_this.displayName}, canopus: ${_this.canopus}, updatelogs: ${_this.updatelogs})';
 }
 
 
@@ -1511,7 +1551,7 @@ abstract mixin class $AstroBoxManifestDownloadCopyWith<$Res>  {
   factory $AstroBoxManifestDownloadCopyWith(AstroBoxManifestDownload value, $Res Function(AstroBoxManifestDownload) _then) = _$AstroBoxManifestDownloadCopyWithImpl;
 @useResult
 $Res call({
- String version,@JsonKey(name: 'file_name') String fileName,@JsonKey(name: 'version_code', fromJson: _versionCodeFromJson) int? versionCode, String? url, String? sha256, String? displayName
+ String version,@JsonKey(name: 'file_name') String fileName,@JsonKey(name: 'version_code', fromJson: _versionCodeFromJson) int? versionCode, String? url, String? sha256, String? displayName, Map<String, dynamic> canopus, List<Map<String, dynamic>> updatelogs
 });
 
 
@@ -1528,7 +1568,7 @@ class _$AstroBoxManifestDownloadCopyWithImpl<$Res>
 
 /// Create a copy of AstroBoxManifestDownload
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? fileName = null,Object? versionCode = freezed,Object? url = freezed,Object? sha256 = freezed,Object? displayName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? version = null,Object? fileName = null,Object? versionCode = freezed,Object? url = freezed,Object? sha256 = freezed,Object? displayName = freezed,Object? canopus = null,Object? updatelogs = null,}) {
   return _then(AstroBoxManifestDownload(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
@@ -1536,7 +1576,9 @@ as String,versionCode: freezed == versionCode ? _self.versionCode : versionCode 
 as int?,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,sha256: freezed == sha256 ? _self.sha256 : sha256 // ignore: cast_nullable_to_non_nullable
 as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,canopus: null == canopus ? _self.canopus : canopus // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,updatelogs: null == updatelogs ? _self.updatelogs : updatelogs // ignore: cast_nullable_to_non_nullable
+as List<Map<String, dynamic>>,
   ));
 }
 
@@ -1621,10 +1663,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String version, @JsonKey(name: 'file_name')  String fileName, @JsonKey(name: 'version_code', fromJson: _versionCodeFromJson)  int? versionCode,  String? url,  String? sha256,  String? displayName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String version, @JsonKey(name: 'file_name')  String fileName, @JsonKey(name: 'version_code', fromJson: _versionCodeFromJson)  int? versionCode,  String? url,  String? sha256,  String? displayName,  Map<String, dynamic> canopus,  List<Map<String, dynamic>> updatelogs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AstroBoxManifestDownload() when $default != null:
-return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.sha256,_that.displayName);case _:
+return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.sha256,_that.displayName,_that.canopus,_that.updatelogs);case _:
   return orElse();
 
 }
@@ -1642,10 +1684,10 @@ return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.s
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String version, @JsonKey(name: 'file_name')  String fileName, @JsonKey(name: 'version_code', fromJson: _versionCodeFromJson)  int? versionCode,  String? url,  String? sha256,  String? displayName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String version, @JsonKey(name: 'file_name')  String fileName, @JsonKey(name: 'version_code', fromJson: _versionCodeFromJson)  int? versionCode,  String? url,  String? sha256,  String? displayName,  Map<String, dynamic> canopus,  List<Map<String, dynamic>> updatelogs)  $default,) {final _that = this;
 switch (_that) {
 case _AstroBoxManifestDownload():
-return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.sha256,_that.displayName);case _:
+return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.sha256,_that.displayName,_that.canopus,_that.updatelogs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1662,10 +1704,10 @@ return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.s
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String version, @JsonKey(name: 'file_name')  String fileName, @JsonKey(name: 'version_code', fromJson: _versionCodeFromJson)  int? versionCode,  String? url,  String? sha256,  String? displayName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String version, @JsonKey(name: 'file_name')  String fileName, @JsonKey(name: 'version_code', fromJson: _versionCodeFromJson)  int? versionCode,  String? url,  String? sha256,  String? displayName,  Map<String, dynamic> canopus,  List<Map<String, dynamic>> updatelogs)?  $default,) {final _that = this;
 switch (_that) {
 case _AstroBoxManifestDownload() when $default != null:
-return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.sha256,_that.displayName);case _:
+return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.sha256,_that.displayName,_that.canopus,_that.updatelogs);case _:
   return null;
 
 }
@@ -1677,7 +1719,7 @@ return $default(_that.version,_that.fileName,_that.versionCode,_that.url,_that.s
 @JsonSerializable()
 
 class _AstroBoxManifestDownload implements AstroBoxManifestDownload {
-  const _AstroBoxManifestDownload({required this.version, @JsonKey(name: 'file_name') required this.fileName, @JsonKey(name: 'version_code', fromJson: _versionCodeFromJson) this.versionCode, this.url, this.sha256, this.displayName});
+  const _AstroBoxManifestDownload({required this.version, @JsonKey(name: 'file_name') required this.fileName, @JsonKey(name: 'version_code', fromJson: _versionCodeFromJson) this.versionCode, this.url, this.sha256, this.displayName,  Map<String, dynamic> canopus = const {},  List<Map<String, dynamic>> updatelogs = const []}): _canopus = canopus,_updatelogs = updatelogs;
   factory _AstroBoxManifestDownload.fromJson(Map<String, dynamic> json) => _$AstroBoxManifestDownloadFromJson(json);
 
 @override final  String version;
@@ -1686,6 +1728,20 @@ class _AstroBoxManifestDownload implements AstroBoxManifestDownload {
 @override final  String? url;
 @override final  String? sha256;
 @override final  String? displayName;
+ final  Map<String, dynamic> _canopus;
+@override@JsonKey() Map<String, dynamic> get canopus {
+  if (_canopus is EqualUnmodifiableMapView) return _canopus;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_canopus);
+}
+
+ final  List<Map<String, dynamic>> _updatelogs;
+@override@JsonKey() List<Map<String, dynamic>> get updatelogs {
+  if (_updatelogs is EqualUnmodifiableListView) return _updatelogs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_updatelogs);
+}
+
 
 /// Create a copy of AstroBoxManifestDownload
 /// with the given fields replaced by the non-null parameter values.
@@ -1700,16 +1756,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifestDownload&&(identical(other.version, version) || other.version == version)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.versionCode, versionCode) || other.versionCode == versionCode)&&(identical(other.url, url) || other.url == url)&&(identical(other.sha256, sha256) || other.sha256 == sha256)&&(identical(other.displayName, displayName) || other.displayName == displayName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxManifestDownload&&(identical(other.version, version) || other.version == version)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.versionCode, versionCode) || other.versionCode == versionCode)&&(identical(other.url, url) || other.url == url)&&(identical(other.sha256, sha256) || other.sha256 == sha256)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&const DeepCollectionEquality().equals(other.canopus, _canopus)&&const DeepCollectionEquality().equals(other.updatelogs, _updatelogs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,version,fileName,versionCode,url,sha256,displayName);
+int get hashCode {
+    return Object.hash(runtimeType,version,fileName,versionCode,url,sha256,displayName,const DeepCollectionEquality().hash(_canopus),const DeepCollectionEquality().hash(_updatelogs));
+}
 
 @override
 String toString() {
-  return 'AstroBoxManifestDownload(version: $version, fileName: $fileName, versionCode: $versionCode, url: $url, sha256: $sha256, displayName: $displayName)';
+    return 'AstroBoxManifestDownload(version: $version, fileName: $fileName, versionCode: $versionCode, url: $url, sha256: $sha256, displayName: $displayName, canopus: $canopus, updatelogs: $updatelogs)';
 }
 
 
@@ -1720,7 +1778,7 @@ abstract mixin class _$AstroBoxManifestDownloadCopyWith<$Res> implements $AstroB
   factory _$AstroBoxManifestDownloadCopyWith(_AstroBoxManifestDownload value, $Res Function(_AstroBoxManifestDownload) _then) = __$AstroBoxManifestDownloadCopyWithImpl;
 @override @useResult
 $Res call({
- String version,@JsonKey(name: 'file_name') String fileName,@JsonKey(name: 'version_code', fromJson: _versionCodeFromJson) int? versionCode, String? url, String? sha256, String? displayName
+ String version,@JsonKey(name: 'file_name') String fileName,@JsonKey(name: 'version_code', fromJson: _versionCodeFromJson) int? versionCode, String? url, String? sha256, String? displayName, Map<String, dynamic> canopus, List<Map<String, dynamic>> updatelogs
 });
 
 
@@ -1737,7 +1795,7 @@ class __$AstroBoxManifestDownloadCopyWithImpl<$Res>
 
 /// Create a copy of AstroBoxManifestDownload
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? fileName = null,Object? versionCode = freezed,Object? url = freezed,Object? sha256 = freezed,Object? displayName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? version = null,Object? fileName = null,Object? versionCode = freezed,Object? url = freezed,Object? sha256 = freezed,Object? displayName = freezed,Object? canopus = null,Object? updatelogs = null,}) {
   return _then(_AstroBoxManifestDownload(
 version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
 as String,fileName: null == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
@@ -1745,7 +1803,9 @@ as String,versionCode: freezed == versionCode ? _self.versionCode : versionCode 
 as int?,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,sha256: freezed == sha256 ? _self.sha256 : sha256 // ignore: cast_nullable_to_non_nullable
 as String?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,canopus: null == canopus ? _self._canopus : canopus // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,updatelogs: null == updatelogs ? _self._updatelogs : updatelogs // ignore: cast_nullable_to_non_nullable
+as List<Map<String, dynamic>>,
   ));
 }
 
@@ -1769,16 +1829,21 @@ $AstroBoxDeviceMapCopyWith<AstroBoxDeviceMap> get copyWith => _$AstroBoxDeviceMa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxDeviceMap&&const DeepCollectionEquality().equals(other.xiaomi, xiaomi));
+  final _this = this as AstroBoxDeviceMap;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxDeviceMap&&const DeepCollectionEquality().equals(other.xiaomi, _this.xiaomi));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(xiaomi));
+int get hashCode {
+  final _this = this as AstroBoxDeviceMap;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.xiaomi));
+}
 
 @override
 String toString() {
-  return 'AstroBoxDeviceMap(xiaomi: $xiaomi)';
+  final _this = this as AstroBoxDeviceMap;
+  return 'AstroBoxDeviceMap(xiaomi: ${_this.xiaomi})';
 }
 
 
@@ -1974,16 +2039,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxDeviceMap&&const DeepCollectionEquality().equals(other._xiaomi, _xiaomi));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxDeviceMap&&const DeepCollectionEquality().equals(other.xiaomi, _xiaomi));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_xiaomi));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_xiaomi));
+}
 
 @override
 String toString() {
-  return 'AstroBoxDeviceMap(xiaomi: $xiaomi)';
+    return 'AstroBoxDeviceMap(xiaomi: $xiaomi)';
 }
 
 
@@ -2038,16 +2105,21 @@ $AstroBoxDeviceCopyWith<AstroBoxDevice> get copyWith => _$AstroBoxDeviceCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxDevice&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.chip, chip) || other.chip == chip)&&(identical(other.fetch, fetch) || other.fetch == fetch));
+  final _this = this as AstroBoxDevice;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AstroBoxDevice&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.chip, _this.chip) || other.chip == _this.chip)&&(identical(other.fetch, _this.fetch) || other.fetch == _this.fetch));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,description,chip,fetch);
+int get hashCode {
+  final _this = this as AstroBoxDevice;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.chip,_this.fetch);
+}
 
 @override
 String toString() {
-  return 'AstroBoxDevice(id: $id, name: $name, description: $description, chip: $chip, fetch: $fetch)';
+  final _this = this as AstroBoxDevice;
+  return 'AstroBoxDevice(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, chip: ${_this.chip}, fetch: ${_this.fetch})';
 }
 
 
@@ -2245,16 +2317,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxDevice&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.chip, chip) || other.chip == chip)&&(identical(other.fetch, fetch) || other.fetch == fetch));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AstroBoxDevice&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.chip, chip) || other.chip == chip)&&(identical(other.fetch, fetch) || other.fetch == fetch));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,description,chip,fetch);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,description,chip,fetch);
+}
 
 @override
 String toString() {
-  return 'AstroBoxDevice(id: $id, name: $name, description: $description, chip: $chip, fetch: $fetch)';
+    return 'AstroBoxDevice(id: $id, name: $name, description: $description, chip: $chip, fetch: $fetch)';
 }
 
 

@@ -1,6 +1,6 @@
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 
-enum CreatorResourceKind { quickApp, watchface, canopus }
+enum CreatorResourceKind { quickApp, watchface, canopus, resPack }
 
 enum CreatorExternalPurchaseIssue { link, amount }
 
@@ -59,8 +59,14 @@ class CreatorWorkspace {
     this.activeAstroBoxSubmission,
     this.publications = const [],
     this.bindings = const [],
+    this.sourceManifest = const {},
+    this.preparedSubmission = const {},
+    this.extensionAssets = const {},
+    this.copublication = const {},
+    this.metadataUnavailable = false,
   });
 
+  final bool metadataUnavailable;
   final CreatorResource resource;
   final CreatorRevision? currentRevision;
   final List<CreatorRevision> revisions;
@@ -73,6 +79,10 @@ class CreatorWorkspace {
 
   /// External identities this resource is bound to (BandBBS / AstroBox).
   final List<Map<String, Object?>> bindings;
+  final Map<String, dynamic> sourceManifest;
+  final Map<String, dynamic> preparedSubmission;
+  final Map<String, String> extensionAssets;
+  final Map<String, dynamic> copublication;
 
   /// Latest revision, which is the editing baseline for the next publish.
   CreatorRevision? get latestRevision =>
@@ -83,6 +93,7 @@ class CreatorWorkspace {
         .map(CreatorRevision.fromJson)
         .toList();
     return CreatorWorkspace(
+      metadataUnavailable: json['metadata_unavailable'] == true,
       resource: CreatorResource.fromJson(_map(json['resource'])),
       currentRevision: json['current_revision'] is Map
           ? CreatorRevision.fromJson(_map(json['current_revision']))
@@ -99,6 +110,21 @@ class CreatorWorkspace {
           : null,
       publications: _maps(json['publications']),
       bindings: _maps(json['bindings']),
+      copublication:
+          (json['copublication'] as Map?)?.cast<String, dynamic>() ?? const {},
+      preparedSubmission:
+          (json['prepared_submission'] as Map?)?.cast<String, dynamic>() ??
+          const {},
+      extensionAssets: {
+        for (final entry
+            in ((json['draft_bundle'] as Map?)?['extension_assets'] as Map? ??
+                    {})
+                .entries)
+          entry.key.toString(): entry.value.toString(),
+      },
+      sourceManifest:
+          (json['source_manifest'] as Map?)?.cast<String, dynamic>() ??
+          const {},
     );
   }
 }
@@ -143,6 +169,7 @@ class CreatorResource {
   final int collectionPosition;
   final DateTime? updatedAt;
 
+  bool get isDelisted => moderationState == 'delisted';
   bool get isSuspended => moderationState == 'suspended';
   bool get isFrozen => moderationState == 'frozen';
   bool get canRestore => isSuspended && moderationBy == 'owner';
@@ -156,6 +183,7 @@ class CreatorResource {
         kind: switch (json['kind']?.toString()) {
           'watchface' => CreatorResourceKind.watchface,
           'canopus' => CreatorResourceKind.canopus,
+          'res_pack' => CreatorResourceKind.resPack,
           _ => CreatorResourceKind.quickApp,
         },
         moderationState: json['moderation_state']?.toString() ?? 'visible',
@@ -184,8 +212,10 @@ class CreatorRevision {
     this.attributes = const [],
     this.publicationPlan,
     this.bindingClaims = const [],
+    this.encryptDownloads = false,
   });
   final List<Map<String, Object?>> bindingClaims;
+  final bool encryptDownloads;
   final String id;
   final int number;
   final String name;
@@ -207,6 +237,7 @@ class CreatorRevision {
   factory CreatorRevision.fromJson(Map<String, Object?> json) =>
       CreatorRevision(
         bindingClaims: _maps(json['binding_claims']),
+        encryptDownloads: json['encrypt_downloads'] == true,
         id: json['id']?.toString() ?? '',
         number: (json['number'] as num?)?.toInt() ?? 0,
         name: json['name']?.toString() ?? '',
@@ -241,6 +272,7 @@ class CreatorArtifact {
     this.sizeBytes = 0,
     this.analysisKind = '',
     this.versionCode,
+    this.updateLogs = const [],
   });
 
   final String id;
@@ -252,6 +284,7 @@ class CreatorArtifact {
   final int sizeBytes;
   final String analysisKind;
   final int? versionCode;
+  final List<ResourceUpdateLog> updateLogs;
 
   factory CreatorArtifact.fromJson(Map<String, Object?> json) =>
       CreatorArtifact(
@@ -267,6 +300,10 @@ class CreatorArtifact {
         analysisKind: (json['analysis'] as Map?)?['kind']?.toString() ?? '',
         versionCode: ((json['analysis'] as Map?)?['version_code'] as num?)
             ?.toInt(),
+        updateLogs: (json['updatelogs'] as List? ?? const [])
+            .whereType<Map>()
+            .map(ResourceUpdateLog.fromJson)
+            .toList(),
       );
 }
 

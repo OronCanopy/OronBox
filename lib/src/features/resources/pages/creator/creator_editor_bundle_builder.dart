@@ -7,7 +7,10 @@ extension _CreatorEditorBundleBuilder on _CreatorEditorViewState {
     final l10n = AppLocalizations.of(context)!;
     final missing = [
       for (final asset in [_icon, _cover, ..._previews, ..._artifacts])
-        if (asset != null && asset.bytes == null) asset,
+        if (asset != null &&
+            asset.bytes == null &&
+            !(_artifacts.contains(asset) && asset.sha256.startsWith('url:')))
+          asset,
     ];
     for (var index = 0; index < missing.length; index++) {
       if (!mounted) return null;
@@ -22,6 +25,14 @@ extension _CreatorEditorBundleBuilder on _CreatorEditorViewState {
         widget.workspace.resource.id,
         missing[index].sha256,
       );
+    }
+    for (final entry in widget.workspace.extensionAssets.entries) {
+      if (!_extensionAssets.containsKey(entry.key)) {
+        _extensionAssets[entry.key] = await widget.controller.blob(
+          widget.workspace.resource.id,
+          entry.value,
+        );
+      }
     }
     // Normalize legacy media loaded from older revisions as well. Newly
     // selected media already uses WebP, so avoid a second lossy encode when
@@ -102,19 +113,43 @@ extension _CreatorEditorBundleBuilder on _CreatorEditorViewState {
         () {
           final asset = _artifacts[index];
           final path = 'artifacts/$index.bin';
-          addFile(path, asset.bytes!);
+          if (asset.bytes != null) addFile(path, asset.bytes!);
           return <String, Object?>{
-            'file': path,
+            if (asset.bytes != null) 'file': path,
+            'id': asset.key,
             'original_name': asset.name,
             'type': asset.type,
             'package_id': asset.packageId,
             'package_version': asset.version,
-            'sha256': digest(asset.bytes!),
+            'updatelogs': asset.updateLogs
+                .map((entry) => entry.toJson())
+                .toList(),
+            if (asset.versionCode != null) 'version_code': asset.versionCode,
+            'sha256': asset.bytes == null ? asset.sha256 : digest(asset.bytes!),
             'device_ids': (_deviceSelections[asset.key] ?? const <String>{})
                 .toList(),
           };
         }(),
     ];
+    final references = <String>{};
+    void collect(Object? value) {
+      if (value is String) {
+        references.add(value);
+      } else if (value is Map) {
+        value.values.forEach(collect);
+      } else if (value is List) {
+        value.forEach(collect);
+      }
+    }
+
+    collect(_extensions);
+    final extensionAssets = {
+      for (final entry in _extensionAssets.entries)
+        if (references.contains(entry.key)) entry.key: entry.value,
+    };
+    for (final entry in extensionAssets.entries) {
+      addFile(entry.key, entry.value);
+    }
     final manifest = utf8.encode(
       jsonEncode({
         'version': 1,
@@ -122,6 +157,7 @@ extension _CreatorEditorBundleBuilder on _CreatorEditorViewState {
           CreatorResourceKind.watchface => 'watchface',
           CreatorResourceKind.canopus => 'canopus',
           CreatorResourceKind.quickApp => 'quickapp',
+          CreatorResourceKind.resPack => 'res_pack',
         },
         'name': _name.text.trim(),
         'summary': _summary.text.trim(),
@@ -148,6 +184,12 @@ extension _CreatorEditorBundleBuilder on _CreatorEditorViewState {
         'media': media,
         'artifacts': artifacts,
         'publications': plansForManifest(publications),
+        'extension_assets': {
+          for (final entry in extensionAssets.entries)
+            entry.key: digest(entry.value),
+        },
+        'extensions': _extensions,
+        'encrypt_downloads': _encryptDownloads,
       }),
     );
     addFile('manifest.json', manifest);

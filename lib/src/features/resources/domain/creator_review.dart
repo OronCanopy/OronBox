@@ -28,6 +28,7 @@ class CreatorReviewCase {
   final String externalReviewState;
 
   String get displayState {
+    if (state == 'published') return 'published';
     if (state != 'approved') return state;
     return switch (publicationState) {
       'reviewing' => switch (externalReviewState) {
@@ -37,6 +38,8 @@ class CreatorReviewCase {
       },
       'pending' || 'running' => 'publishing',
       'failed' => 'failed',
+      'approved' => state,
+      'published' => 'published',
       _ => state,
     };
   }

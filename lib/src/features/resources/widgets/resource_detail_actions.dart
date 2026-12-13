@@ -1,3 +1,6 @@
+import 'package:oronbox/src/app/widgets/dialog_helper.dart';
+import 'package:oronbox/src/data/astrobox/models/astrobox_manifest_extensions.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -72,7 +75,7 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
   }
 
   Future<void> _probeFileSize(CommunityResourceFile file, String key) async {
-    if (!mounted) return;
+    if (!mounted || !context.mounted) return;
     setState(() {
       _sizeKey = key;
       _preferredFileSize = file.size;
@@ -101,6 +104,12 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
       locale: Localizations.localeOf(context),
     );
     final purchaseLink = detail.purchaseLink;
+    if (files.isEmpty && AstroBoxManifestExtensions(detail.extensions).pluginInstall != null) {
+      return TextButton(onPressed: () => OronBoxDialog.show<void>(context: context, builder: (context) => AlertDialog(
+        title: Text(l10n.creatorUnsupportedInstall), content: Text(l10n.creatorPluginInstallNotice),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.resourceContinue))],
+      )), child: Text(l10n.creatorUnsupportedInstall));
+    }
     if (files.isEmpty &&
         purchaseLink == null &&
         widget.secondaryActions == null) {
@@ -186,8 +195,8 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
         !succeeded &&
         (install?.status != ResourceTaskStatus.failed ||
             install?.canRetry != false);
-    void enqueue(ResourceInstallChoice choice) {
-      if (!mounted) return;
+    Future<void> enqueue(ResourceInstallChoice choice) async {
+      if (!mounted || !context.mounted) return;
       _completionTimer?.cancel();
       setState(() => _completedChoice = null);
       if (detail.ref.source == CommunitySourceId.astroboxRepo &&
@@ -480,7 +489,9 @@ List<ResourceInstallChoice> buildResourceInstallChoices(
   Locale? locale,
 }) {
   final choices = <ResourceInstallChoice>[];
-  for (final file in detail.files) {
+  final trialLabel = lookupAppLocalizations(locale ?? const Locale('en'))
+      .resourceTrial;
+  for (final file in [...detail.files, ...detail.trialFiles]) {
     if (detail.ref.source == CommunitySourceId.bandbbs ||
         detail.ref.source == CommunitySourceId.huamiAppStore) {
       choices.add(
@@ -493,7 +504,13 @@ List<ResourceInstallChoice> buildResourceInstallChoices(
         : detail.supportedDevices;
     if (devices.isEmpty) {
       choices.add(
-        ResourceInstallChoice(file: file, codename: '', label: file.label),
+        ResourceInstallChoice(
+          file: file,
+          codename: '',
+          label: file.id.startsWith('trial:')
+              ? '$trialLabel · ${file.label}'
+              : file.label,
+        ),
       );
       continue;
     }
@@ -504,11 +521,8 @@ List<ResourceInstallChoice> buildResourceInstallChoices(
         ResourceInstallChoice(
           file: file,
           codename: codename,
-          label: xiaomiDisplayNameForIdentity(
-            name: codename,
-            codename: codename,
-            locale: locale,
-          ),
+          label:
+              '${file.id.startsWith('trial:') ? '$trialLabel · ' : ''}${xiaomiDisplayNameForIdentity(name: codename, codename: codename, locale: locale)}',
         ),
       );
     }

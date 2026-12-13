@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oronbox/src/core/network/http_observability_interceptor.dart';
-import 'package:oronbox/src/features/resources/application/creator/oronbox_creator_api.dart';
+import 'package:oronbox/src/features/accounts/services/oronbox_api_client.dart';
 
 void main() {
   test('HTTP diagnostics discard query credentials and summarize errors', () {
@@ -9,7 +9,10 @@ void main() {
       'https://ob-api.zxor.org/api/v1/oauth/callback?token=secret&state=private',
     );
 
-    expect(safeHttpEndpoint(uri), 'https://ob-api.zxor.org/api/v1/oauth/callback');
+    expect(
+      safeHttpEndpoint(uri),
+      'https://ob-api.zxor.org/api/v1/oauth/callback',
+    );
     expect(
       safeHttpEndpoint(
         Uri.parse(
@@ -53,7 +56,7 @@ void main() {
       path: '/api/v1/creator/uploads/upload-id',
       baseUrl: 'https://ob-api.zxor.org',
     );
-    final exception = CreatorApiException.fromDio(
+    final exception = OronBoxApiException.fromDio(
       DioException(
         requestOptions: request,
         response: Response<Object?>(

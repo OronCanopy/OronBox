@@ -1,6 +1,5 @@
 {
   "@@locale": "zh",
-  "homeTab": "首页",
   "exploreTab": "探索",
   "devicesTab": "设备",
   "pluginsTab": "插件",
@@ -70,7 +69,7 @@
   "creatorPublishServer": "服务器处理中…",
   "creatorAstroBoxItemId": "资源 ID",
   "creatorAstroBoxRepository": "仓库名",
-  "creatorAstroBoxTags": "标签（逗号分隔）",
+  "creatorAstroBoxTags": "标签",
   "creatorAstroBoxAuthor": "作者（确保与你的AstroBox用户名一致）",
   "creatorAstroBoxBindAccount": "绑定 AstroBox 账号",
   "replace": "更换",
@@ -80,7 +79,7 @@
   "creatorArchiveConfirm": "下架后该资源将从商店隐藏，可随时恢复",
   "creatorRestoreAction": "恢复上架",
   "creatorDeleteConfirm": "将永久删除该草稿资源，无法恢复",
-  "creatorDeletePublishedConfirm": "将永久删除 OronBox 资源，并同步删除对应的米坛资源，无法恢复\nAstroBox 上已发布的内容不受影响，如需下架请联系 AstroBox-Repo 维护者",
+  "creatorDeletePublishedConfirm": "将向 AstroBox-Repo 提交下架申请，审核通过后资源会从目录移除\n米坛联发将在确认下架后停止，米坛资源会保留",
   "creatorArtifactCount": "{count} 个安装包",
   "@creatorArtifactCount": {
     "placeholders": {
@@ -118,7 +117,7 @@
   "firmwareTools": "固件 / 工具",
   "oronBox": "OronBox",
   "bandbbs": "BandBBS",
-  "astroBox": "AstroBox",
+  "astroBox": "AstroBox-Repo",
   "local": "本地",
   "install": "安装",
   "update": "更新",
@@ -156,7 +155,7 @@
     }
   },
   "creatorBannedTitle": "账号已被封禁",
-  "creatorBannedDescription": "你的账号已被管理员封禁，无法使用创作者中心\n如有疑问请通过工单联系管理员",
+  "creatorBannedDescription": "你的账号已被管理员封禁，无法使用创作者中心",
   "creatorFrozenTitle": "创作者功能已被冻结",
   "creatorFrozenDescription": "你的创作者功能已被管理员冻结，暂时无法提交或管理资源\n账号的其它功能不受影响",
   "creatorBandBbsNoDevices": "请先为资源文件选择支持的设备",
@@ -166,7 +165,7 @@
       "devices": {}
     }
   },
-  "creatorBandBbsSharedCategory": "同一米坛分区的设备绑定了多个安装包，请让每个分区只对应一个包",
+  "creatorBandBbsSharedCategory": "请选择每个米坛分区要发布的文件",
   "creatorBandBbsUnresolved": "无法自动确定米坛分区",
   "creatorOptionalIcon": "图标（可选，1:1）",
   "creatorOptionalCover": "封面（可选，3:2）",
@@ -180,10 +179,10 @@
   "creatorTermsContinue": "进入创作者中心",
   "agree": "同意",
   "creatorRulesAccept": "我已阅读并同意上述审核标准",
-  "creatorBandBbsTermsNotice": "OronBox 审核通过后将以此资源信息直接发布到米坛对应分区\n删除 OronBox 资源会同步删除对应的米坛资源",
+  "creatorBandBbsTermsNotice": "资源在 AstroBox-Repo 发布后，按联发配置同步到米坛\n资源下架后停止联发，可选择解绑或删除米坛资源",
   "creatorBandBbsLimitsNotice": "一键发布米坛存在以下限制，发布后需手动处理：\n1. 米坛未提供资源 icon 上传接口，资源 icon 会显示为空白，需前往米坛社区手动修改\n2. 米坛未提供讨论区 tag 接口，资源的讨论区属性不会被设置，可能导致资源被删除，需前往米坛社区手动设置正确讨论区",
-  "creatorAstroBoxTermsNotice": "OronBox 审核通过后将创建资源分仓库并向 AstroBox 官方仓库提交 PR，由 AstroBox 维护者独立审核\n发布后如需下架，请联系 AstroBox-Repo 维护者",
-  "creatorAstroBoxReviewNotice": "发布到 AstroBox 的资源需满足以下要求：\n1. 资源本体不得包含色情低俗、政治敏感等不良内容或违反法律法规的内容\n2. 资源质量不得过低，例如仅模板换图制作的表盘、功能过于简陋的快应用\n3. 头图应美观且符合大众审美，比例 3:2（推荐 1200x800），图标推荐 192x192\n4. 资源在支持的设备上应能正常运行基本功能\n5. 禁止未经原作者授权盗传他人资源\n6. 使用知名 IP 素材时，preview 中必须包含版权声明图（声明素材与 AstroBox 及小米无关）",
+  "creatorAstroBoxTermsNotice": "文件提交到你的 GitHub 仓库，目录变更交由 AstroBox-Repo 维护者审核\n可在创作者中心查看和修改提交",
+  "creatorAstroBoxReviewNotice": "发布到 AstroBox-Repo 的资源需满足以下要求：\n1. 资源本体不得包含色情低俗、政治敏感等不良内容或违反法律法规的内容\n2. 资源质量不得过低，例如仅模板换图制作的表盘、功能过于简陋的快应用\n3. 头图应美观且符合大众审美，比例 3:2（推荐 1200x800），图标推荐 192x192\n4. 资源在支持的设备上应能正常运行基本功能\n5. 禁止未经原作者授权盗传他人资源\n6. 使用知名 IP 素材时，preview 中必须包含版权声明图（声明素材与 AstroBox 及小米无关）",
   "failed": "失败 / 需处理",
   "basicInfo": "基本信息",
   "packageFiles": "资源文件",
@@ -215,13 +214,6 @@
   "errorPermissionDenied": "当前账号没有执行此操作的权限",
   "errorContentNotFound": "请求的内容不存在或已不可用",
   "errorRequestConflict": "内容状态已发生变化，请刷新后重试",
-  "errorCoinBalanceInsufficient": "硬币余额不足",
-  "errorCoinResourceLimit": "该资源最多投 2 颗币",
-  "errorCoinOwnResource": "不能给自己的资源投币",
-  "errorCoinVotingFrozen": "投币功能已被冻结",
-  "errorCoinAccountTooNew": "账号注册满 24 小时后才能投币",
-  "errorCoinOperationFailed": "投币失败，请重试",
-  "errorCoinStatusUnavailable": "无法获取投币状态，点击重试",
   "errorOperationFailed": "操作失败，请重试",
   "errorUnknown": "发生未知错误，请重试",
   "errorDownloadQuotaExceeded": "已达到今日下载次数限制",
@@ -246,7 +238,7 @@
   },
   "appearance": "外观",
   "resources": "资源",
-  "communitySourceAstroBoxRepo": "AstroBox",
+  "communitySourceAstroBoxRepo": "AstroBox-Repo",
   "communitySourceBandBbs": "米坛社区",
   "communitySourceHuamiAppStore": "华米应用商店",
   "devices": "设备",
@@ -888,7 +880,7 @@
       }
     }
   },
-  "externalLinkAstroBoxResourceHint": "这似乎是一个 AstroBox 资源，您也可以在 OronBox内访问并安装",
+  "externalLinkAstroBoxResourceHint": "这似乎是一个 AstroBox-Repo 资源，您也可以在 OronBox内访问并安装",
   "continueToWebsite": "继续访问",
   "viewInOronBox": "在 OronBox 中查看",
   "uninstall": "卸载",
@@ -1087,15 +1079,7 @@
   "acknowledgementsGadgetbridge": "ZeppOS 协议实现移植改写",
   "acknowledgementsBreezyWeather": "中国天气源实现参考",
   "acknowledgementsOpenMeteo": "天气预报、空气质量与地点搜索数据，遵循 CC BY 4.0",
-  "resourceHomeRecommended": "每日推荐",
-  "resourceHomeFeatured": "每日精选",
-  "resourceHomeUpdates": "最新动态",
-  "blogTypeAnnouncement": "公告",
-  "blogTypeRecommendation": "推荐",
-  "blogTypeDocs": "文档",
-  "resourceHomeEmptyTitle": "暂无推荐内容",
   "resourceLibraryEndOfList": "到底了，看看来自其他源的资源？",
-  "resourceHomeEmptySubtitle": "您可以在资源库获取资源",
   "openResourceLibrary": "打开资源库",
   "downloadQueueTitle": "下载队列",
   "installQueueTitle": "安装队列",
@@ -1151,7 +1135,7 @@
   },
   "settingsAccountBandBbsAccount": "米坛账号",
   "settingsAccountGitHub": "GitHub 账号",
-  "settingsAccountGitHubDesc": "连接以用自己的账号发布 AstroBox 资源",
+  "settingsAccountGitHubDesc": "连接以用自己的账号发布 AstroBox-Repo 资源",
   "githubAccountNeedsBandBbs": "登录米坛账号后可连接",
   "bandBbsPublishAuthTitle": "发布授权",
   "bandBbsResourceQueryTitle": "安装已购付费资源",
@@ -1326,14 +1310,14 @@
   "add": "添加",
   "submit": "提交",
   "creatorConfirmTitle": "确认提交",
-  "creatorConfirmOronBox": "提交至 OronBox",
+  "creatorConfirmOronBox": "提交至 AstroBox-Repo",
   "creatorConfirmBandBbs": "同步至米坛：{category}",
   "@creatorConfirmBandBbs": {
     "placeholders": {
       "category": {}
     }
   },
-  "creatorConfirmAstroBox": "同步至 AstroBox：{owner}/{repository}",
+  "creatorConfirmAstroBox": "同步至 AstroBox-Repo：{owner}/{repository}",
   "@creatorConfirmAstroBox": {
     "placeholders": {
       "owner": {},
@@ -1360,9 +1344,9 @@
       "resourceId": {}
     }
   },
-  "creatorAstroBoxBoundSync": "已关联 · 同步到 AstroBox",
+  "creatorAstroBoxBoundSync": "已关联 · 同步到 AstroBox-Repo",
   "creatorThisCommit": "本次提交",
-  "creatorAstroBoxPrPublish": "同步到 AstroBox · {repository}",
+  "creatorAstroBoxPrPublish": "同步到 AstroBox-Repo · {repository}",
   "@creatorAstroBoxPrPublish": {
     "placeholders": {
       "repository": {}
@@ -1434,27 +1418,6 @@
   "reviewRulesTitle": "资源审核规则",
   "joinQqGroup": "加入 QQ 群",
   "joinQqGroupDesc": "与开发者和其他用户交流，获取帮助",
-  "feedbackTitle": "意见反馈",
-  "feedbackDesc": "提交问题、建议并查看答复",
-  "reportResource": "举报资源",
-  "reportComment": "举报评论",
-  "report": "举报",
-  "feedbackSubject": "标题",
-  "feedbackMessage": "意见或问题",
-  "reportReason": "举报理由",
-  "noFeedback": "暂无记录",
-  "feedbackProcessing": "处理中",
-  "feedbackReplied": "已答复",
-  "feedbackOpen": "待处理",
-  "feedbackResolved": "已解决",
-  "feedbackDismissed": "已驳回",
-  "feedbackClosed": "已关闭",
-  "feedbackLoading": "正在加载工单",
-  "feedbackNewTicket": "新建工单",
-  "feedbackYou": "我",
-  "feedbackResolution": "处理结论",
-  "feedbackReplyHint": "回复此工单",
-  "feedbackConversationClosed": "该工单已关闭，无法继续回复",
   "checkUpdates": "检查更新",
   "updateChecking": "正在检查更新…",
   "updateCheckFailed": "暂时无法检查更新",
@@ -1471,7 +1434,7 @@
   "oobeFeatureDevicesTitle": "设备连接",
   "oobeFeatureDevicesBody": "连接并管理 VelaOS 与 ZeppOS 可穿戴设备",
   "oobeFeatureResourcesTitle": "资源中心",
-  "oobeFeatureResourcesBody": "支持 OronBox 官方源、AstroBox-Repo、米坛社区与华米应用商店",
+  "oobeFeatureResourcesBody": "支持 AstroBox-Repo、米坛社区与华米应用商店",
   "oobeFeaturePluginsTitle": "AstroBox-NG 插件",
   "oobeFeaturePluginsBody": "使用 WebAssembly 插件扩展功能并与设备交互",
   "oobeFeaturePlatformsTitle": "多端适配",
@@ -1500,13 +1463,6 @@
   "creatorConnect": "连接",
   "comments": "评论",
   "commentEmpty": "还没有评论",
-  "commentHint": "写下评论",
-  "commentLoginRequired": "登录米坛账号后参与评论",
-  "commentPending": "待审核",
-  "commentBlocked": "评论未通过社区规范",
-  "commentModerationUnavailable": "审核服务暂不可用",
-  "commentRateLimited": "评论过于频繁，请稍后再试",
-  "commentReplying": "回复评论",
   "loadMore": "加载更多",
   "more": "更多",
   "reply": "回复",
@@ -1517,30 +1473,12 @@
   "inboxClearFailed": "清空消息失败，请稍后重试",
   "messageUnknownTitle": "通知",
   "messageUnknownBody": "无法获取此通知的详细数据",
-  "messageCommentRepliedTitle": "评论收到新回复",
-  "messageCommentHiddenTitle": "评论已被隐藏",
-  "messageCommentHiddenAutomatedBody": "你的评论未通过自动审核，当前暂不可见，可在消息中发起申诉",
-  "messageCommentHiddenReviewedBody": "你的评论经人工复审后已被隐藏",
   "messageReviewApprovedTitle": "资源审核已通过",
   "messageReviewRejectedTitle": "资源需要修改",
   "messageResourceSuspendedTitle": "资源已下架",
   "messageResourceFrozenTitle": "资源已冻结",
   "messageResourceDeletedTitle": "资源已删除",
   "messageResourceRestoredTitle": "资源已恢复",
-  "messageReportUpdatedTitle": "举报状态已更新",
-  "messagePluginApprovedTitle": "插件审核已通过",
-  "messagePluginRelistedTitle": "插件已恢复上架",
-  "messagePluginRejectedTitle": "插件需要修改",
-  "messagePluginDelistedTitle": "插件已下架",
-  "messageCollectionApprovedTitle": "合集审核已通过",
-  "messageCollectionRejectedTitle": "合集需要修改",
-  "messageCoinAddedTitle": "硬币已到账",
-  "messageCoinDeductedTitle": "硬币已扣除",
-  "messageCoinReversedTitle": "硬币记录已冲正",
-  "messageCoinVoteRevokedTitle": "投币已作废",
-  "messageAppealOverturnedTitle": "申诉已受理",
-  "messageAppealUpheldTitle": "维持原处理结果",
-  "messageAppealDismissedTitle": "申诉已驳回",
   "messageAccountBannedTitle": "账号已被停用",
   "messageAccountUnbannedTitle": "账号已解除停用",
   "messageCreatorFrozenTitle": "创作者权限已冻结",
@@ -1591,58 +1529,7 @@
       }
     }
   },
-  "messageTargetsPrefix": "发布渠道：{targets}",
-  "@messageTargetsPrefix": {
-    "placeholders": {
-      "targets": {
-        "type": "String"
-      }
-    }
-  },
-  "messageUnapprovedItemsPrefix": "待改进项：{items}",
-  "@messageUnapprovedItemsPrefix": {
-    "placeholders": {
-      "items": {
-        "type": "String"
-      }
-    }
-  },
   "messageStatusChangedBody": "该项目的状态已发生变化",
-  "messageReportStatusBody": "举报状态：{status}",
-  "@messageReportStatusBody": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "messageCoinAddedBody": "你的账号增加了 {amount} 枚硬币",
-  "@messageCoinAddedBody": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "messageCoinDeductedBody": "你的账号扣除了 {amount} 枚硬币",
-  "@messageCoinDeductedBody": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "messageCoinVoteRevokedBody": "你对该资源投出的 {amount} 枚硬币已被作废",
-  "@messageCoinVoteRevokedBody": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "messageAppealOverturnedBody": "管理员已撤销原处理结果",
-  "messageAppealUpheldBody": "复核后维持原处理结果",
-  "messageAppealDismissedBody": "该申诉未被受理",
   "messageRoleChangedBody": "你的账号角色已变更为 {role}",
   "@messageRoleChangedBody": {
     "placeholders": {
@@ -1656,7 +1543,6 @@
   "cleanPluginsEntry": "插件主入口",
   "cleanSourceHuamiAppStore": "华米应用商店",
   "announcementAcknowledge": "知道了",
-  "cleanHomeFeed": "首页信息流",
   "cleanExplore": "资源库",
   "cleanInbox": "消息箱",
   "cleanAnnouncements": "公告弹窗",
@@ -1666,13 +1552,10 @@
   "cleanGitHubLogin": "GitHub 登录",
   "cleanSourceOronBox": "OronBox 资源源",
   "cleanSourceBandBbs": "米坛资源源",
-  "cleanSourceAstroBox": "AstroBox 资源源",
+  "cleanSourceAstroBox": "AstroBox-Repo 资源源",
   "cleanExploreEntry": "探索主入口",
   "cleanNavigationGroup": "主导航",
   "cleanExploreContentGroup": "探索内容",
-  "cleanHomeSectionsGroup": "首页板块",
-  "cleanHomeBanner": "Banner 轮播",
-  "cleanHomeEditorSections": "编辑分区",
   "cleanResourceSourcesGroup": "资源源",
   "cleanCommunityGroup": "社区能力",
   "settingsCategoryAccounts": "账号与授权",
@@ -1716,26 +1599,6 @@
   "wifiCancelButton": "取消",
   "xmsDeveloperMode": "XMS 开发模式",
   "xmsDeveloperModeDescription": "允许不一致的安卓应用签名",
-  "oronBoxCoinsTitle": "资源投币",
-  "oronBoxCoinsBalance": "硬币余额：{balance}",
-  "@oronBoxCoinsBalance": {
-    "placeholders": {
-      "balance": {
-        "type": "String"
-      }
-    }
-  },
-  "oronBoxCoinsCheckin": "签到",
-  "oronBoxCoinsCheckedIn": "已签到",
-  "oronBoxCoinsCheckinReward": "签到获得 {count} 枚硬币",
-  "@oronBoxCoinsCheckinReward": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "oronBoxCoinsDescription": "每日签到可获得 1~5 枚硬币，硬币可投给资源以支持创作者",
   "resourceFromCollection": "来自合集 {name}",
   "@resourceFromCollection": {
     "placeholders": {
@@ -1744,22 +1607,6 @@
       }
     }
   },
-  "resourceCoin": "投币",
-  "resourceCoinNotSignedIn": "未登录",
-  "resourceCoinDialogTitle": "投币资源",
-  "resourceCoinDialogMessage": "确认要为这个资源投币吗？\n投币后无法撤回\n\n投币有助于资源获得更多展示机会\n创作者将获得投币数量 10% 的硬币收益\n您可以在 设置-米坛账号 签到获得硬币",
-  "resourceCoinOne": "投 1 颗",
-  "resourceCoinTwo": "投 2 颗",
-  "resourceCoinCount": "{count} 次投币",
-  "@resourceCoinCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "resourceCoinSuccess": "投币成功",
-  "resourceCoinVoted": "已投币",
   "resourceFeatured": "精选",
   "resourceCollection": "合集",
   "resourceCollectionType": "{type}合集",
@@ -1828,7 +1675,7 @@
   "creatorImportSelectTitle": "选择资源",
   "creatorImportProgressTitle": "正在导入",
   "creatorImportResultTitle": "导入结果",
-  "creatorImportGitHubHint": "连接 GitHub 后列出你在 AstroBox 的资源",
+  "creatorImportGitHubHint": "连接 GitHub 后列出你在 AstroBox-Repo 的资源",
   "creatorImportGitHubConnect": "连接 GitHub",
   "creatorImportStageDetails": "获取详情",
   "creatorImportStageDownloading": "下载文件",
@@ -1897,7 +1744,7 @@
   "creatorImportNoticeConfirm": "继续导入",
   "creatorImportSameResourceHint": "每次导入请只选择同一个资源",
   "creatorFullVersionExternalPurchase": "需要外部购买",
-  "creatorExternalPurchaseDescription": "在 OronBox 和 AstroBox 将会发布资源文件作为试用版并显示购买按钮，在 BandBBS 发布为“第三方购买”资源，您需自行处理支付相关事务",
+  "creatorExternalPurchaseDescription": "为资源添加购买链接\n米坛联发使用“第三方购买”，支付相关事务由你自行处理",
   "creatorExternalPurchaseLink": "购买链接",
   "creatorExternalPurchaseAmount": "金额（CNY）",
   "creatorExternalPurchaseLinkRequired": "请输入有效的外部购买链接",
@@ -2252,7 +2099,7 @@
   },
   "creatorSupplement": "补充说明",
   "creatorModifyResource": "修改资源",
-  "creatorAstroBoxReview": "AstroBox 审核",
+  "creatorAstroBoxReview": "AstroBox-Repo 审核",
   "creatorGithubPr": "GitHub 仓库与 PR",
   "creatorApplyChanges": "应用修改",
   "creatorUpdatedAt": "更新时间",
@@ -2269,7 +2116,7 @@
   "creatorVelajsDefaultPackage": "识别到快应用包名为 com.application.watch.demo，这是 VelaJS 项目默认包名，请先修改后再上传",
   "creatorFilteredSupport": "过滤支持",
   "creatorSkippedPublication": "跳过发布",
-  "creatorAstroBoxUnsupportedDevicesNotice": "勾选的部分支持设备暂不支持同步发布到 AstroBox，将会过滤这部分设备的支持声明",
+  "creatorAstroBoxUnsupportedDevicesNotice": "勾选的部分支持设备暂不支持同步发布到 AstroBox-Repo，将会过滤这部分设备的支持声明",
   "creatorBandBbsUnsupportedDevicesNotice": "勾选的部分支持设备暂不支持同步发布到米坛社区，将会跳过这部分设备的发布",
   "errorSppBondRemovalFailed": "无法移除设备的蓝牙配对\n请在手机蓝牙设置中取消配对后重试",
   "viewAllResources": "查看全部",
@@ -2284,33 +2131,10 @@
   "deviceHealthDebugImportDescription": "导入此前导出的活动文件",
   "deviceHealthDebugImported": "已导入 {deviceCode}（{files} 个文件）",
   "deviceHealthDebugImportFailed": "无法导入活动文件：{error}",
-  "commentDeletedPlaceholder": "评论已删除",
-  "commentViewReplies": "查看全部 {count} 条回复",
-  "commentThreadTitle": "评论详情",
-  "commentReplyTarget": "回复 {username}",
-  "commentLoadEarlier": "加载更早的回复",
-  "@commentViewReplies": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@commentReplyTarget": {
-    "placeholders": {
-      "username": {
-        "type": "String"
-      }
-    }
-  },
-  "messageCommentCreatedTitle": "资源收到新评论",
   "scanQrCode": "扫描二维码",
   "deviceSwitchQrImport": "扫描分享二维码导入已有设备",
   "creatorCollectionReplacePendingDescription": "提交后将替换待审版本\n已上线版本不受影响",
   "creatorCollectionNoMatchingResources": "暂无同类型资源\n请先在创作者中心创建资源",
-  "commentCreateFailed": "发表评论失败，请重试",
-  "commentsReadFailed": "读取评论失败，请重试",
-  "commentDeleteFailed": "删除评论失败，请重试",
   "errorRequestTimeout": "请求超时，请重试",
   "creatorCollectionReplacePendingTitle": "替换待审版本？",
   "creatorCollectionReplaceAndSubmit": "替换并提审",
@@ -3288,5 +3112,67 @@
   "pluginPermissionLan": "访问本机与局域网",
   "pluginRetiredFormat": "格式已停用",
   "pluginRetiredNotice": "此插件格式已停用\n可卸载此插件",
-  "pluginRetiredInstallNotice": "此插件格式已停用\n无法安装此插件"
+  "pluginRetiredInstallNotice": "此插件格式已停用\n无法安装此插件",
+  "creatorCreateRepository": "创建新仓库",
+  "creatorSelectRepository": "选择已有仓库",
+  "creatorRepositoryName": "GitHub 仓库名",
+  "creatorNoRepositories": "没有可用的仓库",
+  "resourceInstallPluginUnavailable": "请先安装并启用处理此资源的插件",
+  "resourceTrial": "试用",
+  "resourceRecommendations": "推荐安装",
+  "resourceSensitiveContent": "敏感内容",
+  "resourceSensitiveContinue": "继续查看",
+  "resourceUnlink": "解绑",
+  "resourceDelisted": "已下架",
+  "resourceUnlinkConfirm": "解绑后停止联发\n米坛已发布的资源会保留",
+  "resourceDeleteLinkedConfirm": "将删除米坛已发布的资源并解除关联\n此操作无法撤销",
+  "resourceExtensionSettings": "扩展配置",
+  "resourceExtensionInvalid": "请输入有效的 JSON 对象",
+  "creatorGitHubDeviceCode": "GitHub 授权码",
+  "creatorCopyAndContinue": "复制并继续",
+  "creatorRequestDelisting": "提交下架申请",
+  "creatorSubmitPlugin": "提交插件",
+  "creatorPluginSubmitted": "插件已提交",
+  "creatorNoPlugins": "暂无已上架的插件",
+  "creatorAstroBoxAccount": "AstroBox",
+  "creatorAstroBoxAccountDescription": "未登录",
+  "creatorAccountName": "用户名",
+  "creatorAccountPassword": "密码",
+  "creatorEncryptPackages": "加密新上传的文件",
+  "creatorEncryptPackagesDescription": "需要 AstroBox Creator Plus 或 Creator Pro 权益",
+  "creatorAstroBoxLoginRequired": "请先登录 AstroBox",
+  "creatorPeriodAll": "全部时间",
+  "creatorPeriod7": "过去 7 天",
+  "creatorPeriod30": "过去 30 天",
+  "creatorPeriod90": "过去 90 天",
+  "creatorOverviewLogin": "登录 AstroBox 后查看统计",
+  "creatorTodayDownloads": "今日下载",
+  "creatorWeekDownloads": "本周下载",
+  "creatorPublishedCount": "已发布资源",
+  "creatorTopResource": "下载最多的资源",
+  "creatorTopDevice": "下载最多的设备",
+  "creatorResourceDistribution": "资源下载分布",
+  "creatorDeviceDistribution": "设备下载分布",
+  "creatorStatisticsUnavailable": "此账号暂不可查看分布统计",
+  "creatorGitHubLogin": "GitHub 登录",
+  "creatorChooseLoginMethod": "请选择登录方式",
+  "creatorAstroBoxLogin": "登录 AstroBox",
+  "resourceRecommendationsMessage": "此资源的作者配置了需要您同时安装以下资源",
+  "resourceRequiredInstall": "强制安装",
+  "resourceContinue": "继续",
+  "creatorAddRecommendation": "添加推荐",
+  "creatorTranslations": "多语言资料",
+  "creatorTrialFiles": "试用文件",
+  "creatorUnsupportedInstall": "暂不支持此安装方式",
+  "creatorPluginInstallNotice": "此资源需要通过插件安装",
+  "creatorLocalDrafts": "创作者草稿",
+  "creatorLocalDraftsDescription": "本地草稿和相关文件\n清理后无法恢复未发布的修改",
+  "creatorUploadRepository": "创建并上传",
+  "creatorUploadComplete": "文件已上传",
+  "creatorUploadConfirm": "将文件上传至你的 GitHub 仓库\n上传完成后可提交审核",
+  "creatorAuthorizationWaiting": "请在网页完成登录",
+  "creatorDayChange": "较昨日变化",
+  "githubDeviceFlowUnavailableWeb": "当前浏览器不支持 Device Flow\n请选择 OAuth 登录",
+  "resourceUpdateLogs": "更新说明",
+  "creatorMetadataUnavailable": "资源详情加载失败，点击重试"
 }

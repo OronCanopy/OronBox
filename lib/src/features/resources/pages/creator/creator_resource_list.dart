@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
-import 'package:oronbox/src/app/widgets/page_container.dart';
+import 'package:oronbox/src/app/utils/error_localization.dart';
+
+import 'creator_tab_body.dart';
+
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/features/resources/application/creator/creator_workspace_controller.dart';
 import 'package:oronbox/src/features/resources/domain/creator_workspace.dart';
@@ -13,181 +16,111 @@ class CreatorResourceList extends StatefulWidget {
     super.key,
     required this.state,
     required this.controller,
-    required this.collections,
-    required this.collectionsLoading,
     required this.onRefresh,
     this.topContent,
-    this.onOpenCollection,
     this.onOpen,
     this.selectedResourceIds = const {},
     this.onSelectionChanged,
-    this.onDissolveCollection,
     this.bottomPadding = 24,
+    this.refreshRevision = 0,
   });
 
   final CreatorWorkspaceState state;
   final CreatorWorkspaceController controller;
-  final List<Map<String, Object?>> collections;
-  final bool collectionsLoading;
   final Future<void> Function() onRefresh;
   final Widget? topContent;
-  final ValueChanged<Map<String, Object?>>? onOpenCollection;
   final ValueChanged<CreatorWorkspace>? onOpen;
   final Set<String> selectedResourceIds;
   final ValueChanged<Set<String>>? onSelectionChanged;
-  final ValueChanged<Map<String, Object?>>? onDissolveCollection;
   final double bottomPadding;
+  final int refreshRevision;
 
   @override
   State<CreatorResourceList> createState() => _CreatorResourceListState();
 }
 
 class _CreatorResourceListState extends State<CreatorResourceList> {
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
   String _filter = 'all';
+
+  @override
+  void didUpdateWidget(covariant CreatorResourceList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshRevision != widget.refreshRevision) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !widget.state.loading) _refreshKey.currentState?.show();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = widget.state;
-    final entries = [
-      for (final item in widget.collections)
-        _CreatorListEntry(
-          workspace: _collectionWorkspace(item),
-          collection: item,
-          collectionResourceCount:
-              (item['resource_count'] as num?)?.toInt() ?? 0,
-        ),
-      for (final workspace in state.resources.where(
-        (workspace) => workspace.resource.collectionId.isEmpty,
-      ))
-        _CreatorListEntry(workspace: workspace),
-    ];
-    if (state.loading || widget.collectionsLoading) {
-      return PageContainer(
-        padding: const EdgeInsets.fromLTRB(
-          StyleConstants.pagePadding,
-          8,
-          StyleConstants.pagePadding,
-          0,
-        ),
-        child: LoadingView(
-          message: creatorOperationLabel(l10n, state.operation),
-        ),
-      );
-    }
-    if (entries.isEmpty) {
-      return RefreshIndicator(
-        onRefresh: widget.onRefresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(bottom: widget.bottomPadding),
-          children: [
-            PageContainer(
-              padding: const EdgeInsets.fromLTRB(
-                StyleConstants.pagePadding,
-                8,
-                StyleConstants.pagePadding,
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.topContent != null) widget.topContent!,
-                  EmptyStateView(
-                    icon: Icons.edit_outlined,
-                    title: l10n.creatorNoResources,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    final entries = state.resources;
     final presentStates = creatorStateOrder
         .where(
-          (value) => entries.any(
-            (entry) => creatorWorkspaceState(entry.workspace) == value,
-          ),
+          (value) =>
+              entries.any((entry) => creatorWorkspaceState(entry) == value),
         )
         .toList();
     if (!presentStates.contains(_filter)) _filter = 'all';
     final visible = _filter == 'all'
         ? entries
         : entries
-              .where(
-                (entry) => creatorWorkspaceState(entry.workspace) == _filter,
-              )
+              .where((entry) => creatorWorkspaceState(entry) == _filter)
               .toList();
-    return RefreshIndicator(
+    return CreatorTabBody(
       onRefresh: widget.onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(bottom: widget.bottomPadding),
+      refreshKey: _refreshKey,
+      bottomPadding: widget.bottomPadding,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageContainer(
-            padding: const EdgeInsets.fromLTRB(
-              StyleConstants.pagePadding,
-              8,
-              StyleConstants.pagePadding,
-              0,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          if (widget.topContent case final top?) top,
+          if (entries.isNotEmpty)
+            CreatorFilters(
               children: [
-                if (widget.topContent != null) widget.topContent!,
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 4,
-                  ),
-                  child: Row(
-                    children: [
-                      _filterChip(l10n.all, 'all'),
-                      for (final value in presentStates)
-                        _filterChip(creatorStateLabel(l10n, value), value),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final entry in visible)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: CreatorResourceCard(
-                      workspace: entry.workspace,
-                      controller: widget.controller,
-                      isCollection: entry.collection != null,
-                      collectionResourceCount: entry.collectionResourceCount,
-                      selected: widget.selectedResourceIds.contains(
-                        entry.workspace.resource.id,
-                      ),
-                      onLongPress: () {
-                        final collection = entry.collection;
-                        if (collection != null) {
-                          widget.onDissolveCollection?.call(collection);
-                          return;
-                        }
-                        _toggleSelection(entry.workspace.resource.id);
-                      },
-                      onTap: () {
-                        final collection = entry.collection;
-                        if (collection != null) {
-                          widget.onOpenCollection?.call(collection);
-                        } else if (widget.selectedResourceIds.isNotEmpty) {
-                          _toggleSelection(entry.workspace.resource.id);
-                        } else {
-                          widget.controller.select(entry.workspace);
-                          widget.onOpen?.call(entry.workspace);
-                        }
-                      },
-                    ),
-                  ),
+                _filterChip(l10n.all, 'all'),
+                for (final value in presentStates)
+                  _filterChip(creatorStateLabel(l10n, value), value),
               ],
             ),
-          ),
         ],
       ),
+      status: entries.isNotEmpty
+          ? null
+          : state.loading
+          ? const Center(child: CircularProgressIndicator())
+          : state.error != null
+          ? ErrorStateView(
+              message: localizedErrorMessage(l10n, state.error),
+              onRetry: widget.onRefresh,
+            )
+          : EmptyStateView(
+              icon: Icons.edit_outlined,
+              title: l10n.creatorNoResources,
+            ),
+      sections: [
+        for (final entry in visible)
+          Padding(
+            padding: const EdgeInsets.only(bottom: StyleConstants.cardSpace),
+            child: CreatorResourceCard(
+              workspace: entry,
+              controller: widget.controller,
+              selected: widget.selectedResourceIds.contains(entry.resource.id),
+              onLongPress: () => _toggleSelection(entry.resource.id),
+              onTap: () {
+                if (widget.selectedResourceIds.isNotEmpty) {
+                  _toggleSelection(entry.resource.id);
+                } else {
+                  widget.controller.select(entry);
+                  widget.onOpen?.call(entry);
+                }
+              },
+            ),
+          ),
+      ],
     );
   }
 
@@ -199,62 +132,12 @@ class _CreatorResourceListState extends State<CreatorResourceList> {
     widget.onSelectionChanged?.call(selected);
   }
 
-  Widget _filterChip(String label, String value) => Padding(
-    padding: const EdgeInsets.only(right: 8),
-    child: FilterChip(
-      label: Text(label),
-      selected: _filter == value,
-      showCheckmark: false,
-      onSelected: (_) => setState(() => _filter = value),
-    ),
+  Widget _filterChip(String label, String value) => FilterChip(
+    label: Text(label),
+    selected: _filter == value,
+    showCheckmark: false,
+    onSelected: (_) => setState(() => _filter = value),
   );
-
-  CreatorWorkspace _collectionWorkspace(Map<String, Object?> item) {
-    final pending = item['pending_revision'] as Map?;
-    final current = item['current_revision'] as Map?;
-    final metadata = pending ?? current;
-    final representativeId = item['representative_resource_id']?.toString();
-    final representative = widget.state.resources
-        .where((entry) => entry.resource.id == representativeId)
-        .firstOrNull;
-    final kind = switch (item['kind']) {
-      'watchface' => CreatorResourceKind.watchface,
-      'canopus' => CreatorResourceKind.canopus,
-      _ => CreatorResourceKind.quickApp,
-    };
-    final revision = CreatorRevision(
-      id: metadata?['id']?.toString() ?? '',
-      number: (metadata?['revision_no'] as num?)?.toInt() ?? 0,
-      name: metadata?['name']?.toString() ?? '',
-      summary: metadata?['summary']?.toString() ?? '',
-      state: pending != null ? 'pending' : 'approved',
-    );
-    return CreatorWorkspace(
-      resource: CreatorResource(
-        id: item['id']?.toString() ?? '',
-        slug: item['slug']?.toString() ?? '',
-        draftName: revision.name,
-        kind: kind,
-        moderationState: pending != null ? 'pending' : 'visible',
-        updatedAt: DateTime.tryParse(item['updated_at']?.toString() ?? ''),
-      ),
-      currentRevision: revision,
-      revisions: [revision],
-      media: representative?.media ?? const [],
-    );
-  }
-}
-
-class _CreatorListEntry {
-  const _CreatorListEntry({
-    required this.workspace,
-    this.collection,
-    this.collectionResourceCount = 0,
-  });
-
-  final CreatorWorkspace workspace;
-  final Map<String, Object?>? collection;
-  final int collectionResourceCount;
 }
 
 class CreatorResourceCard extends StatelessWidget {
@@ -263,8 +146,6 @@ class CreatorResourceCard extends StatelessWidget {
     required this.workspace,
     required this.controller,
     required this.onTap,
-    this.isCollection = false,
-    this.collectionResourceCount = 0,
     this.selected = false,
     this.onLongPress,
   });
@@ -272,8 +153,6 @@ class CreatorResourceCard extends StatelessWidget {
   final CreatorWorkspace workspace;
   final CreatorWorkspaceController controller;
   final VoidCallback onTap;
-  final bool isCollection;
-  final int collectionResourceCount;
   final bool selected;
   final VoidCallback? onLongPress;
 
@@ -282,7 +161,9 @@ class CreatorResourceCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final state = creatorWorkspaceState(workspace);
-    final subtitle = workspace.latestRevision?.summary ?? '';
+    final subtitle = workspace.metadataUnavailable
+        ? l10n.creatorMetadataUnavailable
+        : workspace.latestRevision?.description ?? '';
     final note = state == 'rejected' ? creatorReviewNote(workspace) : '';
     final supportedDeviceCount = workspace.artifacts
         .expand((artifact) => artifact.devices)
@@ -363,28 +244,16 @@ class CreatorResourceCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  if (isCollection)
-                    _CreatorResourceTag(
-                      label: l10n.creatorCollectionTag,
-                      color: colors.secondary,
-                    ),
                   _CreatorResourceTag(
                     label: creatorKindLabel(l10n, workspace.resource.kind),
                     color: switch (workspace.resource.kind) {
                       CreatorResourceKind.quickApp => colors.error,
+                      CreatorResourceKind.resPack => colors.tertiary,
                       CreatorResourceKind.watchface => colors.primary,
                       CreatorResourceKind.canopus => colors.secondary,
                     },
                   ),
-                  if (isCollection)
-                    _CreatorResourceTag(
-                      icon: Icons.inventory_2_outlined,
-                      label: l10n.creatorCollectionResourceCount(
-                        collectionResourceCount,
-                      ),
-                      color: colors.onSurfaceVariant,
-                    ),
-                  if (!isCollection && workspace.artifacts.isNotEmpty)
+                  if (workspace.artifacts.isNotEmpty)
                     _CreatorResourceTag(
                       icon: Icons.folder_zip_outlined,
                       label: l10n.creatorArtifactCount(
@@ -398,12 +267,6 @@ class CreatorResourceCard extends StatelessWidget {
                       label: l10n.creatorCompatibleDeviceCount(
                         supportedDeviceCount,
                       ),
-                      color: colors.onSurfaceVariant,
-                    ),
-                  if (workspace.revisions.isNotEmpty)
-                    _CreatorResourceTag(
-                      icon: Icons.download,
-                      label: '${workspace.resource.downloadCount}',
                       color: colors.onSurfaceVariant,
                     ),
                 ],

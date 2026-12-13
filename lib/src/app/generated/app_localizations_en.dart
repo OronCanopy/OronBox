@@ -13,9 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get homeTab => 'Home';
-
-  @override
   String get exploreTab => 'Explore';
 
   @override
@@ -203,7 +200,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creatorAstroBoxRepository => 'Repository name';
 
   @override
-  String get creatorAstroBoxTags => 'Tags (comma separated)';
+  String get creatorAstroBoxTags => 'Tags';
 
   @override
   String get creatorAstroBoxAuthor =>
@@ -237,7 +234,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorDeletePublishedConfirm =>
-      'Permanently deletes the OronBox resource and the corresponding BandBBS resources. This cannot be undone. Content already published on AstroBox is not affected; contact the AstroBox-Repo maintainers to delist it.';
+      'Submit a delisting request to AstroBox-Repo\nAfter approval the resource will leave the catalog and cross-publishing will stop\nLinked BandBBS resources will be retained';
 
   @override
   String creatorArtifactCount(Object count) {
@@ -312,7 +309,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bandbbs => 'BandBBS';
 
   @override
-  String get astroBox => 'AstroBox';
+  String get astroBox => 'AstroBox-Repo';
 
   @override
   String get local => 'Local';
@@ -398,7 +395,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorBannedDescription =>
-      'Your account was banned by an administrator and the creator center is unavailable. Contact the team through a support ticket if you believe this is a mistake';
+      'Your account was banned by an administrator and the creator center is unavailable';
 
   @override
   String get creatorFrozenTitle => 'Creator capability frozen';
@@ -418,7 +415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorBandBbsSharedCategory =>
-      'Devices in the same BandBBS category are bound to multiple packages. Bind one package per category';
+      'Select a file to publish for each BandBBS category';
 
   @override
   String get creatorBandBbsUnresolved => 'Unable to resolve a BandBBS category';
@@ -465,7 +462,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorBandBbsTermsNotice =>
-      'After OronBox review, this resource is published directly to the matching BandBBS categories. Deleting the OronBox resource also deletes the corresponding BandBBS resources.';
+      'Published AstroBox-Repo resources sync to BandBBS using your settings\nDelisting stops synchronization; you can unlink or delete the BandBBS resource';
 
   @override
   String get creatorBandBbsLimitsNotice =>
@@ -473,11 +470,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorAstroBoxTermsNotice =>
-      'After OronBox review, a resource repository is created and a PR is submitted to the official AstroBox repository, reviewed independently by AstroBox maintainers. To delist after publication, contact the AstroBox-Repo maintainers.';
+      'Files are committed to your GitHub repository and catalog changes are reviewed by AstroBox-Repo maintainers\nView and update submissions in the creator center';
 
   @override
   String get creatorAstroBoxReviewNotice =>
-      'Resources published to AstroBox must meet the review requirements:\n1. The resource must not contain obscene, politically sensitive or otherwise illegal content\n2. The resource quality must not be too low, e.g. a watchface made by merely swapping a template, or an overly simple quickapp\n3. The cover should be attractive and aesthetically pleasing, with a 3:2 ratio (recommended 1200x800); icon recommended 192x192\n4. The resource must run its basic functions properly on supported devices\n5. Uploading others\' resources without authorization is forbidden\n6. When using well-known IP assets, the preview must include a copyright notice image (stating the assets are unrelated to AstroBox and Xiaomi)';
+      'Resources published to AstroBox-Repo must meet the review requirements:\n1. The resource must not contain obscene, politically sensitive or otherwise illegal content\n2. The resource quality must not be too low, e.g. a watchface made by merely swapping a template, or an overly simple quickapp\n3. The cover should be attractive and aesthetically pleasing, with a 3:2 ratio (recommended 1200x800); icon recommended 192x192\n4. The resource must run its basic functions properly on supported devices\n5. Uploading others\' resources without authorization is forbidden\n6. When using well-known IP assets, the preview must include a copyright notice image (stating the assets are unrelated to AstroBox and Xiaomi)';
 
   @override
   String get failed => 'Failed / Needs action';
@@ -588,31 +585,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The content has changed. Refresh it and try again';
 
   @override
-  String get errorCoinBalanceInsufficient => 'You do not have enough coins';
-
-  @override
-  String get errorCoinResourceLimit =>
-      'You can give at most 2 coins to this resource';
-
-  @override
-  String get errorCoinOwnResource => 'You cannot coin your own resource';
-
-  @override
-  String get errorCoinVotingFrozen => 'Coin voting is currently frozen';
-
-  @override
-  String get errorCoinAccountTooNew =>
-      'Your account must be at least 24 hours old to give coins';
-
-  @override
-  String get errorCoinOperationFailed =>
-      'The coin could not be sent. Try again';
-
-  @override
-  String get errorCoinStatusUnavailable =>
-      'Coin status is unavailable. Tap to retry';
-
-  @override
   String get errorOperationFailed => 'The operation failed. Try again';
 
   @override
@@ -682,7 +654,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resources => 'Resources';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox';
+  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
 
   @override
   String get communitySourceBandBbs => 'BandBBS Community';
@@ -1858,7 +1830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get externalLinkAstroBoxResourceHint =>
-      'This appears to be an AstroBox resource. You can also view and install it within OronBox';
+      'This appears to be an AstroBox-Repo resource. You can also view and install it within OronBox';
 
   @override
   String get continueToWebsite => 'Continue';
@@ -2424,33 +2396,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Weather forecasts, air quality, and geocoding data under CC BY 4.0';
 
   @override
-  String get resourceHomeRecommended => 'Recommended';
-
-  @override
-  String get resourceHomeFeatured => 'Featured';
-
-  @override
-  String get resourceHomeUpdates => 'Updates';
-
-  @override
-  String get blogTypeAnnouncement => 'Announcement';
-
-  @override
-  String get blogTypeRecommendation => 'Recommendation';
-
-  @override
-  String get blogTypeDocs => 'Docs';
-
-  @override
-  String get resourceHomeEmptyTitle => 'Nothing to recommend yet';
-
-  @override
   String get resourceLibraryEndOfList =>
       'You\'ve reached the end — check out resources from other sources?';
-
-  @override
-  String get resourceHomeEmptySubtitle =>
-      'You can get resources from the library';
 
   @override
   String get openResourceLibrary => 'Open resource library';
@@ -2537,7 +2484,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAccountGitHubDesc =>
-      'Connect to publish AstroBox resources as yourself';
+      'Connect to publish AstroBox-Repo resources as yourself';
 
   @override
   String get githubAccountNeedsBandBbs => 'Sign in to BandBBS first';
@@ -2834,7 +2781,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creatorConfirmTitle => 'Confirm commit';
 
   @override
-  String get creatorConfirmOronBox => 'Commit to OronBox';
+  String get creatorConfirmOronBox => 'Submit to AstroBox-Repo';
 
   @override
   String creatorConfirmBandBbs(Object category) {
@@ -2843,7 +2790,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String creatorConfirmAstroBox(Object owner, Object repository) {
-    return 'Sync to AstroBox: $owner/$repository';
+    return 'Sync to AstroBox-Repo: $owner/$repository';
   }
 
   @override
@@ -2873,14 +2820,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get creatorAstroBoxBoundSync => 'Linked · Sync to AstroBox';
+  String get creatorAstroBoxBoundSync => 'Linked · Sync to AstroBox-Repo';
 
   @override
   String get creatorThisCommit => 'This commit';
 
   @override
   String creatorAstroBoxPrPublish(Object repository) {
-    return 'Sync to AstroBox · $repository';
+    return 'Sync to AstroBox-Repo · $repository';
   }
 
   @override
@@ -3058,70 +3005,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinQqGroupDesc => 'Chat with developers and other users for help';
 
   @override
-  String get feedbackTitle => 'Feedback';
-
-  @override
-  String get feedbackDesc => 'Submit feedback and view responses';
-
-  @override
-  String get reportResource => 'Report resource';
-
-  @override
-  String get reportComment => 'Report comment';
-
-  @override
-  String get report => 'Report';
-
-  @override
-  String get feedbackSubject => 'Subject';
-
-  @override
-  String get feedbackMessage => 'Feedback or issue';
-
-  @override
-  String get reportReason => 'Reason for report';
-
-  @override
-  String get noFeedback => 'No feedback yet';
-
-  @override
-  String get feedbackProcessing => 'Processing';
-
-  @override
-  String get feedbackReplied => 'Replied';
-
-  @override
-  String get feedbackOpen => 'Open';
-
-  @override
-  String get feedbackResolved => 'Resolved';
-
-  @override
-  String get feedbackDismissed => 'Dismissed';
-
-  @override
-  String get feedbackClosed => 'Closed';
-
-  @override
-  String get feedbackLoading => 'Loading tickets';
-
-  @override
-  String get feedbackNewTicket => 'New ticket';
-
-  @override
-  String get feedbackYou => 'You';
-
-  @override
-  String get feedbackResolution => 'Resolution';
-
-  @override
-  String get feedbackReplyHint => 'Reply to this ticket';
-
-  @override
-  String get feedbackConversationClosed =>
-      'This ticket is closed and cannot be replied to';
-
-  @override
   String get checkUpdates => 'Check for updates';
 
   @override
@@ -3160,7 +3043,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oobeFeatureResourcesBody =>
-      'Supports the official OronBox source, AstroBox-Repo, BandBBS, and the Amazfit App Store';
+      'Supports AstroBox-Repo, BandBBS and the Amazfit App Store';
 
   @override
   String get oobeFeaturePluginsTitle => 'AstroBox-NG plugins';
@@ -3256,29 +3139,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentEmpty => 'No comments yet';
 
   @override
-  String get commentHint => 'Write a comment';
-
-  @override
-  String get commentLoginRequired => 'Sign in with BandBBS to comment';
-
-  @override
-  String get commentPending => 'Pending review';
-
-  @override
-  String get commentBlocked =>
-      'This comment did not meet the community guidelines';
-
-  @override
-  String get commentModerationUnavailable =>
-      'Comment moderation is temporarily unavailable';
-
-  @override
-  String get commentRateLimited => 'You are commenting too quickly';
-
-  @override
-  String get commentReplying => 'Reply to comment';
-
-  @override
   String get loadMore => 'Load more';
 
   @override
@@ -3309,20 +3169,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageUnknownBody => 'The notification data is unavailable.';
 
   @override
-  String get messageCommentRepliedTitle => 'New comment reply';
-
-  @override
-  String get messageCommentHiddenTitle => 'Comment hidden';
-
-  @override
-  String get messageCommentHiddenAutomatedBody =>
-      'Your comment did not pass automated moderation and is currently hidden. You can submit an appeal from the message.';
-
-  @override
-  String get messageCommentHiddenReviewedBody =>
-      'Your comment was hidden after manual review.';
-
-  @override
   String get messageReviewApprovedTitle => 'Resource approved';
 
   @override
@@ -3339,48 +3185,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get messageResourceRestoredTitle => 'Resource restored';
-
-  @override
-  String get messageReportUpdatedTitle => 'Report updated';
-
-  @override
-  String get messagePluginApprovedTitle => 'Plugin approved';
-
-  @override
-  String get messagePluginRelistedTitle => 'Plugin relisted';
-
-  @override
-  String get messagePluginRejectedTitle => 'Plugin needs changes';
-
-  @override
-  String get messagePluginDelistedTitle => 'Plugin delisted';
-
-  @override
-  String get messageCollectionApprovedTitle => 'Collection approved';
-
-  @override
-  String get messageCollectionRejectedTitle => 'Collection needs changes';
-
-  @override
-  String get messageCoinAddedTitle => 'Coins added';
-
-  @override
-  String get messageCoinDeductedTitle => 'Coins deducted';
-
-  @override
-  String get messageCoinReversedTitle => 'Coin transaction reversed';
-
-  @override
-  String get messageCoinVoteRevokedTitle => 'Coin contribution revoked';
-
-  @override
-  String get messageAppealOverturnedTitle => 'Appeal accepted';
-
-  @override
-  String get messageAppealUpheldTitle => 'Original decision upheld';
-
-  @override
-  String get messageAppealDismissedTitle => 'Appeal dismissed';
 
   @override
   String get messageAccountBannedTitle => 'Account suspended';
@@ -3439,48 +3243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String messageTargetsPrefix(String targets) {
-    return 'Channels: $targets';
-  }
-
-  @override
-  String messageUnapprovedItemsPrefix(String items) {
-    return 'Items needing changes: $items';
-  }
-
-  @override
   String get messageStatusChangedBody => 'The status of this item has changed.';
-
-  @override
-  String messageReportStatusBody(String status) {
-    return 'Report status: $status';
-  }
-
-  @override
-  String messageCoinAddedBody(String amount) {
-    return '$amount coins were added to your account.';
-  }
-
-  @override
-  String messageCoinDeductedBody(String amount) {
-    return '$amount coins were deducted from your account.';
-  }
-
-  @override
-  String messageCoinVoteRevokedBody(String amount) {
-    return 'Your contribution of $amount coins to this resource was revoked.';
-  }
-
-  @override
-  String get messageAppealOverturnedBody =>
-      'The administrator reversed the original decision.';
-
-  @override
-  String get messageAppealUpheldBody =>
-      'The original decision remains unchanged after review.';
-
-  @override
-  String get messageAppealDismissedBody => 'The appeal was not accepted.';
 
   @override
   String messageRoleChangedBody(String role) {
@@ -3502,9 +3265,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get announcementAcknowledge => 'Got it';
-
-  @override
-  String get cleanHomeFeed => 'Home feed';
 
   @override
   String get cleanExplore => 'Resource library';
@@ -3534,7 +3294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cleanSourceBandBbs => 'BandBBS source';
 
   @override
-  String get cleanSourceAstroBox => 'AstroBox source';
+  String get cleanSourceAstroBox => 'AstroBox-Repo source';
 
   @override
   String get cleanExploreEntry => 'Explore entry';
@@ -3544,15 +3304,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cleanExploreContentGroup => 'Explore content';
-
-  @override
-  String get cleanHomeSectionsGroup => 'Home sections';
-
-  @override
-  String get cleanHomeBanner => 'Banner carousel';
-
-  @override
-  String get cleanHomeEditorSections => 'Editor sections';
 
   @override
   String get cleanResourceSourcesGroup => 'Resource sources';
@@ -3670,62 +3421,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow Android app signatures to differ';
 
   @override
-  String get oronBoxCoinsTitle => 'Resource coins';
-
-  @override
-  String oronBoxCoinsBalance(String balance) {
-    return 'Coin balance: $balance';
-  }
-
-  @override
-  String get oronBoxCoinsCheckin => 'Check in';
-
-  @override
-  String get oronBoxCoinsCheckedIn => 'Checked in';
-
-  @override
-  String oronBoxCoinsCheckinReward(int count) {
-    return 'Received $count coins';
-  }
-
-  @override
-  String get oronBoxCoinsDescription =>
-      'Check in daily for 1–5 coins and use them to support creators';
-
-  @override
   String resourceFromCollection(String name) {
     return 'From collection $name';
   }
-
-  @override
-  String get resourceCoin => 'Coin';
-
-  @override
-  String get resourceCoinNotSignedIn => 'Not signed in';
-
-  @override
-  String get resourceCoinDialogTitle => 'Coin this resource';
-
-  @override
-  String get resourceCoinDialogMessage =>
-      'Coin this resource?\nThis action cannot be undone\n\nCoins help the resource receive more exposure\nThe creator receives 10% of the contributed amount\nCheck in at Settings - BandBBS account to earn coins';
-
-  @override
-  String get resourceCoinOne => 'Give 1 coin';
-
-  @override
-  String get resourceCoinTwo => 'Give 2 coins';
-
-  @override
-  String resourceCoinCount(int count) {
-    return '$count coins';
-  }
-
-  @override
-  String get resourceCoinSuccess => 'Coin sent';
-
-  @override
-  String get resourceCoinVoted => 'Coined';
 
   @override
   String get resourceFeatured => 'Featured';
@@ -3863,7 +3561,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorImportGitHubHint =>
-      'Connect GitHub to list your AstroBox resources';
+      'Connect GitHub to list your AstroBox-Repo resources';
 
   @override
   String get creatorImportGitHubConnect => 'Connect GitHub';
@@ -3994,7 +3692,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorExternalPurchaseDescription =>
-      'OronBox and AstroBox will publish the resource files as a trial version with a purchase button, while BandBBS publishes it as a \"Third-party purchase\" resource. You are responsible for handling payment-related matters yourself';
+      'Add a purchase link to this resource\nBandBBS cross-publishing uses third-party purchase; you handle payments';
 
   @override
   String get creatorExternalPurchaseLink => 'Purchase link';
@@ -4930,7 +4628,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creatorModifyResource => 'Modify resource';
 
   @override
-  String get creatorAstroBoxReview => 'AstroBox review';
+  String get creatorAstroBoxReview => 'AstroBox-Repo review';
 
   @override
   String get creatorGithubPr => 'GitHub repository and PR';
@@ -4987,7 +4685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorAstroBoxUnsupportedDevicesNotice =>
-      'Some selected supported devices do not support publishing to AstroBox yet; their support declarations will be filtered out';
+      'Some selected supported devices do not support publishing to AstroBox-Repo yet; their support declarations will be filtered out';
 
   @override
   String get creatorBandBbsUnsupportedDevicesNotice =>
@@ -5043,28 +4741,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get commentDeletedPlaceholder => 'Comment deleted';
-
-  @override
-  String commentViewReplies(int count) {
-    return 'View all $count replies';
-  }
-
-  @override
-  String get commentThreadTitle => 'Comment details';
-
-  @override
-  String commentReplyTarget(String username) {
-    return 'Reply to $username';
-  }
-
-  @override
-  String get commentLoadEarlier => 'Load earlier replies';
-
-  @override
-  String get messageCommentCreatedTitle => 'New comment on your resource';
-
-  @override
   String get scanQrCode => 'Scan QR code';
 
   @override
@@ -5078,15 +4754,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get creatorCollectionNoMatchingResources =>
       'No matching resources\nCreate a resource in Creator Center first';
-
-  @override
-  String get commentCreateFailed => 'Could not post comment, try again';
-
-  @override
-  String get commentsReadFailed => 'Could not load comments, try again';
-
-  @override
-  String get commentDeleteFailed => 'Could not delete comment, try again';
 
   @override
   String get errorRequestTimeout => 'Request timed out, try again';
@@ -7806,4 +7473,202 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pluginRetiredInstallNotice =>
       'This plugin format has been retired\nThis plugin cannot be installed';
+
+  @override
+  String get creatorCreateRepository => 'Create a repository';
+
+  @override
+  String get creatorSelectRepository => 'Choose an existing repository';
+
+  @override
+  String get creatorRepositoryName => 'GitHub repository name';
+
+  @override
+  String get creatorNoRepositories => 'No available repositories';
+
+  @override
+  String get resourceInstallPluginUnavailable =>
+      'Install and enable the plugin that handles this resource first';
+
+  @override
+  String get resourceTrial => 'Trial';
+
+  @override
+  String get resourceRecommendations => 'Recommended installations';
+
+  @override
+  String get resourceSensitiveContent => 'Sensitive content';
+
+  @override
+  String get resourceSensitiveContinue => 'Continue viewing';
+
+  @override
+  String get resourceUnlink => 'Unlink';
+
+  @override
+  String get resourceDelisted => 'Delisted';
+
+  @override
+  String get resourceUnlinkConfirm =>
+      'Unlinking stops cross-publishing\nPublished BandBBS resources will remain';
+
+  @override
+  String get resourceDeleteLinkedConfirm =>
+      'Delete the published BandBBS resources and unlink\nThis cannot be undone';
+
+  @override
+  String get resourceExtensionSettings => 'Extension settings';
+
+  @override
+  String get resourceExtensionInvalid => 'Enter a valid JSON object';
+
+  @override
+  String get creatorGitHubDeviceCode => 'GitHub authorization code';
+
+  @override
+  String get creatorCopyAndContinue => 'Copy and continue';
+
+  @override
+  String get creatorRequestDelisting => 'Request delisting';
+
+  @override
+  String get creatorSubmitPlugin => 'Submit plugin';
+
+  @override
+  String get creatorPluginSubmitted => 'Plugin submitted';
+
+  @override
+  String get creatorNoPlugins => 'No published plugins';
+
+  @override
+  String get creatorAstroBoxAccount => 'AstroBox';
+
+  @override
+  String get creatorAstroBoxAccountDescription => 'Not logged in';
+
+  @override
+  String get creatorAccountName => 'Username';
+
+  @override
+  String get creatorAccountPassword => 'Password';
+
+  @override
+  String get creatorEncryptPackages => 'Encrypt newly uploaded files';
+
+  @override
+  String get creatorEncryptPackagesDescription =>
+      'Requires AstroBox Creator Plus or Creator Pro';
+
+  @override
+  String get creatorAstroBoxLoginRequired => 'Log in to AstroBox first';
+
+  @override
+  String get creatorPeriodAll => 'All time';
+
+  @override
+  String get creatorPeriod7 => 'Last 7 days';
+
+  @override
+  String get creatorPeriod30 => 'Last 30 days';
+
+  @override
+  String get creatorPeriod90 => 'Last 90 days';
+
+  @override
+  String get creatorOverviewLogin => 'Log in to AstroBox to view statistics';
+
+  @override
+  String get creatorTodayDownloads => 'Downloads today';
+
+  @override
+  String get creatorWeekDownloads => 'Downloads this week';
+
+  @override
+  String get creatorPublishedCount => 'Published resources';
+
+  @override
+  String get creatorTopResource => 'Most downloaded resource';
+
+  @override
+  String get creatorTopDevice => 'Top device by downloads';
+
+  @override
+  String get creatorResourceDistribution => 'Downloads by resource';
+
+  @override
+  String get creatorDeviceDistribution => 'Downloads by device';
+
+  @override
+  String get creatorStatisticsUnavailable =>
+      'Distribution statistics are unavailable for this account';
+
+  @override
+  String get creatorGitHubLogin => 'GitHub login';
+
+  @override
+  String get creatorChooseLoginMethod => 'Choose a login method';
+
+  @override
+  String get creatorAstroBoxLogin => 'Log in to AstroBox';
+
+  @override
+  String get resourceRecommendationsMessage =>
+      'The author of this resource asks you to also install the following resources';
+
+  @override
+  String get resourceRequiredInstall => 'Required installations';
+
+  @override
+  String get resourceContinue => 'Continue';
+
+  @override
+  String get creatorAddRecommendation => 'Add recommendation';
+
+  @override
+  String get creatorTranslations => 'Translations';
+
+  @override
+  String get creatorTrialFiles => 'Trial files';
+
+  @override
+  String get creatorUnsupportedInstall =>
+      'This installation method is not supported yet';
+
+  @override
+  String get creatorPluginInstallNotice =>
+      'This resource requires installation through a plugin';
+
+  @override
+  String get creatorLocalDrafts => 'Creator drafts';
+
+  @override
+  String get creatorLocalDraftsDescription =>
+      'Local drafts and related files\nClearing removes unpublished changes';
+
+  @override
+  String get creatorUploadRepository => 'Create and upload';
+
+  @override
+  String get creatorUploadComplete => 'Files uploaded';
+
+  @override
+  String get creatorUploadConfirm =>
+      'Upload files to your GitHub repository\nYou can submit for review after uploading';
+
+  @override
+  String get creatorAuthorizationWaiting => 'Complete sign-in in the web page';
+
+  @override
+  String get creatorDayChange => 'Change from yesterday';
+
+  @override
+  String get githubDeviceFlowUnavailableWeb =>
+      'Device Flow is unavailable in this browser\nChoose OAuth to sign in';
+
+  @override
+  String get resourceUpdateLogs => 'Update notes';
+
+  @override
+  String get creatorMetadataUnavailable =>
+      'Could not load resource details. Tap to retry';
 }

@@ -1,13 +1,12 @@
+import 'package:oronbox/src/core/providers/theme_locale_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/core/network/dio_provider.dart';
-import 'package:oronbox/src/core/network/github_cdn.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
 import 'package:oronbox/src/data/astrobox/astrobox_repo_resource_provider.dart';
 import 'package:oronbox/src/data/bandbbs/bandbbs_resource_provider.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/data/huami/huami_app_store_resource_provider.dart';
-import 'package:oronbox/src/data/oronbox/oronbox_resource_provider.dart';
 import 'package:oronbox/src/device/core/device_profile.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
@@ -28,14 +27,8 @@ final localCommunityCatalogProviderForSource =
     Provider.family<CommunityResourceCatalog, CommunitySourceId>((ref, source) {
       final dio = ref.watch(appDioProvider);
       return switch (source) {
-        CommunitySourceId.oronBox => OronBoxResourceCatalog(dio: dio),
         CommunitySourceId.astroboxRepo => AstroBoxRepoCatalog(
           dio: dio,
-          useServerMetadata: ref.watch(
-            appSettingsProvider.select(
-              (settings) => settings.cdn == GitHubCdn.auto,
-            ),
-          ),
           cdn: ref.watch(
             appSettingsProvider.select((settings) => settings.effectiveCdn),
           ),
@@ -109,6 +102,7 @@ final communitySourcesProvider =
 
 final communityResourceDetailProvider = FutureProvider.autoDispose
     .family<CommunityResourceDetail, ResourceRef>((ref, refValue) {
+      ref.watch(localeSettingsProvider);
       return ref
           .watch(communityCatalogProviderForSource(refValue.source))
           .getDetail(refValue);

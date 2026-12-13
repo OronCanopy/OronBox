@@ -7,7 +7,6 @@ import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
-import 'package:oronbox/src/features/resources/application/oronbox_resource_attributes.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_external_link.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_media_hero.dart';
@@ -32,12 +31,6 @@ class ResourceDetailHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final attributeLabels = {
-      for (final attribute
-          in ref.watch(oronBoxResourceAttributesProvider).value ??
-              const <OronBoxResourceAttribute>[])
-        attribute.id: attribute.labelFor(Localizations.localeOf(context)),
-    };
     final iconUrl = mediaResource.iconUrl ?? resource.iconUrl;
     final backdropUrl =
         mediaResource.coverUrl ??
@@ -117,20 +110,14 @@ class ResourceDetailHeader extends ConsumerWidget {
                               ? context.appColors.success
                               : theme.colorScheme.tertiary,
                         ),
-                      if (resource.ref.source == CommunitySourceId.bandbbs ||
-                          resource.ref.source == CommunitySourceId.oronBox)
-                        ...resource.tags
-                            .take(2)
-                            .map(
-                              (tag) => _Chip(
-                                label:
-                                    resource.ref.source ==
-                                        CommunitySourceId.oronBox
-                                    ? attributeLabels[tag] ?? tag
-                                    : tag,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
+                      for (final tag in resource.tags)
+                        if (resource.ref.source ==
+                                CommunitySourceId.astroboxRepo ||
+                            resource.ref.source == CommunitySourceId.bandbbs)
+                          _Chip(
+                            label: tag,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                       if (resource.downloadCount != null)
                         _Chip(
                           label: l10n.downloadTimes(resource.downloadCount!),
@@ -140,11 +127,6 @@ class ResourceDetailHeader extends ConsumerWidget {
                         _Chip(
                           label: l10n.resourceFeatured,
                           color: theme.colorScheme.primary,
-                        ),
-                      if (resource.coinCount > 0)
-                        _Chip(
-                          label: l10n.resourceCoinCount(resource.coinCount),
-                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                     ],
                   ),

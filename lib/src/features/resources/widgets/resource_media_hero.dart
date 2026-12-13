@@ -1,4 +1,4 @@
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show lerpDouble, ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/widgets/network_img_layer.dart';
@@ -7,10 +7,12 @@ import 'package:oronbox/src/app/widgets/network_img_layer.dart';
 class ResourceMediaHeroStyle {
   const ResourceMediaHeroStyle({
     this.opacity = 1,
+    this.blurSigma = 0,
     this.borderRadius = BorderRadius.zero,
   });
 
   final double opacity;
+  final double blurSigma;
   final BorderRadius borderRadius;
 
   static ResourceMediaHeroStyle lerp(
@@ -19,6 +21,7 @@ class ResourceMediaHeroStyle {
     double t,
   ) => ResourceMediaHeroStyle(
     opacity: lerpDouble(from.opacity, to.opacity, t)!,
+    blurSigma: lerpDouble(from.blurSigma, to.blurSigma, t)!,
     borderRadius: BorderRadius.lerp(from.borderRadius, to.borderRadius, t)!,
   );
 }
@@ -103,15 +106,22 @@ class ResourceMediaHero extends StatelessWidget {
             opacity: style.opacity,
             child: ClipRRect(
               borderRadius: style.borderRadius,
-              child: toImage == null
-                  ? child
-                  : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        child!,
-                        Opacity(opacity: value, child: toImage),
-                      ],
-                    ),
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(
+                  sigmaX: style.blurSigma,
+                  sigmaY: style.blurSigma,
+                ),
+                enabled: style.blurSigma > 0,
+                child: toImage == null
+                    ? child!
+                    : Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          child!,
+                          Opacity(opacity: value, child: toImage),
+                        ],
+                      ),
+              ),
             ),
           );
         },
@@ -197,14 +207,21 @@ class _ResourceMediaSurface extends StatelessWidget {
     child: ClipRRect(
       clipBehavior: Clip.antiAlias,
       borderRadius: style.borderRadius,
-      child: NetworkImgLayer(
-        src: url,
-        width: double.infinity,
-        height: double.infinity,
-        fit: fit,
-        fadeInDuration: Duration.zero,
-        fadeOutDuration: Duration.zero,
-        borderRadius: BorderRadius.zero,
+      child: ImageFiltered(
+        imageFilter: ImageFilter.blur(
+          sigmaX: style.blurSigma,
+          sigmaY: style.blurSigma,
+        ),
+        enabled: style.blurSigma > 0,
+        child: NetworkImgLayer(
+          src: url,
+          width: double.infinity,
+          height: double.infinity,
+          fit: fit,
+          fadeInDuration: Duration.zero,
+          fadeOutDuration: Duration.zero,
+          borderRadius: BorderRadius.zero,
+        ),
       ),
     ),
   );

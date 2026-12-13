@@ -44,6 +44,7 @@ void main() {
   late List<RequestOptions> requests;
   var creatorFeatures = true;
   var indexName = 'Sample';
+  var indexTags = '';
   var indexId = 'sample';
   var indexCommit = 'commit';
   var indexStatus = 200;
@@ -83,6 +84,7 @@ void main() {
     );
     requests = [];
     indexName = 'Sample';
+    indexTags = '';
     indexId = 'sample';
     indexCommit = 'commit';
     indexStatus = 200;
@@ -96,16 +98,10 @@ void main() {
       ..httpClientAdapter = _Adapter((request) {
         requests.add(request);
         final path = request.uri.path;
-        if (path.endsWith('/sources/astrobox/index')) {
-          return ResponseBody.fromString('invalid catalog', 200);
-        }
-        if (path.endsWith('/sources/astrobox/resources/sample')) {
-          return _json({'error': 'unavailable'}, 503);
-        }
         if (path.endsWith('index_v2.csv')) {
           return ResponseBody.fromString(
-            'id,name,restype,repo_owner,repo_name,repo_commit_hash,icon,cover,devices,paid_type\n'
-            '$indexId,$indexName,quick_app,owner,repo,$indexCommit,icon.png,cover.png,xmb11,free',
+            'id,name,restype,repo_owner,repo_name,repo_commit_hash,icon,cover,devices,paid_type,tags\n'
+            '$indexId,$indexName,quick_app,owner,repo,$indexCommit,icon.png,cover.png,xmb11,free,$indexTags',
             indexStatus,
           );
         }
@@ -120,7 +116,13 @@ void main() {
               'cover': 'cover.png',
             },
             'downloads': {
-              'xmb11': {'version': '1.0', 'file_name': 'downloads/free.bin'},
+              'xmb11': {
+                'version': '1.0',
+                'file_name': 'downloads/free.bin',
+                'updatelogs': [
+                  {'version': '1.0', 'content': 'Updated playback'},
+                ],
+              },
               'xmb10': {'version': '1.0', 'file_name': 'downloads/paid.bin'},
             },
             'ext': {'enableAstroBoxCreatorFeatures': creatorFeatures},
@@ -186,22 +188,35 @@ void main() {
     isA<AstroBoxResourceAccessError>().having((e) => e.code, 'code', code),
   );
 
-  test(
-    'invalid server index and unavailable detail fall back to GitHub',
-    () async {
-      catalog = AstroBoxRepoCatalog(dio: dio, useServerMetadata: true);
-      final page = await catalog.getPage(const CommunityResourceQuery());
-      expect(page.items.single.name, 'Sample');
-      expect((await detail()).sourceRepoCommitHash, 'commit');
-      expect(requests.map((request) => request.uri.path.split('/').last), [
-        'index',
-        'index_v2.csv',
-        'sample',
-        'manifest_v2.json',
-        'purchase_info',
-      ]);
-    },
-  );
+  test('visibility control markers do not exclude resources from browsing or search', () async {
+    indexTags =
+        '<__UNLISTED_SEARCHABLE__>;<__UNLISTED_HIDDEN__>;<__NSFW__>;music';
+    final browse = await catalog.getPage(const CommunityResourceQuery());
+    expect(browse.items.single.name, 'Sample');
+    final search = await catalog.getPage(
+      const CommunityResourceQuery(query: 'Sample'),
+    );
+    expect(search.items.single.name, 'Sample');
+  });
+
+  test('catalog and detail are requested directly from upstream', () async {
+    final page = await catalog.getPage(const CommunityResourceQuery());
+    expect(page.items.single.name, 'Sample');
+    final resource = await detail();
+    expect(resource.sourceRepoCommitHash, 'commit');
+    expect(resource.files.first.updateLogs.single.content, 'Updated playback');
+    expect(requests.map((request) => request.uri.path.split('/').last), [
+      'index_v2.csv',
+      'manifest_v2.json',
+      'purchase_info',
+    ]);
+    expect(
+      requests
+          .take(2)
+          .every((request) => request.uri.host == 'raw.githubusercontent.com'),
+      isTrue,
+    );
+  });
 
   test(
     'purchase service failure leaves detail available and blocks download',
@@ -217,60 +232,6 @@ void main() {
         requests.any((request) => request.uri.path.endsWith('free.bin')),
         isFalse,
       );
-    },
-  );
-
-  test(
-    'server metadata uses the detail commit and downloads directly',
-    () async {
-      dio.httpClientAdapter = _Adapter((request) {
-        requests.add(request);
-        final path = request.uri.path;
-        if (path.endsWith('/resources/sample')) {
-          if (request.headers['If-None-Match'] == '"detail"') {
-            return ResponseBody.fromString('', 304);
-          }
-          return ResponseBody.fromString(
-            jsonEncode({
-              'item': {
-                'id': 'sample',
-                'name': 'Sample',
-                'restype': 'quick_app',
-                'repo_owner': 'owner',
-                'repo_name': 'repo',
-                'repo_commit_hash': 'new-commit',
-              },
-              'manifest': {
-                'item': {
-                  'id': 'sample',
-                  'name': 'Sample',
-                  'restype': 'quick_app',
-                  'description': '',
-                  'icon': 'icon.png',
-                  'cover': 'cover.png',
-                },
-                'downloads': {
-                  'xmb11': {'version': '1.0', 'file_name': 'free.bin'},
-                },
-              },
-            }),
-            200,
-            headers: {
-              'etag': ['"detail"'],
-            },
-          );
-        }
-        expect(request.uri.host, 'raw.githubusercontent.com');
-        expect(path, '/owner/repo/new-commit/free.bin');
-        return ResponseBody.fromBytes(downloadBytes, 200);
-      });
-      catalog = AstroBoxRepoCatalog(dio: dio, useServerMetadata: true);
-      final resource = await detail();
-      expect(resource.coverUrl?.path, '/owner/repo/new-commit/cover.png');
-      expect(resource.sourceRepoCommitHash, 'new-commit');
-      await download(resource);
-      expect(requests, hasLength(3));
-      expect(requests[1].headers['If-None-Match'], '"detail"');
     },
   );
 

@@ -22,12 +22,6 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          _publicationTargetRow(
-            leading: const CreatorOronBoxLogo(),
-            title: Text(l10n.oronBox),
-            subtitle: Text(l10n.creatorOronBoxRequired),
-            trailing: const Switch(value: true, onChanged: null),
-          ),
           if (_supportsBandBbs)
             _publicationTargetRow(
               leading: const CreatorBrandLogo(
@@ -44,8 +38,26 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
                 value: _publishBandBbs,
                 onChanged: bandAuthorized
                     ? (value) async {
+                        if (!value) {
+                          try {
+                            await widget.controller.pauseCopublication(
+                              widget.workspace.resource.id,
+                            );
+                          } catch (error) {
+                            if (mounted) showCreatorFailure(context, error);
+                            return;
+                          }
+                        }
                         if (value && !await _confirmTargetTerms('bandbbs')) {
                           return;
+                        }
+                        if (value) {
+                          try {
+                            await _hydrateArtifactMetadata();
+                          } catch (error) {
+                            if (mounted) showCreatorFailure(context, error);
+                            return;
+                          }
                         }
                         _update(() => _publishBandBbs = value);
                         if (value) {
@@ -126,18 +138,52 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
                           '${l10n.creatorBandBbsUnresolved}: ${_bandBbsProblemText(l10n, problem)}',
                       color: colors.error,
                     )
-                  else if (_publicationPlan case final plan?)
-                    for (final target in plan.bandBbsTargets)
-                      _publicationBindingRow(
-                        title: target.categoryName,
-                        subtitle:
-                            '${target.packageName}\n${target.deviceNames.join(', ')}',
-                      )
-                  else
+                  else if (_publicationPlan == null)
                     _publicationStateRow(
                       icon: Icons.info_outline,
                       message: l10n.creatorResolvingPublicationTarget,
                     ),
+                  if (_publicationPlan case final plan?)
+                    for (final group in plan.bandBbsChoices.entries)
+                      if (group.value.length > 1)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: DropdownButtonFormField<String>(
+                            initialValue: plan.bandBbsTargets
+                                .where(
+                                  (target) => target.categoryId == group.key,
+                                )
+                                .firstOrNull
+                                ?.fileId,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                              labelText: group.value.first.categoryName,
+                              hintText: l10n.selectFile,
+                            ),
+                            items: [
+                              for (final target in group.value)
+                                DropdownMenuItem(
+                                  value: target.fileId,
+                                  child: Text(
+                                    '${target.packageName} · ${target.version}\n${target.deviceNames.join(' / ')}',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                            ],
+                            onChanged: (value) {
+                              if (value == null) return;
+                              _bandBbsFileSelections[group.key] = value;
+                              _rebuildPlan();
+                            },
+                          ),
+                        )
+                      else
+                        _publicationBindingRow(
+                          title: group.value.single.categoryName,
+                          subtitle:
+                              '${group.value.single.packageName} · ${group.value.single.version}\n${group.value.single.deviceNames.join(' / ')}',
+                        ),
                   if (_publicationPlan case final plan?)
                     _unsupportedDeviceNotice(
                       l10n,
@@ -151,6 +197,14 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  TextField(
+                    controller: _summary,
+                    maxLength: 120,
+                    decoration: InputDecoration(
+                      labelText: l10n.creatorResourceSummary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: _bandBbsVersionTitle,
                     decoration: InputDecoration(
@@ -201,19 +255,7 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
                     : l10n.creatorAstroBoxBoundSync,
               ),
             ),
-            trailing: Switch(
-              value: _publishAstroBox,
-              onChanged: (value) async {
-                if (value && !await _confirmTargetTerms('astrobox')) return;
-                _update(() => _publishAstroBox = value);
-                if (value) {
-                  final unsupported = _astroBoxUnsupportedDeviceNames();
-                  if (unsupported.isNotEmpty && mounted) {
-                    _showFailure(l10n.creatorAstroBoxUnsupportedDevicesNotice);
-                  }
-                }
-              },
-            ),
+            trailing: const Icon(Icons.check_circle_outline),
           ),
           if (_publishAstroBox) ...[
             _unsupportedDeviceNotice(
@@ -254,9 +296,8 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
                     ),
                   ),
                   AppCheckboxTile(
-                    value: _astroBindABAccount,
-                    onChanged: (value) =>
-                        _update(() => _astroBindABAccount = value == true),
+                    value: true,
+                    onChanged: null,
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
                     title: Text(l10n.creatorAstroBoxBindAccount),
@@ -301,7 +342,7 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
     final links = creatorPublicationLinkUrls(publication);
     final error = publication['error_message']?.toString().trim() ?? '';
     final isPublished =
-        target == 'oronbox' && publication['state']?.toString() == 'published';
+        target == 'astrobox' && publication['state']?.toString() == 'published';
     return _publicationTargetRow(
       leading: _publicationLogo(target),
       title: Text(creatorTargetLabel(l10n, target)),
@@ -337,7 +378,7 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
           if (isPublished)
             InkWell(
               onTap: () => context.push(
-                '/resources/detail/${widget.workspace.resource.id}?source=oronbox',
+                '/resources/detail/${widget.workspace.resource.id}?source=astrobox-repo',
               ),
               child: Text(
                 l10n.creatorOpenInOronBox,

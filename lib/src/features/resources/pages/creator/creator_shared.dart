@@ -1,17 +1,21 @@
-import 'dart:typed_data';
+import 'package:oronbox/src/features/accounts/services/account_authorization_webview.dart';
+import 'package:oronbox/src/core/constants/oronbox_server.dart';
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
-import 'package:oronbox/src/app/widgets/markdown_style_sheet.dart';
 import 'package:oronbox/src/features/resources/application/creator/creator_workspace_controller.dart';
 import 'package:oronbox/src/features/resources/domain/creator_workspace.dart';
-import 'package:oronbox/src/features/settings/pages/legal_documents_page.dart';
 
 const creatorStateOrder = [
   'draft',
@@ -25,12 +29,14 @@ const creatorStateOrder = [
   'approved',
   'published',
   'rejected',
+  'delisted',
   'suspended',
   'frozen',
   'superseded',
 ];
 
 String creatorWorkspaceState(CreatorWorkspace workspace) {
+  if (workspace.resource.isDelisted) return 'delisted';
   if (workspace.resource.isFrozen) return 'frozen';
   if (workspace.resource.isSuspended) return 'suspended';
   if (workspace.revisions.isEmpty) return 'draft';
@@ -91,11 +97,16 @@ String creatorWorkspaceState(CreatorWorkspace workspace) {
   )) {
     return 'published';
   }
-  return review == 'approved' ? 'approved' : 'published';
+  return review == 'approved'
+      ? 'approved'
+      : workspace.latestRevision?.state == 'published'
+      ? 'published'
+      : 'draft';
 }
 
 String creatorStateLabel(AppLocalizations l10n, String state) =>
     switch (state) {
+      'delisted' => l10n.resourceDelisted,
       'draft' => l10n.drafts,
       'suspended' => l10n.creatorStateSuspended,
       'frozen' => l10n.creatorStateFrozen,
@@ -125,8 +136,6 @@ String creatorOperationLabel(
 ) => switch (operation) {
   CreatorOperation.refreshing => l10n.creatorOperationRefreshing,
   CreatorOperation.creating => l10n.creatorOperationCreating,
-  CreatorOperation.creatingCollection =>
-    l10n.creatorOperationCreatingCollection,
   CreatorOperation.saving => l10n.creatorOperationSaving,
   CreatorOperation.publishing => l10n.creatorOperationSubmitting,
   CreatorOperation.deleting => l10n.creatorOperationDeleting,
@@ -147,6 +156,7 @@ String creatorKindLabel(AppLocalizations l10n, CreatorResourceKind kind) =>
       CreatorResourceKind.watchface => l10n.watchface,
       CreatorResourceKind.canopus => l10n.module,
       CreatorResourceKind.quickApp => l10n.quickApp,
+      CreatorResourceKind.resPack => l10n.resourceTypeResPack,
     };
 
 String creatorWorkspaceTitle(CreatorWorkspace workspace) {
@@ -279,6 +289,7 @@ class _CreatorResourceThumbnailState
             CreatorResourceKind.watchface => Icons.watch_outlined,
             CreatorResourceKind.canopus => Icons.memory_outlined,
             CreatorResourceKind.quickApp => Icons.apps_outlined,
+            CreatorResourceKind.resPack => Icons.inventory_2_outlined,
           },
           color: colors.onSurfaceVariant,
           size: widget.size * 0.5,
@@ -534,104 +545,6 @@ class CreatorBottomBar extends StatelessWidget {
 }
 
 /// First-time publishing rules; shown before the very first resource create.
-class CreatorReviewRulesDialog extends ConsumerWidget {
-  const CreatorReviewRulesDialog({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final language = Localizations.localeOf(context).languageCode == 'en'
-        ? 'en'
-        : 'zh';
-    return Dialog.fullscreen(
-      child: Column(
-        children: [
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 840),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: FutureBuilder<String>(
-                        future: loadLegalDocument(
-                          ref,
-                          'review-rules',
-                          language,
-                        ),
-                        builder: (context, snapshot) {
-                          if (!snapshot.hasData) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          }
-                          return Markdown(
-                            data: snapshot.data!,
-                            selectable: true,
-                            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                            styleSheet: markdownStyleSheetFromTheme(theme)
-                                .copyWith(
-                                  p: theme.textTheme.bodyMedium?.copyWith(
-                                    height: 1.5,
-                                  ),
-                                  pPadding: const EdgeInsets.only(bottom: 12),
-                                  h1: theme.textTheme.headlineSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  h1Padding: const EdgeInsets.only(
-                                    top: 16,
-                                    bottom: 8,
-                                  ),
-                                  h2: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  h2Padding: const EdgeInsets.only(
-                                    top: 12,
-                                    bottom: 6,
-                                  ),
-                                ),
-                            onTapLink: (_, href, _) {
-                              final uri = Uri.tryParse(href ?? '');
-                              if (uri != null && uri.hasScheme) {
-                                launchUrl(uri);
-                              }
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          CreatorBottomBar(
-            children: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(l10n.cancel),
-              ),
-              const Spacer(),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.creatorRulesAccept),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class CreatorReviewFeedback extends StatelessWidget {
   const CreatorReviewFeedback({super.key, required this.review});
 
@@ -685,5 +598,165 @@ class CreatorReviewFeedback extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> authorizeCreatorGitHub(
+  BuildContext context,
+  CreatorWorkspaceController controller,
+) async {
+  String? flowId;
+  try {
+    final l10n = AppLocalizations.of(context)!;
+    final method = await OronBoxDialog.show<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.creatorGitHubLogin),
+        content: Text(l10n.creatorChooseLoginMethod),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          if (!kIsWeb)
+            TextButton(
+              onPressed: () => Navigator.pop(context, 'device'),
+              child: const Text('Device Flow'),
+            ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, 'oauth'),
+            child: const Text('OAuth'),
+          ),
+        ],
+      ),
+    );
+    if (method == null || !context.mounted) return;
+    final started = await controller.startGitHubAuthorization(method: method);
+    flowId = started['flow_id'] as String;
+    if (!context.mounted) return;
+    final code = started['user_code']?.toString() ?? '';
+    if (code.isNotEmpty) {
+      final proceed = await OronBoxDialog.show<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.creatorGitHubDeviceCode),
+          content: SelectableText(
+            code,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: code));
+                if (context.mounted) Navigator.pop(context, true);
+              },
+              child: Text(l10n.creatorCopyAndContinue),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true || !context.mounted) return;
+    }
+    final uri = Uri.tryParse(started['authorization_url']?.toString() ?? '');
+    if (uri == null) throw StateError('githubAuthorizationFailed');
+    if (method == 'oauth' && !kIsWeb) {
+      final callback = await openAccountAuthorizationWebView(
+        context,
+        title: l10n.creatorGitHubLogin,
+        url: uri.toString(),
+        callbacks: [
+          '$oronBoxServerBaseUrl/auth/success',
+          '$oronBoxServerBaseUrl/auth/failed',
+        ],
+      );
+      if (callback == null || !context.mounted) return;
+    } else if (method == 'device' &&
+        !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw StateError('githubAuthorizationFailed');
+    }
+    if (!context.mounted) return;
+    Object? failure;
+    var active = true, begun = false;
+    final deadline = DateTime.now().add(
+      Duration(seconds: (started['expires_in'] as num?)?.toInt() ?? 900),
+    );
+    try {
+      await OronBoxDialog.show<void>(
+        context: context,
+        builder: (dialogContext) {
+          if (!begun) {
+            begun = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              try {
+                while (active &&
+                    dialogContext.mounted &&
+                    DateTime.now().isBefore(deadline)) {
+                  await Future<void>.delayed(const Duration(seconds: 2));
+                  if (!active || !dialogContext.mounted) return;
+                  if (await controller.pollGitHubAuthorization(
+                    flowId!,
+                    method: method,
+                  )) {
+                    if (active && dialogContext.mounted) {
+                      Navigator.pop(dialogContext);
+                    }
+                    return;
+                  }
+                }
+                if (active) throw StateError('githubAuthorizationTimedOut');
+              } catch (error) {
+                failure = error;
+                if (active && dialogContext.mounted) {
+                  Navigator.pop(dialogContext);
+                }
+              }
+            });
+          }
+          return AlertDialog(
+            title: Text(l10n.creatorGitHubLogin),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.creatorAuthorizationWaiting),
+                if (code.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  SelectableText(code),
+                ],
+                const SizedBox(height: 16),
+                const Center(child: CircularProgressIndicator()),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(l10n.cancel),
+              ),
+              if (kIsWeb)
+                FilledButton(
+                  onPressed: () => launchUrl(uri, webOnlyWindowName: '_blank'),
+                  child: Text(l10n.creatorGitHubLogin),
+                ),
+            ],
+          );
+        },
+      );
+    } finally {
+      active = false;
+    }
+    if (failure != null) throw failure!;
+  } finally {
+    if (flowId != null) {
+      try {
+        await controller.cancelGitHubAuthorization(flowId);
+      } catch (_) {
+        /* Expired transactions are also removed by the server. */
+      }
+    }
+    controller.finishAuthorization();
   }
 }

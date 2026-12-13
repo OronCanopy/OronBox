@@ -14,11 +14,8 @@ import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
-import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
-import 'package:oronbox/src/features/accounts/services/oronbox_coin_service.dart';
-import 'package:oronbox/src/features/resources/application/creator/creator_workspace_controller.dart';
 import 'package:oronbox/src/features/resources/pages/creator/creator_shared.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
@@ -35,81 +32,6 @@ class _BandBbsAccountPageState extends ConsumerState<BandBbsAccountPage> {
   CommunityResourceDetail? _resource;
   Object? _error;
   var _loading = false;
-  CoinAccount? _coinAccount;
-  var _coinLoading = true;
-  var _checkingIn = false;
-  var _checkedIn = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(ref.read(creatorWorkspaceProvider.notifier).refresh());
-      unawaited(_loadCoins());
-    });
-  }
-
-  Future<void> _loadCoins() async {
-    try {
-      final account = await ref.read(oronBoxCoinServiceProvider).account();
-      final checkedIn =
-          SharedPrefsService.instance.getString(_checkinPreferenceKey) ==
-          _today;
-      if (mounted) {
-        setState(() {
-          _coinAccount = account;
-          _checkedIn = checkedIn;
-        });
-      }
-      if (!checkedIn) unawaited(_checkin());
-    } catch (error) {
-      if (mounted) {
-        setState(() => _coinAccount = null);
-      }
-    } finally {
-      if (mounted) setState(() => _coinLoading = false);
-    }
-  }
-
-  Future<void> _checkin() async {
-    if (_checkingIn) return;
-    setState(() => _checkingIn = true);
-    try {
-      final result = await ref.read(oronBoxCoinServiceProvider).checkin();
-      if (!mounted) return;
-      setState(() {
-        _coinAccount = result.account;
-        _checkedIn = true;
-      });
-      await SharedPrefsService.instance.setString(
-        _checkinPreferenceKey,
-        _today,
-      );
-      if (!mounted) return;
-      OronBoxDialog.showToast(
-        message: AppLocalizations.of(context)!
-            .oronBoxCoinsCheckinReward(result.reward),
-        context: context,
-      );
-    } catch (error) {
-      if (mounted) showCreatorFailure(context, error);
-    } finally {
-      if (mounted) setState(() => _checkingIn = false);
-    }
-  }
-
-  String get _checkinPreferenceKey {
-    final userId = ref.read(hostAccountsProvider).bandbbs.userId ?? 'unknown';
-    return 'oronbox.coins.checkin.$userId';
-  }
-
-  String get _today {
-    final now = DateTime.now();
-    String two(int value) => value.toString().padLeft(2, '0');
-    return '${now.year}-${two(now.month)}-${two(now.day)}';
-  }
-
   @override
   void dispose() {
     _id.dispose();
@@ -121,7 +43,7 @@ class _BandBbsAccountPageState extends ConsumerState<BandBbsAccountPage> {
       await ref
           .read(hostAccountsProvider.notifier)
           .startBandBbsPublishingAuthorization();
-      unawaited(ref.read(creatorWorkspaceProvider.notifier).refresh());
+      ref.invalidate(accountGrantsProvider);
     } catch (error) {
       if (mounted) showCreatorFailure(context, error);
     }
@@ -160,12 +82,7 @@ class _BandBbsAccountPageState extends ConsumerState<BandBbsAccountPage> {
     final l10n = AppLocalizations.of(context)!;
     final account = ref.watch(hostAccountsProvider).bandbbs;
     final publishGranted =
-        ref.watch(
-          creatorWorkspaceProvider.select(
-            (state) => state.grants['bandbbs_publish'],
-          ),
-        ) ==
-        true;
+        ref.watch(accountGrantsProvider).value?['bandbbs_publish'] == true;
     return Scaffold(
       appBar: SysAppBar(secondary: true, title: Text(l10n.bandBbsAccountTitle)),
       body: SegmentedList(
@@ -236,33 +153,6 @@ class _BandBbsAccountPageState extends ConsumerState<BandBbsAccountPage> {
                         onPressed: _authorizePublishing,
                         child: Text(l10n.creatorAuthorize),
                       ),
-              ),
-            ],
-          ),
-          SegmentedSection(
-            title: Text(l10n.oronBoxCoinsTitle),
-            tiles: [
-              SegmentedTile(
-                leading: const Icon(Icons.toll_outlined),
-                title: Text(
-                  l10n.oronBoxCoinsBalance(_coinAccount?.displayBalance ?? '0'),
-                ),
-                description: Text(l10n.oronBoxCoinsDescription),
-                trailing: FilledButton.tonal(
-                  onPressed: _coinLoading || _checkingIn || _checkedIn
-                      ? null
-                      : _checkin,
-                  child: _checkingIn
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(
-                          _checkedIn
-                              ? l10n.oronBoxCoinsCheckedIn
-                              : l10n.oronBoxCoinsCheckin,
-                        ),
-                ),
               ),
             ],
           ),

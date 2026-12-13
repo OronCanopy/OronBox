@@ -5,7 +5,6 @@ import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
-import 'package:oronbox/src/features/resources/application/oronbox_resource_attributes.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_media_hero.dart';
 
 String resourceTypeLabel(
@@ -72,12 +71,6 @@ class ResourceCard extends ConsumerWidget {
     final color = Theme.of(context).colorScheme;
     final image = item.coverUrl ?? item.iconUrl;
     final heroRole = item.coverUrl != null ? 'cover' : 'icon';
-    final attributeLabels = {
-      for (final attribute
-          in ref.watch(oronBoxResourceAttributesProvider).value ??
-              const <OronBoxResourceAttribute>[])
-        attribute.id: attribute.labelFor(Localizations.localeOf(context)),
-    };
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -101,8 +94,8 @@ class ResourceCard extends ConsumerWidget {
                 url: image?.toString() ?? '',
                 width: double.infinity,
                 height: coverHeight,
-                style: const ResourceMediaHeroStyle(
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                style: ResourceMediaHeroStyle(
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
               ),
             ),
@@ -145,16 +138,12 @@ class ResourceCard extends ConsumerWidget {
                           color: color.tertiary,
                         ),
                       if (item.isCollection &&
-                          (item.ref.source == CommunitySourceId.bandbbs ||
-                              item.ref.source == CommunitySourceId.oronBox))
+                          (item.ref.source == CommunitySourceId.bandbbs))
                         ...item.tags
                             .take(1)
                             .map(
                               (tag) => ResourceLabel(
-                                label:
-                                    item.ref.source == CommunitySourceId.oronBox
-                                    ? attributeLabels[tag] ?? tag
-                                    : tag,
+                                label: tag,
                                 color: color.onSurfaceVariant,
                               ),
                             ),

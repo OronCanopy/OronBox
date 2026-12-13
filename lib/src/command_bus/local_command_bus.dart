@@ -1,3 +1,7 @@
+import 'package:oronbox/src/core/errors/coded_error.dart';
+import 'package:oronbox/src/features/resources/application/creator/creator_copublication_client.dart';
+import 'package:oronbox/src/features/resources/application/creator/astrobox_creator_client.dart';
+import 'package:oronbox/src/core/network/dio_provider.dart';
 import 'package:oronbox/src/device/xiaomi/systems/canopus_system.dart'
     show CanopusException;
 import 'package:oronbox/src/device/xiaomi/engineering/miwear_engineering_system.dart';
@@ -53,7 +57,7 @@ import 'package:oronbox/src/features/plugins/application/plugin_community_catalo
 import 'package:oronbox/src/features/plugins/application/plugin_manager.dart';
 import 'package:oronbox/src/features/plugins/application/plugin_repositories.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
-import 'package:oronbox/src/features/resources/application/creator/oronbox_creator_api.dart';
+import 'package:oronbox/src/features/accounts/services/oronbox_api_client.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource_codec.dart';
 import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
@@ -315,8 +319,17 @@ class LocalCommandBus
 
   DeviceManager get _manager => container.read(deviceManagerProvider.notifier);
   DeviceManagerState get _state => container.read(deviceManagerProvider);
-  OronBoxCreatorApi get _creatorApi =>
-      OronBoxCreatorApi(sessions: container.read(bandBbsAuthProvider.notifier));
+  late final _astroCreator = AstroBoxCreatorClient(
+    dio: container.read(appDioProvider),
+  );
+
+  late final _creatorClient = CreatorCopublicationClient(
+    creator: _astroCreator,
+    sessions: container.read(bandBbsAuthProvider.notifier),
+    dio: container.read(appDioProvider),
+  );
+  OronBoxApiClient get _serverApi =>
+      OronBoxApiClient(sessions: container.read(bandBbsAuthProvider.notifier));
 
   @override
   Stream<CommandEvent> get events => _events.stream;
@@ -563,7 +576,11 @@ class LocalCommandBus
           details: {'pluginId': error.pluginId, 'pluginName': error.pluginName},
         ),
       );
-    } on CreatorApiException catch (error) {
+    } on OronBoxApiException catch (error) {
+      return CommandResult.failure(
+        CommandError(error.code, error.message, details: error.details),
+      );
+    } on CodedError catch (error) {
       return CommandResult.failure(
         CommandError(error.code, error.message, details: error.details),
       );
@@ -626,7 +643,17 @@ class LocalCommandBus
     }
   }
 
-  Future<Object?> _dispatch(OronBoxCommand command) => switch (command.method) {
+  Future<Object?> _dispatch(OronBoxCommand command) async {
+    if (command.method.startsWith('creator.') &&
+        command.method != 'creator.bandbbs.categories') {
+      return _creatorClient.execute(command.method, command.params);
+    }
+    return _dispatchLocal(command);
+  }
+
+  Future<Object?> _dispatchLocal(
+    OronBoxCommand command,
+  ) => switch (command.method) {
     final method when method.startsWith('miwear.engineering.') =>
       _engineeringCommand(method, command.params),
     'status' => Future.value(_status()),
@@ -780,265 +807,28 @@ class LocalCommandBus
     'resource.huami.publisher' => _huamiPublisher(command.params),
     'resource.download' => _resourceDownload(command.params, install: false),
     'resource.install' => _resourceDownload(command.params, install: true),
-    'support.feedback.list' => _creatorRequest('GET', '/api/v1/feedback'),
-    'support.feedback.get' => _creatorRequest(
-      'GET',
-      '/api/v1/feedback/${_requiredCreatorId(command.params, 'ticket')}',
-    ),
-    'support.feedback.create' => _creatorRequest(
-      'POST',
-      '/api/v1/feedback',
-      data: {
-        'kind': command.params['kind'],
-        'subject': command.params['subject'],
-        'message': command.params['message'],
-        'target_source': command.params['targetSource'] ?? '',
-        'target_id': command.params['targetId'] ?? '',
-        'target_url': command.params['targetUrl'] ?? '',
-      },
-    ),
-    'support.feedback.reply' => _creatorRequest(
-      'POST',
-      '/api/v1/feedback/${_requiredCreatorId(command.params, 'ticket')}/replies',
-      data: {'message': command.params['message']},
-    ),
-    'account.grants' => _creatorRequest('GET', '/api/v1/me/grants'),
+    'account.grants' => _serverRequest('GET', '/api/v1/me/grants'),
     'account.credentials.reload' =>
       container
           .read(bandBbsAuthProvider.notifier)
           .reloadCredentials(clearWhenMissing: true),
     'account.session.expire' =>
       container.read(bandBbsAuthProvider.notifier).expireSession(),
-    'coins.account' => _creatorRequest('GET', '/api/v1/coins'),
-    'coins.checkin' => _creatorRequest('POST', '/api/v1/coins/checkin'),
-    'coins.resource' => _creatorRequest(
-      'POST',
-      '/api/v1/resources/${_requiredCreatorId(command.params, 'resource')}/coins',
-      data: {'coins': command.params['coins']},
-    ),
-    'coins.resource.status' => _creatorRequest(
-      'GET',
-      '/api/v1/resources/${_requiredCreatorId(command.params, 'resource')}/coins',
-    ),
-    'comment.list' => _creatorApi.publicRequest(
-      'GET',
-      '/api/v1/resources/${_requiredCreatorId(command.params, 'resource')}/comments',
-      query: {
-        if (command.params['size'] != null) 'size': command.params['size'],
-        if (command.params['before'] != null)
-          'before': command.params['before'],
-      },
-    ),
-    'comment.thread' => _creatorApi.publicRequest(
-      'GET',
-      '/api/v1/comments/${_requiredCreatorId(command.params, 'comment')}',
-      query: {
-        for (final key in ['before', 'after', 'size'])
-          if (command.params[key] != null) key: command.params[key],
-      },
-    ),
-    'comment.create' => _creatorRequest(
-      'POST',
-      '/api/v1/resources/${_requiredCreatorId(command.params, 'resource')}/comments',
-      data: {
-        'body': command.params['body'],
-        'parent_id': command.params['parentId'] ?? '',
-      },
-    ),
-    'comment.delete' => _creatorRequest(
-      'DELETE',
-      '/api/v1/comments/${_requiredCreatorId(command.params, 'comment')}',
-    ),
-    'message.list' => _creatorRequest(
+    'message.list' => _serverRequest(
       'GET',
       '/api/v1/messages',
       query: command.params,
     ),
-    'message.clear' => _creatorRequest('DELETE', '/api/v1/messages'),
-    'message.read' => _creatorRequest(
+    'message.clear' => _serverRequest('DELETE', '/api/v1/messages'),
+    'message.read' => _serverRequest(
       'POST',
       '/api/v1/messages/${_requiredCreatorId(command.params, 'message')}/read',
     ),
-    'announcement.unread' => _creatorRequest(
+    'announcement.unread' => _serverRequest(
       'GET',
       '/api/v1/announcements/unread',
     ),
-    'announcement.read' => _creatorRequest(
-      'POST',
-      '/api/v1/announcements/read',
-    ),
-    'creator.list' => _creatorRequest('GET', '/api/v1/creator/resources'),
-    'creator.reviews' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/reviews',
-      query: {
-        'limit': command.params['limit'] ?? 30,
-        if (command.params['cursor'] != null &&
-            command.params['cursor'].toString().isNotEmpty)
-          'cursor': command.params['cursor'],
-      },
-    ),
-    'creator.review' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/reviews/${_requiredCreatorId(command.params, 'review')}',
-    ),
-    'creator.review.astrobox' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/reviews/${_requiredCreatorId(command.params, 'review')}/astrobox',
-    ),
-    'creator.review.astrobox.reopen' => _creatorRequest(
-      'POST',
-      '/api/v1/creator/reviews/${_requiredCreatorId(command.params, 'review')}/astrobox/reopen',
-    ),
-    'creator.review.astrobox.comments' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/reviews/${_requiredCreatorId(command.params, 'review')}/astrobox/comments',
-    ),
-    'creator.review.astrobox.comment.create' => _creatorRequest(
-      'POST',
-      '/api/v1/creator/reviews/${_requiredCreatorId(command.params, 'review')}/astrobox/comments',
-      data: {'body': command.params['body']},
-    ),
-    'creator.review.astrobox.comment.update' => _creatorRequest(
-      'PATCH',
-      '/api/v1/creator/reviews/${_requiredCreatorId(command.params, 'review')}/astrobox/comments/${_requiredCreatorId(command.params, 'comment')}',
-      data: {'body': command.params['body']},
-    ),
-    'creator.review.astrobox.comment.delete' => _creatorRequest(
-      'DELETE',
-      '/api/v1/creator/reviews/${_requiredCreatorId(command.params, 'review')}/astrobox/comments/${_requiredCreatorId(command.params, 'comment')}',
-    ),
-    'creator.devices' => _creatorRequest('GET', '/api/v1/devices'),
-    'creator.grants' => _creatorRequest('GET', '/api/v1/me/grants'),
-    'creator.github.start' => _creatorRequest(
-      'POST',
-      '/api/v1/oauth/github/web/start',
-    ),
-    'creator.github.status' => _creatorRequest(
-      'POST',
-      '/api/v1/oauth/github/web/status',
-      data: {'flow_id': command.params['flowId']},
-    ),
-    'creator.github.disconnect' => _creatorRequest(
-      'DELETE',
-      '/api/v1/oauth/github/grant',
-    ),
-    'creator.get' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/resources/${_requiredCreatorId(command.params, 'resource')}',
-    ),
-    'creator.create' => _creatorRequest(
-      'POST',
-      '/api/v1/creator/resources',
-      data: {
-        'slug': command.params['slug'],
-        'name': command.params['name'],
-        'kind': command.params['kind'],
-      },
-    ),
-    'creator.publicationOptions' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/publication-options',
-    ),
-    'creator.publication.retry' => _creatorRequest(
-      'POST',
-      '/api/v1/creator/publications/${_requiredCreatorId(command.params, 'publication')}/retry',
-    ),
-    'creator.publish' => _creatorPublish(command.params),
-    'creator.draft' => _creatorDraft(command.params),
-    'creator.source' => () async {
-      await _creatorApi.setResourceSource(
-        resourceId: _requiredCreatorId(command.params, 'resource'),
-        authorName: command.params['authorName']?.toString() ?? '',
-        sourceUrl: command.params['sourceUrl']?.toString() ?? '',
-        licenseName: command.params['licenseName']?.toString() ?? '',
-        authorizationNote:
-            command.params['authorizationNote']?.toString() ?? '',
-      );
-      return null;
-    }(),
-    'creator.blob' => _creatorBlob(command.params),
-    'creator.relationships' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/resources/${_requiredCreatorId(command.params, 'resource')}/relationships',
-    ),
-    'creator.takedown' => _creatorRequest(
-      'POST',
-      '/api/v1/creator/resources/${_requiredCreatorId(command.params, 'resource')}/takedown',
-    ),
-    'creator.restore' => _creatorRequest(
-      'POST',
-      '/api/v1/creator/resources/${_requiredCreatorId(command.params, 'resource')}/restore',
-    ),
-    'creator.delete' => _creatorRequest(
-      'DELETE',
-      '/api/v1/creator/resources/${_requiredCreatorId(command.params, 'resource')}',
-      query: {
-        if ((command.params['deleteExternal'] as List? ?? const []).isNotEmpty)
-          'delete_external': (command.params['deleteExternal'] as List).join(
-            ',',
-          ),
-      },
-    ),
-    'creator.collection.get' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/collections/${_requiredCreatorId(command.params, 'collection')}',
-      query: {
-        if (command.params['revision'] != null)
-          'revision': command.params['revision'],
-      },
-    ),
-    'creator.collection.submit' => _creatorRequest(
-      'POST',
-      (command.params['collection']?.toString() ?? '').isEmpty
-          ? '/api/v1/creator/collections'
-          : '/api/v1/creator/collections/${_requiredCreatorId(command.params, 'collection')}/submit',
-      data: command.params['snapshot'],
-    ),
-    'creator.media.upload' => _creatorRequest(
-      'POST',
-      '/api/v1/creator/media',
-      data: base64Decode(command.params['bytes'].toString()),
-    ),
-    'creator.media.get' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/media/${_requiredCreatorId(command.params, 'sha')}',
-    ),
-    'creator.collections.list' => _creatorRequest(
-      'GET',
-      '/api/v1/creator/collections',
-    ),
-    'creator.collections.create' => _creatorRequest(
-      'POST',
-      '/api/v1/creator/collections',
-      data: {
-        'slug': command.params['slug'],
-        'name': command.params['name'],
-        'summary': command.params['summary'],
-        'kind': command.params['kind'],
-      },
-    ),
-    'creator.collections.resources' => _creatorRequest(
-      'PUT',
-      '/api/v1/creator/collections/${_requiredCreatorId(command.params, 'collection')}/resources',
-      data: {
-        'resource_ids': command.params['resourceIds'],
-        'representative_resource_id':
-            command.params['representativeResourceId'],
-      },
-    ),
-    'creator.collections.update' => _creatorRequest(
-      'PATCH',
-      '/api/v1/creator/collections/${_requiredCreatorId(command.params, 'collection')}',
-      data: {
-        'name': command.params['name'],
-        'summary': command.params['summary'],
-      },
-    ),
-    'creator.collections.delete' => _creatorRequest(
-      'DELETE',
-      '/api/v1/creator/collections/${_requiredCreatorId(command.params, 'collection')}',
-    ),
+    'announcement.read' => _serverRequest('POST', '/api/v1/announcements/read'),
     'account.list' => _accountList(),
     'account.status' => _freshAccountStatus(
       command.params['provider']?.toString(),
@@ -1225,58 +1015,28 @@ class LocalCommandBus
     return Uri.encodeComponent(value);
   }
 
-  Future<Object?> _creatorRequest(
+  Future<Object?> _installPlugin(Map<String, Object?> params) async {
+    final raw = params['bytes'];
+    final bytes = switch (raw) {
+      Uint8List value => value,
+      List value => Uint8List.fromList(
+        value.whereType<num>().map((item) => item.toInt() & 0xff).toList(),
+      ),
+      String value => base64Decode(value),
+      _ => throw const CommandFailure('usage', 'Plugin bytes are required'),
+    };
+    return _pluginManager.install(
+      bytes,
+      includeIcon: params['includeIcon'] != false,
+    );
+  }
+
+  Future<Object?> _serverRequest(
     String method,
     String path, {
     Object? data,
     Map<String, Object?>? query,
-  }) => _creatorApi.request(method, path, data: data, query: query);
-
-  Future<Object?> _creatorPublish(Map<String, Object?> params) async {
-    final encoded = params['bundle']?.toString() ?? '';
-    if (encoded.isEmpty) {
-      throw const CommandFailure('usage', 'Missing publish bundle');
-    }
-    final bundle = base64Decode(encoded);
-    final operationId = params['operationId']?.toString() ?? '';
-    return _creatorApi.publish(
-      expectedEditVersion: (params['editVersion'] as num?)?.toInt(),
-      resourceId: params['resource']?.toString() ?? '',
-      bundle: bundle,
-      onDraftSaved: (workspace) => _events.add(
-        CommandEvent(
-          'creator.publish.draftSaved',
-          data: {'operationId': operationId, 'workspace': workspace},
-        ),
-      ),
-      onProgress: (progress) => _events.add(
-        CommandEvent(
-          'creator.publish.progress',
-          data: {'operationId': operationId, 'progress': progress},
-        ),
-      ),
-    );
-  }
-
-  Future<Object?> _creatorDraft(Map<String, Object?> params) async {
-    final encoded = params['bundle']?.toString() ?? '';
-    if (encoded.isEmpty) {
-      throw const CommandFailure('usage', 'Missing draft bundle');
-    }
-    return _creatorApi.saveDraft(
-      expectedEditVersion: (params['editVersion'] as num?)?.toInt(),
-      resourceId: params['resource']?.toString() ?? '',
-      bundle: base64Decode(encoded),
-    );
-  }
-
-  Future<Object?> _creatorBlob(Map<String, Object?> params) async {
-    final bytes = await _creatorApi.downloadBlob(
-      params['resource']?.toString() ?? '',
-      params['sha256']?.toString() ?? '',
-    );
-    return {'bytes': base64Encode(bytes)};
-  }
+  }) => _serverApi.request(method, path, data: data, query: query);
 
   Future<Object?> _withStateEvent(
     String event,
@@ -1418,22 +1178,6 @@ class LocalCommandBus
     return readDebugHostFile(params['root']?.toString() ?? '', path);
   }
 
-  Future<Object?> _installPlugin(Map<String, Object?> params) async {
-    final raw = params['bytes'];
-    final bytes = switch (raw) {
-      Uint8List value => value,
-      List value => Uint8List.fromList(
-        value.whereType<num>().map((item) => item.toInt() & 0xff).toList(),
-      ),
-      String value => base64Decode(value),
-      _ => throw const CommandFailure('usage', 'Plugin bytes are required'),
-    };
-    return _pluginManager.install(
-      bytes,
-      includeIcon: params['includeIcon'] != false,
-    );
-  }
-
   Future<Object?> _removePlugin(Map<String, Object?> params) async {
     final id = params['id']?.toString() ?? '';
     final removedSources = (await _pluginManager.providers())
@@ -1449,7 +1193,7 @@ class LocalCommandBus
     if (removedSources.contains(prefs.getString('community_source'))) {
       await prefs.setString(
         'community_source',
-        CommunitySourceId.oronBox.storageKey,
+        CommunitySourceId.astroboxRepo.storageKey,
       );
       container.invalidate(appSettingsProvider);
       _events.add(
@@ -2987,10 +2731,6 @@ class LocalCommandBus
             if (params['device']?.toString().isNotEmpty == true)
               params['device'].toString(),
           };
-    final attributes = params['attributes'];
-    final selectedAttributes = attributes is List
-        ? attributes.map((item) => item.toString()).toSet()
-        : const <String>{};
     final page = await catalog.getPage(
       CommunityResourceQuery(
         page: int.tryParse(params['page']?.toString() ?? '') ?? 0,
@@ -3003,9 +2743,7 @@ class LocalCommandBus
         type: type,
         hidePaid: params['hidePaid'] == true,
         hideForcePaid: params['hideForcePaid'] == true,
-        featured: params['featured'] == true,
         selectedDevices: selectedDevices,
-        selectedAttributes: selectedAttributes,
       ),
     );
     return {
@@ -3113,7 +2851,10 @@ class LocalCommandBus
           ? files.first
           : files.firstWhere(
               (f) => f.id == requestedFile,
-              orElse: () => files.first,
+              orElse: () => throw const CommandFailure(
+                'not_found',
+                'Selected resource file no longer exists',
+              ),
             );
       final ref = _resourceRef(params);
       catalog = _resourceCatalog(ref.source);
@@ -3132,7 +2873,10 @@ class LocalCommandBus
           ? detail.files.first
           : detail.files.firstWhere(
               (candidate) => candidate.id == requestedFile,
-              orElse: () => detail.files.first,
+              orElse: () => throw const CommandFailure(
+                'not_found',
+                'Selected resource file no longer exists',
+              ),
             );
     }
 
@@ -3667,6 +3411,7 @@ class LocalCommandBus
       ).warning('Device disconnect during shutdown failed', error, stackTrace);
     }
     await _pluginManager.close();
+    await _astroCreator.close();
     _deviceManagerSubscription.close();
     _bandBbsAuthSubscription.close();
     await _logSubscription.cancel();

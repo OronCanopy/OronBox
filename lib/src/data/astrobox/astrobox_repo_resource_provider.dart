@@ -1,3 +1,7 @@
+import 'package:oronbox/src/core/providers/theme_locale_providers.dart';
+
+import 'models/astrobox_manifest_extensions.dart';
+
 import 'dart:convert';
 import 'dart:math';
 
@@ -8,7 +12,6 @@ import 'package:flutter/foundation.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/network/app_http_transport.dart';
 import 'package:oronbox/src/core/network/github_cdn.dart';
-import 'package:oronbox/src/core/network/oronbox_metadata_client.dart';
 import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
 import 'package:oronbox/src/data/astrobox/astrobox_repo_description.dart';
 import 'package:oronbox/src/data/astrobox/models/astrobox_models.dart';
@@ -26,17 +29,11 @@ bool astroBoxManifestUsesCreatorFeatures(AstroBoxManifest manifest) =>
     manifest.ext['enableAstroBoxCreatorFeatures'] == true;
 
 class AstroBoxRepoCatalog implements CommunityResourceCatalog {
-  AstroBoxRepoCatalog({
-    Dio? dio,
-    this.cdn = GitHubCdn.raw,
-    bool useServerMetadata = false,
-  }) : _dio = dio ?? createAppHttpTransport() {
-    _metadata = useServerMetadata ? OronBoxMetadataClient(_dio) : null;
-  }
+  AstroBoxRepoCatalog({Dio? dio, this.cdn = GitHubCdn.raw})
+    : _dio = dio ?? createAppHttpTransport(githubCdn: () => cdn);
 
   final Dio _dio;
   static final _log = getLogger('AstroBoxRepoCatalog');
-  late final OronBoxMetadataClient? _metadata;
   final GitHubCdn cdn;
   Future<List<AstroBoxIndexItem>>? _indexRequest;
   final _manifests = <String, (String, AstroBoxManifest)>{};
@@ -51,7 +48,7 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
       final (_, manifest) = await _resourceManifest(id);
       return manifest;
     } on DioException catch (error) {
-      if (_metadata != null && error.response?.statusCode == 404) return null;
+      if (error.response?.statusCode == 404) return null;
       rethrow;
     }
   }
@@ -61,7 +58,6 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
 
   static const String _repoBase =
       'https://raw.githubusercontent.com/AstralSightStudios/AstroBox-Repo/refs/heads/main';
-  static const _metadataBase = 'sources/astrobox';
 
   @override
   CommunitySourceId get sourceId => CommunitySourceId.astroboxRepo;
@@ -129,7 +125,24 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
   @override
   Future<CommunityResourceDetail> getDetail(ResourceRef ref) async {
     _requireSource(ref);
-    final (item, manifest) = await _resourceManifest(ref.id);
+    final (item, originalManifest) = await _resourceManifest(ref.id);
+    final extensions = AstroBoxManifestExtensions(originalManifest.ext);
+    final translation = extensions.translation(
+      LocaleSettings.resolveActiveLocale().toLanguageTag(),
+    );
+    final manifest = originalManifest.copyWith(
+      item: originalManifest.item.copyWith(
+        name: translation['name'] as String? ?? originalManifest.item.name,
+        description:
+            translation['description'] as String? ??
+            originalManifest.item.description,
+        icon: translation['icon'] as String? ?? originalManifest.item.icon,
+        cover: translation['cover'] as String? ?? originalManifest.item.cover,
+        preview: translation['preview'] is List
+            ? (translation['preview'] as List).cast<String>()
+            : originalManifest.item.preview,
+      ),
+    );
     final usesCreatorFeatures = astroBoxManifestUsesCreatorFeatures(manifest);
     final purchases = usesCreatorFeatures
         ? await _detailPurchaseInfo(manifest.item.id)
@@ -146,6 +159,10 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
           id: entry.key,
           fileName: name,
           displayName: download.displayName,
+          canopus: download.canopus,
+          updateLogs: download.updatelogs
+              .map(ResourceUpdateLog.fromJson)
+              .toList(),
           version: download.version,
           versionCode: download.versionCode,
           sha256: download.sha256,
@@ -219,6 +236,26 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
             ),
           )
           .toList(),
+      extensions: manifest.ext,
+      trialFiles: [
+        for (final entry in extensions.trialDownloads.entries)
+          if (entry.value is Map)
+            CommunityResourceFile(
+              id: 'trial:${entry.key}',
+              updateLogs:
+                  ((entry.value as Map)['updatelogs'] as List? ?? const [])
+                      .whereType<Map>()
+                      .map(ResourceUpdateLog.fromJson)
+                      .toList(),
+              fileName: entry.value['file_name']?.toString() ?? '',
+              version: entry.value['version']?.toString() ?? '',
+              supportedDevices: {entry.key},
+              downloadUrl: _assetUri(
+                item,
+                entry.value['file_name']?.toString() ?? '',
+              ),
+            ),
+      ],
       files: files,
     );
   }
@@ -226,11 +263,7 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
   @override
   Future<List<CommunityResourceDevice>> getDevices() async {
     const url = '$_repoBase/devices_v2.json';
-    final map = await _loadMetadata(
-      '$_metadataBase/devices',
-      (body) => AstroBoxDeviceMap.fromJson(_decodeJsonObject(body)),
-      () async => AstroBoxDeviceMap.fromJson(await _fetchJsonObject(url)),
-    );
+    final map = AstroBoxDeviceMap.fromJson(await _fetchJsonObject(url));
     return map.xiaomi.values
         .map(
           (device) => CommunityResourceDevice(
@@ -253,8 +286,14 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
     }
     final (item, manifest) = await _resourceManifest(request.resource.ref.id);
     final access = AstroBoxResourceAccess(_dio);
-    final requiresCheck = astroBoxManifestUsesCreatorFeatures(manifest);
-    final download = manifest.downloads[request.file.id];
+    final isTrial = request.file.id.startsWith('trial:');
+    final trial = AstroBoxManifestExtensions(manifest.ext)
+        .trialDownloads[request.file.id.substring(isTrial ? 6 : 0)];
+    final requiresCheck =
+        !isTrial && astroBoxManifestUsesCreatorFeatures(manifest);
+    final download = isTrial && trial is Map
+        ? AstroBoxManifestDownload.fromJson(trial.cast<String, dynamic>())
+        : manifest.downloads[request.file.id];
     if (download == null ||
         (request.file.versionCode != null &&
             request.file.versionCode != download.versionCode) ||
@@ -421,8 +460,7 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
         .whenComplete(() => _indexRequest = null);
   }
 
-  Future<List<AstroBoxIndexItem>> _loadIndex() =>
-      _loadMetadata('$_metadataBase/index', _parseIndex, _loadDirectIndex);
+  Future<List<AstroBoxIndexItem>> _loadIndex() => _loadDirectIndex();
 
   Future<List<AstroBoxIndexItem>> _loadDirectIndex() async => _parseIndex(
     (await _dio.get<String>('$_repoBase/index_v2.csv')).data ?? '',
@@ -470,58 +508,17 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
     paidType: _parseDtoPaid(values['paid_type']),
   );
 
-  Future<(AstroBoxIndexItem, AstroBoxManifest)> _resourceManifest(String id) =>
-      _loadMetadata(
-        '$_metadataBase/resources/${Uri.encodeComponent(id)}',
-        (body) {
-          final result = _decodeJsonObject(body);
-          final values = result['item'];
-          final raw = result['manifest'];
-          if (values is! Map<String, dynamic> ||
-              values['id'] != id ||
-              raw is! Map<String, dynamic> ||
-              values.values.any((value) => value is! String)) {
-            throw const FormatException('Invalid AstroBox resource metadata');
-          }
-          final item = _indexItem(values.cast<String, String>());
-          return (item, _parseManifest(item, raw));
-        },
-        () async {
-          final item = await _findIndexItem(id);
-          return (item, await _fetchManifest(item));
-        },
-      );
-
-  Future<T> _loadMetadata<T>(
-    String path,
-    T Function(String body) parse,
-    Future<T> Function() loadDirect,
+  Future<(AstroBoxIndexItem, AstroBoxManifest)> _resourceManifest(
+    String id,
   ) async {
-    final metadata = _metadata;
-    if (metadata != null) {
-      try {
-        return parse(await metadata.get(path));
-      } on DioException catch (error) {
-        if (error.type == DioExceptionType.cancel) rethrow;
-        _log.fine('Metadata request failed for $path', error);
-      } on FormatException catch (error) {
-        _log.fine('Invalid metadata for $path', error);
-      } on TypeError catch (error) {
-        _log.fine('Invalid metadata for $path', error);
-      }
-    }
-    return loadDirect();
+    final item = await _findIndexItem(id);
+    return (item, await _fetchManifest(item));
   }
 
   Future<AstroBoxIndexItem> _findIndexItem(String id) async {
     await _fetchIndex();
     final indexed = _indexById[id];
     if (indexed != null) return indexed;
-    if (_metadata != null) {
-      final items = await _loadDirectIndex();
-      final item = items.where((item) => item.id == id).firstOrNull;
-      if (item != null) return item;
-    }
     throw StateError('AstroBox resource not found: $id');
   }
 
@@ -768,6 +765,7 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
         version: data['version']?.toString() ?? '',
         fileName: data['file_name']?.toString() ?? '',
         url: data['url']?.toString(),
+        canopus: (data['canopus'] as Map?)?.cast<String, dynamic>() ?? const {},
         sha256: data['sha256']?.toString(),
         displayName: data['display_name']?.toString(),
       );
@@ -788,6 +786,16 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
             : authors,
       ),
       downloads: downloads,
+      ext: raw['ext'] is Map
+          ? (raw['ext'] as Map).cast<String, dynamic>()
+          : const {},
+      links: (raw['links'] as List? ?? [])
+          .whereType<Map>()
+          .map(
+            (value) =>
+                AstroBoxManifestLink.fromJson(value.cast<String, dynamic>()),
+          )
+          .toList(),
     );
   }
 

@@ -9,7 +9,6 @@ import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
-import 'package:oronbox/src/features/resources/application/oronbox_resource_attributes.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
@@ -21,9 +20,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _Catalog extends CommunityResourceCatalog {
   @override
-  CommunitySourceId get sourceId => CommunitySourceId.oronBox;
+  CommunitySourceId get sourceId => CommunitySourceId.astroboxRepo;
   @override
-  String get displayName => 'OronBox';
+  String get displayName => 'AstroBox';
   @override
   CommunityCatalogCapabilities get capabilities =>
       const CommunityCatalogCapabilities();
@@ -88,13 +87,12 @@ void main() {
             deviceManagerProvider.overrideWith(_Devices.new),
             bandBbsAuthProvider.overrideWith(_BandBbsAuth.new),
             selectedCommunitySourceProvider.overrideWithValue(
-              CommunitySourceId.oronBox,
+              CommunitySourceId.astroboxRepo,
             ),
             communityCatalogProvider.overrideWithValue(_Catalog()),
             communitySourcesProvider.overrideWith(
-              (ref) => Stream.value([CommunitySourceId.oronBox]),
+              (ref) => Stream.value([CommunitySourceId.astroboxRepo]),
             ),
-            oronBoxResourceAttributesProvider.overrideWith((ref) async => []),
             hostAccountsProvider.overrideWith(_SignedOutHost.new),
           ],
           child: MaterialApp(

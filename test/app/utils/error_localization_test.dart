@@ -114,32 +114,6 @@ void main() {
         zh.pluginProviderUnavailable,
       );
     });
-    test('comment rejection never displays raw AI reasoning', () {
-      expect(
-        localizedErrorMessage(
-          zh,
-          const _TestCodedError(
-            'comment_blocked',
-            'Model classified this as spam',
-          ),
-        ),
-        '评论未通过社区规范',
-      );
-    });
-
-    test('localizes redacted server failures by their stable code', () {
-      expect(
-        localizedErrorMessage(
-          zh,
-          const _TestCodedError(
-            'moderation_unavailable',
-            'The server could not complete the request',
-          ),
-        ),
-        zh.commentModerationUnavailable,
-      );
-    });
-
     test('maps every connection failure shape to one unified message', () {
       const shapes = [
         // BLE link-establishment timeout (daemon wrapper included).
@@ -302,11 +276,12 @@ void main() {
             'resource_archive_invalid' => en.resourceArchiveInvalid,
             'resource_archive_too_large' => en.resourceArchiveTooLarge,
             'mass_transfer_too_many_parts' => en.massTransferTooManyParts,
-            'comment_blocked' => en.commentBlocked,
             'astrobox_access_check_failed' =>
               en.resourceAstroBoxAccessCheckFailed,
             'astrobox_decryption_failed' => en.resourceAstroBoxDecryptionFailed,
             'astrobox_purchase_required' => en.resourceAstroBoxPurchaseMessage,
+            'github_device_flow_unavailable_web' =>
+              en.githubDeviceFlowUnavailableWeb,
             'wasm_compatibility_required' => en.wasmCompatibilityRequired,
             'watchface_downgrade' => en.watchfaceDowngradeMessage,
             'install_low_storage' => en.installLowStorageMessage,
@@ -376,21 +351,6 @@ void main() {
           ),
         ),
         en.errorRateLimited,
-      );
-      expect(
-        localizedErrorMessage(
-          en,
-          DioException(
-            requestOptions: RequestOptions(path: '/api/v1/resources'),
-            response: Response<Object?>(
-              requestOptions: RequestOptions(path: '/api/v1/resources'),
-              statusCode: 400,
-              data: {'code': 'coin_balance_insufficient'},
-            ),
-            type: DioExceptionType.badResponse,
-          ),
-        ),
-        en.errorCoinBalanceInsufficient,
       );
       expect(
         localizedErrorMessage(

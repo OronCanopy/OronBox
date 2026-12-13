@@ -112,7 +112,7 @@ AppDataBackup _decodeBackup(Uint8List bytes, {String? password}) {
     final name = entry.key;
     if (name.startsWith('health/raw/') || name.startsWith('raw/')) {
       activityFiles[name] = entry.value;
-    } else if (name.startsWith('plugins/')) {
+    } else if ((name.startsWith('plugins/') || name.startsWith('creator/'))) {
       extensionFiles[name] = entry.value;
     }
   }

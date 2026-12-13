@@ -12,14 +12,13 @@ import 'package:oronbox/src/core/network/github_cdn.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
-import 'package:oronbox/src/data/oronbox/oronbox_home_api.dart';
+import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
+import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
+import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
-import 'package:oronbox/src/features/resources/application/oronbox_resource_attributes.dart';
-import 'package:oronbox/src/features/resources/controllers/resource_filter_controller.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/pages/resources_page.dart';
 import 'package:oronbox/src/features/resources/services/install_queue_notifier.dart';
-import 'package:oronbox/src/features/resources/application/home_providers.dart';
 
 void main() {
   setUpAll(() async {
@@ -27,7 +26,7 @@ void main() {
     await SharedPrefsService.instance.init();
   });
 
-  testWidgets('resource home remains tappable after returning from detail', (
+  testWidgets('resource library remains tappable after returning from detail', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(420, 860);
@@ -90,7 +89,7 @@ void main() {
 
     final settings = AppSettings(
       cdn: GitHubCdn.raw,
-      communitySource: CommunitySourceId.oronBox,
+      communitySource: CommunitySourceId.astroboxRepo,
       autoInstall: true,
       disableAutoClean: false,
       autoReconnect: false,
@@ -98,25 +97,9 @@ void main() {
       bandbbsLoadPreviews: false,
       bandbbsShowAllCategories: false,
       clean: const CleanSettings(
-        homeFeed: true,
-        homeLatest: true,
-        homeRecommended: false,
-        homeFeatured: false,
-        homeBanner: false,
-        homeEditorSections: false,
         explore: true,
         exploreEntry: true,
         creator: false,
-      ),
-    );
-    final feed = HomeFeed(
-      banners: const [],
-      blogs: const [],
-      sections: const [],
-      resourceFeed: HomeResourceFeed(
-        featured: const [],
-        recommended: const [],
-        latest: [first, second],
       ),
     );
 
@@ -127,10 +110,11 @@ void main() {
           appSettingsProvider.overrideWith(
             () => _FixedSettingsNotifier(settings),
           ),
-          resourceModeControllerProvider.overrideWith(_HomeModeController.new),
-          homeFeedProvider.overrideWith((ref) async => feed),
-          oronBoxResourceAttributesProvider.overrideWith(
-            (ref) async => const [],
+          deviceManagerProvider.overrideWith(_Devices.new),
+          communityCatalogProvider.overrideWithValue(_Catalog([first, second])),
+          communityCatalogDevicesProvider.overrideWith((ref) async => []),
+          communitySourcesProvider.overrideWith(
+            (ref) => Stream.value([CommunitySourceId.astroboxRepo]),
           ),
           hostAccountsProvider.overrideWith(_SignedOutHost.new),
         ],
@@ -165,7 +149,7 @@ void main() {
 }
 
 CommunityResource _resource(String id) => CommunityResource(
-  ref: ResourceRef(source: CommunitySourceId.oronBox, id: id),
+  ref: ResourceRef(source: CommunitySourceId.astroboxRepo, id: id),
   name: id,
   type: CommunityResourceType.quickApp,
   paidType: CommunityPaidType.free,
@@ -182,11 +166,6 @@ class _FixedSettingsNotifier extends LocalAppSettingsNotifier {
   AppSettings build() => _settings;
 }
 
-class _HomeModeController extends ResourceModeController {
-  @override
-  ResourceMode build() => ResourceMode.home;
-}
-
 class _SignedOutHost extends HostAccountsNotifier {
   @override
   HostAccountsState build() => const HostAccountsState();
@@ -195,4 +174,35 @@ class _SignedOutHost extends HostAccountsNotifier {
 class _EmptyInstalls extends InstallQueueNotifier {
   @override
   InstallQueueState build() => const InstallQueueState();
+}
+
+class _Devices extends LocalDeviceManager {
+  @override
+  DeviceManagerState build() => const DeviceManagerState();
+}
+
+class _Catalog extends CommunityResourceCatalog {
+  _Catalog(this.items);
+  final List<CommunityResource> items;
+  @override
+  CommunitySourceId get sourceId => CommunitySourceId.astroboxRepo;
+  @override
+  String get displayName => 'AstroBox';
+  @override
+  CommunityCatalogCapabilities get capabilities =>
+      const CommunityCatalogCapabilities();
+  @override
+  Future<CommunityResourcePage> getPage(CommunityResourceQuery query) async =>
+      CommunityResourcePage(items: items, page: 0, hasMore: false);
+  @override
+  Future<List<CommunityResourceDevice>> getDevices() async => [];
+  @override
+  Future<CommunityResourceDetail> getDetail(ResourceRef ref) =>
+      throw UnimplementedError();
+  @override
+  Future<CommunityResourceDownloadResult> download(
+    CommunityDownloadRequest request,
+  ) => throw UnimplementedError();
+  @override
+  Future<int?> probeDownloadSize(CommunityResourceFile file) async => null;
 }

@@ -22,6 +22,20 @@ class _RecordingAdapter implements HttpClientAdapter {
 }
 
 void main() {
+  test('public CDN fallback unwraps an already rewritten GitHub URL', () {
+    const origin =
+        'https://raw.githubusercontent.com/author/repo/main/file.rpk';
+    expect(
+      rewriteGithubCdnUrl('https://ghfast.top/$origin', GitHubCdn.ghproxy),
+      'https://gh-proxy.com/$origin',
+    );
+    expect(
+      rewriteGithubCdnUrl('https://gh-proxy.com/$origin', GitHubCdn.raw),
+      origin,
+    );
+    const unrelated = 'https://ghfast.top/https://example.com/file';
+    expect(rewriteGithubCdnUrl(unrelated, GitHubCdn.raw), unrelated);
+  });
   test('uses the shared bounded timeout for an injected Dio', () async {
     final adapter = _RecordingAdapter();
     final dio = Dio()..httpClientAdapter = adapter;

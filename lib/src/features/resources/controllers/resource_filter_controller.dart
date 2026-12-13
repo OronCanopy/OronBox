@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
 
-enum ResourceMode { home, library, creator }
+enum ResourceMode { library, creator }
 
 const Object _unset = Object();
 
@@ -13,9 +13,7 @@ class ResourceFilters {
     this.sort = CommunitySortRule.recommendation,
     this.hidePaid = false,
     this.hideForcePaid = false,
-    this.featured = false,
     this.selectedDevices = const {},
-    this.selectedAttributes = const {},
   });
 
   final String query;
@@ -23,9 +21,7 @@ class ResourceFilters {
   final CommunitySortRule sort;
   final bool hidePaid;
   final bool hideForcePaid;
-  final bool featured;
   final Set<String> selectedDevices;
-  final Set<String> selectedAttributes;
 
   ResourceFilters copyWith({
     String? query,
@@ -33,9 +29,7 @@ class ResourceFilters {
     CommunitySortRule? sort,
     bool? hidePaid,
     bool? hideForcePaid,
-    bool? featured,
     Set<String>? selectedDevices,
-    Set<String>? selectedAttributes,
   }) {
     return ResourceFilters(
       query: query ?? this.query,
@@ -45,9 +39,7 @@ class ResourceFilters {
       sort: sort ?? this.sort,
       hidePaid: hidePaid ?? this.hidePaid,
       hideForcePaid: hideForcePaid ?? this.hideForcePaid,
-      featured: featured ?? this.featured,
       selectedDevices: selectedDevices ?? this.selectedDevices,
-      selectedAttributes: selectedAttributes ?? this.selectedAttributes,
     );
   }
 }
@@ -94,7 +86,6 @@ class ResourceFiltersNotifier extends Notifier<ResourceFilters> {
   void setHidePaid(bool value) => state = state.copyWith(hidePaid: value);
   void setHideForcePaid(bool value) =>
       state = state.copyWith(hideForcePaid: value);
-  void setFeatured(bool value) => state = state.copyWith(featured: value);
 
   void toggleDevice(String device) {
     final updated = Set<String>.from(state.selectedDevices);
@@ -136,12 +127,6 @@ class ResourceFiltersNotifier extends Notifier<ResourceFilters> {
   }
 
   void clearDevices() => state = state.copyWith(selectedDevices: const {});
-
-  void toggleAttribute(String attribute) {
-    final updated = Set<String>.from(state.selectedAttributes);
-    if (!updated.remove(attribute)) updated.add(attribute);
-    state = state.copyWith(selectedAttributes: updated);
-  }
 
   void clearNumericDevices() {
     final updated = Set<String>.from(state.selectedDevices)

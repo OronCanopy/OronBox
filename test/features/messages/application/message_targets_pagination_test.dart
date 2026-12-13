@@ -25,43 +25,18 @@ void main() {
         {
           'event': 'review.approved',
           'data': {
+            'provider': 'astrobox',
             'resource_id': 'res',
-            'review_case_id': 'case',
-            'revision_id': 'revision',
+            'pull_request_number': 123,
           },
         },
         {
-          'event': 'comment.replied',
-          'data': {'resource_id': 'res', 'comment_id': 'reply'},
-        },
-        {
-          'event': 'comment.replied',
-          'data': {'comment_id': 'reply'},
-        },
-        {
-          'event': 'comment.hidden',
-          'data': {'resource_id': 'res', 'comment_id': 'hidden'},
-        },
-        {
-          'event': 'collection.approved',
-          'data': {'collection_id': 'collection'},
-        },
-        {
-          'event': 'plugin.approved',
-          'data': {'plugin_id': 'org.example.plugin'},
-        },
-        {
-          'event': 'report.updated',
-          'data': {'ticket_id': 'ticket', 'resource_id': 'res'},
-        },
-        {
-          'event': 'resource.suspended',
-          'data': {'resource_id': 'res'},
+          'event': 'resource.updated',
+          'data': {'target_source': 'astroboxRepo', 'resource_id': 'res'},
         },
       ];
       for (final json in examples) {
-        final message = UserMessage.fromJson(json);
-        final location = message.targetLocation!;
+        final location = UserMessage.fromJson(json).targetLocation!;
         expect(
           router.configuration.findMatch(Uri.parse(location)).error,
           isNull,
@@ -70,14 +45,21 @@ void main() {
       }
       expect(
         UserMessage.fromJson(examples.first).targetLocation,
-        '/resources/creator/reviews/case',
+        '/resources/creator/reviews/123',
       );
-      expect(
-        Uri.parse(UserMessage.fromJson(examples[3]).targetLocation!)
-            .queryParameters
-            .containsKey('comment'),
-        isFalse,
-      );
+      for (final data in <Map<String, Object?>>[
+        {'resource_id': 'old-id', 'review_case_id': 'case'},
+        {'resource_id': 'old-id', 'comment_id': 'reply'},
+        {'comment_id': 'reply'},
+        {'collection_id': 'collection'},
+        {'plugin_id': 'org.example.plugin'},
+      ]) {
+        expect(
+          UserMessage.fromJson({'data': data}).targetLocation,
+          isNull,
+          reason: 'Retired messages must not link to removed pages',
+        );
+      }
     },
   );
   test(

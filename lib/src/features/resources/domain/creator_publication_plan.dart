@@ -9,6 +9,9 @@ class CreatorBandBbsTarget {
     required this.packageId,
     required this.packageName,
     required this.deviceNames,
+    this.deviceIds = const [],
+    required this.fileId,
+    required this.version,
   });
 
   final int categoryId;
@@ -17,11 +20,16 @@ class CreatorBandBbsTarget {
   final String packageId;
   final String packageName;
   final List<String> deviceNames;
+  final List<String> deviceIds;
+  final String fileId;
+  final String version;
 
   Map<String, Object?> toJson() => {
     'category_id': categoryId,
     'prefix_id': prefixId,
     'package_id': packageId,
+    'file_id': fileId,
+    'device_ids': deviceIds,
   };
 }
 
@@ -32,6 +40,7 @@ class CreatorPublicationPlan {
     this.bandBbsTargets = const [],
     this.bandBbsProblem,
     this.unmappedDeviceNames = const [],
+    this.bandBbsChoices = const {},
   });
 
   final List<String> deviceNames;
@@ -39,6 +48,7 @@ class CreatorPublicationPlan {
   final List<CreatorBandBbsTarget> bandBbsTargets;
   final CreatorBandBbsPlanProblem? bandBbsProblem;
   final List<String> unmappedDeviceNames;
+  final Map<int, List<CreatorBandBbsTarget>> bandBbsChoices;
 
   bool get canPublishToBandBbs =>
       bandBbsTargets.isNotEmpty && bandBbsProblem == null;
@@ -55,92 +65,130 @@ CreatorPublicationPlan buildCreatorPublicationPlan({
   required List<CreatorDevice> devices,
   required List<Map<String, Object?>> bandBbsCategories,
   Map<String, Object?>? publicationOptions,
+  Map<int, String> selectedFiles = const {},
 }) {
-  if (publicationOptions != null) {
-    return _configuredPublicationPlan(
-      workspace,
-      devices,
-      publicationOptions,
-      bandBbsCategories,
-    );
-  }
   final categories = _flattenCategories(bandBbsCategories);
-  final deviceById = {for (final device in devices) device.id: device};
-  final boundDeviceNames = <String>[];
-  final unresolved = <String>[];
+  final titles = {
+    for (final category in _flattenCategories(
+      bandBbsCategories,
+      leavesOnly: false,
+    ))
+      category.id: category.title,
+  };
+  final mappings = publicationOptions?['bandbbs'] as Map? ?? const {};
+  final prefixes = publicationOptions?['resource_prefixes'] as Map? ?? const {};
+  final kind = switch (workspace.resource.kind) {
+    CreatorResourceKind.quickApp => 'quickapp',
+    CreatorResourceKind.resPack => 'res_pack',
+    CreatorResourceKind.watchface => 'watchface',
+    CreatorResourceKind.canopus => 'canopus',
+  };
+  final prefix = publicationOptions == null
+      ? (workspace.resource.kind == CreatorResourceKind.quickApp ? 82 : 81)
+      : (prefixes[kind] as num?)?.toInt() ?? 0;
+  final byId = {for (final device in devices) device.id: device};
   final groups =
       <
-        ({int id, String title}),
-        ({CreatorArtifact artifact, List<String> deviceNames})
+        int,
+        Map<String, ({CreatorArtifact file, List<CreatorDevice> devices})>
       >{};
-  var sharedCategory = false;
-
-  for (final artifact in workspace.artifacts) {
-    for (final deviceId in artifact.devices) {
-      final device = deviceById[deviceId];
-      if (device == null) continue;
-      boundDeviceNames.add(device.name);
-      final codename = normalizeXiaomiWearableCodename(device.codename);
-      final exact = categories.where(
-        (category) =>
-            xiaomiWearableCodenamesForTitle(category.title).contains(codename),
-      );
-      final matches = exact.isNotEmpty
-          ? exact
-          : categories.where(
-              (category) =>
-                  xiaomiWearableTitleCoversVariant(category.title, codename),
-            );
-      if (matches.isEmpty) {
+  final names = <String>{}, astroIds = <String>{}, unresolved = <String>{};
+  for (final file in workspace.artifacts) {
+    for (final id in file.devices) {
+      final device = byId[id];
+      if (device == null) {
+        unresolved.add(id);
+        continue;
+      }
+      names.add(device.name);
+      if (device.astroBoxId.isNotEmpty) astroIds.add(device.astroBoxId);
+      int? category;
+      if (publicationOptions != null) {
+        final mapping = mappings[device.codename];
+        category = mapping is Map
+            ? (mapping['category_id'] as num?)?.toInt()
+            : null;
+      } else {
+        final codename = normalizeXiaomiWearableCodename(device.codename);
+        final exact = categories.where(
+          (value) =>
+              xiaomiWearableCodenamesForTitle(value.title).contains(codename),
+        );
+        category =
+            (exact.isNotEmpty
+                    ? exact
+                    : categories.where(
+                        (value) => xiaomiWearableTitleCoversVariant(
+                          value.title,
+                          codename,
+                        ),
+                      ))
+                .firstOrNull
+                ?.id;
+      }
+      if (category == null || category <= 0 || prefix <= 0) {
         unresolved.add(device.name);
         continue;
       }
-      final category = matches.first;
-      final group = groups[category];
-      if (group == null) {
-        groups[category] = (artifact: artifact, deviceNames: [device.name]);
-      } else if (group.artifact.id != artifact.id) {
-        sharedCategory = true;
-      } else {
-        group.deviceNames.add(device.name);
-      }
+      final files = groups.putIfAbsent(category, () => {});
+      final match = files.putIfAbsent(file.id, () => (file: file, devices: []));
+      match.devices.add(device);
     }
   }
-
-  CreatorBandBbsPlanProblem? problem;
-  if (boundDeviceNames.isEmpty) {
-    problem = CreatorBandBbsPlanProblem.noDevices;
-  } else if (unresolved.isNotEmpty) {
-    problem = CreatorBandBbsPlanProblem.unmappedDevices;
-  } else if (sharedCategory) {
-    problem = CreatorBandBbsPlanProblem.sharedCategoryArtifacts;
+  final choices = <int, List<CreatorBandBbsTarget>>{
+    for (final group in groups.entries)
+      group.key: [
+        for (final candidate in group.value.values)
+          CreatorBandBbsTarget(
+            categoryId: group.key,
+            categoryName:
+                titles[group.key] ??
+                candidate.devices.map((d) => d.name).join(' / '),
+            prefixId: prefix,
+            packageId: candidate.file.packageId,
+            packageName: candidate.file.name,
+            fileId:
+                candidate.devices
+                    .map((device) => device.astroBoxId)
+                    .where((id) => id.isNotEmpty)
+                    .firstOrNull ??
+                candidate.file.id,
+            version: candidate.file.version,
+            deviceNames: candidate.devices.map((d) => d.name).toList(),
+            deviceIds: candidate.devices
+                .where((d) => d.astroBoxId.isNotEmpty)
+                .map((d) => d.astroBoxId)
+                .toList(),
+          ),
+      ],
+  };
+  final selected = <CreatorBandBbsTarget>[];
+  var ambiguous = false;
+  for (final group in choices.entries) {
+    final chosen = group.value
+        .where((file) => file.fileId == selectedFiles[group.key])
+        .firstOrNull;
+    if (chosen != null) {
+      selected.add(chosen);
+    } else if (group.value.length == 1) {
+      selected.add(group.value.single);
+    } else {
+      ambiguous = true;
+    }
   }
-  final prefixId = workspace.resource.kind == CreatorResourceKind.quickApp
-      ? 82
-      : 81;
   return CreatorPublicationPlan(
-    deviceNames: boundDeviceNames,
-    astroBoxDeviceIds: [
-      for (final artifact in workspace.artifacts)
-        for (final deviceId in artifact.devices)
-          if ((deviceById[deviceId]?.astroBoxId ?? '').isNotEmpty)
-            deviceById[deviceId]!.astroBoxId,
-    ],
-    bandBbsTargets: problem == null
-        ? [
-            for (final entry in groups.entries)
-              CreatorBandBbsTarget(
-                categoryId: entry.key.id,
-                categoryName: entry.key.title,
-                prefixId: prefixId,
-                packageId: entry.value.artifact.packageId,
-                packageName: entry.value.artifact.name,
-                deviceNames: entry.value.deviceNames,
-              ),
-          ]
-        : const [],
-    bandBbsProblem: problem,
-    unmappedDeviceNames: unresolved,
+    deviceNames: names.toList(),
+    astroBoxDeviceIds: astroIds.toList(),
+    bandBbsTargets: unresolved.isEmpty ? selected : const [],
+    bandBbsChoices: choices,
+    unmappedDeviceNames: unresolved.toList(),
+    bandBbsProblem: unresolved.isNotEmpty
+        ? CreatorBandBbsPlanProblem.unmappedDevices
+        : ambiguous
+        ? CreatorBandBbsPlanProblem.sharedCategoryArtifacts
+        : selected.isEmpty
+        ? CreatorBandBbsPlanProblem.noDevices
+        : null,
   );
 }
 
@@ -165,80 +213,4 @@ List<({int id, String title})> _flattenCategories(
     visit(root);
   }
   return result;
-}
-
-CreatorPublicationPlan _configuredPublicationPlan(
-  CreatorWorkspace workspace,
-  List<CreatorDevice> devices,
-  Map<String, Object?> config,
-  List<Map<String, Object?>> categories,
-) {
-  final titles = {
-    for (final category in _flattenCategories(categories, leavesOnly: false))
-      category.id: category.title,
-  };
-  final mappings = config['bandbbs'] as Map? ?? const {};
-  final prefixes = config['resource_prefixes'] as Map? ?? const {};
-  final prefixKind = switch (workspace.resource.kind) {
-    CreatorResourceKind.quickApp => 'quickapp',
-    CreatorResourceKind.watchface => 'watchface',
-    CreatorResourceKind.canopus => 'canopus',
-  };
-  final prefix =
-      ((prefixes[prefixKind] ?? prefixes['watchface']) as num?)?.toInt() ?? 0;
-  final byId = {for (final d in devices) d.id: d};
-  final groups = <int, ({CreatorArtifact artifact, List<String> names})>{};
-  final unresolved = <String>[];
-  final names = <String>[];
-  final boundIds = <String>{};
-  var shared = false;
-  for (final a in workspace.artifacts) {
-    for (final id in a.devices) {
-      final d = byId[id];
-      if (d == null) {
-        unresolved.add(id);
-        continue;
-      }
-      names.add(d.name);
-      boundIds.add(d.id);
-      final m = mappings[d.codename];
-      final category = m is Map ? (m['category_id'] as num?)?.toInt() : null;
-      if (category == null || category <= 0 || prefix <= 0) {
-        unresolved.add(d.name);
-        continue;
-      }
-      final old = groups[category];
-      if (old != null && old.artifact.id != a.id) {
-        shared = true;
-        continue;
-      }
-      groups[category] = (artifact: a, names: [...?old?.names, d.name]);
-    }
-  }
-  return CreatorPublicationPlan(
-    deviceNames: names,
-    astroBoxDeviceIds: {
-      for (final d in devices)
-        if (boundIds.contains(d.id) && d.astroBoxId.isNotEmpty) d.astroBoxId,
-    }.toList(),
-    bandBbsTargets: [
-      for (final e in groups.entries)
-        CreatorBandBbsTarget(
-          categoryId: e.key,
-          categoryName: titles[e.key] ?? e.value.names.join(' / '),
-          prefixId: prefix,
-          packageId: e.value.artifact.packageId,
-          packageName: e.value.artifact.name,
-          deviceNames: e.value.names,
-        ),
-    ],
-    unmappedDeviceNames: unresolved,
-    bandBbsProblem: unresolved.isNotEmpty
-        ? CreatorBandBbsPlanProblem.unmappedDevices
-        : shared
-        ? CreatorBandBbsPlanProblem.sharedCategoryArtifacts
-        : groups.isEmpty
-        ? CreatorBandBbsPlanProblem.noDevices
-        : null,
-  );
 }

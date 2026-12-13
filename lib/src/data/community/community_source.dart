@@ -6,11 +6,10 @@ class CommunitySourceId {
     this.pluginProviderName,
   });
 
-  static const oronBox = CommunitySourceId._('oronBox', 'oronbox', 'OronBox');
   static const astroboxRepo = CommunitySourceId._(
     'astroboxRepo',
     'astrobox-repo',
-    'AstroBox',
+    'AstroBox-Repo',
   );
   static const bandbbs = CommunitySourceId._('bandbbs', 'bandbbs', '米坛社区');
   static const huamiAppStore = CommunitySourceId._(
@@ -19,7 +18,7 @@ class CommunitySourceId {
     '华米应用商店',
   );
 
-  static const values = [oronBox, astroboxRepo, bandbbs, huamiAppStore];
+  static const values = [astroboxRepo, bandbbs, huamiAppStore];
 
   factory CommunitySourceId.plugin(String providerName) {
     final name = providerName.trim();

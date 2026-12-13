@@ -112,6 +112,8 @@ abstract class AstroBoxManifestDownload with _$AstroBoxManifestDownload {
     String? url,
     String? sha256,
     String? displayName,
+    @Default({}) Map<String, dynamic> canopus,
+    @Default([]) List<Map<String, dynamic>> updatelogs,
   }) = _AstroBoxManifestDownload;
 
   factory AstroBoxManifestDownload.fromJson(Map<String, dynamic> json) =>

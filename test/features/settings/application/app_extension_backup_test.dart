@@ -1,4 +1,8 @@
 import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:oronbox/src/core/storage/app_data_directory.dart';
+
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -23,6 +27,7 @@ class _Zepp extends Fake implements ZeppOsAppSideStorage {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory root;
   late PluginStorage plugins;
   late _Zepp zeppos;
@@ -31,6 +36,11 @@ void main() {
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('oronbox-extension-test-');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (_) async => root.path,
+        );
     plugins = await createIoPluginStorage(
       installedRoot: Directory('${root.path}/plugins'),
       cacheRoot: Directory('${root.path}/cache'),
@@ -86,13 +96,21 @@ void main() {
 
   tearDown(() async {
     await plugins.close();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          null,
+        );
     await root.delete(recursive: true);
   });
 
   test(
     'payload export and restore installs uninstalled plugin and restores data',
     () async {
+      final creator = await openAppDataDirectory('creator');
+      await creator.write('index.json', Uint8List.fromList(utf8.encode('{}')));
       final payload = await store.exportPayload();
+      expect(payload.files.containsKey('creator/index.json'), isTrue);
       expect(
         payload.files.containsKey('plugins/$id/package/manifest.json'),
         isTrue,

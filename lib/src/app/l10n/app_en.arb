@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "homeTab": "Home",
   "exploreTab": "Explore",
   "devicesTab": "Devices",
   "pluginsTab": "Plugins",
@@ -70,7 +69,7 @@
   "creatorPublishServer": "Server is processing…",
   "creatorAstroBoxItemId": "Item ID",
   "creatorAstroBoxRepository": "Repository name",
-  "creatorAstroBoxTags": "Tags (comma separated)",
+  "creatorAstroBoxTags": "Tags",
   "creatorAstroBoxAuthor": "Author (must match your AstroBox username)",
   "creatorAstroBoxBindAccount": "Bind AstroBox account",
   "replace": "Replace",
@@ -80,7 +79,7 @@
   "creatorArchiveConfirm": "Delisting hides this resource from the store. You can restore it anytime.",
   "creatorRestoreAction": "Relist",
   "creatorDeleteConfirm": "This draft resource will be permanently deleted.",
-  "creatorDeletePublishedConfirm": "Permanently deletes the OronBox resource and the corresponding BandBBS resources. This cannot be undone. Content already published on AstroBox is not affected; contact the AstroBox-Repo maintainers to delist it.",
+  "creatorDeletePublishedConfirm": "Submit a delisting request to AstroBox-Repo\nAfter approval the resource will leave the catalog and cross-publishing will stop\nLinked BandBBS resources will be retained",
   "creatorArtifactCount": "{count} packages",
   "@creatorArtifactCount": {
     "placeholders": {
@@ -118,7 +117,7 @@
   "firmwareTools": "Firmware / Tools",
   "oronBox": "OronBox",
   "bandbbs": "BandBBS",
-  "astroBox": "AstroBox",
+  "astroBox": "AstroBox-Repo",
   "local": "Local",
   "install": "Install",
   "update": "Update",
@@ -156,7 +155,7 @@
     }
   },
   "creatorBannedTitle": "Account banned",
-  "creatorBannedDescription": "Your account was banned by an administrator and the creator center is unavailable. Contact the team through a support ticket if you believe this is a mistake",
+  "creatorBannedDescription": "Your account was banned by an administrator and the creator center is unavailable",
   "creatorFrozenTitle": "Creator capability frozen",
   "creatorFrozenDescription": "An administrator froze your creator capability, so you cannot submit or manage resources for now. The rest of your account is unaffected",
   "creatorBandBbsNoDevices": "Select supported devices for the resource file first",
@@ -166,7 +165,7 @@
       "devices": {}
     }
   },
-  "creatorBandBbsSharedCategory": "Devices in the same BandBBS category are bound to multiple packages. Bind one package per category",
+  "creatorBandBbsSharedCategory": "Select a file to publish for each BandBBS category",
   "creatorBandBbsUnresolved": "Unable to resolve a BandBBS category",
   "creatorOptionalIcon": "Icon (optional, 1:1)",
   "creatorOptionalCover": "Cover (optional, 3:2)",
@@ -180,10 +179,10 @@
   "creatorTermsContinue": "Enter Creator Center",
   "agree": "Agree",
   "creatorRulesAccept": "I have read and agree to the review rules above",
-  "creatorBandBbsTermsNotice": "After OronBox review, this resource is published directly to the matching BandBBS categories. Deleting the OronBox resource also deletes the corresponding BandBBS resources.",
+  "creatorBandBbsTermsNotice": "Published AstroBox-Repo resources sync to BandBBS using your settings\nDelisting stops synchronization; you can unlink or delete the BandBBS resource",
   "creatorBandBbsLimitsNotice": "One-click publishing to BandBBS has the following limitations, which must be fixed manually after publishing:\n1. BandBBS provides no API to upload the resource icon, so the icon will appear blank on BandBBS; please update it manually on the BandBBS site\n2. BandBBS provides no API for discussion-forum tags, so the resource's forum attributes will not be set, which may get the resource removed; please set the correct forum manually on the BandBBS site",
-  "creatorAstroBoxTermsNotice": "After OronBox review, a resource repository is created and a PR is submitted to the official AstroBox repository, reviewed independently by AstroBox maintainers. To delist after publication, contact the AstroBox-Repo maintainers.",
-  "creatorAstroBoxReviewNotice": "Resources published to AstroBox must meet the review requirements:\n1. The resource must not contain obscene, politically sensitive or otherwise illegal content\n2. The resource quality must not be too low, e.g. a watchface made by merely swapping a template, or an overly simple quickapp\n3. The cover should be attractive and aesthetically pleasing, with a 3:2 ratio (recommended 1200x800); icon recommended 192x192\n4. The resource must run its basic functions properly on supported devices\n5. Uploading others' resources without authorization is forbidden\n6. When using well-known IP assets, the preview must include a copyright notice image (stating the assets are unrelated to AstroBox and Xiaomi)",
+  "creatorAstroBoxTermsNotice": "Files are committed to your GitHub repository and catalog changes are reviewed by AstroBox-Repo maintainers\nView and update submissions in the creator center",
+  "creatorAstroBoxReviewNotice": "Resources published to AstroBox-Repo must meet the review requirements:\n1. The resource must not contain obscene, politically sensitive or otherwise illegal content\n2. The resource quality must not be too low, e.g. a watchface made by merely swapping a template, or an overly simple quickapp\n3. The cover should be attractive and aesthetically pleasing, with a 3:2 ratio (recommended 1200x800); icon recommended 192x192\n4. The resource must run its basic functions properly on supported devices\n5. Uploading others' resources without authorization is forbidden\n6. When using well-known IP assets, the preview must include a copyright notice image (stating the assets are unrelated to AstroBox and Xiaomi)",
   "failed": "Failed / Needs action",
   "basicInfo": "Basic info",
   "packageFiles": "Resource files",
@@ -215,13 +214,6 @@
   "errorPermissionDenied": "You do not have permission to perform this operation",
   "errorContentNotFound": "The requested content no longer exists or is unavailable",
   "errorRequestConflict": "The content has changed. Refresh it and try again",
-  "errorCoinBalanceInsufficient": "You do not have enough coins",
-  "errorCoinResourceLimit": "You can give at most 2 coins to this resource",
-  "errorCoinOwnResource": "You cannot coin your own resource",
-  "errorCoinVotingFrozen": "Coin voting is currently frozen",
-  "errorCoinAccountTooNew": "Your account must be at least 24 hours old to give coins",
-  "errorCoinOperationFailed": "The coin could not be sent. Try again",
-  "errorCoinStatusUnavailable": "Coin status is unavailable. Tap to retry",
   "errorOperationFailed": "The operation failed. Try again",
   "errorUnknown": "Something went wrong. Try again",
   "errorDownloadQuotaExceeded": "Today's download limit has been reached",
@@ -246,7 +238,7 @@
   },
   "appearance": "Appearance",
   "resources": "Resources",
-  "communitySourceAstroBoxRepo": "AstroBox",
+  "communitySourceAstroBoxRepo": "AstroBox-Repo",
   "communitySourceBandBbs": "BandBBS Community",
   "communitySourceHuamiAppStore": "Amazfit App Store",
   "devices": "Devices",
@@ -894,7 +886,7 @@
       }
     }
   },
-  "externalLinkAstroBoxResourceHint": "This appears to be an AstroBox resource. You can also view and install it within OronBox",
+  "externalLinkAstroBoxResourceHint": "This appears to be an AstroBox-Repo resource. You can also view and install it within OronBox",
   "continueToWebsite": "Continue",
   "viewInOronBox": "View in OronBox",
   "uninstall": "Uninstall",
@@ -1093,15 +1085,7 @@
   "acknowledgementsGadgetbridge": "ZeppOS protocol implementation, ported and modified.",
   "acknowledgementsBreezyWeather": "Reference for the China weather source implementation.",
   "acknowledgementsOpenMeteo": "Weather forecasts, air quality, and geocoding data under CC BY 4.0",
-  "resourceHomeRecommended": "Recommended",
-  "resourceHomeFeatured": "Featured",
-  "resourceHomeUpdates": "Updates",
-  "blogTypeAnnouncement": "Announcement",
-  "blogTypeRecommendation": "Recommendation",
-  "blogTypeDocs": "Docs",
-  "resourceHomeEmptyTitle": "Nothing to recommend yet",
   "resourceLibraryEndOfList": "You've reached the end — check out resources from other sources?",
-  "resourceHomeEmptySubtitle": "You can get resources from the library",
   "openResourceLibrary": "Open resource library",
   "downloadQueueTitle": "Download queue",
   "installQueueTitle": "Install queue",
@@ -1157,7 +1141,7 @@
   },
   "settingsAccountBandBbsAccount": "BandBBS account",
   "settingsAccountGitHub": "GitHub account",
-  "settingsAccountGitHubDesc": "Connect to publish AstroBox resources as yourself",
+  "settingsAccountGitHubDesc": "Connect to publish AstroBox-Repo resources as yourself",
   "githubAccountNeedsBandBbs": "Sign in to BandBBS first",
   "bandBbsPublishAuthTitle": "Publish authorization",
   "bandBbsResourceQueryTitle": "Install purchased resources",
@@ -1332,14 +1316,14 @@
   "add": "Add",
   "submit": "Submit",
   "creatorConfirmTitle": "Confirm commit",
-  "creatorConfirmOronBox": "Commit to OronBox",
+  "creatorConfirmOronBox": "Submit to AstroBox-Repo",
   "creatorConfirmBandBbs": "Sync to BandBBS: {category}",
   "@creatorConfirmBandBbs": {
     "placeholders": {
       "category": {}
     }
   },
-  "creatorConfirmAstroBox": "Sync to AstroBox: {owner}/{repository}",
+  "creatorConfirmAstroBox": "Sync to AstroBox-Repo: {owner}/{repository}",
   "@creatorConfirmAstroBox": {
     "placeholders": {
       "owner": {},
@@ -1366,9 +1350,9 @@
       "resourceId": {}
     }
   },
-  "creatorAstroBoxBoundSync": "Linked · Sync to AstroBox",
+  "creatorAstroBoxBoundSync": "Linked · Sync to AstroBox-Repo",
   "creatorThisCommit": "This commit",
-  "creatorAstroBoxPrPublish": "Sync to AstroBox · {repository}",
+  "creatorAstroBoxPrPublish": "Sync to AstroBox-Repo · {repository}",
   "@creatorAstroBoxPrPublish": {
     "placeholders": {
       "repository": {}
@@ -1440,27 +1424,6 @@
   "reviewRulesTitle": "Resource review rules",
   "joinQqGroup": "Join QQ Group",
   "joinQqGroupDesc": "Chat with developers and other users for help",
-  "feedbackTitle": "Feedback",
-  "feedbackDesc": "Submit feedback and view responses",
-  "reportResource": "Report resource",
-  "reportComment": "Report comment",
-  "report": "Report",
-  "feedbackSubject": "Subject",
-  "feedbackMessage": "Feedback or issue",
-  "reportReason": "Reason for report",
-  "noFeedback": "No feedback yet",
-  "feedbackProcessing": "Processing",
-  "feedbackReplied": "Replied",
-  "feedbackOpen": "Open",
-  "feedbackResolved": "Resolved",
-  "feedbackDismissed": "Dismissed",
-  "feedbackClosed": "Closed",
-  "feedbackLoading": "Loading tickets",
-  "feedbackNewTicket": "New ticket",
-  "feedbackYou": "You",
-  "feedbackResolution": "Resolution",
-  "feedbackReplyHint": "Reply to this ticket",
-  "feedbackConversationClosed": "This ticket is closed and cannot be replied to",
   "checkUpdates": "Check for updates",
   "updateChecking": "Checking for updates…",
   "updateCheckFailed": "Unable to check for updates",
@@ -1477,7 +1440,7 @@
   "oobeFeatureDevicesTitle": "Device connection",
   "oobeFeatureDevicesBody": "Connect and manage VelaOS and ZeppOS wearable devices",
   "oobeFeatureResourcesTitle": "Resource center",
-  "oobeFeatureResourcesBody": "Supports the official OronBox source, AstroBox-Repo, BandBBS, and the Amazfit App Store",
+  "oobeFeatureResourcesBody": "Supports AstroBox-Repo, BandBBS and the Amazfit App Store",
   "oobeFeaturePluginsTitle": "AstroBox-NG plugins",
   "oobeFeaturePluginsBody": "Extend features and interact with devices using WebAssembly plugins",
   "oobeFeaturePlatformsTitle": "Multi-platform",
@@ -1506,13 +1469,6 @@
   "creatorConnect": "Connect",
   "comments": "Comments",
   "commentEmpty": "No comments yet",
-  "commentHint": "Write a comment",
-  "commentLoginRequired": "Sign in with BandBBS to comment",
-  "commentPending": "Pending review",
-  "commentBlocked": "This comment did not meet the community guidelines",
-  "commentModerationUnavailable": "Comment moderation is temporarily unavailable",
-  "commentRateLimited": "You are commenting too quickly",
-  "commentReplying": "Reply to comment",
   "loadMore": "Load more",
   "more": "More",
   "reply": "Reply",
@@ -1523,30 +1479,12 @@
   "inboxClearFailed": "Could not clear messages. Try again later.",
   "messageUnknownTitle": "Notification",
   "messageUnknownBody": "The notification data is unavailable.",
-  "messageCommentRepliedTitle": "New comment reply",
-  "messageCommentHiddenTitle": "Comment hidden",
-  "messageCommentHiddenAutomatedBody": "Your comment did not pass automated moderation and is currently hidden. You can submit an appeal from the message.",
-  "messageCommentHiddenReviewedBody": "Your comment was hidden after manual review.",
   "messageReviewApprovedTitle": "Resource approved",
   "messageReviewRejectedTitle": "Resource needs changes",
   "messageResourceSuspendedTitle": "Resource delisted",
   "messageResourceFrozenTitle": "Resource frozen",
   "messageResourceDeletedTitle": "Resource deleted",
   "messageResourceRestoredTitle": "Resource restored",
-  "messageReportUpdatedTitle": "Report updated",
-  "messagePluginApprovedTitle": "Plugin approved",
-  "messagePluginRelistedTitle": "Plugin relisted",
-  "messagePluginRejectedTitle": "Plugin needs changes",
-  "messagePluginDelistedTitle": "Plugin delisted",
-  "messageCollectionApprovedTitle": "Collection approved",
-  "messageCollectionRejectedTitle": "Collection needs changes",
-  "messageCoinAddedTitle": "Coins added",
-  "messageCoinDeductedTitle": "Coins deducted",
-  "messageCoinReversedTitle": "Coin transaction reversed",
-  "messageCoinVoteRevokedTitle": "Coin contribution revoked",
-  "messageAppealOverturnedTitle": "Appeal accepted",
-  "messageAppealUpheldTitle": "Original decision upheld",
-  "messageAppealDismissedTitle": "Appeal dismissed",
   "messageAccountBannedTitle": "Account suspended",
   "messageAccountUnbannedTitle": "Account suspension lifted",
   "messageCreatorFrozenTitle": "Creator access frozen",
@@ -1597,58 +1535,7 @@
       }
     }
   },
-  "messageTargetsPrefix": "Channels: {targets}",
-  "@messageTargetsPrefix": {
-    "placeholders": {
-      "targets": {
-        "type": "String"
-      }
-    }
-  },
-  "messageUnapprovedItemsPrefix": "Items needing changes: {items}",
-  "@messageUnapprovedItemsPrefix": {
-    "placeholders": {
-      "items": {
-        "type": "String"
-      }
-    }
-  },
   "messageStatusChangedBody": "The status of this item has changed.",
-  "messageReportStatusBody": "Report status: {status}",
-  "@messageReportStatusBody": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
-  "messageCoinAddedBody": "{amount} coins were added to your account.",
-  "@messageCoinAddedBody": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "messageCoinDeductedBody": "{amount} coins were deducted from your account.",
-  "@messageCoinDeductedBody": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "messageCoinVoteRevokedBody": "Your contribution of {amount} coins to this resource was revoked.",
-  "@messageCoinVoteRevokedBody": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "messageAppealOverturnedBody": "The administrator reversed the original decision.",
-  "messageAppealUpheldBody": "The original decision remains unchanged after review.",
-  "messageAppealDismissedBody": "The appeal was not accepted.",
   "messageRoleChangedBody": "Your account role is now {role}.",
   "@messageRoleChangedBody": {
     "placeholders": {
@@ -1662,7 +1549,6 @@
   "cleanPluginsEntry": "Plugins entry",
   "cleanSourceHuamiAppStore": "Amazfit App Store",
   "announcementAcknowledge": "Got it",
-  "cleanHomeFeed": "Home feed",
   "cleanExplore": "Resource library",
   "cleanInbox": "Inbox",
   "cleanAnnouncements": "Announcement popups",
@@ -1672,13 +1558,10 @@
   "cleanGitHubLogin": "GitHub sign-in",
   "cleanSourceOronBox": "OronBox source",
   "cleanSourceBandBbs": "BandBBS source",
-  "cleanSourceAstroBox": "AstroBox source",
+  "cleanSourceAstroBox": "AstroBox-Repo source",
   "cleanExploreEntry": "Explore entry",
   "cleanNavigationGroup": "Main navigation",
   "cleanExploreContentGroup": "Explore content",
-  "cleanHomeSectionsGroup": "Home sections",
-  "cleanHomeBanner": "Banner carousel",
-  "cleanHomeEditorSections": "Editor sections",
   "cleanResourceSourcesGroup": "Resource sources",
   "cleanCommunityGroup": "Community features",
   "settingsCategoryAccounts": "Accounts and authorization",
@@ -1722,26 +1605,6 @@
   "wifiCancelButton": "Cancel",
   "xmsDeveloperMode": "XMS developer mode",
   "xmsDeveloperModeDescription": "Allow Android app signatures to differ",
-  "oronBoxCoinsTitle": "Resource coins",
-  "oronBoxCoinsBalance": "Coin balance: {balance}",
-  "@oronBoxCoinsBalance": {
-    "placeholders": {
-      "balance": {
-        "type": "String"
-      }
-    }
-  },
-  "oronBoxCoinsCheckin": "Check in",
-  "oronBoxCoinsCheckedIn": "Checked in",
-  "oronBoxCoinsCheckinReward": "Received {count} coins",
-  "@oronBoxCoinsCheckinReward": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "oronBoxCoinsDescription": "Check in daily for 1–5 coins and use them to support creators",
   "resourceFromCollection": "From collection {name}",
   "@resourceFromCollection": {
     "placeholders": {
@@ -1750,22 +1613,6 @@
       }
     }
   },
-  "resourceCoin": "Coin",
-  "resourceCoinNotSignedIn": "Not signed in",
-  "resourceCoinDialogTitle": "Coin this resource",
-  "resourceCoinDialogMessage": "Coin this resource?\nThis action cannot be undone\n\nCoins help the resource receive more exposure\nThe creator receives 10% of the contributed amount\nCheck in at Settings - BandBBS account to earn coins",
-  "resourceCoinOne": "Give 1 coin",
-  "resourceCoinTwo": "Give 2 coins",
-  "resourceCoinCount": "{count} coins",
-  "@resourceCoinCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "resourceCoinSuccess": "Coin sent",
-  "resourceCoinVoted": "Coined",
   "resourceFeatured": "Featured",
   "resourceCollection": "Collection",
   "resourceCollectionType": "{type} Collection",
@@ -1834,7 +1681,7 @@
   "creatorImportSelectTitle": "Select resources",
   "creatorImportProgressTitle": "Importing",
   "creatorImportResultTitle": "Import result",
-  "creatorImportGitHubHint": "Connect GitHub to list your AstroBox resources",
+  "creatorImportGitHubHint": "Connect GitHub to list your AstroBox-Repo resources",
   "creatorImportGitHubConnect": "Connect GitHub",
   "creatorImportStageDetails": "Fetching details",
   "creatorImportStageDownloading": "Downloading files",
@@ -1903,7 +1750,7 @@
   "creatorImportNoticeConfirm": "Continue import",
   "creatorImportSameResourceHint": "Select only one resource for each import",
   "creatorFullVersionExternalPurchase": "Requires external purchase",
-  "creatorExternalPurchaseDescription": "OronBox and AstroBox will publish the resource files as a trial version with a purchase button, while BandBBS publishes it as a \"Third-party purchase\" resource. You are responsible for handling payment-related matters yourself",
+  "creatorExternalPurchaseDescription": "Add a purchase link to this resource\nBandBBS cross-publishing uses third-party purchase; you handle payments",
   "creatorExternalPurchaseLink": "Purchase link",
   "creatorExternalPurchaseAmount": "Amount (CNY)",
   "creatorExternalPurchaseLinkRequired": "Enter a valid external purchase link",
@@ -2286,7 +2133,7 @@
   },
   "creatorSupplement": "Additional note",
   "creatorModifyResource": "Modify resource",
-  "creatorAstroBoxReview": "AstroBox review",
+  "creatorAstroBoxReview": "AstroBox-Repo review",
   "creatorGithubPr": "GitHub repository and PR",
   "creatorApplyChanges": "Apply changes",
   "creatorUpdatedAt": "Updated at",
@@ -2303,7 +2150,7 @@
   "creatorVelajsDefaultPackage": "Detected the quick app package name com.application.watch.demo, which is the VelaJS project default; please change it before uploading",
   "creatorFilteredSupport": "Filtered support",
   "creatorSkippedPublication": "Skipped publication",
-  "creatorAstroBoxUnsupportedDevicesNotice": "Some selected supported devices do not support publishing to AstroBox yet; their support declarations will be filtered out",
+  "creatorAstroBoxUnsupportedDevicesNotice": "Some selected supported devices do not support publishing to AstroBox-Repo yet; their support declarations will be filtered out",
   "creatorBandBbsUnsupportedDevicesNotice": "Some selected supported devices do not support publishing to BandBBS yet; their publication will be skipped",
   "errorSppBondRemovalFailed": "Could not remove Bluetooth pairing\nUnpair the device in your phone’s Bluetooth settings and try again",
   "viewAllResources": "View all",
@@ -2365,33 +2212,10 @@
       }
     }
   },
-  "commentDeletedPlaceholder": "Comment deleted",
-  "commentViewReplies": "View all {count} replies",
-  "commentThreadTitle": "Comment details",
-  "commentReplyTarget": "Reply to {username}",
-  "commentLoadEarlier": "Load earlier replies",
-  "@commentViewReplies": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@commentReplyTarget": {
-    "placeholders": {
-      "username": {
-        "type": "String"
-      }
-    }
-  },
-  "messageCommentCreatedTitle": "New comment on your resource",
   "scanQrCode": "Scan QR code",
   "deviceSwitchQrImport": "Import existing device from share QR code",
   "creatorCollectionReplacePendingDescription": "This replaces the pending submission\nThe published version stays available",
   "creatorCollectionNoMatchingResources": "No matching resources\nCreate a resource in Creator Center first",
-  "commentCreateFailed": "Could not post comment, try again",
-  "commentsReadFailed": "Could not load comments, try again",
-  "commentDeleteFailed": "Could not delete comment, try again",
   "errorRequestTimeout": "Request timed out, try again",
   "creatorCollectionReplacePendingTitle": "Replace pending revision?",
   "creatorCollectionReplaceAndSubmit": "Replace and submit",
@@ -3390,5 +3214,67 @@
   "pluginPermissionLan": "Access this device and local networks",
   "pluginRetiredFormat": "Format retired",
   "pluginRetiredNotice": "This plugin format has been retired\nYou can uninstall this plugin",
-  "pluginRetiredInstallNotice": "This plugin format has been retired\nThis plugin cannot be installed"
+  "pluginRetiredInstallNotice": "This plugin format has been retired\nThis plugin cannot be installed",
+  "creatorCreateRepository": "Create a repository",
+  "creatorSelectRepository": "Choose an existing repository",
+  "creatorRepositoryName": "GitHub repository name",
+  "creatorNoRepositories": "No available repositories",
+  "resourceInstallPluginUnavailable": "Install and enable the plugin that handles this resource first",
+  "resourceTrial": "Trial",
+  "resourceRecommendations": "Recommended installations",
+  "resourceSensitiveContent": "Sensitive content",
+  "resourceSensitiveContinue": "Continue viewing",
+  "resourceUnlink": "Unlink",
+  "resourceDelisted": "Delisted",
+  "resourceUnlinkConfirm": "Unlinking stops cross-publishing\nPublished BandBBS resources will remain",
+  "resourceDeleteLinkedConfirm": "Delete the published BandBBS resources and unlink\nThis cannot be undone",
+  "resourceExtensionSettings": "Extension settings",
+  "resourceExtensionInvalid": "Enter a valid JSON object",
+  "creatorGitHubDeviceCode": "GitHub authorization code",
+  "creatorCopyAndContinue": "Copy and continue",
+  "creatorRequestDelisting": "Request delisting",
+  "creatorSubmitPlugin": "Submit plugin",
+  "creatorPluginSubmitted": "Plugin submitted",
+  "creatorNoPlugins": "No published plugins",
+  "creatorAstroBoxAccount": "AstroBox",
+  "creatorAstroBoxAccountDescription": "Not logged in",
+  "creatorAccountName": "Username",
+  "creatorAccountPassword": "Password",
+  "creatorEncryptPackages": "Encrypt newly uploaded files",
+  "creatorEncryptPackagesDescription": "Requires AstroBox Creator Plus or Creator Pro",
+  "creatorAstroBoxLoginRequired": "Log in to AstroBox first",
+  "creatorPeriodAll": "All time",
+  "creatorPeriod7": "Last 7 days",
+  "creatorPeriod30": "Last 30 days",
+  "creatorPeriod90": "Last 90 days",
+  "creatorOverviewLogin": "Log in to AstroBox to view statistics",
+  "creatorTodayDownloads": "Downloads today",
+  "creatorWeekDownloads": "Downloads this week",
+  "creatorPublishedCount": "Published resources",
+  "creatorTopResource": "Most downloaded resource",
+  "creatorTopDevice": "Top device by downloads",
+  "creatorResourceDistribution": "Downloads by resource",
+  "creatorDeviceDistribution": "Downloads by device",
+  "creatorStatisticsUnavailable": "Distribution statistics are unavailable for this account",
+  "creatorGitHubLogin": "GitHub login",
+  "creatorChooseLoginMethod": "Choose a login method",
+  "creatorAstroBoxLogin": "Log in to AstroBox",
+  "resourceRecommendationsMessage": "The author of this resource asks you to also install the following resources",
+  "resourceRequiredInstall": "Required installations",
+  "resourceContinue": "Continue",
+  "creatorAddRecommendation": "Add recommendation",
+  "creatorTranslations": "Translations",
+  "creatorTrialFiles": "Trial files",
+  "creatorUnsupportedInstall": "This installation method is not supported yet",
+  "creatorPluginInstallNotice": "This resource requires installation through a plugin",
+  "creatorLocalDrafts": "Creator drafts",
+  "creatorLocalDraftsDescription": "Local drafts and related files\nClearing removes unpublished changes",
+  "creatorUploadRepository": "Create and upload",
+  "creatorUploadComplete": "Files uploaded",
+  "creatorUploadConfirm": "Upload files to your GitHub repository\nYou can submit for review after uploading",
+  "creatorAuthorizationWaiting": "Complete sign-in in the web page",
+  "creatorDayChange": "Change from yesterday",
+  "githubDeviceFlowUnavailableWeb": "Device Flow is unavailable in this browser\nChoose OAuth to sign in",
+  "resourceUpdateLogs": "Update notes",
+  "creatorMetadataUnavailable": "Could not load resource details. Tap to retry"
 }

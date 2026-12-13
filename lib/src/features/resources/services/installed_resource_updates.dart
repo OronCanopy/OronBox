@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:oronbox/src/core/constants/oronbox_server.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/data/astrobox/astrobox_repo_resource_provider.dart';
 import 'package:oronbox/src/data/astrobox/models/astrobox_models.dart';
@@ -60,74 +59,21 @@ class InstalledResourceUpdates {
     }
     var complete = true;
     final sources = await Future.wait(
-      [
-        _oronbox(device, installed),
-        _astrobox(device, installed, onFailure: () => complete = false),
-      ].map((request) async {
-        try {
-          return await request;
-        } catch (error, stack) {
-          complete = false;
-          _log.warning('Unable to check resource source', error, stack);
-          return const <ResourceUpdateCandidate>[];
-        }
-      }),
+      [_astrobox(device, installed, onFailure: () => complete = false)]
+          .map((request) async {
+            try {
+              return await request;
+            } catch (error, stack) {
+              complete = false;
+              _log.warning('Unable to check resource source', error, stack);
+              return const <ResourceUpdateCandidate>[];
+            }
+          }),
     );
     return (
       items: sources.expand((items) => items).toList(),
       complete: complete,
     );
-  }
-
-  Future<List<ResourceUpdateCandidate>> _oronbox(
-    String device,
-    List<InstalledResourceVersion> installed,
-  ) async {
-    final result = <ResourceUpdateCandidate>[];
-    final byPackage = {
-      for (final item in installed) (item.kind, item.id): item,
-    };
-    for (var start = 0; start < installed.length; start += 128) {
-      final response = await dio.post<Map<String, dynamic>>(
-        '$oronBoxServerBaseUrl/api/v1/resources/update-check',
-        data: {
-          'device': device,
-          'installed': installed
-              .skip(start)
-              .take(128)
-              .map((item) => item.toJson())
-              .toList(),
-        },
-      );
-      for (final row
-          in (response.data?['updates'] as List? ?? []).whereType<Map>()) {
-        final package = byPackage[(row['kind'], row['package_id'])];
-        final version = row['version_code'];
-        if (package == null ||
-            version is! int ||
-            version <= package.versionCode ||
-            row['resource_id'] is! String ||
-            row['file_id'] is! String) {
-          continue;
-        }
-        result.add(
-          ResourceUpdateCandidate(
-            ref: ResourceRef(
-              source: CommunitySourceId.oronBox,
-              id: row['resource_id'] as String,
-            ),
-            fileId: row['file_id'] as String,
-            package: package,
-            name: row['name']?.toString() ?? package.id,
-            purchaseRequired: row['paid_type'] == 'force_paid',
-            version: row['version']?.toString() ?? '',
-            versionCode: version,
-            sha256: row['sha256']?.toString().trim().toLowerCase() ?? '',
-          ),
-        );
-      }
-    }
-    return result;
   }
 
   Future<List<ResourceUpdateCandidate>> _astrobox(

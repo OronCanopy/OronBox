@@ -19,10 +19,10 @@ const oronBoxKnownErrorCodes = <String>{
   'astrobox_access_check_failed',
   'astrobox_decryption_failed',
   'astrobox_purchase_required',
+  'github_device_flow_unavailable_web',
   'wasm_compatibility_required',
   'private_state_read_failed',
   'private_state_write_failed',
-  'admin_coin_failed',
   'already_exists',
   'announcement_read_failed',
   'announcements_read_failed',
@@ -43,30 +43,9 @@ const oronBoxKnownErrorCodes = <String>{
   'blob_not_found',
   'blog_failed',
   'cancelled',
-  'coin_account_failed',
-  'coin_account_too_new',
-  'coin_balance_insufficient',
-  'coin_checkin_failed',
-  'coin_own_resource',
-  'coin_resource_limit',
-  'coin_status_failed',
-  'coin_vote_failed',
-  'coin_voting_frozen',
   'collaborations_failed',
-  'collection_failed',
-  'collection_not_found',
-  'collection_review_failed',
-  'collections_failed',
-  'comment_blocked',
-  'comment_create_failed',
-  'comment_delete_failed',
-  'comment_not_found',
-  'comment_rate_limited',
-  'comment_target_not_found',
-  'comments_read_failed',
   'conflict',
   'connection_error',
-  'creator_coin_stats_failed',
   'creator_failed',
   'creator_frozen',
   'creator_invalid',
@@ -75,12 +54,6 @@ const oronBoxKnownErrorCodes = <String>{
   'devices_failed',
   'document_not_found',
   'document_read_failed',
-  'feedback_closed',
-  'feedback_create_failed',
-  'feedback_list_failed',
-  'feedback_not_found',
-  'feedback_read_failed',
-  'feedback_reply_failed',
   'file_too_large',
   'forbidden',
   'github_not_configured',
@@ -96,7 +69,6 @@ const oronBoxKnownErrorCodes = <String>{
   'invalid_argument',
   'invalid_before',
   'invalid_blob',
-  'invalid_comment',
   'invalid_flow',
   'invalid_kind',
   'invalid_operation',
@@ -114,7 +86,6 @@ const oronBoxKnownErrorCodes = <String>{
   'messages_clear_failed',
   'messages_read_failed',
   'moderation_settings_failed',
-  'moderation_unavailable',
   'network_error',
   'request_timeout',
   'not_found',
@@ -220,6 +191,10 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.resourceAstroBoxAccessCheckFailed;
     case 'astrobox_decryption_failed':
       return l10n.resourceAstroBoxDecryptionFailed;
+    case 'astrobox_creator_login_required':
+      return l10n.creatorAstroBoxLoginRequired;
+    case 'github_device_flow_unavailable_web':
+      return l10n.githubDeviceFlowUnavailableWeb;
     case 'astrobox_purchase_required':
       return l10n.resourceAstroBoxPurchaseMessage;
     case 'watchface_downgrade':
@@ -234,7 +209,6 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.errorCertificateVerificationFailed;
   }
   final backendMessage = _backendMessage(error);
-  if (code == 'comment_blocked') return l10n.commentBlocked;
   if (backendMessage != null) return backendMessage;
 
   switch (code) {
@@ -250,12 +224,6 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.creatorImageProcessFailed;
     case 'request_timeout':
       return l10n.errorRequestTimeout;
-    case 'comment_create_failed':
-      return l10n.commentCreateFailed;
-    case 'comments_read_failed':
-      return l10n.commentsReadFailed;
-    case 'comment_delete_failed':
-      return l10n.commentDeleteFailed;
     case 'watchface_install_blocked':
       return l10n.watchfaceRestrictedMessage;
     case 'invalid_refresh_token':
@@ -283,46 +251,21 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.errorPermissionDenied;
     case 'not_found':
     case 'resource_not_found':
-    case 'collection_not_found':
-    case 'comment_not_found':
-    case 'feedback_not_found':
     case 'document_not_found':
     case 'blob_not_found':
     case 'post_not_found':
     case 'plugin_not_found':
     case 'release_not_found':
-    case 'comment_target_not_found':
     case 'http_404':
       return l10n.errorContentNotFound;
     case 'conflict':
     case 'already_exists':
-    case 'feedback_closed':
+    case 'creator_repository_contains_another_resource':
     case 'http_409':
       return l10n.errorRequestConflict;
-    case 'comment_blocked':
-      return l10n.commentBlocked;
-    case 'coin_balance_insufficient':
-      return l10n.errorCoinBalanceInsufficient;
-    case 'coin_resource_limit':
-      return l10n.errorCoinResourceLimit;
-    case 'coin_own_resource':
-      return l10n.errorCoinOwnResource;
-    case 'coin_voting_frozen':
-      return l10n.errorCoinVotingFrozen;
-    case 'coin_account_too_new':
-      return l10n.errorCoinAccountTooNew;
-    case 'coin_vote_failed':
-    case 'coin_checkin_failed':
-    case 'admin_coin_failed':
-    case 'creator_coin_stats_failed':
-      return l10n.errorCoinOperationFailed;
-    case 'coin_status_failed':
-      return l10n.errorCoinStatusUnavailable;
     case 'rate_limited':
     case 'http_429':
       return l10n.errorRateLimited;
-    case 'comment_rate_limited':
-      return l10n.commentRateLimited;
     case 'quota_exceeded':
       return l10n.errorDownloadQuotaExceeded;
     case 'payload_too_large':
@@ -334,7 +277,6 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     case 'creator_invalid':
     case 'invalid_before':
     case 'invalid_blob':
-    case 'invalid_comment':
     case 'invalid_flow':
     case 'invalid_kind':
     case 'invalid_reply':
@@ -370,14 +312,11 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     case 'daemon_disconnected':
       return l10n.errorNetworkUnavailable;
     case 'service_unavailable':
-    case 'coin_account_failed':
     case 'database_failed':
     case 'home_failed':
     case 'blog_failed':
     case 'list_failed':
     case 'attributes_failed':
-    case 'collections_failed':
-    case 'collection_failed':
     case 'devices_failed':
     case 'announcements_read_failed':
     case 'announcement_read_failed':
@@ -401,16 +340,9 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     case 'github_not_configured':
       return l10n.errorGitHubNotConfigured;
     case 'moderation_settings_failed':
-    case 'moderation_unavailable':
-      return l10n.commentModerationUnavailable;
     case 'bandbbs_refresh_failed':
     case 'blob_failed':
     case 'collaborations_failed':
-    case 'collection_review_failed':
-    case 'feedback_create_failed':
-    case 'feedback_list_failed':
-    case 'feedback_read_failed':
-    case 'feedback_reply_failed':
     case 'github_oauth_failed':
     case 'messages_clear_failed':
     case 'message_read_failed':

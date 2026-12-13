@@ -1,3 +1,5 @@
+import 'package:oronbox/src/app/webview/app_webview_page.dart';
+import 'package:oronbox/src/app/webview/app_webview_session.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/devices/pages/tools/device_settings_page.dart';
@@ -17,7 +19,6 @@ import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
-import 'package:oronbox/src/data/oronbox/oronbox_home_api.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/devices/pages/apps/device_apps_page.dart';
@@ -53,11 +54,8 @@ import 'package:oronbox/src/features/resources/pages/creator/creator_center_page
 import 'package:oronbox/src/features/resources/pages/creator/creator_resource_page.dart';
 import 'package:oronbox/src/features/resources/pages/creator/creator_review_status_page.dart';
 import 'package:oronbox/src/features/resources/pages/huami_publisher_page.dart';
-import 'package:oronbox/src/features/resources/pages/blog_post_page.dart';
 import 'package:oronbox/src/features/resources/pages/queue_page.dart';
 import 'package:oronbox/src/features/resources/pages/resource_detail_page.dart';
-import 'package:oronbox/src/features/resources/pages/resource_collection_page.dart';
-import 'package:oronbox/src/features/resources/pages/creator/creator_collection_page.dart';
 import 'package:oronbox/src/features/resources/pages/creator/creator_create_wizard.dart';
 import 'package:oronbox/src/features/resources/pages/resources_page.dart';
 import 'package:oronbox/src/features/settings/pages/acknowledgements_page.dart';
@@ -66,10 +64,8 @@ import 'package:oronbox/src/features/settings/pages/settings_page.dart';
 import 'package:oronbox/src/features/settings/pages/clean_mode_page.dart';
 import 'package:oronbox/src/features/settings/pages/app_data_page.dart';
 import 'package:oronbox/src/features/settings/pages/bandbbs_account_page.dart';
-import 'package:oronbox/src/features/settings/pages/feedback_page.dart';
 import 'package:oronbox/src/features/settings/pages/legal_documents_page.dart';
 import 'package:oronbox/src/features/settings/pages/local_server_page.dart';
-import 'package:oronbox/src/features/settings/services/oronbox_support_api.dart';
 import 'package:oronbox/src/features/plugins/pages/plugin_detail_page.dart';
 import 'package:oronbox/src/features/plugins/pages/plugin_management_page.dart';
 import 'package:oronbox/src/features/plugins/pages/plugins_page.dart';
@@ -106,12 +102,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
       if (uri.path.startsWith('/resources')) {
         if (!clean.exploreEnabled) return '/devices';
+        if (uri.path == '/resources' &&
+            !clean.resourceLibraryEnabled &&
+            clean.creatorEnabled) {
+          return '/resources/creator';
+        }
         if (uri.path.startsWith('/resources/creator') &&
             !clean.creatorEnabled) {
-          return '/resources';
-        }
-        if (uri.path.startsWith('/resources/comment') &&
-            (!clean.commentsEnabled || !clean.resourceLibraryEnabled)) {
           return '/resources';
         }
         if (uri.path.startsWith('/resources/detail') &&
@@ -155,26 +152,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     const PrimaryBranchScaffold(child: ResourcesPage()),
                 routes: [
                   GoRoute(
-                    path: 'comment/:id',
-                    builder: (context, state) => CommentThreadPage(
-                      commentId: state.pathParameters['id']!,
-                    ),
-                  ),
-                  GoRoute(
                     path: 'detail/:id',
                     builder: (context, state) {
                       final resource = state.extra as CommunityResource?;
                       late final Widget child;
                       if (resource != null) {
-                        child = ResourceDetailPage(
-                          resource: resource,
-                          targetCommentId:
-                              state.uri.queryParameters['comment'] ?? '',
-                        );
+                        child = ResourceDetailPage(resource: resource);
                       } else {
                         child = ResourceDetailPage(
-                          targetCommentId:
-                              state.uri.queryParameters['comment'] ?? '',
                           resource: CommunityResource(
                             ref: ResourceRef(
                               source:
@@ -195,25 +180,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       return OronBoxScaffoldMessenger(child: child);
                     },
                   ),
-                  GoRoute(
-                    path: 'collection/:id',
-                    builder: (context, state) => ResourceCollectionPage(
-                      collection:
-                          state.extra as CommunityResource? ??
-                          CommunityResource(
-                            ref: ResourceRef(
-                              source: CommunitySourceId.oronBox,
-                              id: state.pathParameters['id']!,
-                            ),
-                            name: '',
-                            type: CommunityResourceType.quickApp,
-                            paidType: CommunityPaidType.free,
-                            authors: const [],
-                            supportedDevices: const {},
-                            isCollection: true,
-                          ),
-                    ),
-                  ),
+
                   GoRoute(
                     path: 'huami-publisher',
                     builder: (context, state) => HuamiPublisherPage(
@@ -221,18 +188,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     ),
                   ),
                   GoRoute(
-                    path: 'blog/:slug',
-                    builder: (context, state) => BlogPostPage(
-                      slug: state.pathParameters['slug']!,
-                      preview: state.extra is BlogCard
-                          ? state.extra! as BlogCard
-                          : null,
-                    ),
-                  ),
-                  GoRoute(
                     path: 'creator',
                     builder: (context, state) => const CreatorCenterPage(),
                     routes: [
+                      GoRoute(
+                        path: 'inbox',
+                        builder: (context, state) =>
+                            const InboxPage(creator: true),
+                      ),
                       GoRoute(
                         path: 'resources',
                         builder: (context, state) =>
@@ -268,37 +231,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           ),
                         ],
                       ),
-                      GoRoute(
-                        path: 'collections/new',
-                        builder: (context, state) => CreatorCollectionPage(
-                          collectionId: 'new',
-                          initialName: state.uri.queryParameters['name'] ?? '',
-                          initialSummary:
-                              state.uri.queryParameters['summary'] ?? '',
-                          initialKind:
-                              state.uri.queryParameters['kind'] ?? 'quickapp',
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'collection/:id',
-                        builder: (context, state) => CreatorCollectionPage(
-                          collectionId: state.pathParameters['id']!,
-                          initialName: state.uri.queryParameters['name'] ?? '',
-                          initialSummary:
-                              state.uri.queryParameters['summary'] ?? '',
-                          initialKind:
-                              state.uri.queryParameters['kind'] ?? 'quickapp',
-                          revisionId:
-                              state.uri.queryParameters['revision'] ??
-                              state.uri.queryParameters['revision_id'],
-                          item: state.extra is Map<String, Object?>
-                              ? state.extra! as Map<String, Object?>
-                              : null,
-                        ),
-                      ),
                     ],
                   ),
                 ],
+              ),
+              GoRoute(
+                path: '/accounts/authorize',
+                builder: (context, state) =>
+                    AppWebViewPage(session: state.extra! as AppWebViewSession),
               ),
               GoRoute(
                 path: '/inbox',
@@ -689,24 +629,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'licenses',
                     builder: (context, state) =>
                         const LicensePage(applicationName: 'OronBox'),
-                  ),
-                  GoRoute(
-                    path: 'feedback',
-                    builder: (context, state) =>
-                        FeedbackPage(target: state.extra as FeedbackTarget?),
-                    routes: [
-                      GoRoute(
-                        path: 'ticket',
-                        builder: (context, state) =>
-                            state.extra is FeedbackTicket
-                            ? FeedbackTicketPage(
-                                ticket: state.extra! as FeedbackTicket,
-                              )
-                            : FeedbackTicketLinkPage(
-                                ticketId: state.uri.queryParameters['id'] ?? '',
-                              ),
-                      ),
-                    ],
                   ),
                 ],
               ),

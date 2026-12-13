@@ -94,3 +94,33 @@ class OAuthCredentialStore {
     await _storage.write(key: _bundleKey, value: '{}');
   }
 }
+
+/// Independent provider records share the same credential transaction lock.
+class ProviderCredentialStore {
+  const ProviderCredentialStore();
+  Future<String?> read({required String key}) => OAuthCredentialStore.locked(
+    () => OAuthCredentialStore._storage.read(key: key),
+  );
+  Future<void> write({required String key, required String value}) =>
+      OAuthCredentialStore.locked(
+        () => OAuthCredentialStore._storage.write(key: key, value: value),
+      );
+  Future<bool> compareAndWrite({
+    required String key,
+    required String? expected,
+    required String? value,
+  }) => OAuthCredentialStore.locked(() async {
+    if (await OAuthCredentialStore._storage.read(key: key) != expected) {
+      return false;
+    }
+    if (value == null) {
+      await OAuthCredentialStore._storage.delete(key: key);
+    } else {
+      await OAuthCredentialStore._storage.write(key: key, value: value);
+    }
+    return true;
+  });
+  Future<void> delete({required String key}) => OAuthCredentialStore.locked(
+    () => OAuthCredentialStore._storage.delete(key: key),
+  );
+}

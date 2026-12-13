@@ -424,6 +424,25 @@ extension _CreatorEditorAssetCards on _CreatorEditorViewState {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.notes_outlined),
+              label: Text(l10n.resourceUpdateLogs),
+              onPressed: widget.state.loading
+                  ? null
+                  : () async {
+                      final entries = await showResourceUpdateLogsEditor(
+                        context,
+                        asset.updateLogs,
+                      );
+                      if (entries != null && mounted) {
+                        _update(() => asset.updateLogs = entries);
+                      }
+                    },
+            ),
+          ),
         ],
       ),
     );

@@ -11,7 +11,6 @@ import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/messages/application/message_center.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/controllers/resource_filter_controller.dart';
-import 'package:oronbox/src/features/resources/pages/resource_home_view.dart';
 import 'package:oronbox/src/features/resources/pages/resource_library_view.dart';
 
 export 'package:oronbox/src/features/resources/pages/resource_library_view.dart'
@@ -25,10 +24,9 @@ class ResourcesPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final mode = ref.watch(resourceModeControllerProvider);
     final clean = ref.watch(appSettingsProvider).clean;
-    final showHome = clean.homeFeedEnabled;
     final showExplore = clean.resourceLibraryEnabled && clean.hasResourceSource;
     final showCreator = clean.creatorEnabled;
-    if (!showHome && !showExplore) {
+    if (!showExplore && !showCreator) {
       return Scaffold(
         appBar: SysAppBar(title: Text(l10n.exploreTab)),
         body: EmptyStateView(
@@ -38,12 +36,11 @@ class ResourcesPage extends ConsumerWidget {
         ),
       );
     }
-    final displayMode = switch (mode) {
-      ResourceMode.home when showHome => ResourceMode.home,
-      ResourceMode.library when showExplore => ResourceMode.library,
-      _ when showHome => ResourceMode.home,
-      _ => ResourceMode.library,
-    };
+    final displayMode = mode == ResourceMode.creator && showCreator
+        ? ResourceMode.creator
+        : showExplore
+        ? ResourceMode.library
+        : ResourceMode.creator;
     return Scaffold(
       appBar: SysAppBar(
         title: Text(l10n.exploreTab),
@@ -101,17 +98,6 @@ class ResourcesPage extends ConsumerWidget {
                     }),
                   ),
                   segments: [
-                    if (showHome)
-                      ButtonSegment(
-                        value: ResourceMode.home,
-                        label: Text(
-                          l10n.homeTab,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        icon: const Icon(Icons.home_outlined),
-                      ),
                     if (showExplore)
                       ButtonSegment(
                         value: ResourceMode.library,
@@ -153,12 +139,12 @@ class ResourcesPage extends ConsumerWidget {
           Expanded(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: switch (displayMode) {
-                ResourceMode.home => const ResourceHomeView(
-                  key: ValueKey('home'),
-                ),
-                _ => const ResourceLibraryView(key: ValueKey('library')),
-              },
+              child: showExplore
+                  ? const ResourceLibraryView(key: ValueKey('library'))
+                  : EmptyStateView(
+                      icon: Icons.library_books_outlined,
+                      title: l10n.resourceFeaturesDisabledTitle,
+                    ),
             ),
           ),
         ],

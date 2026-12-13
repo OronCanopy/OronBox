@@ -8,6 +8,17 @@ import 'package:oronbox/src/features/accounts/services/bandbbs_oauth_callback.da
 import 'package:flutter/foundation.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 
+final accountGrantsProvider = FutureProvider.autoDispose<Map<String, Object?>>((
+  ref,
+) async {
+  ref.watch(hostAccountsProvider);
+  final result = await ref
+      .watch(applicationHostProvider)
+      .execute(const OronBoxCommand(method: 'account.grants'));
+  if (!result.ok) throw result.error!;
+  return (result.value as Map).cast<String, Object?>();
+});
+
 final currentUserRoleProvider = FutureProvider<String>((ref) async {
   final result = await ref
       .watch(applicationHostProvider)

@@ -106,12 +106,6 @@ abstract class AppLocalizations {
     Locale('zh', 'TW'),
   ];
 
-  /// No description provided for @homeTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get homeTab;
-
   /// No description provided for @exploreTab.
   ///
   /// In en, this message translates to:
@@ -463,7 +457,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorAstroBoxTags.
   ///
   /// In en, this message translates to:
-  /// **'Tags (comma separated)'**
+  /// **'Tags'**
   String get creatorAstroBoxTags;
 
   /// No description provided for @creatorAstroBoxAuthor.
@@ -523,7 +517,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorDeletePublishedConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Permanently deletes the OronBox resource and the corresponding BandBBS resources. This cannot be undone. Content already published on AstroBox is not affected; contact the AstroBox-Repo maintainers to delist it.'**
+  /// **'Submit a delisting request to AstroBox-Repo\nAfter approval the resource will leave the catalog and cross-publishing will stop\nLinked BandBBS resources will be retained'**
   String get creatorDeletePublishedConfirm;
 
   /// No description provided for @creatorArtifactCount.
@@ -655,7 +649,7 @@ abstract class AppLocalizations {
   /// No description provided for @astroBox.
   ///
   /// In en, this message translates to:
-  /// **'AstroBox'**
+  /// **'AstroBox-Repo'**
   String get astroBox;
 
   /// No description provided for @local.
@@ -811,7 +805,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorBannedDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your account was banned by an administrator and the creator center is unavailable. Contact the team through a support ticket if you believe this is a mistake'**
+  /// **'Your account was banned by an administrator and the creator center is unavailable'**
   String get creatorBannedDescription;
 
   /// No description provided for @creatorFrozenTitle.
@@ -841,7 +835,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorBandBbsSharedCategory.
   ///
   /// In en, this message translates to:
-  /// **'Devices in the same BandBBS category are bound to multiple packages. Bind one package per category'**
+  /// **'Select a file to publish for each BandBBS category'**
   String get creatorBandBbsSharedCategory;
 
   /// No description provided for @creatorBandBbsUnresolved.
@@ -925,7 +919,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorBandBbsTermsNotice.
   ///
   /// In en, this message translates to:
-  /// **'After OronBox review, this resource is published directly to the matching BandBBS categories. Deleting the OronBox resource also deletes the corresponding BandBBS resources.'**
+  /// **'Published AstroBox-Repo resources sync to BandBBS using your settings\nDelisting stops synchronization; you can unlink or delete the BandBBS resource'**
   String get creatorBandBbsTermsNotice;
 
   /// No description provided for @creatorBandBbsLimitsNotice.
@@ -937,13 +931,13 @@ abstract class AppLocalizations {
   /// No description provided for @creatorAstroBoxTermsNotice.
   ///
   /// In en, this message translates to:
-  /// **'After OronBox review, a resource repository is created and a PR is submitted to the official AstroBox repository, reviewed independently by AstroBox maintainers. To delist after publication, contact the AstroBox-Repo maintainers.'**
+  /// **'Files are committed to your GitHub repository and catalog changes are reviewed by AstroBox-Repo maintainers\nView and update submissions in the creator center'**
   String get creatorAstroBoxTermsNotice;
 
   /// No description provided for @creatorAstroBoxReviewNotice.
   ///
   /// In en, this message translates to:
-  /// **'Resources published to AstroBox must meet the review requirements:\n1. The resource must not contain obscene, politically sensitive or otherwise illegal content\n2. The resource quality must not be too low, e.g. a watchface made by merely swapping a template, or an overly simple quickapp\n3. The cover should be attractive and aesthetically pleasing, with a 3:2 ratio (recommended 1200x800); icon recommended 192x192\n4. The resource must run its basic functions properly on supported devices\n5. Uploading others\' resources without authorization is forbidden\n6. When using well-known IP assets, the preview must include a copyright notice image (stating the assets are unrelated to AstroBox and Xiaomi)'**
+  /// **'Resources published to AstroBox-Repo must meet the review requirements:\n1. The resource must not contain obscene, politically sensitive or otherwise illegal content\n2. The resource quality must not be too low, e.g. a watchface made by merely swapping a template, or an overly simple quickapp\n3. The cover should be attractive and aesthetically pleasing, with a 3:2 ratio (recommended 1200x800); icon recommended 192x192\n4. The resource must run its basic functions properly on supported devices\n5. Uploading others\' resources without authorization is forbidden\n6. When using well-known IP assets, the preview must include a copyright notice image (stating the assets are unrelated to AstroBox and Xiaomi)'**
   String get creatorAstroBoxReviewNotice;
 
   /// No description provided for @failed.
@@ -1132,48 +1126,6 @@ abstract class AppLocalizations {
   /// **'The content has changed. Refresh it and try again'**
   String get errorRequestConflict;
 
-  /// No description provided for @errorCoinBalanceInsufficient.
-  ///
-  /// In en, this message translates to:
-  /// **'You do not have enough coins'**
-  String get errorCoinBalanceInsufficient;
-
-  /// No description provided for @errorCoinResourceLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'You can give at most 2 coins to this resource'**
-  String get errorCoinResourceLimit;
-
-  /// No description provided for @errorCoinOwnResource.
-  ///
-  /// In en, this message translates to:
-  /// **'You cannot coin your own resource'**
-  String get errorCoinOwnResource;
-
-  /// No description provided for @errorCoinVotingFrozen.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin voting is currently frozen'**
-  String get errorCoinVotingFrozen;
-
-  /// No description provided for @errorCoinAccountTooNew.
-  ///
-  /// In en, this message translates to:
-  /// **'Your account must be at least 24 hours old to give coins'**
-  String get errorCoinAccountTooNew;
-
-  /// No description provided for @errorCoinOperationFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'The coin could not be sent. Try again'**
-  String get errorCoinOperationFailed;
-
-  /// No description provided for @errorCoinStatusUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin status is unavailable. Tap to retry'**
-  String get errorCoinStatusUnavailable;
-
   /// No description provided for @errorOperationFailed.
   ///
   /// In en, this message translates to:
@@ -1291,7 +1243,7 @@ abstract class AppLocalizations {
   /// No description provided for @communitySourceAstroBoxRepo.
   ///
   /// In en, this message translates to:
-  /// **'AstroBox'**
+  /// **'AstroBox-Repo'**
   String get communitySourceAstroBoxRepo;
 
   /// No description provided for @communitySourceBandBbs.
@@ -3361,7 +3313,7 @@ abstract class AppLocalizations {
   /// No description provided for @externalLinkAstroBoxResourceHint.
   ///
   /// In en, this message translates to:
-  /// **'This appears to be an AstroBox resource. You can also view and install it within OronBox'**
+  /// **'This appears to be an AstroBox-Repo resource. You can also view and install it within OronBox'**
   String get externalLinkAstroBoxResourceHint;
 
   /// No description provided for @continueToWebsite.
@@ -4378,59 +4330,11 @@ abstract class AppLocalizations {
   /// **'Weather forecasts, air quality, and geocoding data under CC BY 4.0'**
   String get acknowledgementsOpenMeteo;
 
-  /// No description provided for @resourceHomeRecommended.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommended'**
-  String get resourceHomeRecommended;
-
-  /// No description provided for @resourceHomeFeatured.
-  ///
-  /// In en, this message translates to:
-  /// **'Featured'**
-  String get resourceHomeFeatured;
-
-  /// No description provided for @resourceHomeUpdates.
-  ///
-  /// In en, this message translates to:
-  /// **'Updates'**
-  String get resourceHomeUpdates;
-
-  /// No description provided for @blogTypeAnnouncement.
-  ///
-  /// In en, this message translates to:
-  /// **'Announcement'**
-  String get blogTypeAnnouncement;
-
-  /// No description provided for @blogTypeRecommendation.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommendation'**
-  String get blogTypeRecommendation;
-
-  /// No description provided for @blogTypeDocs.
-  ///
-  /// In en, this message translates to:
-  /// **'Docs'**
-  String get blogTypeDocs;
-
-  /// No description provided for @resourceHomeEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing to recommend yet'**
-  String get resourceHomeEmptyTitle;
-
   /// No description provided for @resourceLibraryEndOfList.
   ///
   /// In en, this message translates to:
   /// **'You\'ve reached the end — check out resources from other sources?'**
   String get resourceLibraryEndOfList;
-
-  /// No description provided for @resourceHomeEmptySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You can get resources from the library'**
-  String get resourceHomeEmptySubtitle;
 
   /// No description provided for @openResourceLibrary.
   ///
@@ -4579,7 +4483,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAccountGitHubDesc.
   ///
   /// In en, this message translates to:
-  /// **'Connect to publish AstroBox resources as yourself'**
+  /// **'Connect to publish AstroBox-Repo resources as yourself'**
   String get settingsAccountGitHubDesc;
 
   /// No description provided for @githubAccountNeedsBandBbs.
@@ -5082,7 +4986,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorConfirmOronBox.
   ///
   /// In en, this message translates to:
-  /// **'Commit to OronBox'**
+  /// **'Submit to AstroBox-Repo'**
   String get creatorConfirmOronBox;
 
   /// No description provided for @creatorConfirmBandBbs.
@@ -5094,7 +4998,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorConfirmAstroBox.
   ///
   /// In en, this message translates to:
-  /// **'Sync to AstroBox: {owner}/{repository}'**
+  /// **'Sync to AstroBox-Repo: {owner}/{repository}'**
   String creatorConfirmAstroBox(Object owner, Object repository);
 
   /// No description provided for @creatorBandBbsDirectPublish.
@@ -5142,7 +5046,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorAstroBoxBoundSync.
   ///
   /// In en, this message translates to:
-  /// **'Linked · Sync to AstroBox'**
+  /// **'Linked · Sync to AstroBox-Repo'**
   String get creatorAstroBoxBoundSync;
 
   /// No description provided for @creatorThisCommit.
@@ -5154,7 +5058,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorAstroBoxPrPublish.
   ///
   /// In en, this message translates to:
-  /// **'Sync to AstroBox · {repository}'**
+  /// **'Sync to AstroBox-Repo · {repository}'**
   String creatorAstroBoxPrPublish(Object repository);
 
   /// No description provided for @creatorOronBoxRequired.
@@ -5481,132 +5385,6 @@ abstract class AppLocalizations {
   /// **'Chat with developers and other users for help'**
   String get joinQqGroupDesc;
 
-  /// No description provided for @feedbackTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Feedback'**
-  String get feedbackTitle;
-
-  /// No description provided for @feedbackDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit feedback and view responses'**
-  String get feedbackDesc;
-
-  /// No description provided for @reportResource.
-  ///
-  /// In en, this message translates to:
-  /// **'Report resource'**
-  String get reportResource;
-
-  /// No description provided for @reportComment.
-  ///
-  /// In en, this message translates to:
-  /// **'Report comment'**
-  String get reportComment;
-
-  /// No description provided for @report.
-  ///
-  /// In en, this message translates to:
-  /// **'Report'**
-  String get report;
-
-  /// No description provided for @feedbackSubject.
-  ///
-  /// In en, this message translates to:
-  /// **'Subject'**
-  String get feedbackSubject;
-
-  /// No description provided for @feedbackMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Feedback or issue'**
-  String get feedbackMessage;
-
-  /// No description provided for @reportReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Reason for report'**
-  String get reportReason;
-
-  /// No description provided for @noFeedback.
-  ///
-  /// In en, this message translates to:
-  /// **'No feedback yet'**
-  String get noFeedback;
-
-  /// No description provided for @feedbackProcessing.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing'**
-  String get feedbackProcessing;
-
-  /// No description provided for @feedbackReplied.
-  ///
-  /// In en, this message translates to:
-  /// **'Replied'**
-  String get feedbackReplied;
-
-  /// No description provided for @feedbackOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get feedbackOpen;
-
-  /// No description provided for @feedbackResolved.
-  ///
-  /// In en, this message translates to:
-  /// **'Resolved'**
-  String get feedbackResolved;
-
-  /// No description provided for @feedbackDismissed.
-  ///
-  /// In en, this message translates to:
-  /// **'Dismissed'**
-  String get feedbackDismissed;
-
-  /// No description provided for @feedbackClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed'**
-  String get feedbackClosed;
-
-  /// No description provided for @feedbackLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Loading tickets'**
-  String get feedbackLoading;
-
-  /// No description provided for @feedbackNewTicket.
-  ///
-  /// In en, this message translates to:
-  /// **'New ticket'**
-  String get feedbackNewTicket;
-
-  /// No description provided for @feedbackYou.
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get feedbackYou;
-
-  /// No description provided for @feedbackResolution.
-  ///
-  /// In en, this message translates to:
-  /// **'Resolution'**
-  String get feedbackResolution;
-
-  /// No description provided for @feedbackReplyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Reply to this ticket'**
-  String get feedbackReplyHint;
-
-  /// No description provided for @feedbackConversationClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'This ticket is closed and cannot be replied to'**
-  String get feedbackConversationClosed;
-
   /// No description provided for @checkUpdates.
   ///
   /// In en, this message translates to:
@@ -5676,7 +5454,7 @@ abstract class AppLocalizations {
   /// No description provided for @oobeFeatureResourcesBody.
   ///
   /// In en, this message translates to:
-  /// **'Supports the official OronBox source, AstroBox-Repo, BandBBS, and the Amazfit App Store'**
+  /// **'Supports AstroBox-Repo, BandBBS and the Amazfit App Store'**
   String get oobeFeatureResourcesBody;
 
   /// No description provided for @oobeFeaturePluginsTitle.
@@ -5847,48 +5625,6 @@ abstract class AppLocalizations {
   /// **'No comments yet'**
   String get commentEmpty;
 
-  /// No description provided for @commentHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Write a comment'**
-  String get commentHint;
-
-  /// No description provided for @commentLoginRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with BandBBS to comment'**
-  String get commentLoginRequired;
-
-  /// No description provided for @commentPending.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending review'**
-  String get commentPending;
-
-  /// No description provided for @commentBlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'This comment did not meet the community guidelines'**
-  String get commentBlocked;
-
-  /// No description provided for @commentModerationUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Comment moderation is temporarily unavailable'**
-  String get commentModerationUnavailable;
-
-  /// No description provided for @commentRateLimited.
-  ///
-  /// In en, this message translates to:
-  /// **'You are commenting too quickly'**
-  String get commentRateLimited;
-
-  /// No description provided for @commentReplying.
-  ///
-  /// In en, this message translates to:
-  /// **'Reply to comment'**
-  String get commentReplying;
-
   /// No description provided for @loadMore.
   ///
   /// In en, this message translates to:
@@ -5949,30 +5685,6 @@ abstract class AppLocalizations {
   /// **'The notification data is unavailable.'**
   String get messageUnknownBody;
 
-  /// No description provided for @messageCommentRepliedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New comment reply'**
-  String get messageCommentRepliedTitle;
-
-  /// No description provided for @messageCommentHiddenTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Comment hidden'**
-  String get messageCommentHiddenTitle;
-
-  /// No description provided for @messageCommentHiddenAutomatedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your comment did not pass automated moderation and is currently hidden. You can submit an appeal from the message.'**
-  String get messageCommentHiddenAutomatedBody;
-
-  /// No description provided for @messageCommentHiddenReviewedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your comment was hidden after manual review.'**
-  String get messageCommentHiddenReviewedBody;
-
   /// No description provided for @messageReviewApprovedTitle.
   ///
   /// In en, this message translates to:
@@ -6008,90 +5720,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resource restored'**
   String get messageResourceRestoredTitle;
-
-  /// No description provided for @messageReportUpdatedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Report updated'**
-  String get messageReportUpdatedTitle;
-
-  /// No description provided for @messagePluginApprovedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin approved'**
-  String get messagePluginApprovedTitle;
-
-  /// No description provided for @messagePluginRelistedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin relisted'**
-  String get messagePluginRelistedTitle;
-
-  /// No description provided for @messagePluginRejectedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin needs changes'**
-  String get messagePluginRejectedTitle;
-
-  /// No description provided for @messagePluginDelistedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plugin delisted'**
-  String get messagePluginDelistedTitle;
-
-  /// No description provided for @messageCollectionApprovedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Collection approved'**
-  String get messageCollectionApprovedTitle;
-
-  /// No description provided for @messageCollectionRejectedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Collection needs changes'**
-  String get messageCollectionRejectedTitle;
-
-  /// No description provided for @messageCoinAddedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Coins added'**
-  String get messageCoinAddedTitle;
-
-  /// No description provided for @messageCoinDeductedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Coins deducted'**
-  String get messageCoinDeductedTitle;
-
-  /// No description provided for @messageCoinReversedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin transaction reversed'**
-  String get messageCoinReversedTitle;
-
-  /// No description provided for @messageCoinVoteRevokedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin contribution revoked'**
-  String get messageCoinVoteRevokedTitle;
-
-  /// No description provided for @messageAppealOverturnedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Appeal accepted'**
-  String get messageAppealOverturnedTitle;
-
-  /// No description provided for @messageAppealUpheldTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Original decision upheld'**
-  String get messageAppealUpheldTitle;
-
-  /// No description provided for @messageAppealDismissedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Appeal dismissed'**
-  String get messageAppealDismissedTitle;
 
   /// No description provided for @messageAccountBannedTitle.
   ///
@@ -6183,65 +5811,11 @@ abstract class AppLocalizations {
   /// **'Related: {reference}'**
   String messageReferencePrefix(String reference);
 
-  /// No description provided for @messageTargetsPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Channels: {targets}'**
-  String messageTargetsPrefix(String targets);
-
-  /// No description provided for @messageUnapprovedItemsPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Items needing changes: {items}'**
-  String messageUnapprovedItemsPrefix(String items);
-
   /// No description provided for @messageStatusChangedBody.
   ///
   /// In en, this message translates to:
   /// **'The status of this item has changed.'**
   String get messageStatusChangedBody;
-
-  /// No description provided for @messageReportStatusBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Report status: {status}'**
-  String messageReportStatusBody(String status);
-
-  /// No description provided for @messageCoinAddedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} coins were added to your account.'**
-  String messageCoinAddedBody(String amount);
-
-  /// No description provided for @messageCoinDeductedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} coins were deducted from your account.'**
-  String messageCoinDeductedBody(String amount);
-
-  /// No description provided for @messageCoinVoteRevokedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your contribution of {amount} coins to this resource was revoked.'**
-  String messageCoinVoteRevokedBody(String amount);
-
-  /// No description provided for @messageAppealOverturnedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The administrator reversed the original decision.'**
-  String get messageAppealOverturnedBody;
-
-  /// No description provided for @messageAppealUpheldBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The original decision remains unchanged after review.'**
-  String get messageAppealUpheldBody;
-
-  /// No description provided for @messageAppealDismissedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The appeal was not accepted.'**
-  String get messageAppealDismissedBody;
 
   /// No description provided for @messageRoleChangedBody.
   ///
@@ -6278,12 +5852,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get announcementAcknowledge;
-
-  /// No description provided for @cleanHomeFeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Home feed'**
-  String get cleanHomeFeed;
 
   /// No description provided for @cleanExplore.
   ///
@@ -6342,7 +5910,7 @@ abstract class AppLocalizations {
   /// No description provided for @cleanSourceAstroBox.
   ///
   /// In en, this message translates to:
-  /// **'AstroBox source'**
+  /// **'AstroBox-Repo source'**
   String get cleanSourceAstroBox;
 
   /// No description provided for @cleanExploreEntry.
@@ -6362,24 +5930,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Explore content'**
   String get cleanExploreContentGroup;
-
-  /// No description provided for @cleanHomeSectionsGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'Home sections'**
-  String get cleanHomeSectionsGroup;
-
-  /// No description provided for @cleanHomeBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Banner carousel'**
-  String get cleanHomeBanner;
-
-  /// No description provided for @cleanHomeEditorSections.
-  ///
-  /// In en, this message translates to:
-  /// **'Editor sections'**
-  String get cleanHomeEditorSections;
 
   /// No description provided for @cleanResourceSourcesGroup.
   ///
@@ -6597,101 +6147,11 @@ abstract class AppLocalizations {
   /// **'Allow Android app signatures to differ'**
   String get xmsDeveloperModeDescription;
 
-  /// No description provided for @oronBoxCoinsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Resource coins'**
-  String get oronBoxCoinsTitle;
-
-  /// No description provided for @oronBoxCoinsBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin balance: {balance}'**
-  String oronBoxCoinsBalance(String balance);
-
-  /// No description provided for @oronBoxCoinsCheckin.
-  ///
-  /// In en, this message translates to:
-  /// **'Check in'**
-  String get oronBoxCoinsCheckin;
-
-  /// No description provided for @oronBoxCoinsCheckedIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Checked in'**
-  String get oronBoxCoinsCheckedIn;
-
-  /// No description provided for @oronBoxCoinsCheckinReward.
-  ///
-  /// In en, this message translates to:
-  /// **'Received {count} coins'**
-  String oronBoxCoinsCheckinReward(int count);
-
-  /// No description provided for @oronBoxCoinsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Check in daily for 1–5 coins and use them to support creators'**
-  String get oronBoxCoinsDescription;
-
   /// No description provided for @resourceFromCollection.
   ///
   /// In en, this message translates to:
   /// **'From collection {name}'**
   String resourceFromCollection(String name);
-
-  /// No description provided for @resourceCoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin'**
-  String get resourceCoin;
-
-  /// No description provided for @resourceCoinNotSignedIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Not signed in'**
-  String get resourceCoinNotSignedIn;
-
-  /// No description provided for @resourceCoinDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin this resource'**
-  String get resourceCoinDialogTitle;
-
-  /// No description provided for @resourceCoinDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin this resource?\nThis action cannot be undone\n\nCoins help the resource receive more exposure\nThe creator receives 10% of the contributed amount\nCheck in at Settings - BandBBS account to earn coins'**
-  String get resourceCoinDialogMessage;
-
-  /// No description provided for @resourceCoinOne.
-  ///
-  /// In en, this message translates to:
-  /// **'Give 1 coin'**
-  String get resourceCoinOne;
-
-  /// No description provided for @resourceCoinTwo.
-  ///
-  /// In en, this message translates to:
-  /// **'Give 2 coins'**
-  String get resourceCoinTwo;
-
-  /// No description provided for @resourceCoinCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} coins'**
-  String resourceCoinCount(int count);
-
-  /// No description provided for @resourceCoinSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin sent'**
-  String get resourceCoinSuccess;
-
-  /// No description provided for @resourceCoinVoted.
-  ///
-  /// In en, this message translates to:
-  /// **'Coined'**
-  String get resourceCoinVoted;
 
   /// No description provided for @resourceFeatured.
   ///
@@ -6936,7 +6396,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorImportGitHubHint.
   ///
   /// In en, this message translates to:
-  /// **'Connect GitHub to list your AstroBox resources'**
+  /// **'Connect GitHub to list your AstroBox-Repo resources'**
   String get creatorImportGitHubHint;
 
   /// No description provided for @creatorImportGitHubConnect.
@@ -7164,7 +6624,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorExternalPurchaseDescription.
   ///
   /// In en, this message translates to:
-  /// **'OronBox and AstroBox will publish the resource files as a trial version with a purchase button, while BandBBS publishes it as a \"Third-party purchase\" resource. You are responsible for handling payment-related matters yourself'**
+  /// **'Add a purchase link to this resource\nBandBBS cross-publishing uses third-party purchase; you handle payments'**
   String get creatorExternalPurchaseDescription;
 
   /// No description provided for @creatorExternalPurchaseLink.
@@ -8908,7 +8368,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorAstroBoxReview.
   ///
   /// In en, this message translates to:
-  /// **'AstroBox review'**
+  /// **'AstroBox-Repo review'**
   String get creatorAstroBoxReview;
 
   /// No description provided for @creatorGithubPr.
@@ -9010,7 +8470,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorAstroBoxUnsupportedDevicesNotice.
   ///
   /// In en, this message translates to:
-  /// **'Some selected supported devices do not support publishing to AstroBox yet; their support declarations will be filtered out'**
+  /// **'Some selected supported devices do not support publishing to AstroBox-Repo yet; their support declarations will be filtered out'**
   String get creatorAstroBoxUnsupportedDevicesNotice;
 
   /// No description provided for @creatorBandBbsUnsupportedDevicesNotice.
@@ -9097,42 +8557,6 @@ abstract class AppLocalizations {
   /// **'Could not import activity files: {error}'**
   String deviceHealthDebugImportFailed(String error);
 
-  /// No description provided for @commentDeletedPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Comment deleted'**
-  String get commentDeletedPlaceholder;
-
-  /// No description provided for @commentViewReplies.
-  ///
-  /// In en, this message translates to:
-  /// **'View all {count} replies'**
-  String commentViewReplies(int count);
-
-  /// No description provided for @commentThreadTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Comment details'**
-  String get commentThreadTitle;
-
-  /// No description provided for @commentReplyTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Reply to {username}'**
-  String commentReplyTarget(String username);
-
-  /// No description provided for @commentLoadEarlier.
-  ///
-  /// In en, this message translates to:
-  /// **'Load earlier replies'**
-  String get commentLoadEarlier;
-
-  /// No description provided for @messageCommentCreatedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New comment on your resource'**
-  String get messageCommentCreatedTitle;
-
   /// No description provided for @scanQrCode.
   ///
   /// In en, this message translates to:
@@ -9156,24 +8580,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matching resources\nCreate a resource in Creator Center first'**
   String get creatorCollectionNoMatchingResources;
-
-  /// No description provided for @commentCreateFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not post comment, try again'**
-  String get commentCreateFailed;
-
-  /// No description provided for @commentsReadFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load comments, try again'**
-  String get commentsReadFailed;
-
-  /// No description provided for @commentDeleteFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not delete comment, try again'**
-  String get commentDeleteFailed;
 
   /// No description provided for @errorRequestTimeout.
   ///
@@ -14244,6 +13650,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This plugin format has been retired\nThis plugin cannot be installed'**
   String get pluginRetiredInstallNotice;
+
+  /// No description provided for @creatorCreateRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a repository'**
+  String get creatorCreateRepository;
+
+  /// No description provided for @creatorSelectRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an existing repository'**
+  String get creatorSelectRepository;
+
+  /// No description provided for @creatorRepositoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub repository name'**
+  String get creatorRepositoryName;
+
+  /// No description provided for @creatorNoRepositories.
+  ///
+  /// In en, this message translates to:
+  /// **'No available repositories'**
+  String get creatorNoRepositories;
+
+  /// No description provided for @resourceInstallPluginUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Install and enable the plugin that handles this resource first'**
+  String get resourceInstallPluginUnavailable;
+
+  /// No description provided for @resourceTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get resourceTrial;
+
+  /// No description provided for @resourceRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended installations'**
+  String get resourceRecommendations;
+
+  /// No description provided for @resourceSensitiveContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensitive content'**
+  String get resourceSensitiveContent;
+
+  /// No description provided for @resourceSensitiveContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue viewing'**
+  String get resourceSensitiveContinue;
+
+  /// No description provided for @resourceUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get resourceUnlink;
+
+  /// No description provided for @resourceDelisted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delisted'**
+  String get resourceDelisted;
+
+  /// No description provided for @resourceUnlinkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlinking stops cross-publishing\nPublished BandBBS resources will remain'**
+  String get resourceUnlinkConfirm;
+
+  /// No description provided for @resourceDeleteLinkedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the published BandBBS resources and unlink\nThis cannot be undone'**
+  String get resourceDeleteLinkedConfirm;
+
+  /// No description provided for @resourceExtensionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Extension settings'**
+  String get resourceExtensionSettings;
+
+  /// No description provided for @resourceExtensionInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid JSON object'**
+  String get resourceExtensionInvalid;
+
+  /// No description provided for @creatorGitHubDeviceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub authorization code'**
+  String get creatorGitHubDeviceCode;
+
+  /// No description provided for @creatorCopyAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy and continue'**
+  String get creatorCopyAndContinue;
+
+  /// No description provided for @creatorRequestDelisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Request delisting'**
+  String get creatorRequestDelisting;
+
+  /// No description provided for @creatorSubmitPlugin.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit plugin'**
+  String get creatorSubmitPlugin;
+
+  /// No description provided for @creatorPluginSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugin submitted'**
+  String get creatorPluginSubmitted;
+
+  /// No description provided for @creatorNoPlugins.
+  ///
+  /// In en, this message translates to:
+  /// **'No published plugins'**
+  String get creatorNoPlugins;
+
+  /// No description provided for @creatorAstroBoxAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'AstroBox'**
+  String get creatorAstroBoxAccount;
+
+  /// No description provided for @creatorAstroBoxAccountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Not logged in'**
+  String get creatorAstroBoxAccountDescription;
+
+  /// No description provided for @creatorAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get creatorAccountName;
+
+  /// No description provided for @creatorAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get creatorAccountPassword;
+
+  /// No description provided for @creatorEncryptPackages.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt newly uploaded files'**
+  String get creatorEncryptPackages;
+
+  /// No description provided for @creatorEncryptPackagesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires AstroBox Creator Plus or Creator Pro'**
+  String get creatorEncryptPackagesDescription;
+
+  /// No description provided for @creatorAstroBoxLoginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to AstroBox first'**
+  String get creatorAstroBoxLoginRequired;
+
+  /// No description provided for @creatorPeriodAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get creatorPeriodAll;
+
+  /// No description provided for @creatorPeriod7.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get creatorPeriod7;
+
+  /// No description provided for @creatorPeriod30.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get creatorPeriod30;
+
+  /// No description provided for @creatorPeriod90.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 90 days'**
+  String get creatorPeriod90;
+
+  /// No description provided for @creatorOverviewLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to AstroBox to view statistics'**
+  String get creatorOverviewLogin;
+
+  /// No description provided for @creatorTodayDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads today'**
+  String get creatorTodayDownloads;
+
+  /// No description provided for @creatorWeekDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads this week'**
+  String get creatorWeekDownloads;
+
+  /// No description provided for @creatorPublishedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Published resources'**
+  String get creatorPublishedCount;
+
+  /// No description provided for @creatorTopResource.
+  ///
+  /// In en, this message translates to:
+  /// **'Most downloaded resource'**
+  String get creatorTopResource;
+
+  /// No description provided for @creatorTopDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Top device by downloads'**
+  String get creatorTopDevice;
+
+  /// No description provided for @creatorResourceDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads by resource'**
+  String get creatorResourceDistribution;
+
+  /// No description provided for @creatorDeviceDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads by device'**
+  String get creatorDeviceDistribution;
+
+  /// No description provided for @creatorStatisticsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution statistics are unavailable for this account'**
+  String get creatorStatisticsUnavailable;
+
+  /// No description provided for @creatorGitHubLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub login'**
+  String get creatorGitHubLogin;
+
+  /// No description provided for @creatorChooseLoginMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a login method'**
+  String get creatorChooseLoginMethod;
+
+  /// No description provided for @creatorAstroBoxLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to AstroBox'**
+  String get creatorAstroBoxLogin;
+
+  /// No description provided for @resourceRecommendationsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The author of this resource asks you to also install the following resources'**
+  String get resourceRecommendationsMessage;
+
+  /// No description provided for @resourceRequiredInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Required installations'**
+  String get resourceRequiredInstall;
+
+  /// No description provided for @resourceContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get resourceContinue;
+
+  /// No description provided for @creatorAddRecommendation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add recommendation'**
+  String get creatorAddRecommendation;
+
+  /// No description provided for @creatorTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get creatorTranslations;
+
+  /// No description provided for @creatorTrialFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial files'**
+  String get creatorTrialFiles;
+
+  /// No description provided for @creatorUnsupportedInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'This installation method is not supported yet'**
+  String get creatorUnsupportedInstall;
+
+  /// No description provided for @creatorPluginInstallNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This resource requires installation through a plugin'**
+  String get creatorPluginInstallNotice;
+
+  /// No description provided for @creatorLocalDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator drafts'**
+  String get creatorLocalDrafts;
+
+  /// No description provided for @creatorLocalDraftsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Local drafts and related files\nClearing removes unpublished changes'**
+  String get creatorLocalDraftsDescription;
+
+  /// No description provided for @creatorUploadRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and upload'**
+  String get creatorUploadRepository;
+
+  /// No description provided for @creatorUploadComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Files uploaded'**
+  String get creatorUploadComplete;
+
+  /// No description provided for @creatorUploadConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload files to your GitHub repository\nYou can submit for review after uploading'**
+  String get creatorUploadConfirm;
+
+  /// No description provided for @creatorAuthorizationWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sign-in in the web page'**
+  String get creatorAuthorizationWaiting;
+
+  /// No description provided for @creatorDayChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change from yesterday'**
+  String get creatorDayChange;
+
+  /// No description provided for @githubDeviceFlowUnavailableWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Device Flow is unavailable in this browser\nChoose OAuth to sign in'**
+  String get githubDeviceFlowUnavailableWeb;
+
+  /// No description provided for @resourceUpdateLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Update notes'**
+  String get resourceUpdateLogs;
+
+  /// No description provided for @creatorMetadataUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load resource details. Tap to retry'**
+  String get creatorMetadataUnavailable;
 }
 
 class _AppLocalizationsDelegate

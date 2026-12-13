@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 
 class DraftAsset {
   DraftAsset({
@@ -15,6 +16,7 @@ class DraftAsset {
     this.version = '',
     this.versionCode,
     this.type = '',
+    this.updateLogs = const [],
   });
 
   final String key;
@@ -24,10 +26,11 @@ class DraftAsset {
   final int sizeBytes;
   int width;
   int height;
-  final String packageId;
+  String packageId;
   final String version;
   int? versionCode;
   final String type;
+  List<ResourceUpdateLog> updateLogs;
 
   int? get size => bytes?.length ?? (sizeBytes > 0 ? sizeBytes : null);
 }

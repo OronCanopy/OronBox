@@ -486,12 +486,6 @@ class SettingsPage extends ConsumerWidget {
                   title: Text(l10n.joinQqGroup),
                   description: Text(l10n.joinQqGroupDesc),
                 ),
-                SegmentedTile.navigation(
-                  onPressed: (_) => context.push('/settings/feedback'),
-                  leading: const Icon(Icons.feedback_outlined),
-                  title: Text(l10n.feedbackTitle),
-                  description: Text(l10n.feedbackDesc),
-                ),
                 if (SystemNotificationBridge.isSupported)
                   SegmentedTile.navigation(
                     onPressed: (_) => context.push('/settings/permissions'),

@@ -7,7 +7,6 @@ import 'package:oronbox/src/app/widgets/network_img_layer.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
-import 'package:oronbox/src/features/resources/application/oronbox_resource_attributes.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_media_hero.dart';
@@ -29,12 +28,6 @@ class BandBbsResourceCard extends ConsumerWidget {
     final detail = item.ref.source == CommunitySourceId.huamiAppStore
         ? ref.watch(communityResourceDetailProvider(item.ref)).value
         : null;
-    final attributeLabels = {
-      for (final attribute
-          in ref.watch(oronBoxResourceAttributesProvider).value ??
-              const <OronBoxResourceAttribute>[])
-        attribute.id: attribute.labelFor(Localizations.localeOf(context)),
-    };
     final authorName = detail?.authorName.isNotEmpty == true
         ? detail!.authorName
         : item.authorName;
@@ -122,7 +115,7 @@ class BandBbsResourceCard extends ConsumerWidget {
                       url: item.iconUrl!.toString(),
                       width: 48,
                       height: 48,
-                      style: const ResourceMediaHeroStyle(
+                      style: ResourceMediaHeroStyle(
                         borderRadius: BorderRadius.all(Radius.circular(10)),
                       ),
                     ),
@@ -149,9 +142,7 @@ class BandBbsResourceCard extends ConsumerWidget {
                   ),
                   if (item.tags.firstOrNull != null)
                     _StatChip(
-                      label: item.ref.source == CommunitySourceId.oronBox
-                          ? attributeLabels[item.tags.first] ?? item.tags.first
-                          : item.tags.first,
+                      label: item.tags.first,
                       color: color.onSurfaceVariant,
                     ),
                   if (item.priceLabel != null)
@@ -165,13 +156,6 @@ class BandBbsResourceCard extends ConsumerWidget {
                     _StatChip(
                       icon: Icons.download,
                       label: '${item.downloadCount}',
-                      color: color.onSurfaceVariant,
-                    ),
-                  if (item.ref.source == CommunitySourceId.oronBox &&
-                      item.coinCount > 0)
-                    _StatChip(
-                      icon: Icons.toll_outlined,
-                      label: '${item.coinCount}',
                       color: color.onSurfaceVariant,
                     ),
                   if (item.version != null && item.version!.isNotEmpty)

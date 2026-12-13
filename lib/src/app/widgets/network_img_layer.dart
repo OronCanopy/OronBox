@@ -1,3 +1,4 @@
+import 'package:oronbox/src/core/network/github_cdn.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart' as style;
@@ -50,26 +51,41 @@ class NetworkImgLayer extends StatelessWidget {
                       ? 0
                       : style.StyleConstants.imgRadius.x,
                 ),
-            child: CachedNetworkImage(
-              imageUrl: imageUrl,
-              width: width,
-              height: height,
-              fit: fit,
-              fadeOutDuration:
-                  fadeOutDuration ?? const Duration(milliseconds: 120),
-              fadeInDuration:
-                  fadeInDuration ?? const Duration(milliseconds: 120),
-              filterQuality: filterQuality,
-              color: color,
-              colorBlendMode: colorBlendMode,
-              memCacheWidth: memCacheWidth,
-              memCacheHeight: memCacheHeight,
-              errorWidget: (context, url, error) => _placeholder(context),
-              placeholder: (context, url) => _placeholder(context),
+            child: _candidateImage(
+              context,
+              {
+                imageUrl,
+                ...GitHubCdn.values
+                    .where((cdn) => cdn != GitHubCdn.auto)
+                    .map((cdn) => rewriteGithubCdnUrl(imageUrl, cdn)),
+              }.toList(),
+              0,
             ),
           )
         : _placeholder(context);
   }
+
+  Widget _candidateImage(
+    BuildContext context,
+    List<String> candidates,
+    int index,
+  ) => CachedNetworkImage(
+    imageUrl: candidates[index],
+    width: width,
+    height: height,
+    fit: fit,
+    fadeOutDuration: fadeOutDuration ?? const Duration(milliseconds: 120),
+    fadeInDuration: fadeInDuration ?? const Duration(milliseconds: 120),
+    filterQuality: filterQuality,
+    color: color,
+    colorBlendMode: colorBlendMode,
+    memCacheWidth: memCacheWidth,
+    memCacheHeight: memCacheHeight,
+    errorWidget: (context, url, error) => index + 1 < candidates.length
+        ? _candidateImage(context, candidates, index + 1)
+        : _placeholder(context),
+    placeholder: (context, url) => _placeholder(context),
+  );
 
   Widget _placeholder(BuildContext context) {
     return Container(
@@ -77,9 +93,8 @@ class NetworkImgLayer extends StatelessWidget {
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Theme.of(
-          context,
-        ).colorScheme.onInverseSurface.withValues(alpha: 0.4),
+        color: Theme.of(context).colorScheme.onInverseSurface
+            .withValues(alpha: 0.4),
         borderRadius:
             borderRadius ??
             BorderRadius.circular(
@@ -143,9 +158,8 @@ class NetworkImgAutoWidth extends StatelessWidget {
     return Container(
       width: height * 3 / 4,
       height: height,
-      color: Theme.of(
-        context,
-      ).colorScheme.onInverseSurface.withValues(alpha: 0.4),
+      color: Theme.of(context).colorScheme.onInverseSurface
+          .withValues(alpha: 0.4),
       child: const Center(child: Icon(Icons.image_outlined)),
     );
   }

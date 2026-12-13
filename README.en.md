@@ -85,10 +85,10 @@ OronBox is a cross-platform wearable device management tool that connects to and
 | Pair Xiaomi devices | Pair locally or use a Xiaomi account |
 | Read authkey from Xiaomi Fitness logs | Parse local Xiaomi Fitness app logs to retrieve the device authkey |
 | Sync Xiaomi device GNSS ephemeris | Support watch-initiated ephemeris updates; Xiaomi account required |
-| Browse community resources | Browse OronBox, AstroBox-Repo, BandBBS, and the Amazfit app store |
+| Browse community resources | Browse AstroBox-Repo, BandBBS, and the Amazfit app store |
 | Sign in to BandBBS with OAuth | Obtain BandBBS community resources |
 | Publish resources from the creator center | Publish to BandBBS and AstroBox-Repo |
-| Install and run plugins | Install and run OronBox and AstroBox-NG plugins |
+| Install and run plugins | Install and run AstroBox-NG plugins |
 | Back up and restore app data | Export and restore device pairing information, settings, and other app data |
 | Local API Server | Provide a local HTTP and SSE API server for external tools, featuring mDNS broadcast and Ed25519 challenge authentication |
 

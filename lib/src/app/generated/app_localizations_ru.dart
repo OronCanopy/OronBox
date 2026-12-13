@@ -13,9 +13,6 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get homeTab => 'Главная';
-
-  @override
   String get exploreTab => 'Обзор';
 
   @override
@@ -202,7 +199,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get creatorAstroBoxRepository => 'Название репозитория';
 
   @override
-  String get creatorAstroBoxTags => 'Теги (через запятую)';
+  String get creatorAstroBoxTags => 'Теги';
 
   @override
   String get creatorAstroBoxAuthor =>
@@ -236,7 +233,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorDeletePublishedConfirm =>
-      'Ресурс OronBox и связанные ресурсы BandBBS будут удалены навсегда. Отменить это действие нельзя. Опубликованный в AstroBox контент не изменится; для его снятия обратитесь к сопровождающим AstroBox-Repo';
+      'Отправить запрос на снятие с публикации в AstroBox-Repo\nПосле одобрения ресурс исчезнет из каталога, а синхронизация остановится\nРесурсы на BandBBS сохранятся';
 
   @override
   String creatorArtifactCount(Object count) {
@@ -311,7 +308,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bandbbs => 'BandBBS';
 
   @override
-  String get astroBox => 'AstroBox';
+  String get astroBox => 'AstroBox-Repo';
 
   @override
   String get local => 'Локальные';
@@ -397,7 +394,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorBannedDescription =>
-      'Администратор заблокировал ваш аккаунт, поэтому центр автора недоступен. Если это ошибка, обратитесь в поддержку';
+      'Администратор заблокировал ваш аккаунт, поэтому центр автора недоступен';
 
   @override
   String get creatorFrozenTitle => 'Возможности автора заморожены';
@@ -417,7 +414,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorBandBbsSharedCategory =>
-      'Устройства одной категории BandBBS привязаны к нескольким пакетам. Привяжите к каждой категории один пакет';
+      'Выберите файл для публикации в каждой категории BandBBS';
 
   @override
   String get creatorBandBbsUnresolved =>
@@ -465,7 +462,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorBandBbsTermsNotice =>
-      'После проверки OronBox ресурс будет опубликован непосредственно в соответствующих категориях BandBBS. Удаление ресурса OronBox также удалит связанные ресурсы BandBBS';
+      'После публикации в AstroBox-Repo ресурс синхронизируется с BandBBS по вашим настройкам\nСнятие с публикации останавливает синхронизацию; ресурс BandBBS можно отвязать или удалить';
 
   @override
   String get creatorBandBbsLimitsNotice =>
@@ -473,11 +470,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorAstroBoxTermsNotice =>
-      'После проверки OronBox будет создан репозиторий ресурса и отправлен PR в официальный репозиторий AstroBox. PR независимо проверяют сопровождающие AstroBox. Чтобы снять опубликованный ресурс с публикации, обратитесь к сопровождающим AstroBox-Repo';
+      'Файлы записываются в ваш репозиторий GitHub, изменения каталога проверяют сопровождающие AstroBox-Repo\nПросматривайте и изменяйте заявки в центре авторов';
 
   @override
   String get creatorAstroBoxReviewNotice =>
-      'Ресурсы, публикуемые в AstroBox, должны соответствовать требованиям проверки:\n1. Ресурс не должен содержать непристойных, политически чувствительных или иных незаконных материалов\n2. Качество ресурса не должно быть слишком низким: например, циферблатом, где просто заменён шаблон, или чрезмерно простым быстрым приложением\n3. Обложка должна быть привлекательной и эстетичной, с соотношением 3:2 (рекомендуется 1200×800); для иконки рекомендуется 192×192\n4. Ресурс должен корректно выполнять основные функции на поддерживаемых устройствах\n5. Запрещено загружать чужие ресурсы без разрешения\n6. При использовании известных IP-материалов в предпросмотре должно быть изображение с уведомлением об авторских правах (с указанием, что материалы не связаны с AstroBox и Xiaomi)';
+      'Ресурсы, публикуемые в AstroBox-Repo, должны соответствовать требованиям проверки:\n1. Ресурс не должен содержать непристойных, политически чувствительных или иных незаконных материалов\n2. Качество ресурса не должно быть слишком низким: например, циферблатом, где просто заменён шаблон, или чрезмерно простым быстрым приложением\n3. Обложка должна быть привлекательной и эстетичной, с соотношением 3:2 (рекомендуется 1200×800); для иконки рекомендуется 192×192\n4. Ресурс должен корректно выполнять основные функции на поддерживаемых устройствах\n5. Запрещено загружать чужие ресурсы без разрешения\n6. При использовании известных IP-материалов в предпросмотре должно быть изображение с уведомлением об авторских правах (с указанием, что материалы не связаны с AstroBox и Xiaomi)';
 
   @override
   String get failed => 'Ошибка / требуется действие';
@@ -588,33 +585,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Материал изменился. Обновите его и повторите попытку';
 
   @override
-  String get errorCoinBalanceInsufficient => 'Недостаточно монет';
-
-  @override
-  String get errorCoinResourceLimit =>
-      'Этому ресурсу можно отправить не более 2 монет';
-
-  @override
-  String get errorCoinOwnResource =>
-      'Нельзя отправлять монеты собственному ресурсу';
-
-  @override
-  String get errorCoinVotingFrozen =>
-      'Голосование монетами временно заморожено';
-
-  @override
-  String get errorCoinAccountTooNew =>
-      'Для отправки монет аккаунту должно быть не менее 24 часов';
-
-  @override
-  String get errorCoinOperationFailed =>
-      'Не удалось отправить монету. Повторите попытку';
-
-  @override
-  String get errorCoinStatusUnavailable =>
-      'Состояние монет недоступно. Нажмите, чтобы повторить';
-
-  @override
   String get errorOperationFailed => 'Операция не выполнена. Повторите попытку';
 
   @override
@@ -684,7 +654,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resources => 'Ресурсы';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox';
+  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
 
   @override
   String get communitySourceBandBbs => 'Сообщество BandBBS';
@@ -1870,7 +1840,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get externalLinkAstroBoxResourceHint =>
-      'Похоже, это ресурс AstroBox. Его также можно открыть и установить в OronBox';
+      'Похоже, это ресурс AstroBox-Repo. Его также можно открыть и установить в OronBox';
 
   @override
   String get continueToWebsite => 'Перейти на сайт';
@@ -2440,32 +2410,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Данные о погоде, качестве воздуха и геокодировании по CC BY 4.0';
 
   @override
-  String get resourceHomeRecommended => 'Рекомендуемые';
-
-  @override
-  String get resourceHomeFeatured => 'Избранные';
-
-  @override
-  String get resourceHomeUpdates => 'Обновления';
-
-  @override
-  String get blogTypeAnnouncement => 'блог тип объявление';
-
-  @override
-  String get blogTypeRecommendation => 'блог тип рекомендация';
-
-  @override
-  String get blogTypeDocs => 'блог тип документация';
-
-  @override
-  String get resourceHomeEmptyTitle => 'Пока нечего рекомендовать';
-
-  @override
   String get resourceLibraryEndOfList =>
       'Вы достигли конца списка — посмотреть ресурсы из других источников?';
-
-  @override
-  String get resourceHomeEmptySubtitle => 'Ресурсы можно найти в библиотеке';
 
   @override
   String get openResourceLibrary => 'Открыть библиотеку ресурсов';
@@ -2552,7 +2498,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsAccountGitHubDesc =>
-      'Подключите аккаунт, чтобы публиковать ресурсы AstroBox от своего имени';
+      'Подключите аккаунт, чтобы публиковать ресурсы AstroBox-Repo от своего имени';
 
   @override
   String get githubAccountNeedsBandBbs => 'Сначала войдите в BandBBS';
@@ -2853,7 +2799,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get creatorConfirmTitle => 'Подтвердить публикацию';
 
   @override
-  String get creatorConfirmOronBox => 'Опубликовать в OronBox';
+  String get creatorConfirmOronBox => 'Отправить в AstroBox-Repo';
 
   @override
   String creatorConfirmBandBbs(Object category) {
@@ -2862,7 +2808,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String creatorConfirmAstroBox(Object owner, Object repository) {
-    return 'Синхронизировать с AstroBox: $owner/$repository';
+    return 'Синхронизировать с AstroBox-Repo: $owner/$repository';
   }
 
   @override
@@ -2894,14 +2840,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorAstroBoxBoundSync =>
-      'Связано · синхронизировать с AstroBox';
+      'Связано · синхронизировать с AstroBox-Repo';
 
   @override
   String get creatorThisCommit => 'Этот коммит';
 
   @override
   String creatorAstroBoxPrPublish(Object repository) {
-    return 'Синхронизировать с AstroBox · $repository';
+    return 'Синхронизировать с AstroBox-Repo · $repository';
   }
 
   @override
@@ -3084,70 +3030,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Общайтесь с разработчиками и пользователями и получайте помощь';
 
   @override
-  String get feedbackTitle => 'Обратная связь';
-
-  @override
-  String get feedbackDesc => 'Отправить отзыв и посмотреть ответы';
-
-  @override
-  String get reportResource => 'Пожаловаться на ресурс';
-
-  @override
-  String get reportComment => 'Пожаловаться на комментарий';
-
-  @override
-  String get report => 'Пожаловаться';
-
-  @override
-  String get feedbackSubject => 'Тема';
-
-  @override
-  String get feedbackMessage => 'Отзыв или описание проблемы';
-
-  @override
-  String get reportReason => 'Причина жалобы';
-
-  @override
-  String get noFeedback => 'Обращений пока нет';
-
-  @override
-  String get feedbackProcessing => 'Обработка';
-
-  @override
-  String get feedbackReplied => 'Есть ответ';
-
-  @override
-  String get feedbackOpen => 'Открыто';
-
-  @override
-  String get feedbackResolved => 'Решено';
-
-  @override
-  String get feedbackDismissed => 'Отклонено';
-
-  @override
-  String get feedbackClosed => 'Закрыто';
-
-  @override
-  String get feedbackLoading => 'Загрузка обращений';
-
-  @override
-  String get feedbackNewTicket => 'Новое обращение';
-
-  @override
-  String get feedbackYou => 'Вы';
-
-  @override
-  String get feedbackResolution => 'Решение';
-
-  @override
-  String get feedbackReplyHint => 'Ответить на обращение';
-
-  @override
-  String get feedbackConversationClosed =>
-      'Это обращение закрыто, ответить нельзя';
-
-  @override
   String get checkUpdates => 'Проверить обновления';
 
   @override
@@ -3186,7 +3068,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get oobeFeatureResourcesBody =>
-      'Поддерживаются источники OronBox, AstroBox-Repo, BandBBS и магазин приложений Amazfit';
+      'Поддерживаются AstroBox-Repo, BandBBS и магазин приложений Amazfit';
 
   @override
   String get oobeFeaturePluginsTitle => 'Плагины AstroBox-NG';
@@ -3282,29 +3164,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commentEmpty => 'Комментариев пока нет';
 
   @override
-  String get commentHint => 'Напишите комментарий';
-
-  @override
-  String get commentLoginRequired => 'Войдите в BandBBS, чтобы комментировать';
-
-  @override
-  String get commentPending => 'На проверке';
-
-  @override
-  String get commentBlocked =>
-      'Комментарий не соответствует правилам сообщества';
-
-  @override
-  String get commentModerationUnavailable =>
-      'Проверка комментариев временно недоступна';
-
-  @override
-  String get commentRateLimited => 'Вы комментируете слишком часто';
-
-  @override
-  String get commentReplying => 'Ответить на комментарий';
-
-  @override
   String get loadMore => 'Загрузить ещё';
 
   @override
@@ -3336,20 +3195,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messageUnknownBody => 'Данные уведомления недоступны.';
 
   @override
-  String get messageCommentRepliedTitle => 'Новый ответ на комментарий';
-
-  @override
-  String get messageCommentHiddenTitle => 'Комментарий скрыт';
-
-  @override
-  String get messageCommentHiddenAutomatedBody =>
-      'Комментарий не прошёл автоматическую проверку и сейчас скрыт. Вы можете подать апелляцию из сообщения.';
-
-  @override
-  String get messageCommentHiddenReviewedBody =>
-      'Комментарий был скрыт после ручной проверки.';
-
-  @override
   String get messageReviewApprovedTitle => 'Ресурс одобрен';
 
   @override
@@ -3366,48 +3211,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get messageResourceRestoredTitle => 'Ресурс восстановлен';
-
-  @override
-  String get messageReportUpdatedTitle => 'Статус жалобы обновлён';
-
-  @override
-  String get messagePluginApprovedTitle => 'Плагин одобрен';
-
-  @override
-  String get messagePluginRelistedTitle => 'Плагин снова опубликован';
-
-  @override
-  String get messagePluginRejectedTitle => 'Плагин требует изменений';
-
-  @override
-  String get messagePluginDelistedTitle => 'Плагин снят с публикации';
-
-  @override
-  String get messageCollectionApprovedTitle => 'Коллекция одобрена';
-
-  @override
-  String get messageCollectionRejectedTitle => 'Коллекция требует изменений';
-
-  @override
-  String get messageCoinAddedTitle => 'Монеты начислены';
-
-  @override
-  String get messageCoinDeductedTitle => 'Монеты списаны';
-
-  @override
-  String get messageCoinReversedTitle => 'Операция с монетами отменена';
-
-  @override
-  String get messageCoinVoteRevokedTitle => 'Поддержка монетами отменена';
-
-  @override
-  String get messageAppealOverturnedTitle => 'Апелляция удовлетворена';
-
-  @override
-  String get messageAppealUpheldTitle => 'Исходное решение оставлено в силе';
-
-  @override
-  String get messageAppealDismissedTitle => 'Апелляция отклонена';
 
   @override
   String get messageAccountBannedTitle => 'Аккаунт заблокирован';
@@ -3466,48 +3269,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String messageTargetsPrefix(String targets) {
-    return 'Каналы публикации: $targets';
-  }
-
-  @override
-  String messageUnapprovedItemsPrefix(String items) {
-    return 'Требует доработки: $items';
-  }
-
-  @override
   String get messageStatusChangedBody => 'Статус этого объекта изменился.';
-
-  @override
-  String messageReportStatusBody(String status) {
-    return 'Статус жалобы: $status';
-  }
-
-  @override
-  String messageCoinAddedBody(String amount) {
-    return 'На ваш аккаунт начислено $amount монет.';
-  }
-
-  @override
-  String messageCoinDeductedBody(String amount) {
-    return 'С вашего аккаунта списано $amount монет.';
-  }
-
-  @override
-  String messageCoinVoteRevokedBody(String amount) {
-    return 'Поддержка этого ресурса на $amount монет была отменена.';
-  }
-
-  @override
-  String get messageAppealOverturnedBody =>
-      'Администратор отменил исходное решение.';
-
-  @override
-  String get messageAppealUpheldBody =>
-      'После пересмотра исходное решение оставлено в силе.';
-
-  @override
-  String get messageAppealDismissedBody => 'Апелляция не была принята.';
 
   @override
   String messageRoleChangedBody(String role) {
@@ -3529,9 +3291,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get announcementAcknowledge => 'Понятно';
-
-  @override
-  String get cleanHomeFeed => 'Лента главной';
 
   @override
   String get cleanExplore => 'Библиотека ресурсов';
@@ -3561,7 +3320,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cleanSourceBandBbs => 'Источник BandBBS';
 
   @override
-  String get cleanSourceAstroBox => 'Источник AstroBox';
+  String get cleanSourceAstroBox => 'Источник AstroBox-Repo';
 
   @override
   String get cleanExploreEntry => 'Раздел библиотеки';
@@ -3571,15 +3330,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cleanExploreContentGroup => 'Содержимое библиотеки';
-
-  @override
-  String get cleanHomeSectionsGroup => 'Разделы главной';
-
-  @override
-  String get cleanHomeBanner => 'Баннеры';
-
-  @override
-  String get cleanHomeEditorSections => 'Редакторские разделы';
 
   @override
   String get cleanResourceSourcesGroup => 'Источники ресурсов';
@@ -3700,62 +3450,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Разрешить Android-подписям приложений отличаться';
 
   @override
-  String get oronBoxCoinsTitle => 'Монеты ресурсов';
-
-  @override
-  String oronBoxCoinsBalance(String balance) {
-    return 'Баланс монет: $balance';
-  }
-
-  @override
-  String get oronBoxCoinsCheckin => 'Отметиться';
-
-  @override
-  String get oronBoxCoinsCheckedIn => 'Отметка выполнена';
-
-  @override
-  String oronBoxCoinsCheckinReward(int count) {
-    return 'Получено монет: $count';
-  }
-
-  @override
-  String get oronBoxCoinsDescription =>
-      'Отмечайтесь каждый день и получайте 1–5 монет для поддержки авторов';
-
-  @override
   String resourceFromCollection(String name) {
     return 'Из подборки $name';
   }
-
-  @override
-  String get resourceCoin => 'Монета';
-
-  @override
-  String get resourceCoinNotSignedIn => 'Вход не выполнен';
-
-  @override
-  String get resourceCoinDialogTitle => 'Отправить монеты ресурсу';
-
-  @override
-  String get resourceCoinDialogMessage =>
-      'Отправить монеты этому ресурсу?\\nОтменить действие нельзя\\n\\nМонеты помогают ресурсу получить больше внимания\\nАвтор получает 10% внесённой суммы\\nОтметьтесь в Настройки → аккаунт BandBBS, чтобы получать монеты';
-
-  @override
-  String get resourceCoinOne => 'Отправить 1 монету';
-
-  @override
-  String get resourceCoinTwo => 'Отправить 2 монеты';
-
-  @override
-  String resourceCoinCount(int count) {
-    return 'Монет: $count';
-  }
-
-  @override
-  String get resourceCoinSuccess => 'Монета отправлена';
-
-  @override
-  String get resourceCoinVoted => 'Монета отправлена';
 
   @override
   String get resourceFeatured => 'Рекомендуемое';
@@ -3893,7 +3590,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorImportGitHubHint =>
-      'Подключите GitHub, чтобы увидеть ресурсы AstroBox';
+      'Подключите GitHub, чтобы увидеть ресурсы AstroBox-Repo';
 
   @override
   String get creatorImportGitHubConnect => 'Подключить GitHub';
@@ -4023,7 +3720,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorExternalPurchaseDescription =>
-      'OronBox и AstroBox опубликуют файлы ресурса как пробную версию с кнопкой покупки, а BandBBS — как ресурс «Покупка у третьей стороны». Все вопросы, связанные с оплатой, вы решаете самостоятельно';
+      'Добавьте ссылку для покупки ресурса\nВ BandBBS используется покупка у третьей стороны; платежами управляете вы';
 
   @override
   String get creatorExternalPurchaseLink => 'Ссылка для покупки';
@@ -4961,7 +4658,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get creatorModifyResource => 'Изменить ресурс';
 
   @override
-  String get creatorAstroBoxReview => 'Проверка AstroBox';
+  String get creatorAstroBoxReview => 'Проверка AstroBox-Repo';
 
   @override
   String get creatorGithubPr => 'Репозиторий и PR GitHub';
@@ -5018,7 +4715,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorAstroBoxUnsupportedDevicesNotice =>
-      'Некоторые выбранные поддерживаемые устройства пока не поддерживают публикацию в AstroBox; их заявления о поддержке будут отфильтрованы';
+      'Некоторые выбранные поддерживаемые устройства пока не поддерживают публикацию в AstroBox-Repo; их заявления о поддержке будут отфильтрованы';
 
   @override
   String get creatorBandBbsUnsupportedDevicesNotice =>
@@ -5075,28 +4772,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get commentDeletedPlaceholder => 'Комментарий удалён';
-
-  @override
-  String commentViewReplies(int count) {
-    return 'Все ответы: $count';
-  }
-
-  @override
-  String get commentThreadTitle => 'Подробности комментария';
-
-  @override
-  String commentReplyTarget(String username) {
-    return 'Ответить $username';
-  }
-
-  @override
-  String get commentLoadEarlier => 'Загрузить предыдущие ответы';
-
-  @override
-  String get messageCommentCreatedTitle => 'Новый комментарий к вашему ресурсу';
-
-  @override
   String get scanQrCode => 'Сканировать QR-код';
 
   @override
@@ -5110,18 +4785,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get creatorCollectionNoMatchingResources =>
       'Нет ресурсов этого типа\nСначала создайте ресурс в центре автора';
-
-  @override
-  String get commentCreateFailed =>
-      'Не удалось отправить комментарий, повторите попытку';
-
-  @override
-  String get commentsReadFailed =>
-      'Не удалось загрузить комментарии, повторите попытку';
-
-  @override
-  String get commentDeleteFailed =>
-      'Не удалось удалить комментарий, повторите попытку';
 
   @override
   String get errorRequestTimeout =>
@@ -7871,4 +7534,203 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get pluginRetiredInstallNotice =>
       'Этот формат плагинов больше не поддерживается\nУстановка недоступна';
+
+  @override
+  String get creatorCreateRepository => 'Создать репозиторий';
+
+  @override
+  String get creatorSelectRepository => 'Выбрать существующий репозиторий';
+
+  @override
+  String get creatorRepositoryName => 'Имя репозитория GitHub';
+
+  @override
+  String get creatorNoRepositories => 'Нет доступных репозиториев';
+
+  @override
+  String get resourceInstallPluginUnavailable =>
+      'Сначала установите и включите плагин для этого ресурса';
+
+  @override
+  String get resourceTrial => 'Пробная версия';
+
+  @override
+  String get resourceRecommendations => 'Рекомендуемые установки';
+
+  @override
+  String get resourceSensitiveContent => 'Чувствительный контент';
+
+  @override
+  String get resourceSensitiveContinue => 'Продолжить просмотр';
+
+  @override
+  String get resourceUnlink => 'Отвязать';
+
+  @override
+  String get resourceDelisted => 'Снят с публикации';
+
+  @override
+  String get resourceUnlinkConfirm =>
+      'Отвязка остановит совместную публикацию\nРесурсы на BandBBS сохранятся';
+
+  @override
+  String get resourceDeleteLinkedConfirm =>
+      'Опубликованные ресурсы BandBBS будут удалены и отвязаны\nЭто действие нельзя отменить';
+
+  @override
+  String get resourceExtensionSettings => 'Настройки расширений';
+
+  @override
+  String get resourceExtensionInvalid => 'Введите корректный объект JSON';
+
+  @override
+  String get creatorGitHubDeviceCode => 'Код авторизации GitHub';
+
+  @override
+  String get creatorCopyAndContinue => 'Скопировать и продолжить';
+
+  @override
+  String get creatorRequestDelisting => 'Запросить снятие с публикации';
+
+  @override
+  String get creatorSubmitPlugin => 'Отправить плагин';
+
+  @override
+  String get creatorPluginSubmitted => 'Плагин отправлен';
+
+  @override
+  String get creatorNoPlugins => 'Нет опубликованных плагинов';
+
+  @override
+  String get creatorAstroBoxAccount => 'AstroBox';
+
+  @override
+  String get creatorAstroBoxAccountDescription => 'Вход не выполнен';
+
+  @override
+  String get creatorAccountName => 'Имя пользователя';
+
+  @override
+  String get creatorAccountPassword => 'Пароль';
+
+  @override
+  String get creatorEncryptPackages => 'Шифровать новые файлы';
+
+  @override
+  String get creatorEncryptPackagesDescription =>
+      'Требуется AstroBox Creator Plus или Creator Pro';
+
+  @override
+  String get creatorAstroBoxLoginRequired => 'Сначала войдите в AstroBox';
+
+  @override
+  String get creatorPeriodAll => 'За всё время';
+
+  @override
+  String get creatorPeriod7 => 'Последние 7 дней';
+
+  @override
+  String get creatorPeriod30 => 'Последние 30 дней';
+
+  @override
+  String get creatorPeriod90 => 'Последние 90 дней';
+
+  @override
+  String get creatorOverviewLogin =>
+      'Войдите в AstroBox для просмотра статистики';
+
+  @override
+  String get creatorTodayDownloads => 'Загрузки сегодня';
+
+  @override
+  String get creatorWeekDownloads => 'Загрузки за неделю';
+
+  @override
+  String get creatorPublishedCount => 'Опубликованные ресурсы';
+
+  @override
+  String get creatorTopResource => 'Самый загружаемый ресурс';
+
+  @override
+  String get creatorTopDevice => 'Устройство с наибольшим числом загрузок';
+
+  @override
+  String get creatorResourceDistribution => 'Загрузки по ресурсам';
+
+  @override
+  String get creatorDeviceDistribution => 'Загрузки по устройствам';
+
+  @override
+  String get creatorStatisticsUnavailable =>
+      'Статистика распределения недоступна для этого аккаунта';
+
+  @override
+  String get creatorGitHubLogin => 'Вход в GitHub';
+
+  @override
+  String get creatorChooseLoginMethod => 'Выберите способ входа';
+
+  @override
+  String get creatorAstroBoxLogin => 'Вход в AstroBox';
+
+  @override
+  String get resourceRecommendationsMessage =>
+      'Автор этого ресурса указал следующие ресурсы для совместной установки';
+
+  @override
+  String get resourceRequiredInstall => 'Обязательные установки';
+
+  @override
+  String get resourceContinue => 'Продолжить';
+
+  @override
+  String get creatorAddRecommendation => 'Добавить рекомендацию';
+
+  @override
+  String get creatorTranslations => 'Переводы';
+
+  @override
+  String get creatorTrialFiles => 'Пробные файлы';
+
+  @override
+  String get creatorUnsupportedInstall =>
+      'Этот способ установки пока не поддерживается';
+
+  @override
+  String get creatorPluginInstallNotice =>
+      'Этот ресурс устанавливается через плагин';
+
+  @override
+  String get creatorLocalDrafts => 'Черновики автора';
+
+  @override
+  String get creatorLocalDraftsDescription =>
+      'Локальные черновики и файлы\nНеопубликованные изменения будут удалены';
+
+  @override
+  String get creatorUploadRepository => 'Создать и загрузить';
+
+  @override
+  String get creatorUploadComplete => 'Файлы загружены';
+
+  @override
+  String get creatorUploadConfirm =>
+      'Файлы будут загружены в ваш репозиторий GitHub\nПосле загрузки можно отправить их на проверку';
+
+  @override
+  String get creatorAuthorizationWaiting => 'Завершите вход на веб-странице';
+
+  @override
+  String get creatorDayChange => 'Изменение за день';
+
+  @override
+  String get githubDeviceFlowUnavailableWeb =>
+      'Device Flow недоступен в этом браузере\nВыберите OAuth для входа';
+
+  @override
+  String get resourceUpdateLogs => 'Описание обновлений';
+
+  @override
+  String get creatorMetadataUnavailable =>
+      'Не удалось загрузить сведения о ресурсе. Нажмите для повтора';
 }

@@ -11,43 +11,69 @@ import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/features/messages/application/message_center.dart';
 import 'package:oronbox/src/features/messages/application/message_presentation.dart';
 
-class InboxPage extends ConsumerWidget {
-  const InboxPage({super.key});
+class InboxPage extends ConsumerStatefulWidget {
+  const InboxPage({super.key, this.creator = false});
+  final bool creator;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<InboxPage> createState() => _InboxPageState();
+}
+
+class _InboxPageState extends ConsumerState<InboxPage> {
+  bool get creator => widget.creator;
+  AppLifecycleListener? _lifecycle;
+  @override
+  void initState() {
+    super.initState();
+    if (creator) {
+      _lifecycle = AppLifecycleListener(
+        onResume: () {
+          if (mounted) ref.invalidate(creatorInboxProvider);
+        },
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final state = ref.watch(messageCenterProvider);
+    final provider = creator ? creatorInboxProvider : messageCenterProvider;
+    final state = ref.watch(provider);
     return Scaffold(
       appBar: SysAppBar(
         secondary: true,
         title: Text(l10n.inbox),
         actions: [
-          IconButton(
-            tooltip: l10n.inboxClear,
-            onPressed: state.value?.messages.isNotEmpty == true
-                ? () async {
-                    final cleared = await ref
-                        .read(messageCenterProvider.notifier)
-                        .clear();
-                    if (!cleared && context.mounted) {
-                      appScaffoldMessengerOf(context).showSnackBar(
-                        SnackBar(content: Text(l10n.inboxClearFailed)),
-                      );
+          if (!creator)
+            IconButton(
+              tooltip: l10n.inboxClear,
+              onPressed: state.value?.messages.isNotEmpty == true
+                  ? () async {
+                      final cleared = await ref.read(provider.notifier).clear();
+                      if (!cleared && context.mounted) {
+                        appScaffoldMessengerOf(context).showSnackBar(
+                          SnackBar(content: Text(l10n.inboxClearFailed)),
+                        );
+                      }
                     }
-                  }
-                : null,
-            icon: const Icon(Icons.clear_all),
-          ),
+                  : null,
+              icon: const Icon(Icons.clear_all),
+            ),
         ],
       ),
       body: state.when(
         loading: () => LoadingView(message: l10n.inboxLoading),
         error: (error, _) => ErrorStateView(
           message: localizedErrorMessage(l10n, error),
-          onRetry: () => ref.read(messageCenterProvider.notifier).refresh(),
+          onRetry: () => ref.read(provider.notifier).refresh(),
         ),
         data: (value) => RefreshIndicator(
-          onRefresh: () => ref.read(messageCenterProvider.notifier).refresh(),
+          onRefresh: () => ref.read(provider.notifier).refresh(),
           child: value.messages.isEmpty
               ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -97,6 +123,33 @@ class InboxPage extends ConsumerWidget {
                                       ? Icons.mail_outline
                                       : Icons.mark_email_unread,
                                 ),
+                                trailing: creator
+                                    ? IconButton(
+                                        tooltip: l10n.delete,
+                                        icon: const Icon(Icons.delete_outline),
+                                        onPressed: () async {
+                                          try {
+                                            await ref
+                                                .read(provider.notifier)
+                                                .remove(message.id);
+                                          } catch (error) {
+                                            if (context.mounted) {
+                                              appScaffoldMessengerOf(context)
+                                                  .showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        localizedErrorMessage(
+                                                          l10n,
+                                                          error,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  );
+                                            }
+                                          }
+                                        },
+                                      )
+                                    : null,
                                 title: Text(
                                   presentation.title,
                                   style: TextStyle(
@@ -120,7 +173,7 @@ class InboxPage extends ConsumerWidget {
                                 ),
                                 onTap: () async {
                                   final read = ref
-                                      .read(messageCenterProvider.notifier)
+                                      .read(provider.notifier)
                                       .read(message.id);
                                   final target = message.targetLocation;
                                   if (target != null) context.go(target);
@@ -136,9 +189,7 @@ class InboxPage extends ConsumerWidget {
                                   : () async {
                                       try {
                                         await ref
-                                            .read(
-                                              messageCenterProvider.notifier,
-                                            )
+                                            .read(provider.notifier)
                                             .loadMore();
                                       } catch (error) {
                                         if (context.mounted) {

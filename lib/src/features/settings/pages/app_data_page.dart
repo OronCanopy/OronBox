@@ -352,6 +352,7 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
 
   Future<void> _confirmCategoryCleanup(AppDataCategory category) async {
     final removable = {
+      AppDataCategory.creator,
       AppDataCategory.health,
       AppDataCategory.cache,
       AppDataCategory.compilation,
@@ -373,6 +374,7 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
           AppDataCategory.compilation =>
             l10n.appDataClearCompilationCacheDescription,
           AppDataCategory.cache => l10n.appDataClearPluginCacheDescription,
+          AppDataCategory.creator => l10n.creatorLocalDraftsDescription,
           AppDataCategory.health => l10n.appDataClearHealthDescription,
           AppDataCategory.models => l10n.appDataModelsDescription,
           AppDataCategory.plugins => l10n.appDataPluginDescription,
@@ -397,6 +399,7 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
 
   String _title(AppDataCategory category, AppLocalizations l10n) =>
       switch (category) {
+        AppDataCategory.creator => l10n.creatorLocalDrafts,
         AppDataCategory.health => l10n.appDataHealth,
         AppDataCategory.plugins => l10n.appDataPlugins,
         AppDataCategory.zeppos => l10n.appDataZeppos,
@@ -412,6 +415,7 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
 
   String _description(AppDataCategory category, AppLocalizations l10n) =>
       switch (category) {
+        AppDataCategory.creator => l10n.creatorLocalDraftsDescription,
         AppDataCategory.health => l10n.appDataHealthDescription,
         AppDataCategory.plugins => l10n.appDataPluginDescription,
         AppDataCategory.zeppos => l10n.appDataZepposDescription,

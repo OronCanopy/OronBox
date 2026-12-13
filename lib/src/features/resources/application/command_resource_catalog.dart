@@ -19,9 +19,6 @@ class CommandResourceCatalog implements CommunityResourceCatalog {
 
   @override
   CommunityCatalogCapabilities get capabilities => switch (sourceId) {
-    CommunitySourceId.oronBox => const CommunityCatalogCapabilities(
-      serverSort: true,
-    ),
     CommunitySourceId.astroboxRepo => const CommunityCatalogCapabilities(
       serverSort: false,
     ),
@@ -54,9 +51,7 @@ class CommandResourceCatalog implements CommunityResourceCatalog {
             },
           'hidePaid': query.hidePaid,
           'hideForcePaid': query.hideForcePaid,
-          'featured': query.featured,
           'devices': query.selectedDevices.toList(growable: false),
-          'attributes': query.selectedAttributes.toList(growable: false),
         },
       ),
     );

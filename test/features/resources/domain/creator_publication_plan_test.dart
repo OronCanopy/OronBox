@@ -4,6 +4,51 @@ import 'package:oronbox/src/features/resources/domain/creator_workspace.dart';
 
 void main() {
   test(
+    'same package ID keeps file identity and selects one file per category',
+    () {
+      final plan = buildCreatorPublicationPlan(
+        workspace: _workspace(
+          artifacts: {
+            'first': ['watch-a'],
+            'second': ['watch-b'],
+          },
+        ),
+        devices: const [
+          CreatorDevice(
+            id: 'watch-a',
+            codename: 'a',
+            name: 'Watch A',
+            astroBoxId: 'ab-a',
+          ),
+          CreatorDevice(
+            id: 'watch-b',
+            codename: 'b',
+            name: 'Watch B',
+            astroBoxId: 'ab-b',
+          ),
+        ],
+        bandBbsCategories: const [],
+        publicationOptions: const {
+          'resource_prefixes': {'quickapp': 912},
+          'bandbbs': {
+            'a': {'category_id': 991},
+            'b': {'category_id': 991},
+          },
+        },
+        selectedFiles: const {991: 'ab-b'},
+      );
+      expect(plan.canPublishToBandBbs, isTrue);
+      expect(plan.bandBbsChoices[991], hasLength(2));
+      expect(plan.bandBbsTargets.single.toJson(), {
+        'category_id': 991,
+        'prefix_id': 912,
+        'package_id': 'app',
+        'file_id': 'ab-b',
+        'device_ids': ['ab-b'],
+      });
+    },
+  );
+  test(
     'uses server publication mapping instead of hardcoded category guesses',
     () {
       final plan = buildCreatorPublicationPlan(

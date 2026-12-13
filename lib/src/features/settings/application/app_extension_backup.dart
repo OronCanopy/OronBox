@@ -1,3 +1,5 @@
+import 'package:oronbox/src/core/storage/app_data_directory.dart';
+
 import 'dart:typed_data';
 
 import 'package:oronbox/src/device/zeppos/app_side/zeppos_app_side_storage.dart';
@@ -85,8 +87,16 @@ class AppExtensionBackupStore {
       };
     }
 
+    final creator = await openAppDataDirectory('creator');
+    await creator.exclusive(() async {
+      for (final file in await creator.files()) {
+        final bytes = await creator.read(file.path);
+        if (bytes != null) filesMap['creator/${file.path}'] = bytes;
+      }
+    });
     return AppExtensionBackupPayload(
       metadata: {
+        'creator': {'version': 1},
         'plugins': plugins,
         'zeppos': {
           for (final id in await _zeppos.listAppIds())
@@ -145,6 +155,22 @@ class AppExtensionBackupStore {
     await validateTargets(data, files: files);
     final storage = await _storage;
 
+    if (data['creator'] != null) {
+      final creator = await openAppDataDirectory('creator');
+      await creator.exclusive(() async {
+        for (final file in await creator.files()) {
+          await creator.remove(file.path);
+        }
+        for (final entry in files.entries.where(
+          (entry) => entry.key.startsWith('creator/'),
+        )) {
+          await creator.write(
+            entry.key.substring('creator/'.length),
+            entry.value,
+          );
+        }
+      });
+    }
     final packageFilesByPlugin = <String, Map<String, Uint8List>>{};
     final dataFilesByPlugin = <String, Map<String, Uint8List>>{};
 
@@ -236,8 +262,14 @@ class AppExtensionBackupStore {
 }
 
 void validateExtensionBackup(Map<String, Object?> data) {
-  if (data.keys.any((key) => key != 'plugins' && key != 'zeppos')) {
+  if (data.keys.any(
+    (key) => key != 'plugins' && key != 'zeppos' && key != 'creator',
+  )) {
     throw const FormatException('Invalid extension backup');
+  }
+  if (data['creator'] != null &&
+      (data['creator'] is! Map || (data['creator'] as Map)['version'] != 1)) {
+    throw const FormatException('Invalid creator backup');
   }
   final plugins = data['plugins'] as Map? ?? {};
   for (final entry in plugins.entries) {

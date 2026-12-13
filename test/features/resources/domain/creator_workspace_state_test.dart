@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
+import 'package:oronbox/src/features/resources/domain/creator_review.dart';
 import 'package:oronbox/src/features/resources/domain/creator_workspace.dart';
 import 'package:oronbox/src/features/resources/pages/creator/creator_shared.dart';
 
@@ -56,6 +57,26 @@ void main() {
     );
     expect(creatorWorkspaceState(frozen), 'frozen');
   });
+
+  test(
+    'an approved review without a published catalog entry is not published',
+    () {
+      final review = CreatorReviewCase(
+        id: '12',
+        resourceId: 'resource-id',
+        revisionId: '',
+        resourceName: 'Resource',
+        resourceKind: 'quickapp',
+        reviewType: 'astrobox',
+        state: 'approved',
+        note: '',
+        updatedAt: DateTime.utc(2026),
+        publicationState: 'approved',
+      );
+
+      expect(review.displayState, 'approved');
+    },
+  );
 
   test('restore is only available for owner takedowns', () {
     expect(workspace().resource.canRestore, isFalse);

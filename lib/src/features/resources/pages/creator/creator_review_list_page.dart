@@ -8,7 +8,9 @@ import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:oronbox/src/app/widgets/network_img_layer.dart';
-import 'package:oronbox/src/app/widgets/page_container.dart';
+
+import 'creator_tab_body.dart';
+
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
@@ -23,15 +25,18 @@ class CreatorReviewListPage extends ConsumerStatefulWidget {
     super.key,
     this.embedded = false,
     this.initialFilter,
+    this.refreshRevision = 0,
   });
   final bool embedded;
   final String? initialFilter;
+  final int refreshRevision;
   @override
   ConsumerState<CreatorReviewListPage> createState() =>
       _CreatorReviewListPageState();
 }
 
 class _CreatorReviewListPageState extends ConsumerState<CreatorReviewListPage> {
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
   final _items = <CreatorReviewCase>[];
   String? _cursor;
   bool _loading = true;
@@ -55,8 +60,18 @@ class _CreatorReviewListPageState extends ConsumerState<CreatorReviewListPage> {
     unawaited(_load());
   }
 
+  @override
+  void didUpdateWidget(covariant CreatorReviewListPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.refreshRevision != oldWidget.refreshRevision) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_loading) _refreshKey.currentState?.show();
+      });
+    }
+  }
+
   Future<void> _load({bool more = false}) async {
-    if (more && (_loadingMore || !_hasMore)) return;
+    if (more && (_loading || _loadingMore || !_hasMore)) return;
     setState(() {
       if (more) {
         _loadingMore = true;
@@ -158,106 +173,64 @@ class _CreatorReviewListPageState extends ConsumerState<CreatorReviewListPage> {
     final visible = _items
         .where((item) => _matchesFilter(item.displayState))
         .toList();
-    final body = RefreshIndicator(
-      onRefresh: _load,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification.metrics.axis == Axis.vertical &&
-              notification.metrics.extentAfter < 320 &&
-              !_loading &&
-              !_loadingMore &&
-              _hasMore) {
-            unawaited(_load(more: true));
-          }
-          return false;
-        },
-        child: SegmentedList(
-          maxWidth: StyleConstants.pageMaxWidth,
-          physics: const AlwaysScrollableScrollPhysics(),
-          contentPadding: EdgeInsets.only(
-            top: 8,
-            bottom: bottomContentPadding(context, extra: 16),
-          ),
-          sections: [
-            CustomSegmentedSection(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _chip(l10n.all, 'all'),
-                      _chip(l10n.creatorReviewActive, 'active'),
-                      if (showPending)
-                        _chip(_label(l10n, 'pending'), 'pending'),
-                      if (showNeedsChanges)
-                        _chip(_label(l10n, 'needs_changes'), 'needs_changes'),
-                      if (showFixedPending)
-                        _chip(
-                          _label(l10n, 'fixed_pending_review'),
-                          'fixed_pending_review',
-                        ),
-                      if (showExternal)
-                        _chip(
-                          l10n.creatorStateExternalReview,
-                          'external_review',
-                        ),
-                      if (showApproved)
-                        _chip(_label(l10n, 'approved'), 'approved'),
-                      if (showRejected)
-                        _chip(_label(l10n, 'rejected'), 'rejected'),
-                    ],
-                  ),
-                ),
+    final body = NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.axis == Axis.vertical &&
+            notification.metrics.extentAfter < 320 &&
+            !_loading &&
+            !_loadingMore &&
+            _hasMore &&
+            _error == null) {
+          unawaited(_load(more: true));
+        }
+        return false;
+      },
+      child: CreatorTabBody(
+        onRefresh: _load,
+        refreshKey: _refreshKey,
+        header: CreatorFilters(
+          children: [
+            _chip(l10n.all, 'all'),
+            _chip(l10n.creatorReviewActive, 'active'),
+            if (showPending) _chip(_label(l10n, 'pending'), 'pending'),
+            if (showNeedsChanges)
+              _chip(_label(l10n, 'needs_changes'), 'needs_changes'),
+            if (showFixedPending)
+              _chip(
+                _label(l10n, 'fixed_pending_review'),
+                'fixed_pending_review',
               ),
-            ),
-            if (_loading && _items.isEmpty)
-              CustomSegmentedSection(
-                child: SizedBox(
-                  height: _stateSectionHeight(context),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              )
-            else if (_error != null && _items.isEmpty)
-              CustomSegmentedSection(
-                child: SizedBox(
-                  height: _stateSectionHeight(context),
-                  child: Center(
-                    child: ErrorStateView(
-                      compact: true,
-                      message: localizedErrorMessage(l10n, _error),
-                      onRetry: _load,
-                    ),
-                  ),
-                ),
-              )
-            else if (visible.isEmpty)
-              CustomSegmentedSection(
-                child: SizedBox(
-                  height: _stateSectionHeight(context),
-                  child: Center(
-                    child: EmptyStateView(
-                      compact: true,
-                      title: _filter == 'active'
-                          ? l10n.creatorNoPendingReviews
-                          : l10n.creatorNoReviews,
-                    ),
-                  ),
-                ),
-              )
-            else
-              SegmentedSection(
-                tiles: [for (final item in visible) _reviewItem(item)],
-              ),
-            if (_loadingMore)
-              const CustomSegmentedSection(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ),
+            if (showExternal)
+              _chip(l10n.creatorStateExternalReview, 'external_review'),
+            if (showApproved) _chip(_label(l10n, 'approved'), 'approved'),
+            if (showRejected) _chip(_label(l10n, 'rejected'), 'rejected'),
           ],
         ),
+        status: _loading && _items.isEmpty
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null && _items.isEmpty
+            ? ErrorStateView(
+                message: localizedErrorMessage(l10n, _error),
+                onRetry: _load,
+              )
+            : visible.isEmpty
+            ? EmptyStateView(
+                title: _filter == 'active'
+                    ? l10n.creatorNoPendingReviews
+                    : l10n.creatorNoReviews,
+              )
+            : null,
+        sections: [
+          SegmentedSection(
+            margin: EdgeInsetsDirectional.zero,
+            tiles: [for (final item in visible) _reviewItem(item)],
+          ),
+          if (_loadingMore)
+            const Padding(
+              padding: EdgeInsets.all(StyleConstants.pagePadding),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+        ],
       ),
     );
     if (widget.embedded) return body;
@@ -268,7 +241,7 @@ class _CreatorReviewListPageState extends ConsumerState<CreatorReviewListPage> {
         actions: [
           IconButton(
             tooltip: l10n.refresh,
-            onPressed: _loading ? null : () => unawaited(_load()),
+            onPressed: _loading ? null : () => _refreshKey.currentState?.show(),
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -277,22 +250,17 @@ class _CreatorReviewListPageState extends ConsumerState<CreatorReviewListPage> {
     );
   }
 
-  Widget _chip(String label, String value) => Padding(
-    padding: const EdgeInsets.only(right: 8),
-    child: FilterChip(
-      label: Text(label),
-      selected: _filter == value,
-      showCheckmark: false,
-      onSelected: (_) => setState(() => _filter = value),
-    ),
+  Widget _chip(String label, String value) => FilterChip(
+    label: Text(label),
+    selected: _filter == value,
+    showCheckmark: false,
+    onSelected: (_) => setState(() => _filter = value),
   );
 
   AbstractSegmentedTile _reviewItem(CreatorReviewCase item) {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
-    final type = item.state == 'approved' && item.reviewType == 'astrobox'
-        ? l10n.astroBox
-        : l10n.oronBox;
+    final type = item.reviewType == 'astrobox' ? l10n.astroBox : l10n.oronBox;
     return SegmentedTile.navigation(
       leading: _icon(item),
       title: Text(
@@ -366,11 +334,6 @@ class _CreatorReviewListPageState extends ConsumerState<CreatorReviewListPage> {
 
   String _date(DateTime value) =>
       MaterialLocalizations.of(context).formatShortDate(value.toLocal());
-
-  double _stateSectionHeight(BuildContext context) {
-    final available = MediaQuery.sizeOf(context).height - 260;
-    return available > 240 ? available : 240;
-  }
 }
 
 /// Review-state predicate behind the filter chips and the deep-linked

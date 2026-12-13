@@ -76,6 +76,8 @@ class CommunityResourceFile {
     this.supportedDevices = const {},
     this.encrypted = false,
     this.purchaseRequired = false,
+    this.updateLogs = const [],
+    this.canopus = const {},
   });
 
   final String id;
@@ -92,9 +94,22 @@ class CommunityResourceFile {
   /// can be passed to the device installer.
   final bool encrypted;
   final bool purchaseRequired;
+  final List<ResourceUpdateLog> updateLogs;
+  final Map<String, dynamic> canopus;
 
   String get label =>
       displayName?.trim().isNotEmpty == true ? displayName!.trim() : fileName;
+}
+
+class ResourceUpdateLog {
+  const ResourceUpdateLog({required this.version, required this.content});
+  final String version;
+  final String content;
+  factory ResourceUpdateLog.fromJson(Map value) => ResourceUpdateLog(
+    version: value['version']?.toString() ?? '',
+    content: value['content']?.toString() ?? '',
+  );
+  Map<String, String> toJson() => {'version': version, 'content': content};
 }
 
 class CommunityResource {
@@ -224,6 +239,8 @@ class CommunityResourceDetail extends CommunityResource {
     this.previewImages = const [],
     this.links = const [],
     this.canDownload = true,
+    this.extensions = const {},
+    this.trialFiles = const [],
   });
 
   final CommunityResourceContent content;
@@ -235,6 +252,8 @@ class CommunityResourceDetail extends CommunityResource {
   final List<CommunityResourceImage> previewImages;
   final List<CommunityResourceLink> links;
   final bool canDownload;
+  final Map<String, dynamic> extensions;
+  final List<CommunityResourceFile> trialFiles;
 }
 
 class CommunityResourceDevice {
