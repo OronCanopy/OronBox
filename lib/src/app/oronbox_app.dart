@@ -1,3 +1,4 @@
+import 'package:oronbox/src/features/resources/widgets/canopus_queue_feedback.dart';
 import 'package:oronbox/src/features/devices/widgets/phone_notification_forwarder.dart';
 import 'package:oronbox/src/features/settings/widgets/update_reminder_scheduler.dart';
 import 'package:oronbox/src/core/services/phone_location_sessions.dart';
@@ -92,7 +93,10 @@ class OronBoxApp extends ConsumerWidget {
                                   child: AutoBackupScheduler(
                                     child: AppLinkHandler(
                                       child: ActivityReportHandler(
-                                        child: child ?? const SizedBox.shrink(),
+                                        child: CanopusQueueFeedback(
+                                          child:
+                                              child ?? const SizedBox.shrink(),
+                                        ),
                                       ),
                                     ),
                                   ),

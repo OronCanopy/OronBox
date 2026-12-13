@@ -54,6 +54,10 @@
   "resourceArticleDetails": "文章詳情",
   "creatorNewResource": "新增資源",
   "creatorResourceName": "資源名稱",
+  "creatorCreateRepository": "建立新儲存庫",
+  "creatorSelectRepository": "選擇現有儲存庫",
+  "creatorRepositoryName": "GitHub 儲存庫名稱",
+  "creatorNoRepositories": "沒有可用的儲存庫",
   "creatorResourceSummary": "資源簡介",
   "creatorSummaryHint": "一兩句話簡單介紹，單行純文字",
   "creatorDescriptionHint": "詳細描述，可使用多行 Markdown",
@@ -134,7 +138,6 @@
   "oobeFinish": "完成",
   "oobeRestoreAction": "從備份還原",
   "oobeRestoreSuccess": "備份復原成功",
-  "commentEmpty": "目前沒有留言",
   "reply": "回覆",
   "loadMore": "載入更多",
   "more": "更多",
@@ -1492,6 +1495,7 @@
   "settingsReplayOobe": "重新開始導覽",
   "settingsReplayOobeDesc": "再次查看歡迎導覽與初始設定",
   "creatorConnect": "連線",
+  "commentEmpty": "目前沒有留言",
   "comments": "留言",
   "inbox": "收件匣",
   "inboxLoading": "正在載入訊息",
@@ -2815,17 +2819,6 @@
   "engineeringChecksumError": "檔案校驗失敗，請重新下載",
   "engineeringRestartUnbound": "重新啟動至工程模式",
   "engineeringSendingRestart": "正在傳送重新啟動指令",
-  "pluginPermissionTcp": "建立 TCP 連線",
-  "pluginPermissionTcpListen": "監聽 TCP 連線",
-  "pluginPermissionUdp": "使用 UDP",
-  "pluginPermissionLan": "存取本機與區域網路",
-  "pluginRetiredFormat": "格式已停用",
-  "pluginRetiredNotice": "此外掛格式已停用\n可解除安裝此外掛",
-  "pluginRetiredInstallNotice": "此外掛格式已停用\n無法安裝此外掛",
-  "creatorCreateRepository": "建立新儲存庫",
-  "creatorSelectRepository": "選擇現有儲存庫",
-  "creatorRepositoryName": "GitHub 儲存庫名稱",
-  "creatorNoRepositories": "沒有可用的儲存庫",
   "resourceInstallPluginUnavailable": "請先安裝並啟用處理此資源的外掛",
   "resourceTrial": "試用",
   "resourceRecommendations": "推薦安裝",
@@ -2839,6 +2832,11 @@
   "resourceExtensionInvalid": "請輸入有效的 JSON 物件",
   "creatorGitHubDeviceCode": "GitHub 授權碼",
   "creatorCopyAndContinue": "複製並繼續",
+  "pluginPermissionTcp": "建立 TCP 連線",
+  "pluginPermissionTcpListen": "監聽 TCP 連線",
+  "pluginPermissionUdp": "使用 UDP",
+  "pluginPermissionLan": "存取本機與區域網路",
+  "pluginRetiredFormat": "格式已停用",
   "creatorRequestDelisting": "提交下架申請",
   "creatorSubmitPlugin": "提交外掛",
   "creatorPluginSubmitted": "外掛已提交",
@@ -2879,9 +2877,112 @@
   "creatorUploadRepository": "建立並上傳",
   "creatorUploadComplete": "檔案已上傳",
   "creatorUploadConfirm": "將檔案上傳至你的 GitHub 倉庫\n上傳完成後可提交審核",
+  "pluginRetiredNotice": "此外掛格式已停用\n可解除安裝此外掛",
   "creatorAuthorizationWaiting": "請在網頁完成登入",
   "creatorDayChange": "較昨日變化",
   "githubDeviceFlowUnavailableWeb": "目前瀏覽器不支援 Device Flow\n請選擇 OAuth 登入",
   "resourceUpdateLogs": "更新說明",
+  "pluginRetiredInstallNotice": "此外掛格式已停用\n無法安裝此外掛",
+  "canopusManagerTitle": "Canopus 管理器未响應",
+  "canopusManagerMessage": "請在裝置上切換到 Canopus 管理器錶盤\n點擊 安装 Canopus 啟動管理器，然後重試",
+  "canopusManagerGet": "獲取 Canopus 管理器",
+  "canopusManagerRetry": "已啟动，重試",
+  "canopusInstalled": "模塊已安装",
+  "canopusInstallChoice": "已安装 {name}\n請选擇啟用方式\n\n啟用并立即激活：现在加載運行\n僅啟用：下次重啟設備後生效",
+  "@canopusInstallChoice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableOnly": "僅啟用",
+  "canopusEnableActivate": "啟用并立即激活",
+  "canopusActivate": "立即激活",
+  "canopusLater": "稍後",
+  "canopusEnabled": "模塊 {name} 已啟用\n重啟設備後生效",
+  "@canopusEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivated": "模塊 {name} 已激活",
+  "@canopusActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnabledActivated": "模塊 {name} 已啟用并激活",
+  "@canopusEnabledActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableFailed": "模塊啟用失敗",
+  "canopusActivateFailed": "模塊激活失敗",
+  "canopusEnableFailureBody": "模塊 {name} 已安装，但未能啟用\n{reason}",
+  "@canopusEnableFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivateFailureBody": "模塊 {name} 已啟用，但未能立即運行\n{reason}",
+  "@canopusActivateFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRetryActivate": "重試激活",
+  "canopusRestartTitle": "需要重啟設備",
+  "canopusRestartEnabled": "模塊 {name} 已啟用\n請重啟設備，使更改生效",
+  "@canopusRestartEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRestartInstalled": "已安装 {name}\n請重啟設備，使更改生效",
+  "@canopusRestartInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusInvalidPackage": "下載的文件不是有效的 Canopus 模塊\n請重新下載",
+  "canopusModuleMismatch": "下載的模塊與當前资源不一致\n請重新下載",
+  "canopusTargetMismatch": "此模塊没有适用于當前設備目標的安装文件",
+  "canopusTransferTimeout": "模塊傳輸超時\n請保持設備连接，然後重試",
+  "canopusRejected": "設備未能安装此模塊",
+  "canopusTargetDetails": "當前設備目標：{target}\n模塊支持的設備目標：{targets}",
+  "@canopusTargetDetails": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusIncompatible": "此模塊與設備的 Canopus 不兼容",
+  "canopusRestartDevice": "重新啟動裝置",
   "creatorMetadataUnavailable": "資源詳情載入失敗，點擊重試"
 }

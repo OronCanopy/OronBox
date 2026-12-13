@@ -134,6 +134,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorResourceName => '资源名称';
 
   @override
+  String get creatorCreateRepository => '创建新仓库';
+
+  @override
+  String get creatorSelectRepository => '选择已有仓库';
+
+  @override
+  String get creatorRepositoryName => 'GitHub 仓库名';
+
+  @override
+  String get creatorNoRepositories => '没有可用的仓库';
+
+  @override
   String get creatorResourceSummary => '资源简介';
 
   @override
@@ -2982,10 +2994,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorConnect => '连接';
 
   @override
-  String get comments => '评论';
+  String get commentEmpty => '还没有评论';
 
   @override
-  String get commentEmpty => '还没有评论';
+  String get comments => '评论';
 
   @override
   String get loadMore => '加载更多';
@@ -7117,39 +7129,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get engineeringSendingRestart => '正在发送重启指令';
 
   @override
-  String get pluginPermissionTcp => '建立 TCP 连接';
-
-  @override
-  String get pluginPermissionTcpListen => '监听 TCP 连接';
-
-  @override
-  String get pluginPermissionUdp => '使用 UDP';
-
-  @override
-  String get pluginPermissionLan => '访问本机与局域网';
-
-  @override
-  String get pluginRetiredFormat => '格式已停用';
-
-  @override
-  String get pluginRetiredNotice => '此插件格式已停用\n可卸载此插件';
-
-  @override
-  String get pluginRetiredInstallNotice => '此插件格式已停用\n无法安装此插件';
-
-  @override
-  String get creatorCreateRepository => '创建新仓库';
-
-  @override
-  String get creatorSelectRepository => '选择已有仓库';
-
-  @override
-  String get creatorRepositoryName => 'GitHub 仓库名';
-
-  @override
-  String get creatorNoRepositories => '没有可用的仓库';
-
-  @override
   String get resourceInstallPluginUnavailable => '请先安装并启用处理此资源的插件';
 
   @override
@@ -7187,6 +7166,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creatorCopyAndContinue => '复制并继续';
+
+  @override
+  String get pluginPermissionTcp => '建立 TCP 连接';
+
+  @override
+  String get pluginPermissionTcpListen => '监听 TCP 连接';
+
+  @override
+  String get pluginPermissionUdp => '使用 UDP';
+
+  @override
+  String get pluginPermissionLan => '访问本机与局域网';
+
+  @override
+  String get pluginRetiredFormat => '格式已停用';
 
   @override
   String get creatorRequestDelisting => '提交下架申请';
@@ -7310,6 +7304,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorUploadConfirm => '将文件上传至你的 GitHub 仓库\n上传完成后可提交审核';
 
   @override
+  String get pluginRetiredNotice => '此插件格式已停用\n可卸载此插件';
+
+  @override
   String get creatorAuthorizationWaiting => '请在网页完成登录';
 
   @override
@@ -7321,6 +7318,115 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resourceUpdateLogs => '更新说明';
+
+  @override
+  String get pluginRetiredInstallNotice => '此插件格式已停用\n无法安装此插件';
+
+  @override
+  String get canopusManagerTitle => 'Canopus 管理器未响应';
+
+  @override
+  String get canopusManagerMessage =>
+      '请在设备上切换到 Canopus 管理器表盘\n点击 安装 Canopus 启动管理器，然后重试';
+
+  @override
+  String get canopusManagerGet => '获取 Canopus 管理器';
+
+  @override
+  String get canopusManagerRetry => '已启动，重试';
+
+  @override
+  String get canopusInstalled => '模块已安装';
+
+  @override
+  String canopusInstallChoice(String name) {
+    return '已安装 $name\n请选择启用方式\n\n启用并立即激活：现在加载运行\n仅启用：下次重启设备后生效';
+  }
+
+  @override
+  String get canopusEnableOnly => '仅启用';
+
+  @override
+  String get canopusEnableActivate => '启用并立即激活';
+
+  @override
+  String get canopusActivate => '立即激活';
+
+  @override
+  String get canopusLater => '稍后';
+
+  @override
+  String canopusEnabled(String name) {
+    return '模块 $name 已启用\n重启设备后生效';
+  }
+
+  @override
+  String canopusActivated(String name) {
+    return '模块 $name 已激活';
+  }
+
+  @override
+  String canopusEnabledActivated(String name) {
+    return '模块 $name 已启用并激活';
+  }
+
+  @override
+  String get canopusEnableFailed => '模块启用失败';
+
+  @override
+  String get canopusActivateFailed => '模块激活失败';
+
+  @override
+  String canopusEnableFailureBody(String name, String reason) {
+    return '模块 $name 已安装，但未能启用\n$reason';
+  }
+
+  @override
+  String canopusActivateFailureBody(String name, String reason) {
+    return '模块 $name 已启用，但未能立即运行\n$reason';
+  }
+
+  @override
+  String get canopusRetryActivate => '重试激活';
+
+  @override
+  String get canopusRestartTitle => '需要重启设备';
+
+  @override
+  String canopusRestartEnabled(String name) {
+    return '模块 $name 已启用\n请重启设备，使更改生效';
+  }
+
+  @override
+  String canopusRestartInstalled(String name) {
+    return '已安装 $name\n请重启设备，使更改生效';
+  }
+
+  @override
+  String get canopusInvalidPackage => '下载的文件不是有效的 Canopus 模块\n请重新下载';
+
+  @override
+  String get canopusModuleMismatch => '下载的模块与当前资源不一致\n请重新下载';
+
+  @override
+  String get canopusTargetMismatch => '此模块没有适用于当前设备目标的安装文件';
+
+  @override
+  String get canopusTransferTimeout => '模块传输超时\n请保持设备连接，然后重试';
+
+  @override
+  String get canopusRejected => '设备未能安装此模块';
+
+  @override
+  String canopusTargetDetails(String target, String targets) {
+    return '当前设备目标：$target\n模块支持的设备目标：$targets';
+  }
+
+  @override
+  String get canopusIncompatible => '此模块与设备的 Canopus 不兼容';
+
+  @override
+  String get canopusRestartDevice => '重启设备';
 
   @override
   String get creatorMetadataUnavailable => '资源详情加载失败，点击重试';
@@ -7450,6 +7556,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get creatorResourceName => '資源名稱';
+
+  @override
+  String get creatorCreateRepository => '建立新儲存庫';
+
+  @override
+  String get creatorSelectRepository => '選擇現有儲存庫';
+
+  @override
+  String get creatorRepositoryName => 'GitHub 儲存庫名稱';
+
+  @override
+  String get creatorNoRepositories => '沒有可用的儲存庫';
 
   @override
   String get creatorResourceSummary => '資源簡介';
@@ -10304,10 +10422,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get creatorConnect => '連線';
 
   @override
-  String get comments => '留言';
+  String get commentEmpty => '目前沒有留言';
 
   @override
-  String get commentEmpty => '目前沒有留言';
+  String get comments => '留言';
 
   @override
   String get loadMore => '載入更多';
@@ -13781,39 +13899,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get engineeringSendingRestart => '正在傳送重新啟動指令';
 
   @override
-  String get pluginPermissionTcp => '建立 TCP 連線';
-
-  @override
-  String get pluginPermissionTcpListen => '監聽 TCP 連線';
-
-  @override
-  String get pluginPermissionUdp => '使用 UDP';
-
-  @override
-  String get pluginPermissionLan => '存取本機與區域網路';
-
-  @override
-  String get pluginRetiredFormat => '格式已停用';
-
-  @override
-  String get pluginRetiredNotice => '此外掛格式已停用\n可解除安裝此外掛';
-
-  @override
-  String get pluginRetiredInstallNotice => '此外掛格式已停用\n無法安裝此外掛';
-
-  @override
-  String get creatorCreateRepository => '建立新儲存庫';
-
-  @override
-  String get creatorSelectRepository => '選擇現有儲存庫';
-
-  @override
-  String get creatorRepositoryName => 'GitHub 儲存庫名稱';
-
-  @override
-  String get creatorNoRepositories => '沒有可用的儲存庫';
-
-  @override
   String get resourceInstallPluginUnavailable => '請先安裝並啟用處理此資源的外掛';
 
   @override
@@ -13851,6 +13936,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get creatorCopyAndContinue => '複製並繼續';
+
+  @override
+  String get pluginPermissionTcp => '建立 TCP 連線';
+
+  @override
+  String get pluginPermissionTcpListen => '監聽 TCP 連線';
+
+  @override
+  String get pluginPermissionUdp => '使用 UDP';
+
+  @override
+  String get pluginPermissionLan => '存取本機與區域網路';
+
+  @override
+  String get pluginRetiredFormat => '格式已停用';
 
   @override
   String get creatorRequestDelisting => '提交下架申請';
@@ -13974,6 +14074,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get creatorUploadConfirm => '將檔案上傳至你的 GitHub 倉庫\n上傳完成後可提交審核';
 
   @override
+  String get pluginRetiredNotice => '此外掛格式已停用\n可解除安裝此外掛';
+
+  @override
   String get creatorAuthorizationWaiting => '請在網頁完成登入';
 
   @override
@@ -13985,6 +14088,115 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get resourceUpdateLogs => '更新說明';
+
+  @override
+  String get pluginRetiredInstallNotice => '此外掛格式已停用\n無法安裝此外掛';
+
+  @override
+  String get canopusManagerTitle => 'Canopus 管理器未响應';
+
+  @override
+  String get canopusManagerMessage =>
+      '請在裝置上切換到 Canopus 管理器錶盤\n點擊 安装 Canopus 啟動管理器，然後重試';
+
+  @override
+  String get canopusManagerGet => '獲取 Canopus 管理器';
+
+  @override
+  String get canopusManagerRetry => '已啟动，重試';
+
+  @override
+  String get canopusInstalled => '模塊已安装';
+
+  @override
+  String canopusInstallChoice(String name) {
+    return '已安装 $name\n請选擇啟用方式\n\n啟用并立即激活：现在加載運行\n僅啟用：下次重啟設備後生效';
+  }
+
+  @override
+  String get canopusEnableOnly => '僅啟用';
+
+  @override
+  String get canopusEnableActivate => '啟用并立即激活';
+
+  @override
+  String get canopusActivate => '立即激活';
+
+  @override
+  String get canopusLater => '稍後';
+
+  @override
+  String canopusEnabled(String name) {
+    return '模塊 $name 已啟用\n重啟設備後生效';
+  }
+
+  @override
+  String canopusActivated(String name) {
+    return '模塊 $name 已激活';
+  }
+
+  @override
+  String canopusEnabledActivated(String name) {
+    return '模塊 $name 已啟用并激活';
+  }
+
+  @override
+  String get canopusEnableFailed => '模塊啟用失敗';
+
+  @override
+  String get canopusActivateFailed => '模塊激活失敗';
+
+  @override
+  String canopusEnableFailureBody(String name, String reason) {
+    return '模塊 $name 已安装，但未能啟用\n$reason';
+  }
+
+  @override
+  String canopusActivateFailureBody(String name, String reason) {
+    return '模塊 $name 已啟用，但未能立即運行\n$reason';
+  }
+
+  @override
+  String get canopusRetryActivate => '重試激活';
+
+  @override
+  String get canopusRestartTitle => '需要重啟設備';
+
+  @override
+  String canopusRestartEnabled(String name) {
+    return '模塊 $name 已啟用\n請重啟設備，使更改生效';
+  }
+
+  @override
+  String canopusRestartInstalled(String name) {
+    return '已安装 $name\n請重啟設備，使更改生效';
+  }
+
+  @override
+  String get canopusInvalidPackage => '下載的文件不是有效的 Canopus 模塊\n請重新下載';
+
+  @override
+  String get canopusModuleMismatch => '下載的模塊與當前资源不一致\n請重新下載';
+
+  @override
+  String get canopusTargetMismatch => '此模塊没有适用于當前設備目標的安装文件';
+
+  @override
+  String get canopusTransferTimeout => '模塊傳輸超時\n請保持設備连接，然後重試';
+
+  @override
+  String get canopusRejected => '設備未能安装此模塊';
+
+  @override
+  String canopusTargetDetails(String target, String targets) {
+    return '當前設備目標：$target\n模塊支持的設備目標：$targets';
+  }
+
+  @override
+  String get canopusIncompatible => '此模塊與設備的 Canopus 不兼容';
+
+  @override
+  String get canopusRestartDevice => '重新啟動裝置';
 
   @override
   String get creatorMetadataUnavailable => '資源詳情載入失敗，點擊重試';

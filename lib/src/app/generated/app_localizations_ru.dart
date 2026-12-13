@@ -135,6 +135,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get creatorResourceName => 'Название ресурса';
 
   @override
+  String get creatorCreateRepository => 'Создать репозиторий';
+
+  @override
+  String get creatorSelectRepository => 'Выбрать существующий репозиторий';
+
+  @override
+  String get creatorRepositoryName => 'Имя репозитория GitHub';
+
+  @override
+  String get creatorNoRepositories => 'Нет доступных репозиториев';
+
+  @override
   String get creatorResourceSummary => 'Описание ресурса';
 
   @override
@@ -3158,10 +3170,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get creatorConnect => 'Подключить';
 
   @override
-  String get comments => 'Комментарии';
+  String get commentEmpty => 'Комментариев пока нет';
 
   @override
-  String get commentEmpty => 'Комментариев пока нет';
+  String get comments => 'Комментарии';
 
   @override
   String get loadMore => 'Загрузить ещё';
@@ -7513,41 +7525,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get engineeringSendingRestart => 'Отправка команды перезагрузки';
 
   @override
-  String get pluginPermissionTcp => 'Устанавливать TCP-соединения';
-
-  @override
-  String get pluginPermissionTcpListen => 'Принимать TCP-соединения';
-
-  @override
-  String get pluginPermissionUdp => 'Использовать UDP';
-
-  @override
-  String get pluginPermissionLan => 'Доступ к устройству и локальной сети';
-
-  @override
-  String get pluginRetiredFormat => 'Формат больше не поддерживается';
-
-  @override
-  String get pluginRetiredNotice =>
-      'Этот формат плагинов больше не поддерживается\nВы можете удалить плагин';
-
-  @override
-  String get pluginRetiredInstallNotice =>
-      'Этот формат плагинов больше не поддерживается\nУстановка недоступна';
-
-  @override
-  String get creatorCreateRepository => 'Создать репозиторий';
-
-  @override
-  String get creatorSelectRepository => 'Выбрать существующий репозиторий';
-
-  @override
-  String get creatorRepositoryName => 'Имя репозитория GitHub';
-
-  @override
-  String get creatorNoRepositories => 'Нет доступных репозиториев';
-
-  @override
   String get resourceInstallPluginUnavailable =>
       'Сначала установите и включите плагин для этого ресурса';
 
@@ -7588,6 +7565,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorCopyAndContinue => 'Скопировать и продолжить';
+
+  @override
+  String get pluginPermissionTcp => 'Устанавливать TCP-соединения';
+
+  @override
+  String get pluginPermissionTcpListen => 'Принимать TCP-соединения';
+
+  @override
+  String get pluginPermissionUdp => 'Использовать UDP';
+
+  @override
+  String get pluginPermissionLan => 'Доступ к устройству и локальной сети';
+
+  @override
+  String get pluginRetiredFormat => 'Формат больше не поддерживается';
 
   @override
   String get creatorRequestDelisting => 'Запросить снятие с публикации';
@@ -7718,6 +7710,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Файлы будут загружены в ваш репозиторий GitHub\nПосле загрузки можно отправить их на проверку';
 
   @override
+  String get pluginRetiredNotice =>
+      'Этот формат плагинов больше не поддерживается\nВы можете удалить плагин';
+
+  @override
   String get creatorAuthorizationWaiting => 'Завершите вход на веб-странице';
 
   @override
@@ -7729,6 +7725,121 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resourceUpdateLogs => 'Описание обновлений';
+
+  @override
+  String get pluginRetiredInstallNotice =>
+      'Этот формат плагинов больше не поддерживается\nУстановка недоступна';
+
+  @override
+  String get canopusManagerTitle => 'Менеджер Canopus не отвечает';
+
+  @override
+  String get canopusManagerMessage =>
+      'Переключитесь на циферблат менеджера Canopus на устройстве\nНажмите 安装 Canopus для запуска менеджера и повторите попытку';
+
+  @override
+  String get canopusManagerGet => 'Получить менеджер Canopus';
+
+  @override
+  String get canopusManagerRetry => 'Запущен, повторить';
+
+  @override
+  String get canopusInstalled => 'Модуль установлен';
+
+  @override
+  String canopusInstallChoice(String name) {
+    return 'Установлен $name\nВыберите способ включения\n\nВключить и активировать：запустить сейчас\nТолько включить：применить после перезагрузки';
+  }
+
+  @override
+  String get canopusEnableOnly => 'Только включить';
+
+  @override
+  String get canopusEnableActivate => 'Включить и активировать';
+
+  @override
+  String get canopusActivate => 'Активировать';
+
+  @override
+  String get canopusLater => 'Позже';
+
+  @override
+  String canopusEnabled(String name) {
+    return 'Модуль $name включён\nПерезагрузите устройство для применения';
+  }
+
+  @override
+  String canopusActivated(String name) {
+    return 'Модуль $name активирован';
+  }
+
+  @override
+  String canopusEnabledActivated(String name) {
+    return 'Модуль $name включён и активирован';
+  }
+
+  @override
+  String get canopusEnableFailed => 'Не удалось включить модуль';
+
+  @override
+  String get canopusActivateFailed => 'Не удалось активировать модуль';
+
+  @override
+  String canopusEnableFailureBody(String name, String reason) {
+    return 'Модуль $name установлен, но не включён\n$reason';
+  }
+
+  @override
+  String canopusActivateFailureBody(String name, String reason) {
+    return 'Модуль $name включён, но не запущен\n$reason';
+  }
+
+  @override
+  String get canopusRetryActivate => 'Повторить активацию';
+
+  @override
+  String get canopusRestartTitle => 'Требуется перезагрузка';
+
+  @override
+  String canopusRestartEnabled(String name) {
+    return 'Модуль $name включён\nПерезагрузите устройство для применения изменений';
+  }
+
+  @override
+  String canopusRestartInstalled(String name) {
+    return 'Установлен $name\nПерезагрузите устройство для применения изменений';
+  }
+
+  @override
+  String get canopusInvalidPackage =>
+      'Загруженный файл не является корректным модулем Canopus\nЗагрузите его заново';
+
+  @override
+  String get canopusModuleMismatch =>
+      'Загруженный модуль не соответствует выбранному ресурсу\nЗагрузите его заново';
+
+  @override
+  String get canopusTargetMismatch =>
+      'В модуле нет установочного файла для текущей цели устройства';
+
+  @override
+  String get canopusTransferTimeout =>
+      'Время передачи модуля истекло\nСохраните подключение и повторите попытку';
+
+  @override
+  String get canopusRejected => 'Устройству не удалось установить модуль';
+
+  @override
+  String canopusTargetDetails(String target, String targets) {
+    return 'Текущая цель устройства：$target\nПоддерживаемые цели устройства：$targets';
+  }
+
+  @override
+  String get canopusIncompatible =>
+      'Модуль несовместим с Canopus на устройстве';
+
+  @override
+  String get canopusRestartDevice => 'Перезагрузить устройство';
 
   @override
   String get creatorMetadataUnavailable =>

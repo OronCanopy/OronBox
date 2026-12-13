@@ -40,6 +40,10 @@
   "creatorCenter": "Creator center",
   "creatorNewResource": "New resource",
   "creatorResourceName": "Resource name",
+  "creatorCreateRepository": "Create a repository",
+  "creatorSelectRepository": "Choose an existing repository",
+  "creatorRepositoryName": "GitHub repository name",
+  "creatorNoRepositories": "No available repositories",
   "creatorResourceSummary": "Resource summary",
   "creatorSummaryHint": "Brief one or two sentences, single-line plain text",
   "creatorDescriptionHint": "Detailed description, supports multi-line Markdown",
@@ -1467,8 +1471,8 @@
   "settingsReplayOobe": "Restart guide",
   "settingsReplayOobeDesc": "View the welcome guide and initial setup again",
   "creatorConnect": "Connect",
-  "comments": "Comments",
   "commentEmpty": "No comments yet",
+  "comments": "Comments",
   "loadMore": "Load more",
   "more": "More",
   "reply": "Reply",
@@ -3208,17 +3212,6 @@
   "engineeringChecksumError": "File verification failed. Download the file again",
   "engineeringRestartUnbound": "Restart to engineering mode",
   "engineeringSendingRestart": "Sending restart command",
-  "pluginPermissionTcp": "Open TCP connections",
-  "pluginPermissionTcpListen": "Listen for TCP connections",
-  "pluginPermissionUdp": "Use UDP",
-  "pluginPermissionLan": "Access this device and local networks",
-  "pluginRetiredFormat": "Format retired",
-  "pluginRetiredNotice": "This plugin format has been retired\nYou can uninstall this plugin",
-  "pluginRetiredInstallNotice": "This plugin format has been retired\nThis plugin cannot be installed",
-  "creatorCreateRepository": "Create a repository",
-  "creatorSelectRepository": "Choose an existing repository",
-  "creatorRepositoryName": "GitHub repository name",
-  "creatorNoRepositories": "No available repositories",
   "resourceInstallPluginUnavailable": "Install and enable the plugin that handles this resource first",
   "resourceTrial": "Trial",
   "resourceRecommendations": "Recommended installations",
@@ -3232,6 +3225,11 @@
   "resourceExtensionInvalid": "Enter a valid JSON object",
   "creatorGitHubDeviceCode": "GitHub authorization code",
   "creatorCopyAndContinue": "Copy and continue",
+  "pluginPermissionTcp": "Open TCP connections",
+  "pluginPermissionTcpListen": "Listen for TCP connections",
+  "pluginPermissionUdp": "Use UDP",
+  "pluginPermissionLan": "Access this device and local networks",
+  "pluginRetiredFormat": "Format retired",
   "creatorRequestDelisting": "Request delisting",
   "creatorSubmitPlugin": "Submit plugin",
   "creatorPluginSubmitted": "Plugin submitted",
@@ -3272,9 +3270,112 @@
   "creatorUploadRepository": "Create and upload",
   "creatorUploadComplete": "Files uploaded",
   "creatorUploadConfirm": "Upload files to your GitHub repository\nYou can submit for review after uploading",
+  "pluginRetiredNotice": "This plugin format has been retired\nYou can uninstall this plugin",
   "creatorAuthorizationWaiting": "Complete sign-in in the web page",
   "creatorDayChange": "Change from yesterday",
   "githubDeviceFlowUnavailableWeb": "Device Flow is unavailable in this browser\nChoose OAuth to sign in",
   "resourceUpdateLogs": "Update notes",
+  "pluginRetiredInstallNotice": "This plugin format has been retired\nThis plugin cannot be installed",
+  "canopusManagerTitle": "Canopus manager is not responding",
+  "canopusManagerMessage": "Switch to the Canopus manager watchface on your device\nTap Install Canopus to start the manager, then retry",
+  "canopusManagerGet": "Get Canopus manager",
+  "canopusManagerRetry": "Started, retry",
+  "canopusInstalled": "Module installed",
+  "canopusInstallChoice": "Installed {name}\nChoose how to enable it\n\nEnable and activate: load and run now\nEnable only: take effect after restarting the device",
+  "@canopusInstallChoice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableOnly": "Enable only",
+  "canopusEnableActivate": "Enable and activate",
+  "canopusActivate": "Activate now",
+  "canopusLater": "Later",
+  "canopusEnabled": "Module {name} enabled\nRestart the device to take effect",
+  "@canopusEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivated": "Module {name} activated",
+  "@canopusActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnabledActivated": "Module {name} enabled and activated",
+  "@canopusEnabledActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableFailed": "Could not enable module",
+  "canopusActivateFailed": "Could not activate module",
+  "canopusEnableFailureBody": "Module {name} is installed but could not be enabled\n{reason}",
+  "@canopusEnableFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivateFailureBody": "Module {name} is enabled but could not run immediately\n{reason}",
+  "@canopusActivateFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRetryActivate": "Retry activation",
+  "canopusRestartTitle": "Restart required",
+  "canopusRestartEnabled": "Module {name} enabled\nRestart the device to apply changes",
+  "@canopusRestartEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRestartInstalled": "Installed {name}\nRestart the device to apply changes",
+  "@canopusRestartInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusInvalidPackage": "The downloaded file is not a valid Canopus module\nDownload it again",
+  "canopusModuleMismatch": "The downloaded module does not match this resource\nDownload it again",
+  "canopusTargetMismatch": "This module has no installation file for the current device target",
+  "canopusTransferTimeout": "Module transfer timed out\nKeep the device connected and retry",
+  "canopusRejected": "The device could not install this module",
+  "canopusTargetDetails": "Current device target: {target}\nSupported device targets: {targets}",
+  "@canopusTargetDetails": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusIncompatible": "This module is incompatible with Canopus on this device",
+  "canopusRestartDevice": "Restart device",
   "creatorMetadataUnavailable": "Could not load resource details. Tap to retry"
 }

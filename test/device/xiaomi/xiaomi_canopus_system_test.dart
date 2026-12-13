@@ -261,6 +261,63 @@ void main() {
     },
   );
 
+  test('activation reports live, reboot-required, and rejected responses distinctly', () async {
+    var result = 5;
+    component.onSend = (channel, frame) {
+      expect(ByteData.sublistView(frame).getUint32(16, Endian.little), 11);
+      final response = _makeCpcResponse(
+        frame,
+        result: result,
+        payload: Uint8List(0),
+      );
+      scheduleMicrotask(
+        () => system.onLayer2Packet(channel, L2OpCode.writeEnc, response),
+      );
+    };
+    expect(await system.activateModule('music'), false);
+    result = 8;
+    expect(await system.activateModule('music'), true);
+    result = 6;
+    await expectLater(
+      system.activateModule('music'),
+      throwsA(isA<CanopusException>()),
+    );
+  });
+  test('incompatible declared target stops before staging', () async {
+    final commands = <int>[];
+    component.onSend = (channel, frame) {
+      commands.add(ByteData.sublistView(frame).getUint32(16, Endian.little));
+      final response = _makeCpcResponse(
+        frame,
+        result: 5,
+        payload: _makeCqd1Payload(
+          magic: 0x43514431,
+          size: 84,
+          targetId: 'current',
+        ),
+      );
+      scheduleMicrotask(
+        () => system.onLayer2Packet(channel, L2OpCode.writeEnc, response),
+      );
+    };
+    await expectLater(
+      system.install(
+        Uint8List(0),
+        requirements: {
+          'abi': 2,
+          'targets': ['other'],
+        },
+      ),
+      throwsA(
+        isA<CanopusException>().having(
+          (e) => e.code,
+          'code',
+          'canopus_target_mismatch',
+        ),
+      ),
+    );
+    expect(commands, [9]);
+  });
   test('CPC2 lifecycle mutation failures remain errors', () async {
     component.onSend = (channel, frame) {
       final response = _makeCpcResponse(
@@ -516,7 +573,12 @@ void main() {
       };
 
       final progressValues = <double>[];
-      await system.install(tarBytes, onProgress: progressValues.add);
+      final installed = await system.install(
+        tarBytes,
+        onProgress: progressValues.add,
+      );
+      expect(installed.moduleId, isNotEmpty);
+      expect(installed.rebootRequired, false);
 
       expect(progressValues, isNotEmpty);
       expect(progressValues.last, 1.0);

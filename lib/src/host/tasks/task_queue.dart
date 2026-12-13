@@ -186,6 +186,8 @@ class HostTaskQueue {
     if (task == null) return;
     final status = task.cancelRequested
         ? 'cancelled'
+        : result.error?.code == 'canopus_manager_unresponsive'
+        ? 'held'
         : result.ok
         ? 'completed'
         : 'failed';
@@ -273,7 +275,8 @@ class HostTaskQueue {
 
   bool retry(String id) {
     final task = _tasks[id];
-    if (task == null || !{'failed', 'cancelled'}.contains(task.status)) {
+    if (task == null ||
+        !{'failed', 'cancelled', 'held'}.contains(task.status)) {
       return false;
     }
     // The plugin relinquished this file and terminal cleanup has deleted it.

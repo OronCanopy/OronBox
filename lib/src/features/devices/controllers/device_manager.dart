@@ -465,6 +465,12 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
     Uint8List firmwareBytes, {
     void Function(double progress)? onProgress,
   });
+  Future<CanopusInstallResult> installCanopusWithResult(
+    Uint8List bytes, {
+    void Function(double)? onProgress,
+    Map<String, dynamic> requirements = const {},
+  });
+  Future<bool> activateModule(String moduleId);
   Future<void> installCanopus(
     Uint8List packageBytes, {
     void Function(double progress)? onProgress,
@@ -4479,10 +4485,34 @@ class LocalDeviceManager extends DeviceManager {
   @override
   Future<void> installCanopus(
     Uint8List packageBytes, {
-    void Function(double progress)? onProgress,
-  }) => _withTransfer(
-    () => _canopusInstaller().install(packageBytes, onProgress: onProgress),
-  );
+    void Function(double)? onProgress,
+  }) async {
+    await installCanopusWithResult(packageBytes, onProgress: onProgress);
+  }
+
+  @override
+  Future<CanopusInstallResult> installCanopusWithResult(
+    Uint8List bytes, {
+    void Function(double)? onProgress,
+    Map<String, dynamic> requirements = const {},
+  }) async {
+    late CanopusInstallResult result;
+    await _withTransfer(() async {
+      result = await _canopusInstaller().install(
+        bytes,
+        onProgress: onProgress,
+        requirements: requirements,
+      );
+    });
+    return result;
+  }
+
+  @override
+  Future<bool> activateModule(String moduleId) async {
+    final reboot = await _canopusInstaller().activateModule(moduleId);
+    await _refreshModulesAfterChange();
+    return reboot;
+  }
 
   @override
   Future<void> installResourcePack(

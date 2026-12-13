@@ -757,6 +757,7 @@ class LocalCommandBus
       (command.params['endpoint'] as num?)?.toInt(),
     ),
     'device.module.list' => _listCanopusModules(),
+    'device.module.activate' => _activateCanopusModule(command.params),
     'device.module.enable' => _updateCanopusModule(command.params),
     'device.module.remove' => _updateCanopusModule(
       command.params,
@@ -1226,10 +1227,20 @@ class LocalCommandBus
     };
   }
 
+  Future<Object?> _activateCanopusModule(Map<String, Object?> params) async {
+    await _ensureConnected(params['device']?.toString());
+    final id = params['moduleId'];
+    if (id is! String || id.isEmpty) {
+      throw const CommandFailure('usage', 'Missing module ID');
+    }
+    return {'rebootRequired': await _manager.activateModule(id)};
+  }
+
   Future<Object?> _updateCanopusModule(
     Map<String, Object?> params, {
     bool remove = false,
   }) async {
+    await _ensureConnected(params['device']?.toString());
     final id = params['moduleId'];
     final enabled = params['enabled'];
     if (id is! String || id.trim().isEmpty || (!remove && enabled is! bool)) {
@@ -1334,6 +1345,10 @@ class LocalCommandBus
         final mode = params['mode'];
         if (mode is! int || ![0, 1, 2].contains(mode)) {
           throw const CommandFailure('usage', 'Invalid mode');
+        }
+        final target = params['device']?.toString();
+        if (target != null && target.isNotEmpty) {
+          await _ensureConnected(target);
         }
         await _manager.setMiWearMode(mode);
         _engineering.expectRestart(engineering: mode == 2);
@@ -2659,6 +2674,16 @@ class LocalCommandBus
           // Older queue entries can omit the catalog reference.
         }
       }
+      Map<String, Object?>? canopusResult;
+      final selectedFile = rawResource is Map
+          ? ((rawResource['files'] as List?) ?? const [])
+                .whereType<Map>()
+                .where((file) => file['id'] == params['file'])
+                .firstOrNull
+          : null;
+      final requirements =
+          (selectedFile?['canopus'] as Map?)?.cast<String, dynamic>() ??
+          const <String, dynamic>{};
       switch (installMode) {
         case ResourceInstallMode.automatic:
           await service.installLocalPayload(
@@ -2667,6 +2692,8 @@ class LocalCommandBus
             bytes: bytes,
             deviceManager: _manager,
             onProgress: onProgress,
+            onCanopusInstalled: (value) => canopusResult = value.toJson(),
+            canopusRequirements: requirements,
             identifierOverride: identifier,
             resource: resource,
             replaceWatchfaceId: replaceWatchfaceId,
@@ -2680,6 +2707,8 @@ class LocalCommandBus
             identifierOverride: identifier,
             replaceWatchfaceId: replaceWatchfaceId,
             onProgress: onProgress,
+            onCanopusInstalled: (value) => canopusResult = value.toJson(),
+            canopusRequirements: requirements,
           );
         case ResourceInstallMode.forcePlatform:
           final analysis = service.analyzePayload(
@@ -2703,11 +2732,18 @@ class LocalCommandBus
             identifierOverride: identifier,
             replaceWatchfaceId: replaceWatchfaceId,
             onProgress: onProgress,
+            onCanopusInstalled: (value) => canopusResult = value.toJson(),
+            canopusRequirements: requirements,
           );
       }
       installed = true;
       _events.add(CommandEvent('completed', data: {'path': path}));
-      return {'installed': true, 'path': path, 'type': type.name};
+      return {
+        'installed': true,
+        'path': path,
+        'type': type.name,
+        if (canopusResult != null) 'canopus': canopusResult,
+      };
     } finally {
       if (installed &&
           params['deleteAfter'] == true &&
@@ -2926,6 +2962,7 @@ class LocalCommandBus
           CommunityResourceType.canopus => 'canopus',
           CommunityResourceType.resPack => 'res_pack',
         };
+    Map<String, Object?>? canopusResult;
     if (install) {
       await _ensureConnected(params['device']?.toString());
       _throwIfCancelled();
@@ -2941,6 +2978,8 @@ class LocalCommandBus
         fileName: downloaded.fileName,
         bytes: payloadBytes,
         deviceManager: _manager,
+        canopusRequirements: file.canopus,
+        onCanopusInstalled: (value) => canopusResult = value.toJson(),
         onProgress: (progress) =>
             _events.add(CommandEvent('progress', data: {'progress': progress})),
       );
@@ -2950,6 +2989,7 @@ class LocalCommandBus
       'fileName': downloaded.fileName,
       'type': detected,
       'installed': install,
+      if (canopusResult != null) 'canopus': canopusResult,
     };
   }
 

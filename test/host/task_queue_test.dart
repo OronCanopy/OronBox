@@ -38,6 +38,25 @@ void main() {
     await root.delete(recursive: true);
   });
 
+  test(
+    'an unresponsive Canopus manager holds the task for explicit retry',
+    () async {
+      final bus = _CanopusBus();
+      final queue = HostTaskQueue(bus, storage: storage);
+      await queue.ready;
+      final held = queue.events.firstWhere(
+        (event) => event.data['status'] == 'held',
+      );
+      final id = queue.enqueue(const OronBoxCommand(method: 'install.local'));
+      await held;
+      expect(queue.get(id)!.result!['error'], isNotNull);
+      expect(queue.get(id)!.status, 'held');
+      expect(queue.retry(id), true);
+      expect((await queue.wait(id))!.status, 'completed');
+      expect(bus.calls, 2);
+      await queue.close();
+    },
+  );
   test('runs queued commands strictly one at a time', () async {
     final bus = _DelayedBus();
     final queue = DaemonTaskQueue(bus, storage: storage);
@@ -433,4 +452,24 @@ class _ReplacementBus implements OronBoxCommandBus {
 
   @override
   Future<void> close() async {}
+}
+
+class _CanopusBus implements OronBoxCommandBus {
+  int calls = 0;
+  @override
+  Stream<CommandEvent> get events => const Stream.empty();
+  @override
+  Future<void> close() async {}
+  @override
+  Future<CommandResult> execute(OronBoxCommand command) async {
+    calls++;
+    return calls == 1
+        ? const CommandResult.failure(
+            CommandError(
+              'canopus_manager_unresponsive',
+              'Manager did not respond',
+            ),
+          )
+        : const CommandResult.success();
+  }
 }

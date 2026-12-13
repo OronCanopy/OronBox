@@ -40,6 +40,10 @@
   "creatorCenter": "创作者中心",
   "creatorNewResource": "新建资源",
   "creatorResourceName": "资源名称",
+  "creatorCreateRepository": "创建新仓库",
+  "creatorSelectRepository": "选择已有仓库",
+  "creatorRepositoryName": "GitHub 仓库名",
+  "creatorNoRepositories": "没有可用的仓库",
   "creatorResourceSummary": "资源简介",
   "creatorSummaryHint": "一两句话简单介绍，单行纯文本",
   "creatorDescriptionHint": "详细描述，可使用多行 Markdown",
@@ -1461,8 +1465,8 @@
   "settingsReplayOobe": "重新引导",
   "settingsReplayOobeDesc": "再次查看欢迎向导与初始设置",
   "creatorConnect": "连接",
-  "comments": "评论",
   "commentEmpty": "还没有评论",
+  "comments": "评论",
   "loadMore": "加载更多",
   "more": "更多",
   "reply": "回复",
@@ -3106,17 +3110,6 @@
   "engineeringChecksumError": "文件校验失败，请重新下载",
   "engineeringRestartUnbound": "重启到工程模式",
   "engineeringSendingRestart": "正在发送重启指令",
-  "pluginPermissionTcp": "建立 TCP 连接",
-  "pluginPermissionTcpListen": "监听 TCP 连接",
-  "pluginPermissionUdp": "使用 UDP",
-  "pluginPermissionLan": "访问本机与局域网",
-  "pluginRetiredFormat": "格式已停用",
-  "pluginRetiredNotice": "此插件格式已停用\n可卸载此插件",
-  "pluginRetiredInstallNotice": "此插件格式已停用\n无法安装此插件",
-  "creatorCreateRepository": "创建新仓库",
-  "creatorSelectRepository": "选择已有仓库",
-  "creatorRepositoryName": "GitHub 仓库名",
-  "creatorNoRepositories": "没有可用的仓库",
   "resourceInstallPluginUnavailable": "请先安装并启用处理此资源的插件",
   "resourceTrial": "试用",
   "resourceRecommendations": "推荐安装",
@@ -3130,6 +3123,11 @@
   "resourceExtensionInvalid": "请输入有效的 JSON 对象",
   "creatorGitHubDeviceCode": "GitHub 授权码",
   "creatorCopyAndContinue": "复制并继续",
+  "pluginPermissionTcp": "建立 TCP 连接",
+  "pluginPermissionTcpListen": "监听 TCP 连接",
+  "pluginPermissionUdp": "使用 UDP",
+  "pluginPermissionLan": "访问本机与局域网",
+  "pluginRetiredFormat": "格式已停用",
   "creatorRequestDelisting": "提交下架申请",
   "creatorSubmitPlugin": "提交插件",
   "creatorPluginSubmitted": "插件已提交",
@@ -3170,9 +3168,112 @@
   "creatorUploadRepository": "创建并上传",
   "creatorUploadComplete": "文件已上传",
   "creatorUploadConfirm": "将文件上传至你的 GitHub 仓库\n上传完成后可提交审核",
+  "pluginRetiredNotice": "此插件格式已停用\n可卸载此插件",
   "creatorAuthorizationWaiting": "请在网页完成登录",
   "creatorDayChange": "较昨日变化",
   "githubDeviceFlowUnavailableWeb": "当前浏览器不支持 Device Flow\n请选择 OAuth 登录",
   "resourceUpdateLogs": "更新说明",
+  "pluginRetiredInstallNotice": "此插件格式已停用\n无法安装此插件",
+  "canopusManagerTitle": "Canopus 管理器未响应",
+  "canopusManagerMessage": "请在设备上切换到 Canopus 管理器表盘\n点击 安装 Canopus 启动管理器，然后重试",
+  "canopusManagerGet": "获取 Canopus 管理器",
+  "canopusManagerRetry": "已启动，重试",
+  "canopusInstalled": "模块已安装",
+  "canopusInstallChoice": "已安装 {name}\n请选择启用方式\n\n启用并立即激活：现在加载运行\n仅启用：下次重启设备后生效",
+  "@canopusInstallChoice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableOnly": "仅启用",
+  "canopusEnableActivate": "启用并立即激活",
+  "canopusActivate": "立即激活",
+  "canopusLater": "稍后",
+  "canopusEnabled": "模块 {name} 已启用\n重启设备后生效",
+  "@canopusEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivated": "模块 {name} 已激活",
+  "@canopusActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnabledActivated": "模块 {name} 已启用并激活",
+  "@canopusEnabledActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableFailed": "模块启用失败",
+  "canopusActivateFailed": "模块激活失败",
+  "canopusEnableFailureBody": "模块 {name} 已安装，但未能启用\n{reason}",
+  "@canopusEnableFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivateFailureBody": "模块 {name} 已启用，但未能立即运行\n{reason}",
+  "@canopusActivateFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRetryActivate": "重试激活",
+  "canopusRestartTitle": "需要重启设备",
+  "canopusRestartEnabled": "模块 {name} 已启用\n请重启设备，使更改生效",
+  "@canopusRestartEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRestartInstalled": "已安装 {name}\n请重启设备，使更改生效",
+  "@canopusRestartInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusInvalidPackage": "下载的文件不是有效的 Canopus 模块\n请重新下载",
+  "canopusModuleMismatch": "下载的模块与当前资源不一致\n请重新下载",
+  "canopusTargetMismatch": "此模块没有适用于当前设备目标的安装文件",
+  "canopusTransferTimeout": "模块传输超时\n请保持设备连接，然后重试",
+  "canopusRejected": "设备未能安装此模块",
+  "canopusTargetDetails": "当前设备目标：{target}\n模块支持的设备目标：{targets}",
+  "@canopusTargetDetails": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusIncompatible": "此模块与设备的 Canopus 不兼容",
+  "canopusRestartDevice": "重启设备",
   "creatorMetadataUnavailable": "资源详情加载失败，点击重试"
 }

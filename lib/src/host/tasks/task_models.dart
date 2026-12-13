@@ -10,6 +10,7 @@ class HostTaskView {
     this.error,
     this.errorCode,
     this.errorDetails,
+    this.result = const {},
   });
 
   final String id;
@@ -22,6 +23,7 @@ class HostTaskView {
   final String? error;
   final String? errorCode;
   final Object? errorDetails;
+  final Map<String, Object?> result;
 
   bool get isTerminal =>
       status == 'completed' || status == 'failed' || status == 'cancelled';
@@ -44,6 +46,7 @@ class HostTaskView {
       error: error?['message']?.toString(),
       errorCode: error?['code']?.toString(),
       errorDetails: error?['details'],
+      result: (result?['result'] as Map?)?.cast<String, Object?>() ?? const {},
     );
   }
 }

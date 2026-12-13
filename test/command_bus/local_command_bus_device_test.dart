@@ -84,6 +84,20 @@ void main() {
       );
       expect(invalid.error?.code, 'usage');
       expect(manager.sentTo, ['BB']);
+      final restarted = await bus.execute(
+        const OronBoxCommand(
+          method: 'miwear.engineering.mode.set',
+          params: {'mode': 0, 'device': 'BB'},
+        ),
+      );
+      expect(restarted.ok, isTrue);
+      expect(manager.modeChanges, [('BB', 0)]);
+      await bus.execute(
+        const OronBoxCommand(
+          method: 'device.connect',
+          params: {'device': 'AA'},
+        ),
+      );
       manager.markDisconnected();
       final status = await bus.execute(
         const OronBoxCommand(
@@ -115,6 +129,12 @@ class _Devices extends LocalDeviceManager {
   final connectStarted = Completer<void>();
   final connectionGate = Completer<void>();
   final sentTo = <String>[];
+  final modeChanges = <(String, int)>[];
+  @override
+  Future<void> setMiWearMode(int mode) async {
+    modeChanges.add((state.currentDevice!.addr, mode));
+  }
+
   void markDisconnected() {
     state = state.copyWith(protocolState: ProtocolState.disconnected);
   }

@@ -12,6 +12,14 @@ import 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart
 /// Keep this list in sync with the server's `errorBody` codes. It is also
 /// used when a code is embedded in a plain exception string.
 const oronBoxKnownErrorCodes = <String>{
+  'canopus_incompatible',
+  'canopus_manager_unresponsive',
+  'canopus_target_mismatch',
+  'canopus_invalid_package',
+  'canopus_module_mismatch',
+  'canopus_timeout',
+  'canopus_command_rejected',
+
   'device_not_connected',
   'resource_archive_invalid',
   'resource_archive_too_large',
@@ -162,6 +170,21 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     return l10n.wasmCompatibilityRequired;
   }
   switch (code) {
+    case 'canopus_incompatible':
+      return l10n.canopusIncompatible;
+    case 'canopus_manager_unresponsive':
+      return l10n.canopusManagerMessage;
+    case 'canopus_target_mismatch':
+      return l10n.canopusTargetMismatch;
+    case 'canopus_invalid_package':
+      return l10n.canopusInvalidPackage;
+    case 'canopus_module_mismatch':
+      return l10n.canopusModuleMismatch;
+    case 'canopus_timeout':
+      return l10n.canopusTransferTimeout;
+    case 'canopus_command_rejected':
+      return l10n.canopusRejected;
+
     case 'device_not_connected':
       return l10n.errorDeviceNotReady;
     case 'resource_archive_invalid':

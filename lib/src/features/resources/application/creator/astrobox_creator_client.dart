@@ -1,3 +1,5 @@
+import 'package:oronbox/src/device/xiaomi/protocol/canopus/canopus_package.dart';
+
 import 'dart:math';
 
 import 'package:pointycastle/export.dart'

@@ -156,6 +156,9 @@ extension _AstroBoxCreatorPublishing on AstroBoxCreatorClient {
       final key = artifact['sha256'].toString();
       final existing = key.startsWith('url:');
       var data = existing ? null : await blob(id, key);
+      final canopus = data != null && bundle['kind'] == 'canopus'
+          ? CanopusPackageParser.downloadMetadata(data)
+          : null;
       final encrypted = encrypt && data != null
           ? await _encryptPackage(data, resourceId: id)
           : null;
@@ -180,6 +183,7 @@ extension _AstroBoxCreatorPublishing on AstroBoxCreatorClient {
         downloads[code] = {
           if (previous is Map) ...previous.cast<String, dynamic>(),
           if (!existing) ...{'url': null, 'file_name': path},
+          if (canopus != null) 'canopus': canopus,
           'version': artifact['package_version']?.toString() ?? '',
           if (artifact.containsKey('updatelogs'))
             'updatelogs': artifact['updatelogs'],

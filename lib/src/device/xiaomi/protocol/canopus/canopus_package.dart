@@ -32,11 +32,50 @@ class CanopusPackageResource {
 }
 
 class CanopusPackageTargetMismatch extends FormatException {
-  const CanopusPackageTargetMismatch(super.message);
+  const CanopusPackageTargetMismatch(super.message, {this.targets = const []});
+  final List<String> targets;
 }
 
 class CanopusPackageParser {
   const CanopusPackageParser();
+
+  static Map<String, dynamic> downloadMetadata(Uint8List data) {
+    final manifest = _readManifest(_readArchive(data));
+    final abi = int.tryParse(manifest['canopus_abi'].toString());
+    final artifacts = manifest['artifacts'];
+    if (manifest['schema'] != 1 ||
+        abi == null ||
+        abi < 1 ||
+        artifacts is! List ||
+        artifacts.isEmpty) {
+      throw const FormatException('Invalid Canopus manifest');
+    }
+    final targets = <String>{};
+    var portable = 0;
+    for (final artifact in artifacts) {
+      if (artifact is! Map ||
+          artifact['target_id'] is! String ||
+          (artifact['target_id'] as String).isEmpty ||
+          !targets.add(artifact['target_id'] as String)) {
+        throw const FormatException('Invalid Canopus targets');
+      }
+      final path = artifact['path']?.toString() ?? '';
+      final match = RegExp(r'^artifacts/abi-(\d+)-thumbv8m/module\.elf$')
+          .firstMatch(path);
+      if (match != null) {
+        if (int.parse(match[1]!) != abi) {
+          throw const FormatException('Canopus ABI mismatch');
+        }
+        portable++;
+      } else if (path != 'artifacts/${artifact['target_id']}/module.elf') {
+        throw const FormatException('Canopus artifact target mismatch');
+      }
+    }
+    if (portable != 0 && portable != targets.length) {
+      throw const FormatException('Mixed Canopus artifact types');
+    }
+    return {'abi': abi, if (portable == 0) 'targets': targets.toList()..sort()};
+  }
 
   CanopusPackage parse(Uint8List data, {required String targetId}) {
     if (targetId.trim().isEmpty) {
@@ -74,6 +113,10 @@ class CanopusPackageParser {
     if (selected == null) {
       throw CanopusPackageTargetMismatch(
         'Canopus package has no artifact for target $targetId',
+        targets: artifacts
+            .whereType<Map>()
+            .map((value) => value['target_id'].toString())
+            .toList(),
       );
     }
 

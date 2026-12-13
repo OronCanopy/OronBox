@@ -40,6 +40,10 @@
   "creatorCenter": "Центр автора",
   "creatorNewResource": "Новый ресурс",
   "creatorResourceName": "Название ресурса",
+  "creatorCreateRepository": "Создать репозиторий",
+  "creatorSelectRepository": "Выбрать существующий репозиторий",
+  "creatorRepositoryName": "Имя репозитория GitHub",
+  "creatorNoRepositories": "Нет доступных репозиториев",
   "creatorResourceSummary": "Описание ресурса",
   "creatorSummaryHint": "Краткое описание в одно-два предложения, одна строка обычного текста",
   "creatorDescriptionHint": "Подробное описание, поддерживается многострочный Markdown",
@@ -1485,8 +1489,8 @@
   "settingsReplayOobe": "Повторить знакомство",
   "settingsReplayOobeDesc": "Снова открыть приветственное руководство и первоначальную настройку",
   "creatorConnect": "Подключить",
-  "comments": "Комментарии",
   "commentEmpty": "Комментариев пока нет",
+  "comments": "Комментарии",
   "loadMore": "Загрузить ещё",
   "more": "Ещё",
   "reply": "Ответить",
@@ -2822,17 +2826,6 @@
   "engineeringChecksumError": "Проверка файла не пройдена Скачайте файл ещё раз",
   "engineeringRestartUnbound": "Перезагрузить в инженерный режим",
   "engineeringSendingRestart": "Отправка команды перезагрузки",
-  "pluginPermissionTcp": "Устанавливать TCP-соединения",
-  "pluginPermissionTcpListen": "Принимать TCP-соединения",
-  "pluginPermissionUdp": "Использовать UDP",
-  "pluginPermissionLan": "Доступ к устройству и локальной сети",
-  "pluginRetiredFormat": "Формат больше не поддерживается",
-  "pluginRetiredNotice": "Этот формат плагинов больше не поддерживается\nВы можете удалить плагин",
-  "pluginRetiredInstallNotice": "Этот формат плагинов больше не поддерживается\nУстановка недоступна",
-  "creatorCreateRepository": "Создать репозиторий",
-  "creatorSelectRepository": "Выбрать существующий репозиторий",
-  "creatorRepositoryName": "Имя репозитория GitHub",
-  "creatorNoRepositories": "Нет доступных репозиториев",
   "resourceInstallPluginUnavailable": "Сначала установите и включите плагин для этого ресурса",
   "resourceTrial": "Пробная версия",
   "resourceRecommendations": "Рекомендуемые установки",
@@ -2846,6 +2839,11 @@
   "resourceExtensionInvalid": "Введите корректный объект JSON",
   "creatorGitHubDeviceCode": "Код авторизации GitHub",
   "creatorCopyAndContinue": "Скопировать и продолжить",
+  "pluginPermissionTcp": "Устанавливать TCP-соединения",
+  "pluginPermissionTcpListen": "Принимать TCP-соединения",
+  "pluginPermissionUdp": "Использовать UDP",
+  "pluginPermissionLan": "Доступ к устройству и локальной сети",
+  "pluginRetiredFormat": "Формат больше не поддерживается",
   "creatorRequestDelisting": "Запросить снятие с публикации",
   "creatorSubmitPlugin": "Отправить плагин",
   "creatorPluginSubmitted": "Плагин отправлен",
@@ -2886,9 +2884,112 @@
   "creatorUploadRepository": "Создать и загрузить",
   "creatorUploadComplete": "Файлы загружены",
   "creatorUploadConfirm": "Файлы будут загружены в ваш репозиторий GitHub\nПосле загрузки можно отправить их на проверку",
+  "pluginRetiredNotice": "Этот формат плагинов больше не поддерживается\nВы можете удалить плагин",
   "creatorAuthorizationWaiting": "Завершите вход на веб-странице",
   "creatorDayChange": "Изменение за день",
   "githubDeviceFlowUnavailableWeb": "Device Flow недоступен в этом браузере\nВыберите OAuth для входа",
   "resourceUpdateLogs": "Описание обновлений",
+  "pluginRetiredInstallNotice": "Этот формат плагинов больше не поддерживается\nУстановка недоступна",
+  "canopusManagerTitle": "Менеджер Canopus не отвечает",
+  "canopusManagerMessage": "Переключитесь на циферблат менеджера Canopus на устройстве\nНажмите 安装 Canopus для запуска менеджера и повторите попытку",
+  "canopusManagerGet": "Получить менеджер Canopus",
+  "canopusManagerRetry": "Запущен, повторить",
+  "canopusInstalled": "Модуль установлен",
+  "canopusInstallChoice": "Установлен {name}\nВыберите способ включения\n\nВключить и активировать：запустить сейчас\nТолько включить：применить после перезагрузки",
+  "@canopusInstallChoice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableOnly": "Только включить",
+  "canopusEnableActivate": "Включить и активировать",
+  "canopusActivate": "Активировать",
+  "canopusLater": "Позже",
+  "canopusEnabled": "Модуль {name} включён\nПерезагрузите устройство для применения",
+  "@canopusEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivated": "Модуль {name} активирован",
+  "@canopusActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnabledActivated": "Модуль {name} включён и активирован",
+  "@canopusEnabledActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableFailed": "Не удалось включить модуль",
+  "canopusActivateFailed": "Не удалось активировать модуль",
+  "canopusEnableFailureBody": "Модуль {name} установлен, но не включён\n{reason}",
+  "@canopusEnableFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivateFailureBody": "Модуль {name} включён, но не запущен\n{reason}",
+  "@canopusActivateFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRetryActivate": "Повторить активацию",
+  "canopusRestartTitle": "Требуется перезагрузка",
+  "canopusRestartEnabled": "Модуль {name} включён\nПерезагрузите устройство для применения изменений",
+  "@canopusRestartEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRestartInstalled": "Установлен {name}\nПерезагрузите устройство для применения изменений",
+  "@canopusRestartInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusInvalidPackage": "Загруженный файл не является корректным модулем Canopus\nЗагрузите его заново",
+  "canopusModuleMismatch": "Загруженный модуль не соответствует выбранному ресурсу\nЗагрузите его заново",
+  "canopusTargetMismatch": "В модуле нет установочного файла для текущей цели устройства",
+  "canopusTransferTimeout": "Время передачи модуля истекло\nСохраните подключение и повторите попытку",
+  "canopusRejected": "Устройству не удалось установить модуль",
+  "canopusTargetDetails": "Текущая цель устройства：{target}\nПоддерживаемые цели устройства：{targets}",
+  "@canopusTargetDetails": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusIncompatible": "Модуль несовместим с Canopus на устройстве",
+  "canopusRestartDevice": "Перезагрузить устройство",
   "creatorMetadataUnavailable": "Не удалось загрузить сведения о ресурсе. Нажмите для повтора"
 }

@@ -250,7 +250,8 @@ class _InstallQueuePanel extends ConsumerWidget {
             subtitle: _installTaskDescription(l10n, task),
             status: task.status,
             progress: task.progress,
-            error: task.error,
+            error: task.errorCode ?? task.error,
+            errorDetails: task.errorDetails,
             onRemove: () => notifier.remove(task.id),
             onRetry: task.status == ResourceTaskStatus.failed && task.canRetry
                 ? () {
@@ -393,6 +394,7 @@ class _QueueTile extends StatelessWidget {
     required this.status,
     required this.progress,
     this.error,
+    this.errorDetails,
     required this.onRemove,
     this.onRetry,
     this.onFixWatchfaceId,
@@ -405,6 +407,7 @@ class _QueueTile extends StatelessWidget {
   final ResourceTaskStatus status;
   final double progress;
   final String? error;
+  final Object? errorDetails;
   final VoidCallback onRemove;
   final VoidCallback? onRetry;
 
@@ -490,7 +493,9 @@ class _QueueTile extends StatelessWidget {
             if (error != null && error!.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
-                localizedErrorMessage(l10n, error),
+                errorDetails is Map && (errorDetails as Map)['target'] != null
+                    ? '${localizedErrorMessage(l10n, error)}\n${l10n.canopusTargetDetails((errorDetails as Map)['target'].toString(), ((errorDetails as Map)['targets'] as List? ?? []).join(', '))}'
+                    : localizedErrorMessage(l10n, error),
                 style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
               ),
             ],

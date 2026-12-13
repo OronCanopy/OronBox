@@ -1,3 +1,4 @@
+import 'package:oronbox/src/device/xiaomi/systems/canopus_system.dart';
 import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
 
 import 'dart:io';
@@ -132,6 +133,7 @@ class ResourceInstallService {
       await _analyzeAndInstall(
         typeHint: _catalogTypeHint(resource.type),
         source: 'catalog:${resource.ref.source.storageKey}',
+        canopusRequirements: file.canopus,
         resource: resource.ref,
         fileName: file.fileName,
         bytes: payload,
@@ -214,6 +216,8 @@ class ResourceInstallService {
     required Uint8List bytes,
     required DeviceManager deviceManager,
     required void Function(double progress) onProgress,
+    void Function(CanopusInstallResult)? onCanopusInstalled,
+    Map<String, dynamic> canopusRequirements = const {},
     String? identifierOverride,
     String? replaceWatchfaceId,
     ResourceRef? resource,
@@ -228,6 +232,8 @@ class ResourceInstallService {
       identifierOverride: identifierOverride,
       replaceWatchfaceId: replaceWatchfaceId,
       onProgress: onProgress,
+      onCanopusInstalled: onCanopusInstalled,
+      canopusRequirements: canopusRequirements,
     );
   }
 
@@ -236,6 +242,8 @@ class ResourceInstallService {
     required String fileName,
     required DeviceManager deviceManager,
     required void Function(double progress) onProgress,
+    void Function(CanopusInstallResult)? onCanopusInstalled,
+    Map<String, dynamic> canopusRequirements = const {},
     String? identifierOverride,
     String? replaceWatchfaceId,
     bool forcePlatform = false,
@@ -252,6 +260,8 @@ class ResourceInstallService {
       fileName: fileName,
       deviceManager: deviceManager,
       onProgress: onProgress,
+      onCanopusInstalled: onCanopusInstalled,
+      canopusRequirements: canopusRequirements,
       identifierOverride: identifierOverride,
       replaceWatchfaceId: replaceWatchfaceId,
       validatePlatform: !forcePlatform,
@@ -265,6 +275,8 @@ class ResourceInstallService {
     required Uint8List bytes,
     required DeviceManager deviceManager,
     required void Function(double progress) onProgress,
+    void Function(CanopusInstallResult)? onCanopusInstalled,
+    Map<String, dynamic> canopusRequirements = const {},
     String? identifierOverride,
     String? replaceWatchfaceId,
   }) async {
@@ -283,6 +295,8 @@ class ResourceInstallService {
       fileName: fileName,
       deviceManager: deviceManager,
       onProgress: onProgress,
+      onCanopusInstalled: onCanopusInstalled,
+      canopusRequirements: canopusRequirements,
       identifierOverride: identifierOverride,
       replaceWatchfaceId: replaceWatchfaceId,
       validatePlatform: false,
@@ -296,6 +310,8 @@ class ResourceInstallService {
     required Uint8List bytes,
     required DeviceManager deviceManager,
     required void Function(double progress) onProgress,
+    void Function(CanopusInstallResult)? onCanopusInstalled,
+    Map<String, dynamic> canopusRequirements = const {},
     String? identifierOverride,
     String? replaceWatchfaceId,
     ResourceRef? resource,
@@ -318,6 +334,8 @@ class ResourceInstallService {
       identifierOverride: identifierOverride,
       replaceWatchfaceId: replaceWatchfaceId,
       onProgress: onProgress,
+      onCanopusInstalled: onCanopusInstalled,
+      canopusRequirements: canopusRequirements,
     );
   }
 
@@ -326,6 +344,8 @@ class ResourceInstallService {
     required String fileName,
     required DeviceManager deviceManager,
     required void Function(double progress) onProgress,
+    void Function(CanopusInstallResult)? onCanopusInstalled,
+    Map<String, dynamic> canopusRequirements = const {},
     String? identifierOverride,
     String? replaceWatchfaceId,
     bool validatePlatform = true,
@@ -386,7 +406,12 @@ class ResourceInstallService {
       case LocalDeviceInstallType.firmware:
         await deviceManager.installFirmware(bytes, onProgress: onProgress);
       case LocalDeviceInstallType.canopus:
-        await deviceManager.installCanopus(bytes, onProgress: onProgress);
+        final result = await deviceManager.installCanopusWithResult(
+          bytes,
+          onProgress: onProgress,
+          requirements: canopusRequirements,
+        );
+        onCanopusInstalled?.call(result);
       case LocalDeviceInstallType.resPack:
         await deviceManager.installResourcePack(bytes, onProgress: onProgress);
     }

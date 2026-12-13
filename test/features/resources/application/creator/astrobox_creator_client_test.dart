@@ -688,6 +688,7 @@ void main() {
     'plain',
     'encrypted',
     'retry-key-registration',
+    'canopus',
   ]) {
     test(
       'publishing $scenario preserves the baseline and registers keys before review',

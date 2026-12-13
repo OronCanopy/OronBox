@@ -46,6 +46,8 @@ class InstallTask {
     this.conflictingWatchfaceId,
     this.deviceId,
     this.replaceOnDowngrade = false,
+    this.canopusResult,
+    this.errorDetails,
   });
 
   final String id;
@@ -74,6 +76,8 @@ class InstallTask {
   final String? conflictingWatchfaceId;
   final String? deviceId;
   final bool replaceOnDowngrade;
+  final Map<String, Object?>? canopusResult;
+  final Object? errorDetails;
 
   bool get canReplaceWatchface =>
       canRetry &&
@@ -182,6 +186,7 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
         : null;
     return InstallTask(
       id: view.id,
+      canopusResult: (view.result['canopus'] as Map?)?.cast<String, Object?>(),
       name:
           view.params['title']?.toString() ??
           view.path?.split(Platform.pathSeparator).last ??
@@ -210,6 +215,7 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
       ),
       progress: view.progress,
       error: view.error,
+      errorDetails: view.errorDetails,
       errorCode: view.errorCode,
       iconUrl: view.params['icon']?.toString() ?? resource?.iconUrl?.toString(),
       canRetry: view.params['pluginId'] == null,
@@ -640,6 +646,7 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
     final replacementId = task.replaceOnDowngrade
         ? task.conflictingWatchfaceId
         : null;
+    Map<String, Object?>? canopusResult;
     void update(
       ResourceTaskStatus status,
       double progress,
@@ -652,6 +659,7 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
             if (item.id == task.id)
               InstallTask(
                 id: item.id,
+                canopusResult: canopusResult,
                 name: item.name,
                 description: item.description,
                 type: item.type,
@@ -669,6 +677,7 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
                 status: status,
                 progress: progress,
                 error: error?.toString(),
+                errorDetails: error is CodedError ? error.details : null,
                 errorCode: error is CodedError ? error.code : null,
               )
             else
@@ -725,6 +734,8 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
             forcePlatform:
                 task.installMode == ResourceInstallMode.forcePlatform,
             onProgress: onProgress,
+            onCanopusInstalled: (value) => canopusResult = value.toJson(),
+            canopusRequirements: task.file?.canopus ?? const {},
           );
         case ResourceInstallMode.forceType:
           await service.installForcedPayload(
@@ -735,12 +746,19 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
             identifierOverride: task.identifier,
             replaceWatchfaceId: replacementId,
             onProgress: onProgress,
+            onCanopusInstalled: (value) => canopusResult = value.toJson(),
+            canopusRequirements: task.file?.canopus ?? const {},
           );
       }
       update(ResourceTaskStatus.completed, 1, null);
     } on WatchfaceDowngradeException catch (error) {
       update(ResourceTaskStatus.failed, 0, error, downgrade: error);
     } catch (error) {
+      if (error is CodedError && error.code == 'canopus_manager_unresponsive') {
+        update(ResourceTaskStatus.pending, 0, error);
+        pause();
+        return;
+      }
       update(ResourceTaskStatus.failed, 0, error);
     }
   }

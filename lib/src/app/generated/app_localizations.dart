@@ -346,6 +346,30 @@ abstract class AppLocalizations {
   /// **'Resource name'**
   String get creatorResourceName;
 
+  /// No description provided for @creatorCreateRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a repository'**
+  String get creatorCreateRepository;
+
+  /// No description provided for @creatorSelectRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an existing repository'**
+  String get creatorSelectRepository;
+
+  /// No description provided for @creatorRepositoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub repository name'**
+  String get creatorRepositoryName;
+
+  /// No description provided for @creatorNoRepositories.
+  ///
+  /// In en, this message translates to:
+  /// **'No available repositories'**
+  String get creatorNoRepositories;
+
   /// No description provided for @creatorResourceSummary.
   ///
   /// In en, this message translates to:
@@ -5613,17 +5637,17 @@ abstract class AppLocalizations {
   /// **'Connect'**
   String get creatorConnect;
 
-  /// No description provided for @comments.
-  ///
-  /// In en, this message translates to:
-  /// **'Comments'**
-  String get comments;
-
   /// No description provided for @commentEmpty.
   ///
   /// In en, this message translates to:
   /// **'No comments yet'**
   String get commentEmpty;
+
+  /// No description provided for @comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get comments;
 
   /// No description provided for @loadMore.
   ///
@@ -13609,72 +13633,6 @@ abstract class AppLocalizations {
   /// **'Sending restart command'**
   String get engineeringSendingRestart;
 
-  /// No description provided for @pluginPermissionTcp.
-  ///
-  /// In en, this message translates to:
-  /// **'Open TCP connections'**
-  String get pluginPermissionTcp;
-
-  /// No description provided for @pluginPermissionTcpListen.
-  ///
-  /// In en, this message translates to:
-  /// **'Listen for TCP connections'**
-  String get pluginPermissionTcpListen;
-
-  /// No description provided for @pluginPermissionUdp.
-  ///
-  /// In en, this message translates to:
-  /// **'Use UDP'**
-  String get pluginPermissionUdp;
-
-  /// No description provided for @pluginPermissionLan.
-  ///
-  /// In en, this message translates to:
-  /// **'Access this device and local networks'**
-  String get pluginPermissionLan;
-
-  /// No description provided for @pluginRetiredFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Format retired'**
-  String get pluginRetiredFormat;
-
-  /// No description provided for @pluginRetiredNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'This plugin format has been retired\nYou can uninstall this plugin'**
-  String get pluginRetiredNotice;
-
-  /// No description provided for @pluginRetiredInstallNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'This plugin format has been retired\nThis plugin cannot be installed'**
-  String get pluginRetiredInstallNotice;
-
-  /// No description provided for @creatorCreateRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a repository'**
-  String get creatorCreateRepository;
-
-  /// No description provided for @creatorSelectRepository.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose an existing repository'**
-  String get creatorSelectRepository;
-
-  /// No description provided for @creatorRepositoryName.
-  ///
-  /// In en, this message translates to:
-  /// **'GitHub repository name'**
-  String get creatorRepositoryName;
-
-  /// No description provided for @creatorNoRepositories.
-  ///
-  /// In en, this message translates to:
-  /// **'No available repositories'**
-  String get creatorNoRepositories;
-
   /// No description provided for @resourceInstallPluginUnavailable.
   ///
   /// In en, this message translates to:
@@ -13752,6 +13710,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copy and continue'**
   String get creatorCopyAndContinue;
+
+  /// No description provided for @pluginPermissionTcp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open TCP connections'**
+  String get pluginPermissionTcp;
+
+  /// No description provided for @pluginPermissionTcpListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen for TCP connections'**
+  String get pluginPermissionTcpListen;
+
+  /// No description provided for @pluginPermissionUdp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use UDP'**
+  String get pluginPermissionUdp;
+
+  /// No description provided for @pluginPermissionLan.
+  ///
+  /// In en, this message translates to:
+  /// **'Access this device and local networks'**
+  String get pluginPermissionLan;
+
+  /// No description provided for @pluginRetiredFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format retired'**
+  String get pluginRetiredFormat;
 
   /// No description provided for @creatorRequestDelisting.
   ///
@@ -13993,6 +13981,12 @@ abstract class AppLocalizations {
   /// **'Upload files to your GitHub repository\nYou can submit for review after uploading'**
   String get creatorUploadConfirm;
 
+  /// No description provided for @pluginRetiredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin format has been retired\nYou can uninstall this plugin'**
+  String get pluginRetiredNotice;
+
   /// No description provided for @creatorAuthorizationWaiting.
   ///
   /// In en, this message translates to:
@@ -14016,6 +14010,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update notes'**
   String get resourceUpdateLogs;
+
+  /// No description provided for @pluginRetiredInstallNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin format has been retired\nThis plugin cannot be installed'**
+  String get pluginRetiredInstallNotice;
+
+  /// No description provided for @canopusManagerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Canopus manager is not responding'**
+  String get canopusManagerTitle;
+
+  /// No description provided for @canopusManagerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to the Canopus manager watchface on your device\nTap Install Canopus to start the manager, then retry'**
+  String get canopusManagerMessage;
+
+  /// No description provided for @canopusManagerGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Canopus manager'**
+  String get canopusManagerGet;
+
+  /// No description provided for @canopusManagerRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Started, retry'**
+  String get canopusManagerRetry;
+
+  /// No description provided for @canopusInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Module installed'**
+  String get canopusInstalled;
+
+  /// No description provided for @canopusInstallChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed {name}\nChoose how to enable it\n\nEnable and activate: load and run now\nEnable only: take effect after restarting the device'**
+  String canopusInstallChoice(String name);
+
+  /// No description provided for @canopusEnableOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable only'**
+  String get canopusEnableOnly;
+
+  /// No description provided for @canopusEnableActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable and activate'**
+  String get canopusEnableActivate;
+
+  /// No description provided for @canopusActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate now'**
+  String get canopusActivate;
+
+  /// No description provided for @canopusLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get canopusLater;
+
+  /// No description provided for @canopusEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Module {name} enabled\nRestart the device to take effect'**
+  String canopusEnabled(String name);
+
+  /// No description provided for @canopusActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Module {name} activated'**
+  String canopusActivated(String name);
+
+  /// No description provided for @canopusEnabledActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Module {name} enabled and activated'**
+  String canopusEnabledActivated(String name);
+
+  /// No description provided for @canopusEnableFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not enable module'**
+  String get canopusEnableFailed;
+
+  /// No description provided for @canopusActivateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not activate module'**
+  String get canopusActivateFailed;
+
+  /// No description provided for @canopusEnableFailureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Module {name} is installed but could not be enabled\n{reason}'**
+  String canopusEnableFailureBody(String name, String reason);
+
+  /// No description provided for @canopusActivateFailureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Module {name} is enabled but could not run immediately\n{reason}'**
+  String canopusActivateFailureBody(String name, String reason);
+
+  /// No description provided for @canopusRetryActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry activation'**
+  String get canopusRetryActivate;
+
+  /// No description provided for @canopusRestartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart required'**
+  String get canopusRestartTitle;
+
+  /// No description provided for @canopusRestartEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Module {name} enabled\nRestart the device to apply changes'**
+  String canopusRestartEnabled(String name);
+
+  /// No description provided for @canopusRestartInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed {name}\nRestart the device to apply changes'**
+  String canopusRestartInstalled(String name);
+
+  /// No description provided for @canopusInvalidPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is not a valid Canopus module\nDownload it again'**
+  String get canopusInvalidPackage;
+
+  /// No description provided for @canopusModuleMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded module does not match this resource\nDownload it again'**
+  String get canopusModuleMismatch;
+
+  /// No description provided for @canopusTargetMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This module has no installation file for the current device target'**
+  String get canopusTargetMismatch;
+
+  /// No description provided for @canopusTransferTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Module transfer timed out\nKeep the device connected and retry'**
+  String get canopusTransferTimeout;
+
+  /// No description provided for @canopusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The device could not install this module'**
+  String get canopusRejected;
+
+  /// No description provided for @canopusTargetDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Current device target: {target}\nSupported device targets: {targets}'**
+  String canopusTargetDetails(String target, String targets);
+
+  /// No description provided for @canopusIncompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'This module is incompatible with Canopus on this device'**
+  String get canopusIncompatible;
+
+  /// No description provided for @canopusRestartDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart device'**
+  String get canopusRestartDevice;
 
   /// No description provided for @creatorMetadataUnavailable.
   ///

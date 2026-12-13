@@ -1,3 +1,5 @@
+import 'canopus_download_validation.dart';
+
 import 'package:oronbox/src/core/providers/theme_locale_providers.dart';
 
 import 'models/astrobox_manifest_extensions.dart';
@@ -302,6 +304,13 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
                 download.sha256?.toLowerCase())) {
       throw StateError('AstroBox resource file changed');
     }
+    if (request.resource.type == CommunityResourceType.canopus &&
+        (!download.fileName.toLowerCase().endsWith('.canopus') ||
+            download.versionCode != null &&
+                (download.versionCode! < 0 ||
+                    download.versionCode! > 0xffffffff))) {
+      throw const AstroBoxResourceAccessError('canopus_invalid_package');
+    }
     final downloadUrl = Uri.parse(_resolveDownloadUrl(item, download));
     String deviceId = request.file.id;
     if (requiresCheck) {
@@ -320,7 +329,7 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
     return _downloadFile(
       request,
       downloadUrl,
-      download.displayName ?? download.fileName,
+      download.fileName.split('/').last,
       decryptionKey: requiresCheck
           ? (hash) => access.decryptionKey(
               resourceId: manifest.item.id,
@@ -383,6 +392,10 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
       if (bytes == null || bytes.isEmpty) {
         throw StateError('AstroBox resource download returned empty data');
       }
+      _verifyDownloadHash(
+        request.file.sha256,
+        sha256.convert(bytes).toString(),
+      );
       if (decryptionKey != null) {
         final key = await decryptionKey(sha256.convert(bytes).toString());
         if (key != null) {
@@ -394,6 +407,9 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
             );
           }
         }
+      }
+      if (request.resource.type == CommunityResourceType.canopus) {
+        validateCanopusDownload(bytes, request.resource.ref.id);
       }
       request.onProgress?.call(1, status: 'finished');
       return CommunityResourceDownloadResult(
@@ -413,6 +429,8 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
             if (total > 0) request.onProgress?.call(received / total);
           },
         );
+        final digest = await sha256.bind(XFile(destination).openRead()).first;
+        _verifyDownloadHash(request.file.sha256, digest.toString());
         if (decryptionKey != null) {
           final hash = await sha256.bind(XFile(destination).openRead()).first;
           final key = await decryptionKey(hash.toString());
@@ -425,6 +443,12 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
               );
             }
           }
+        }
+        if (request.resource.type == CommunityResourceType.canopus) {
+          validateCanopusDownload(
+            await XFile(destination).readAsBytes(),
+            request.resource.ref.id,
+          );
         }
       },
     );
@@ -841,5 +865,13 @@ extension on String {
       value = value.substring(prefix.length);
     }
     return value;
+  }
+}
+
+void _verifyDownloadHash(String? expected, String actual) {
+  if (expected != null &&
+      expected.isNotEmpty &&
+      expected.toLowerCase() != actual) {
+    throw const FormatException('Download integrity check failed');
   }
 }

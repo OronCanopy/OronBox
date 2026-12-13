@@ -26,6 +26,16 @@ class CanopusException implements CodedError {
   String toString() => '$code: $message';
 }
 
+class CanopusInstallResult {
+  const CanopusInstallResult(this.moduleId, {this.rebootRequired = false});
+  final String moduleId;
+  final bool rebootRequired;
+  Map<String, Object?> toJson() => {
+    'moduleId': moduleId,
+    'rebootRequired': rebootRequired,
+  };
+}
+
 class XiaomiCanopusSystem extends XiaomiSystem {
   XiaomiCanopusSystem() : _log = getLogger('XiaomiCanopusSystem');
 
@@ -235,33 +245,72 @@ class XiaomiCanopusSystem extends XiaomiSystem {
     }
   }
 
-  Future<void> install(
+  Future<CanopusInstallResult> install(
     Uint8List data, {
     void Function(double progress)? onProgress,
+    Map<String, dynamic> requirements = const {},
   }) async {
     final previous = _installTail;
     final done = Completer<void>();
     _installTail = done.future;
     await previous;
     try {
-      await _installExclusive(data, onProgress: onProgress);
+      return await _installExclusive(
+        data,
+        onProgress: onProgress,
+        requirements: requirements,
+      );
     } finally {
       if (!done.isCompleted) done.complete();
     }
   }
 
-  Future<void> _installExclusive(
+  Future<CanopusInstallResult> _installExclusive(
     Uint8List data, {
     void Function(double progress)? onProgress,
+    Map<String, dynamic> requirements = const {},
   }) async {
     onProgress?.call(0);
-    final deviceInfo = await _queryDeviceInfoRequired();
+    final CanopusDeviceInfo deviceInfo;
+    try {
+      deviceInfo = await _queryDeviceInfoRequired();
+    } on CanopusException catch (error) {
+      if (error.code != 'canopus_timeout') rethrow;
+      throw const CanopusException(
+        'canopus_manager_unresponsive',
+        'Canopus manager did not respond',
+      );
+    }
     final targetId = deviceInfo.targetId!;
+    final targets =
+        (requirements['targets'] as List?)?.whereType<String>().toList() ??
+        const <String>[];
+    if (targets.isNotEmpty && !targets.contains(targetId)) {
+      throw CanopusException(
+        'canopus_target_mismatch',
+        'Canopus target mismatch',
+        details: {'target': targetId, 'targets': targets},
+      );
+    }
+    if (requirements['abi'] != null && requirements['abi'].toString() != '2' ||
+        requirements['minFramework'] is num &&
+            deviceInfo.frameworkRevision <
+                (requirements['minFramework'] as num)) {
+      throw const CanopusException(
+        'canopus_incompatible',
+        'Canopus ABI or framework is incompatible',
+      );
+    }
+
     final CanopusPackage package;
     try {
       package = _parser.parse(data, targetId: targetId);
     } on CanopusPackageTargetMismatch catch (error) {
-      throw CanopusException('canopus_target_mismatch', error.message);
+      throw CanopusException(
+        'canopus_target_mismatch',
+        error.message,
+        details: {'target': targetId, 'targets': error.targets},
+      );
     } on FormatException catch (error) {
       throw CanopusException('canopus_invalid_package', error.message);
     }
@@ -407,9 +456,13 @@ class XiaomiCanopusSystem extends XiaomiSystem {
       );
       if (response.result != _CpcResult.completed &&
           response.result != _CpcResult.rebootRequired) {
-        throw StateError('Canopus install returned ${response.result.name}');
+        _requireCompleted(response, _install, allowRebootRequired: true);
       }
       onProgress?.call(1);
+      return CanopusInstallResult(
+        package.moduleId,
+        rebootRequired: response.result == _CpcResult.rebootRequired,
+      );
     } catch (_) {
       try {
         await _request(
@@ -513,6 +566,16 @@ class XiaomiCanopusSystem extends XiaomiSystem {
       timeout: timeout,
     );
     _requireCompleted(response, command, allowRebootRequired: true);
+  }
+
+  Future<bool> activateModule(String moduleId) async {
+    final response = await _request(
+      11,
+      _moduleIdPayload(moduleId),
+      timeout: const Duration(seconds: 30),
+    );
+    _requireCompleted(response, 11, allowRebootRequired: true);
+    return response.result == _CpcResult.rebootRequired;
   }
 
   Future<void> removeModule(

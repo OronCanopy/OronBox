@@ -136,6 +136,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creatorResourceName => 'Resource name';
 
   @override
+  String get creatorCreateRepository => 'Create a repository';
+
+  @override
+  String get creatorSelectRepository => 'Choose an existing repository';
+
+  @override
+  String get creatorRepositoryName => 'GitHub repository name';
+
+  @override
+  String get creatorNoRepositories => 'No available repositories';
+
+  @override
   String get creatorResourceSummary => 'Resource summary';
 
   @override
@@ -3133,10 +3145,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creatorConnect => 'Connect';
 
   @override
-  String get comments => 'Comments';
+  String get commentEmpty => 'No comments yet';
 
   @override
-  String get commentEmpty => 'No comments yet';
+  String get comments => 'Comments';
 
   @override
   String get loadMore => 'Load more';
@@ -7452,41 +7464,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get engineeringSendingRestart => 'Sending restart command';
 
   @override
-  String get pluginPermissionTcp => 'Open TCP connections';
-
-  @override
-  String get pluginPermissionTcpListen => 'Listen for TCP connections';
-
-  @override
-  String get pluginPermissionUdp => 'Use UDP';
-
-  @override
-  String get pluginPermissionLan => 'Access this device and local networks';
-
-  @override
-  String get pluginRetiredFormat => 'Format retired';
-
-  @override
-  String get pluginRetiredNotice =>
-      'This plugin format has been retired\nYou can uninstall this plugin';
-
-  @override
-  String get pluginRetiredInstallNotice =>
-      'This plugin format has been retired\nThis plugin cannot be installed';
-
-  @override
-  String get creatorCreateRepository => 'Create a repository';
-
-  @override
-  String get creatorSelectRepository => 'Choose an existing repository';
-
-  @override
-  String get creatorRepositoryName => 'GitHub repository name';
-
-  @override
-  String get creatorNoRepositories => 'No available repositories';
-
-  @override
   String get resourceInstallPluginUnavailable =>
       'Install and enable the plugin that handles this resource first';
 
@@ -7527,6 +7504,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorCopyAndContinue => 'Copy and continue';
+
+  @override
+  String get pluginPermissionTcp => 'Open TCP connections';
+
+  @override
+  String get pluginPermissionTcpListen => 'Listen for TCP connections';
+
+  @override
+  String get pluginPermissionUdp => 'Use UDP';
+
+  @override
+  String get pluginPermissionLan => 'Access this device and local networks';
+
+  @override
+  String get pluginRetiredFormat => 'Format retired';
 
   @override
   String get creatorRequestDelisting => 'Request delisting';
@@ -7656,6 +7648,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Upload files to your GitHub repository\nYou can submit for review after uploading';
 
   @override
+  String get pluginRetiredNotice =>
+      'This plugin format has been retired\nYou can uninstall this plugin';
+
+  @override
   String get creatorAuthorizationWaiting => 'Complete sign-in in the web page';
 
   @override
@@ -7667,6 +7663,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resourceUpdateLogs => 'Update notes';
+
+  @override
+  String get pluginRetiredInstallNotice =>
+      'This plugin format has been retired\nThis plugin cannot be installed';
+
+  @override
+  String get canopusManagerTitle => 'Canopus manager is not responding';
+
+  @override
+  String get canopusManagerMessage =>
+      'Switch to the Canopus manager watchface on your device\nTap Install Canopus to start the manager, then retry';
+
+  @override
+  String get canopusManagerGet => 'Get Canopus manager';
+
+  @override
+  String get canopusManagerRetry => 'Started, retry';
+
+  @override
+  String get canopusInstalled => 'Module installed';
+
+  @override
+  String canopusInstallChoice(String name) {
+    return 'Installed $name\nChoose how to enable it\n\nEnable and activate: load and run now\nEnable only: take effect after restarting the device';
+  }
+
+  @override
+  String get canopusEnableOnly => 'Enable only';
+
+  @override
+  String get canopusEnableActivate => 'Enable and activate';
+
+  @override
+  String get canopusActivate => 'Activate now';
+
+  @override
+  String get canopusLater => 'Later';
+
+  @override
+  String canopusEnabled(String name) {
+    return 'Module $name enabled\nRestart the device to take effect';
+  }
+
+  @override
+  String canopusActivated(String name) {
+    return 'Module $name activated';
+  }
+
+  @override
+  String canopusEnabledActivated(String name) {
+    return 'Module $name enabled and activated';
+  }
+
+  @override
+  String get canopusEnableFailed => 'Could not enable module';
+
+  @override
+  String get canopusActivateFailed => 'Could not activate module';
+
+  @override
+  String canopusEnableFailureBody(String name, String reason) {
+    return 'Module $name is installed but could not be enabled\n$reason';
+  }
+
+  @override
+  String canopusActivateFailureBody(String name, String reason) {
+    return 'Module $name is enabled but could not run immediately\n$reason';
+  }
+
+  @override
+  String get canopusRetryActivate => 'Retry activation';
+
+  @override
+  String get canopusRestartTitle => 'Restart required';
+
+  @override
+  String canopusRestartEnabled(String name) {
+    return 'Module $name enabled\nRestart the device to apply changes';
+  }
+
+  @override
+  String canopusRestartInstalled(String name) {
+    return 'Installed $name\nRestart the device to apply changes';
+  }
+
+  @override
+  String get canopusInvalidPackage =>
+      'The downloaded file is not a valid Canopus module\nDownload it again';
+
+  @override
+  String get canopusModuleMismatch =>
+      'The downloaded module does not match this resource\nDownload it again';
+
+  @override
+  String get canopusTargetMismatch =>
+      'This module has no installation file for the current device target';
+
+  @override
+  String get canopusTransferTimeout =>
+      'Module transfer timed out\nKeep the device connected and retry';
+
+  @override
+  String get canopusRejected => 'The device could not install this module';
+
+  @override
+  String canopusTargetDetails(String target, String targets) {
+    return 'Current device target: $target\nSupported device targets: $targets';
+  }
+
+  @override
+  String get canopusIncompatible =>
+      'This module is incompatible with Canopus on this device';
+
+  @override
+  String get canopusRestartDevice => 'Restart device';
 
   @override
   String get creatorMetadataUnavailable =>

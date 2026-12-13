@@ -1,3 +1,4 @@
+import 'package:oronbox/src/features/resources/widgets/canopus_module_actions.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,7 @@ import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/resources/services/resource_payload_analyzer.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_install_confirmation.dart';
 
-enum _ModuleAction { toggle, uninstall }
+enum _ModuleAction { toggle, activate, uninstall }
 
 class DeviceModulesPage extends ConsumerStatefulWidget {
   const DeviceModulesPage({super.key});
@@ -108,6 +109,18 @@ class _DeviceModulesPageState extends ConsumerState<DeviceModulesPage> {
   }
 
   Future<void> _toggleModule(CanopusModuleInfo module, bool enabled) async {
+    if (enabled) {
+      await enableCanopusModule(
+        context,
+        ref,
+        moduleId: module.moduleId,
+        name: module.moduleId,
+        device: ref.read(deviceManagerProvider).currentDevice?.addr,
+        enable: true,
+        activate: false,
+      );
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     try {
       await ref
@@ -185,11 +198,29 @@ class _DeviceModulesPageState extends ConsumerState<DeviceModulesPage> {
                           switch (action) {
                             case _ModuleAction.toggle:
                               await _toggleModule(module, !module.isEnabled);
+                            case _ModuleAction.activate:
+                              await enableCanopusModule(
+                                context,
+                                ref,
+                                moduleId: module.moduleId,
+                                name: module.moduleId,
+                                device: state.currentDevice?.addr,
+                                enable: !module.isEnabled,
+                                activate: true,
+                              );
                             case _ModuleAction.uninstall:
                               await _confirmUninstall(module);
                           }
                         },
                         itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: _ModuleAction.activate,
+                            child: Text(
+                              module.isEnabled
+                                  ? l10n.canopusActivate
+                                  : l10n.canopusEnableActivate,
+                            ),
+                          ),
                           PopupMenuItem(
                             value: _ModuleAction.toggle,
                             child: Row(

@@ -134,6 +134,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creatorResourceName => 'リソース名';
 
   @override
+  String get creatorCreateRepository => '新しいリポジトリを作成';
+
+  @override
+  String get creatorSelectRepository => '既存のリポジトリを選択';
+
+  @override
+  String get creatorRepositoryName => 'GitHub リポジトリ名';
+
+  @override
+  String get creatorNoRepositories => '利用可能なリポジトリがありません';
+
+  @override
   String get creatorResourceSummary => 'リソース概要';
 
   @override
@@ -3010,10 +3022,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creatorConnect => '接続';
 
   @override
-  String get comments => 'コメント';
+  String get commentEmpty => 'コメントはまだありません';
 
   @override
-  String get commentEmpty => 'コメントはまだありません';
+  String get comments => 'コメント';
 
   @override
   String get loadMore => 'もっと見る';
@@ -7205,39 +7217,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get engineeringSendingRestart => '再起動コマンドを送信中';
 
   @override
-  String get pluginPermissionTcp => 'TCP 接続の確立';
-
-  @override
-  String get pluginPermissionTcpListen => 'TCP 接続の待受';
-
-  @override
-  String get pluginPermissionUdp => 'UDP の使用';
-
-  @override
-  String get pluginPermissionLan => 'この端末とローカルネットワークへのアクセス';
-
-  @override
-  String get pluginRetiredFormat => '形式の提供終了';
-
-  @override
-  String get pluginRetiredNotice => 'このプラグイン形式は提供を終了しました\nプラグインを削除できます';
-
-  @override
-  String get pluginRetiredInstallNotice => 'このプラグイン形式は提供を終了しました\nインストールできません';
-
-  @override
-  String get creatorCreateRepository => '新しいリポジトリを作成';
-
-  @override
-  String get creatorSelectRepository => '既存のリポジトリを選択';
-
-  @override
-  String get creatorRepositoryName => 'GitHub リポジトリ名';
-
-  @override
-  String get creatorNoRepositories => '利用可能なリポジトリがありません';
-
-  @override
   String get resourceInstallPluginUnavailable =>
       'このリソースを処理するプラグインを先にインストールして有効にしてください';
 
@@ -7277,6 +7256,21 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get creatorCopyAndContinue => 'コピーして続行';
+
+  @override
+  String get pluginPermissionTcp => 'TCP 接続の確立';
+
+  @override
+  String get pluginPermissionTcpListen => 'TCP 接続の待受';
+
+  @override
+  String get pluginPermissionUdp => 'UDP の使用';
+
+  @override
+  String get pluginPermissionLan => 'この端末とローカルネットワークへのアクセス';
+
+  @override
+  String get pluginRetiredFormat => '形式の提供終了';
 
   @override
   String get creatorRequestDelisting => '公開終了を申請';
@@ -7402,6 +7396,9 @@ class AppLocalizationsJa extends AppLocalizations {
       'GitHub リポジトリにファイルをアップロードします\n完了後に審査へ提出できます';
 
   @override
+  String get pluginRetiredNotice => 'このプラグイン形式は提供を終了しました\nプラグインを削除できます';
+
+  @override
   String get creatorAuthorizationWaiting => 'Web ページでログインを完了してください';
 
   @override
@@ -7413,6 +7410,117 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get resourceUpdateLogs => '更新内容';
+
+  @override
+  String get pluginRetiredInstallNotice => 'このプラグイン形式は提供を終了しました\nインストールできません';
+
+  @override
+  String get canopusManagerTitle => 'Canopus マネージャーが応答しません';
+
+  @override
+  String get canopusManagerMessage =>
+      'デバイスで Canopus マネージャーの文字盤に切り替えてください\n安装 Canopus をタップして起動し、再試行してください';
+
+  @override
+  String get canopusManagerGet => 'Canopus マネージャーを入手';
+
+  @override
+  String get canopusManagerRetry => '起動済み、再試行';
+
+  @override
+  String get canopusInstalled => 'モジュールをインストールしました';
+
+  @override
+  String canopusInstallChoice(String name) {
+    return '$name をインストールしました\n有効化方法を選択してください\n\n有効化して起動：今すぐ実行\n有効化のみ：次回の再起動後に適用';
+  }
+
+  @override
+  String get canopusEnableOnly => '有効化のみ';
+
+  @override
+  String get canopusEnableActivate => '有効化して起動';
+
+  @override
+  String get canopusActivate => '今すぐ起動';
+
+  @override
+  String get canopusLater => '後で';
+
+  @override
+  String canopusEnabled(String name) {
+    return 'モジュール $name を有効化しました\nデバイスの再起動後に適用されます';
+  }
+
+  @override
+  String canopusActivated(String name) {
+    return 'モジュール $name を起動しました';
+  }
+
+  @override
+  String canopusEnabledActivated(String name) {
+    return 'モジュール $name を有効化して起動しました';
+  }
+
+  @override
+  String get canopusEnableFailed => 'モジュールを有効化できません';
+
+  @override
+  String get canopusActivateFailed => 'モジュールを起動できません';
+
+  @override
+  String canopusEnableFailureBody(String name, String reason) {
+    return 'モジュール $name はインストール済みですが、有効化できませんでした\n$reason';
+  }
+
+  @override
+  String canopusActivateFailureBody(String name, String reason) {
+    return 'モジュール $name は有効ですが、起動できませんでした\n$reason';
+  }
+
+  @override
+  String get canopusRetryActivate => '起動を再試行';
+
+  @override
+  String get canopusRestartTitle => 'デバイスの再起動が必要です';
+
+  @override
+  String canopusRestartEnabled(String name) {
+    return 'モジュール $name を有効化しました\n変更を適用するにはデバイスを再起動してください';
+  }
+
+  @override
+  String canopusRestartInstalled(String name) {
+    return '$name をインストールしました\n変更を適用するにはデバイスを再起動してください';
+  }
+
+  @override
+  String get canopusInvalidPackage =>
+      'ダウンロードしたファイルは有効な Canopus モジュールではありません\n再度ダウンロードしてください';
+
+  @override
+  String get canopusModuleMismatch =>
+      'ダウンロードしたモジュールが選択したリソースと一致しません\n再度ダウンロードしてください';
+
+  @override
+  String get canopusTargetMismatch => 'このモジュールには現在のデバイスターゲット用のインストールファイルがありません';
+
+  @override
+  String get canopusTransferTimeout => 'モジュールの転送がタイムアウトしました\n接続を維持して再試行してください';
+
+  @override
+  String get canopusRejected => 'デバイスにこのモジュールをインストールできませんでした';
+
+  @override
+  String canopusTargetDetails(String target, String targets) {
+    return '現在のデバイスターゲット：$target\n対応するデバイスターゲット：$targets';
+  }
+
+  @override
+  String get canopusIncompatible => 'このモジュールはデバイスの Canopus と互換性がありません';
+
+  @override
+  String get canopusRestartDevice => 'デバイスを再起動';
 
   @override
   String get creatorMetadataUnavailable => 'リソースの詳細を読み込めませんでした。タップして再試行';

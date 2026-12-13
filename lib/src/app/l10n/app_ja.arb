@@ -54,6 +54,10 @@
   "resourceArticleDetails": "記事詳細",
   "creatorNewResource": "新しいリソース",
   "creatorResourceName": "リソース名",
+  "creatorCreateRepository": "新しいリポジトリを作成",
+  "creatorSelectRepository": "既存のリポジトリを選択",
+  "creatorRepositoryName": "GitHub リポジトリ名",
+  "creatorNoRepositories": "利用可能なリポジトリがありません",
   "creatorResourceSummary": "リソース概要",
   "creatorSummaryHint": "1〜2文の簡単な紹介（1行プレーンテキスト）",
   "creatorDescriptionHint": "詳細な説明（複数行の Markdown を使用可能）",
@@ -134,7 +138,6 @@
   "oobeFinish": "完了",
   "oobeRestoreAction": "バックアップから復元",
   "oobeRestoreSuccess": "バックアップを復元しました",
-  "commentEmpty": "コメントはまだありません",
   "reply": "返信",
   "loadMore": "もっと見る",
   "more": "その他",
@@ -1026,6 +1029,7 @@
   "settingsReplayOobe": "ガイドを再表示",
   "settingsReplayOobeDesc": "ようこそガイドと初期設定をもう一度表示",
   "creatorConnect": "接続",
+  "commentEmpty": "コメントはまだありません",
   "comments": "コメント",
   "inbox": "受信箱",
   "inboxLoading": "メッセージを読み込み中",
@@ -2815,17 +2819,6 @@
   "engineeringChecksumError": "ファイルの検証に失敗しました 再度ダウンロードしてください",
   "engineeringRestartUnbound": "エンジニアリングモードで再起動",
   "engineeringSendingRestart": "再起動コマンドを送信中",
-  "pluginPermissionTcp": "TCP 接続の確立",
-  "pluginPermissionTcpListen": "TCP 接続の待受",
-  "pluginPermissionUdp": "UDP の使用",
-  "pluginPermissionLan": "この端末とローカルネットワークへのアクセス",
-  "pluginRetiredFormat": "形式の提供終了",
-  "pluginRetiredNotice": "このプラグイン形式は提供を終了しました\nプラグインを削除できます",
-  "pluginRetiredInstallNotice": "このプラグイン形式は提供を終了しました\nインストールできません",
-  "creatorCreateRepository": "新しいリポジトリを作成",
-  "creatorSelectRepository": "既存のリポジトリを選択",
-  "creatorRepositoryName": "GitHub リポジトリ名",
-  "creatorNoRepositories": "利用可能なリポジトリがありません",
   "resourceInstallPluginUnavailable": "このリソースを処理するプラグインを先にインストールして有効にしてください",
   "resourceTrial": "体験版",
   "resourceRecommendations": "推奨インストール",
@@ -2839,6 +2832,11 @@
   "resourceExtensionInvalid": "有効な JSON オブジェクトを入力してください",
   "creatorGitHubDeviceCode": "GitHub 認証コード",
   "creatorCopyAndContinue": "コピーして続行",
+  "pluginPermissionTcp": "TCP 接続の確立",
+  "pluginPermissionTcpListen": "TCP 接続の待受",
+  "pluginPermissionUdp": "UDP の使用",
+  "pluginPermissionLan": "この端末とローカルネットワークへのアクセス",
+  "pluginRetiredFormat": "形式の提供終了",
   "creatorRequestDelisting": "公開終了を申請",
   "creatorSubmitPlugin": "プラグインを投稿",
   "creatorPluginSubmitted": "プラグインを送信しました",
@@ -2879,9 +2877,112 @@
   "creatorUploadRepository": "作成してアップロード",
   "creatorUploadComplete": "ファイルをアップロードしました",
   "creatorUploadConfirm": "GitHub リポジトリにファイルをアップロードします\n完了後に審査へ提出できます",
+  "pluginRetiredNotice": "このプラグイン形式は提供を終了しました\nプラグインを削除できます",
   "creatorAuthorizationWaiting": "Web ページでログインを完了してください",
   "creatorDayChange": "前日からの変化",
   "githubDeviceFlowUnavailableWeb": "このブラウザでは Device Flow を利用できません\nOAuth でログインしてください",
   "resourceUpdateLogs": "更新内容",
+  "pluginRetiredInstallNotice": "このプラグイン形式は提供を終了しました\nインストールできません",
+  "canopusManagerTitle": "Canopus マネージャーが応答しません",
+  "canopusManagerMessage": "デバイスで Canopus マネージャーの文字盤に切り替えてください\n安装 Canopus をタップして起動し、再試行してください",
+  "canopusManagerGet": "Canopus マネージャーを入手",
+  "canopusManagerRetry": "起動済み、再試行",
+  "canopusInstalled": "モジュールをインストールしました",
+  "canopusInstallChoice": "{name} をインストールしました\n有効化方法を選択してください\n\n有効化して起動：今すぐ実行\n有効化のみ：次回の再起動後に適用",
+  "@canopusInstallChoice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableOnly": "有効化のみ",
+  "canopusEnableActivate": "有効化して起動",
+  "canopusActivate": "今すぐ起動",
+  "canopusLater": "後で",
+  "canopusEnabled": "モジュール {name} を有効化しました\nデバイスの再起動後に適用されます",
+  "@canopusEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivated": "モジュール {name} を起動しました",
+  "@canopusActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnabledActivated": "モジュール {name} を有効化して起動しました",
+  "@canopusEnabledActivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusEnableFailed": "モジュールを有効化できません",
+  "canopusActivateFailed": "モジュールを起動できません",
+  "canopusEnableFailureBody": "モジュール {name} はインストール済みですが、有効化できませんでした\n{reason}",
+  "@canopusEnableFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusActivateFailureBody": "モジュール {name} は有効ですが、起動できませんでした\n{reason}",
+  "@canopusActivateFailureBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRetryActivate": "起動を再試行",
+  "canopusRestartTitle": "デバイスの再起動が必要です",
+  "canopusRestartEnabled": "モジュール {name} を有効化しました\n変更を適用するにはデバイスを再起動してください",
+  "@canopusRestartEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusRestartInstalled": "{name} をインストールしました\n変更を適用するにはデバイスを再起動してください",
+  "@canopusRestartInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusInvalidPackage": "ダウンロードしたファイルは有効な Canopus モジュールではありません\n再度ダウンロードしてください",
+  "canopusModuleMismatch": "ダウンロードしたモジュールが選択したリソースと一致しません\n再度ダウンロードしてください",
+  "canopusTargetMismatch": "このモジュールには現在のデバイスターゲット用のインストールファイルがありません",
+  "canopusTransferTimeout": "モジュールの転送がタイムアウトしました\n接続を維持して再試行してください",
+  "canopusRejected": "デバイスにこのモジュールをインストールできませんでした",
+  "canopusTargetDetails": "現在のデバイスターゲット：{target}\n対応するデバイスターゲット：{targets}",
+  "@canopusTargetDetails": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusIncompatible": "このモジュールはデバイスの Canopus と互換性がありません",
+  "canopusRestartDevice": "デバイスを再起動",
   "creatorMetadataUnavailable": "リソースの詳細を読み込めませんでした。タップして再試行"
 }
