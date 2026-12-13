@@ -1,4 +1,3 @@
-import 'oronbox_plugin_repository.dart';
 
 import 'package:oronbox/src/features/plugins/application/astrobox_ng_plugin_repository.dart';
 import 'package:oronbox/src/features/plugins/application/plugin_manager.dart';
@@ -12,7 +11,6 @@ class PluginRepositories {
   final _catalogs = <String, List<PluginCatalogEntry>>{};
 
   late final Map<String, PluginRepository> _repositories = {
-    'oronbox': OronBoxPluginRepository(),
     'astrobox_ng': AstroBoxNgPluginRepository(),
   };
 

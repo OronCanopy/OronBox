@@ -79,7 +79,7 @@ dependencies:
   wasm_abp:
     git:
       url: https://github.com/OrPudding/wasm_abp.git
-      ref: 8d75c2ec40555f670dfbf191e3db77448bd772a9
+      ref: v0.1.3
   webview_all: ^1.5.5
   wear_net:
     git:

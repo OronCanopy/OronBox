@@ -3040,11 +3040,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '公式OronBoxソース、AstroBox-Repo、BandBBS、Amazfitアプリストアに対応';
 
   @override
-  String get oobeFeaturePluginsTitle => 'JavaScriptプラグイン';
+  String get oobeFeaturePluginsTitle => 'AstroBox-NG プラグイン';
 
   @override
-  String get oobeFeaturePluginsBody =>
-      'デバイス操作に対応した高性能で拡張性の高いJavaScriptプラグインシステム';
+  String get oobeFeaturePluginsBody => 'WebAssembly プラグインで機能を拡張し、デバイスと連携';
 
   @override
   String get oobeFeaturePlatformsTitle => 'マルチプラットフォーム';
@@ -7526,4 +7525,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get engineeringSendingRestart => '再起動コマンドを送信中';
+
+  @override
+  String get pluginPermissionTcp => 'TCP 接続の確立';
+
+  @override
+  String get pluginPermissionTcpListen => 'TCP 接続の待受';
+
+  @override
+  String get pluginPermissionUdp => 'UDP の使用';
+
+  @override
+  String get pluginPermissionLan => 'この端末とローカルネットワークへのアクセス';
+
+  @override
+  String get pluginRetiredFormat => '形式の提供終了';
+
+  @override
+  String get pluginRetiredNotice => 'このプラグイン形式は提供を終了しました\nプラグインを削除できます';
+
+  @override
+  String get pluginRetiredInstallNotice => 'このプラグイン形式は提供を終了しました\nインストールできません';
 }

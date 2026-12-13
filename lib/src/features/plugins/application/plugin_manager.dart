@@ -27,6 +27,7 @@ import 'package:oronbox/src/core/models/bt_models.dart';
 
 import 'plugin_http_client.dart';
 import 'plugin_websockets.dart';
+import 'plugin_sockets.dart';
 
 import 'package:oronbox/src/host/tasks/task_queue.dart';
 import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
@@ -43,11 +44,8 @@ import 'package:oronbox/src/features/plugins/application/plugin_permission_broke
 import 'package:oronbox/src/features/plugins/application/plugin_host_environment.dart';
 import 'package:oronbox/src/features/plugins/runtime/plugin_runtime.dart';
 import 'package:oronbox/src/features/plugins/runtime/plugin_runtime_wasm.dart';
-import 'package:oronbox/src/features/plugins/runtime/plugin_runtime_js.dart';
-import 'package:oronbox/src/features/plugins/runtime/plugin_wasi_sandbox.dart';
 import 'package:oronbox/src/core/wasm/wasm_runtime.dart';
 import 'package:oronbox/src/core/wasm/wasm_compatibility.dart';
-import 'package:oronbox/src/features/resources/services/resource_install_service.dart';
 import 'package:oronbox/src/features/plugins/storage/plugin_storage.dart';
 import 'package:oronbox/src/features/plugins/storage/plugin_storage_factory.dart';
 
@@ -57,12 +55,7 @@ part 'plugin_management.dart';
 part 'plugin_background_lifecycle.dart';
 part 'plugin_host.dart';
 part 'plugin_ng_host.dart';
-part 'plugin_js_host.dart';
-part 'plugin_js_permissions.dart';
-part 'plugin_host_wasm.dart';
 part 'plugin_host_files.dart';
-part 'plugin_host_appside.dart';
-part 'plugin_host_network.dart';
 part 'plugin_host_interconnect.dart';
 part 'plugin_host_queue.dart';
 
@@ -130,6 +123,7 @@ class PluginManager {
   final _httpServers = <String, PluginHttpServers>{};
   final _httpClients = <String, PluginHttpClient>{};
   final _websockets = <String, PluginWebSockets>{};
+  final _sockets = <String, PluginSockets>{};
   final _deviceRevisions = <String, int>{};
   HostTaskQueue? _taskQueue;
   StreamSubscription<CommandEvent>? _taskSubscription;
@@ -148,9 +142,6 @@ class PluginManager {
         })
       >{};
   final _hostRequestOwners = <String, String>{};
-  final _zmlAttachments = <int, _PluginZmlAttachment>{};
-  final _zmlTransitions = <int, Future<void>>{};
-  final _installer = ResourceInstallService();
   final _providers = <String, _PluginProvider>{};
   final _failures = <String, PluginExecutionFailure>{};
   Future<void> _runtimeTransition = Future<void>.value();
@@ -538,6 +529,12 @@ class PluginManager {
     }
   }
 
+  Future<Map<String, Object?>> installResource(
+    Map<String, Object?> params,
+  ) async {
+    return {'kind': 'unavailable', 'plugin': params['plugin']};
+  }
+
   Future<List<Map<String, Object?>>> providers() async {
     await initialize();
     return _providers.values
@@ -561,15 +558,12 @@ class PluginManager {
     final plugin = _requirePlugin(provider.pluginId);
     return _runPluginOperation(plugin, 'provider.$operation', () async {
       final runtime = await _ensureRuntime(provider.pluginId);
-      if (runtime is! JavaScriptPluginRuntime) {
-        throw StateError('plugin_provider_unavailable');
-      }
       final callback = provider.callbacks[operation];
       if (callback == null && operation == 'categories') return <Object?>[];
       if (callback == null) {
         throw UnsupportedError('Provider operation $operation');
       }
-      return runtime.invokeRegistered(callback, args);
+      return runtime.callExport(callback, args);
     });
   }
 
@@ -632,13 +626,10 @@ class PluginManager {
     if (_closed || !identical(_runtimeLifetimes[id], lifetime)) {
       throw StateError('Plugin startup cancelled');
     }
-    final PluginRuntime runtime =
-        plugin.manifest.runtime == PluginRuntimeType.wasm
-        ? WasmPluginRuntime(storage: storage)
-        : JavaScriptPluginRuntime(
-            entryName: plugin.manifest.entry,
-            modules: await _javaScriptSources(id),
-          );
+    if (plugin.manifest.retired) {
+      throw UnsupportedError('This plugin format has been retired');
+    }
+    final PluginRuntime runtime = WasmPluginRuntime(storage: storage);
     if (_closed || !identical(_runtimeLifetimes[id], lifetime)) {
       throw StateError('Plugin startup cancelled');
     }
@@ -712,17 +703,6 @@ class PluginManager {
     _openPages.remove(id);
     session?.stopped.add(null);
     session?.wasmScope?.dispose();
-    final appSides = <int>[
-      for (final appId
-          in _zmlAttachments.entries
-              .where((e) => e.value.pluginId == id)
-              .map((e) => e.key)
-              .toList())
-        appId,
-    ];
-    for (final appId in appSides) {
-      _zmlAttachments.remove(appId);
-    }
     _permissionBroker.endSession(id);
     _uiNodes.remove(id);
     _uiRevisions.removeWhere((key, _) => key.$1 == id);
@@ -745,11 +725,10 @@ class PluginManager {
       if (session != null) session.storageWrites,
       if (session != null) session.fileOperations,
       if (session != null) session.stopped.close(),
-      for (final appId in appSides)
-        _withZmlTransition(appId, () => deviceManager.stopZeppOsAppSide(appId)),
       if (_httpServers.remove(id) case final server?) server.close(),
       if (_httpClients.remove(id) case final client?) client.close(),
       if (_websockets.remove(id) case final sockets?) sockets.close(),
+      if (_sockets.remove(id) case final sockets?) sockets.close(),
       if (_browsers.remove(id) case final browser?) browser.close(),
     ];
     cleanup.addAll([
@@ -797,12 +776,11 @@ class PluginManager {
       return null;
     }
     Future<Object?> dispatch() => dataMaintenance.hostCall(
-      () => plugin.manifest.runtime == PluginRuntimeType.wasm
-          ? _dispatchNgHostCall(plugin, method, arguments)
-          : _dispatchJsHostCall(plugin, method, arguments),
+      () => _dispatchNgHostCall(plugin, method, arguments),
     );
     try {
-      if (!_PluginBackgroundLifecycle._activityMethods.contains(method)) {
+      if (!method.startsWith('socket.') &&
+          !_PluginBackgroundLifecycle._activityMethods.contains(method)) {
         return await dispatch();
       }
       return await _withActivity(plugin.manifest.id, dispatch);
@@ -1430,13 +1408,12 @@ class _PluginProvider {
     required this.id,
     required this.name,
     this.type = 'resource',
-    this.callbacks = const {},
   });
   final String pluginId;
   final String id;
   final String name;
   final String type;
-  final Map<String, String> callbacks;
+  final Map<String, String> callbacks = const {};
   Map<String, Object?> toJson() => {
     'pluginId': pluginId,
     'id': id,

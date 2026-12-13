@@ -5682,13 +5682,13 @@ abstract class AppLocalizations {
   /// No description provided for @oobeFeaturePluginsTitle.
   ///
   /// In en, this message translates to:
-  /// **'JavaScript plugins'**
+  /// **'AstroBox-NG plugins'**
   String get oobeFeaturePluginsTitle;
 
   /// No description provided for @oobeFeaturePluginsBody.
   ///
   /// In en, this message translates to:
-  /// **'A high-performance, highly extensible JavaScript plugin system with device interaction'**
+  /// **'Extend features and interact with devices using WebAssembly plugins'**
   String get oobeFeaturePluginsBody;
 
   /// No description provided for @oobeFeaturePlatformsTitle.
@@ -14202,6 +14202,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending restart command'**
   String get engineeringSendingRestart;
+
+  /// No description provided for @pluginPermissionTcp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open TCP connections'**
+  String get pluginPermissionTcp;
+
+  /// No description provided for @pluginPermissionTcpListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen for TCP connections'**
+  String get pluginPermissionTcpListen;
+
+  /// No description provided for @pluginPermissionUdp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use UDP'**
+  String get pluginPermissionUdp;
+
+  /// No description provided for @pluginPermissionLan.
+  ///
+  /// In en, this message translates to:
+  /// **'Access this device and local networks'**
+  String get pluginPermissionLan;
+
+  /// No description provided for @pluginRetiredFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format retired'**
+  String get pluginRetiredFormat;
+
+  /// No description provided for @pluginRetiredNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin format has been retired\nYou can uninstall this plugin'**
+  String get pluginRetiredNotice;
+
+  /// No description provided for @pluginRetiredInstallNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin format has been retired\nThis plugin cannot be installed'**
+  String get pluginRetiredInstallNotice;
 }
 
 class _AppLocalizationsDelegate

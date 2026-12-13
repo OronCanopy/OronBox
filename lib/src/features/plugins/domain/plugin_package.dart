@@ -1,3 +1,5 @@
+import 'package:oronbox/src/core/errors/coded_error.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -7,6 +9,14 @@ import 'package:crypto/crypto.dart';
 import 'plugin_permission.dart';
 
 enum PluginRuntimeType { wasm, js, hybrid }
+
+class PluginFormatRetired extends FormatException implements CodedError {
+  const PluginFormatRetired() : super('This plugin format has been retired');
+  @override
+  String get code => 'plugin_format_retired';
+  @override
+  Object? get details => null;
+}
 
 extension PluginRuntimeTypeJson on PluginRuntimeType {
   String get manifestValue => name;
@@ -21,6 +31,7 @@ class PluginManifest {
     required this.description,
     required this.apiLevel,
     required this.runtime,
+    this.retired = false,
     required this.entry,
     required this.permissions,
     this.website,
@@ -34,6 +45,7 @@ class PluginManifest {
   final String description;
   final int apiLevel;
   final PluginRuntimeType runtime;
+  final bool retired;
   final String entry;
   final List<String> permissions;
   final String? website;
@@ -47,6 +59,7 @@ class PluginManifest {
     'description': description,
     'apiLevel': apiLevel,
     'runtime': runtime.manifestValue,
+    if (retired) 'retired': true,
     'entry': entry,
     'permissions': permissions,
     if (website != null) 'website': website,
@@ -141,24 +154,35 @@ class PluginPackageReader {
         'Plugin entry has an invalid WebAssembly header',
       );
     }
-    if (manifest.runtime != PluginRuntimeType.wasm) utf8.decode(wasm);
     if (manifest.iconPath != null && !entries.containsKey(manifest.iconPath)) {
       throw FormatException('ABP icon is missing: ${manifest.iconPath}');
     }
     return PluginPackage(manifest: manifest, files: Map.unmodifiable(entries));
   }
 
-  PluginManifest readManifest(Uint8List manifestBytes) {
+  PluginManifest readManifest(
+    Uint8List manifestBytes, {
+    bool allowRetired = false,
+  }) {
     final raw = jsonDecode(utf8.decode(manifestBytes));
     if (raw is! Map) throw const FormatException('Invalid ABP manifest');
     final json = raw.cast<String, Object?>();
     final apiLevel = (json['api_level'] as num?)?.toInt() ?? 1;
     final name = _requiredString(json, 'name');
     final rawRuntime = json['runtime']?.toString().trim();
+    // AstroBox-NG declares its WASI version. OronBox packages declare a runtime.
+    final wasiVersion = json['wasi_version'];
+    final retired =
+        rawRuntime?.isNotEmpty == true ||
+        wasiVersion is! int ||
+        wasiVersion < 1;
+    if (retired && !allowRetired) {
+      throw const PluginFormatRetired();
+    }
     final runtime = switch (rawRuntime) {
       null || '' || 'wasm' => PluginRuntimeType.wasm,
-      'js' => PluginRuntimeType.js,
-      'hybrid' => PluginRuntimeType.hybrid,
+      'js' when allowRetired => PluginRuntimeType.js,
+      'hybrid' when allowRetired => PluginRuntimeType.hybrid,
       _ => throw FormatException('Unsupported plugin runtime: $rawRuntime'),
     };
     final entry = _normalizePath(
@@ -199,6 +223,7 @@ class PluginPackageReader {
       description: json['description']?.toString() ?? '',
       apiLevel: apiLevel,
       runtime: runtime,
+      retired: retired,
       entry: entry,
       permissions: permissions,
       website: json['website']?.toString(),

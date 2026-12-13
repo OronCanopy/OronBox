@@ -83,6 +83,7 @@ void main() {
                 'description': 'Test plugin description',
                 'author': 'Tester',
                 'entry': 'plugin.wasm',
+                'wasi_version': 3,
                 'api_level': 4,
                 'permissions': ['ui', 'device'],
                 'additional_files': [],

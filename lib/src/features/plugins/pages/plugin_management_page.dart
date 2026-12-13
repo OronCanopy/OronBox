@@ -258,7 +258,7 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
       title: Text(title),
       description: resource == null || resource.isEmpty ? null : Text(resource),
       value: Text(_permissionLabel(decision)),
-      enabled: !_busy,
+      enabled: !_busy && _plugin?['retired'] != true,
       onPressed: (_) => _choosePermission(key, title, decision),
     );
   }
@@ -324,110 +324,128 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
                           ),
                         ],
                         const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: _busy
-                                    ? null
-                                    : () => _change('plugin.settings.set', {
-                                        'enabled': plugin['enabled'] == false,
-                                      }),
-                                icon: const Icon(Icons.power_settings_new),
-                                label: Text(
-                                  plugin['enabled'] == false
-                                      ? l10n.pluginEnable
-                                      : l10n.pluginDisable,
+                        if (plugin['retired'] == true) ...[
+                          Text(l10n.pluginRetiredFormat),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: IconButton(
+                              tooltip: l10n.uninstall,
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: _busy ? null : _uninstall,
+                            ),
+                          ),
+                        ] else
+                          Row(
+                            children: [
+                              if (plugin['retired'] != true) ...[
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    onPressed:
+                                        _busy || plugin['retired'] == true
+                                        ? null
+                                        : () => _change('plugin.settings.set', {
+                                            'enabled':
+                                                plugin['enabled'] == false,
+                                          }),
+                                    icon: const Icon(Icons.power_settings_new),
+                                    label: Text(
+                                      plugin['enabled'] == false
+                                          ? l10n.pluginEnable
+                                          : l10n.pluginDisable,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                              ],
+                              Expanded(
+                                child: FilledButton.icon(
+                                  onPressed: _busy ? null : _uninstall,
+                                  icon: const Icon(Icons.delete_outline),
+                                  label: Text(l10n.uninstall),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .errorContainer,
+                                    foregroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .onErrorContainer,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: FilledButton.icon(
-                                onPressed: _busy ? null : _uninstall,
-                                icon: const Icon(Icons.delete_outline),
-                                label: Text(l10n.uninstall),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .errorContainer,
-                                  foregroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .onErrorContainer,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
                       ],
                     ),
                   ),
                 ),
-                SegmentedSection(
-                  title: Text(l10n.pluginRunSettings),
-                  tiles: [
-                    SegmentedTile.switchTile(
-                      leading: const Icon(Icons.rocket_launch_outlined),
-                      title: Text(l10n.pluginAutoStart),
-                      description: Text(l10n.pluginAutoStartDescription),
-                      initialValue: plugin['autoStart'] == true,
-                      enabled: !_busy,
-                      onToggle: (value) => _change('plugin.settings.set', {
-                        'autoStart': value ?? (plugin['autoStart'] != true),
-                      }),
-                    ),
-                    SegmentedTile.navigation(
-                      leading: const Icon(Icons.timelapse_outlined),
-                      title: Text(l10n.pluginBackground),
-                      value: Text(
-                        _backgroundLabel(
+                if (plugin['retired'] != true)
+                  SegmentedSection(
+                    title: Text(l10n.pluginRunSettings),
+                    tiles: [
+                      SegmentedTile.switchTile(
+                        leading: const Icon(Icons.rocket_launch_outlined),
+                        title: Text(l10n.pluginAutoStart),
+                        description: Text(l10n.pluginAutoStartDescription),
+                        initialValue: plugin['autoStart'] == true,
+                        enabled: !_busy && plugin['retired'] != true,
+                        onToggle: (value) => _change('plugin.settings.set', {
+                          'autoStart': value ?? (plugin['autoStart'] != true),
+                        }),
+                      ),
+                      SegmentedTile.navigation(
+                        leading: const Icon(Icons.timelapse_outlined),
+                        title: Text(l10n.pluginBackground),
+                        value: Text(
+                          _backgroundLabel(
+                            PluginHostSettings.fromJson(plugin).background,
+                          ),
+                        ),
+                        enabled: !_busy && plugin['retired'] != true,
+                        onPressed: (_) => _chooseBackground(
                           PluginHostSettings.fromJson(plugin).background,
                         ),
                       ),
-                      enabled: !_busy,
-                      onPressed: (_) => _chooseBackground(
-                        PluginHostSettings.fromJson(plugin).background,
-                      ),
-                    ),
-                    SegmentedTile(
-                      leading: const Icon(Icons.info_outline),
-                      title: Text(l10n.pluginRunStatus),
-                      trailing: Text(
-                        plugin['running'] == true
-                            ? l10n.running
-                            : l10n.pluginStopped,
-                      ),
-                    ),
-                  ],
-                ),
-                SegmentedSection(
-                  title: Text(l10n.pluginPermissions),
-                  tiles: [
-                    if (permissions.isEmpty)
-                      SegmentedTile(title: Text(l10n.pluginNoPermissions)),
-                    for (final capability in permissions)
-                      _permission(
-                        capability,
-                        (policies[capability] as Map? ?? {})
-                            .cast<String, Object?>(),
-                        capability: capability,
-                      ),
-                  ],
-                ),
-                SegmentedSection(
-                  title: Text(l10n.pluginTargetPermissions),
-                  tiles: [
-                    if (scoped.isEmpty)
                       SegmentedTile(
-                        title: Text(l10n.pluginNoTargetPermissions),
+                        leading: const Icon(Icons.info_outline),
+                        title: Text(l10n.pluginRunStatus),
+                        trailing: Text(
+                          plugin['running'] == true
+                              ? l10n.running
+                              : l10n.pluginStopped,
+                        ),
                       ),
-                    for (final entry in scoped)
-                      _permission(
-                        entry.key,
-                        (entry.value as Map).cast<String, Object?>(),
-                      ),
-                  ],
-                ),
+                    ],
+                  ),
+                if (plugin['retired'] != true)
+                  SegmentedSection(
+                    title: Text(l10n.pluginPermissions),
+                    tiles: [
+                      if (permissions.isEmpty)
+                        SegmentedTile(title: Text(l10n.pluginNoPermissions)),
+                      for (final capability in permissions)
+                        _permission(
+                          capability,
+                          (policies[capability] as Map? ?? {})
+                              .cast<String, Object?>(),
+                          capability: capability,
+                        ),
+                    ],
+                  ),
+                if (plugin['retired'] != true)
+                  SegmentedSection(
+                    title: Text(l10n.pluginTargetPermissions),
+                    tiles: [
+                      if (scoped.isEmpty)
+                        SegmentedTile(
+                          title: Text(l10n.pluginNoTargetPermissions),
+                        ),
+                      for (final entry in scoped)
+                        _permission(
+                          entry.key,
+                          (entry.value as Map).cast<String, Object?>(),
+                        ),
+                    ],
+                  ),
                 SegmentedSection(
                   title: Text(l10n.pluginDetails),
                   tiles: [

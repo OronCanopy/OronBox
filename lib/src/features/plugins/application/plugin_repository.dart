@@ -61,7 +61,7 @@ abstract interface class PluginRepository {
   /// 加载目录。调用方应缓存结果，[force] 为 true 时强制刷新。
   Future<List<PluginCatalogEntry>> load({bool force = false});
 
-  /// 下载插件包字节（.obp / .abp）。
+  /// 下载并整理 AstroBox-NG 插件文件，交给安装器保存。
   Future<Uint8List> download(PluginCatalogEntry entry);
 }
 

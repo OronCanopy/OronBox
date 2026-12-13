@@ -86,7 +86,7 @@ class _WebPluginStorage implements PluginStorage {
           0,
           entry.key.length - manifestSuffix.length,
         );
-        final manifest = const PluginPackageReader().readManifest(entry.value);
+        final manifest = const PluginPackageReader().readManifest(entry.value, allowRetired: true);
         if (manifest.id != id) {
           throw const FormatException(
             'Plugin storage ID does not match manifest',

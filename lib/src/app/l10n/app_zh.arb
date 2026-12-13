@@ -1472,8 +1472,8 @@
   "oobeFeatureDevicesBody": "连接并管理 VelaOS 与 ZeppOS 可穿戴设备",
   "oobeFeatureResourcesTitle": "资源中心",
   "oobeFeatureResourcesBody": "支持 OronBox 官方源、AstroBox-Repo、米坛社区与华米应用商店",
-  "oobeFeaturePluginsTitle": "JavaScript 插件",
-  "oobeFeaturePluginsBody": "高性能、高扩展性的 JavaScript 插件系统，支持插件与设备交互",
+  "oobeFeaturePluginsTitle": "AstroBox-NG 插件",
+  "oobeFeaturePluginsBody": "使用 WebAssembly 插件扩展功能并与设备交互",
   "oobeFeaturePlatformsTitle": "多端适配",
   "oobeFeaturePlatformsBody": "支持 Android、Windows、macOS、Linux 与 Web",
   "oobeOpenSourceTitle": "完全开源",
@@ -3281,5 +3281,12 @@
   "engineeringInvalidWait": "请输入非负整数作为等待时间",
   "engineeringChecksumError": "文件校验失败，请重新下载",
   "engineeringRestartUnbound": "重启到工程模式",
-  "engineeringSendingRestart": "正在发送重启指令"
+  "engineeringSendingRestart": "正在发送重启指令",
+  "pluginPermissionTcp": "建立 TCP 连接",
+  "pluginPermissionTcpListen": "监听 TCP 连接",
+  "pluginPermissionUdp": "使用 UDP",
+  "pluginPermissionLan": "访问本机与局域网",
+  "pluginRetiredFormat": "格式已停用",
+  "pluginRetiredNotice": "此插件格式已停用\n可卸载此插件",
+  "pluginRetiredInstallNotice": "此插件格式已停用\n无法安装此插件"
 }

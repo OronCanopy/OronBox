@@ -1171,10 +1171,7 @@ class LocalCommandBus
       command.params['id']?.toString() ?? '',
     ),
     'plugin.provider.list' => _pluginManager.providers(),
-    'plugin.resourceInstall' => Future.value(const {
-      'kind': 'unavailable',
-      'reason': 'unsupported',
-    }),
+    'plugin.resourceInstall' => _pluginManager.installResource(command.params),
     'plugin.provider.call' => _pluginManager.callProvider(
       (command.params['id'] ?? command.params['provider'])?.toString() ?? '',
       command.params['operation']?.toString() ?? '',

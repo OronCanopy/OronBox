@@ -1,8 +1,10 @@
 part of 'plugin_manager.dart';
 
 extension _PluginManagement on PluginManager {
-  PluginHostSettings _settings(String id) =>
-      PluginHostSettings.fromJson(_hostSettings[id] ?? {});
+  PluginHostSettings _settings(String id) => PluginHostSettings.fromJson({
+    ...?_hostSettings[id],
+    if (_plugins[id]?.manifest.retired == true) 'enabled': false,
+  });
 
   void _checkActivation(String id) {
     if (!_settings(id).enabled) throw StateError('plugin_disabled');

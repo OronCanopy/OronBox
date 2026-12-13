@@ -1528,8 +1528,8 @@
   "oobeFeatureDevicesBody": "連線並管理 VelaOS 與 ZeppOS 穿戴式裝置",
   "oobeFeatureResourcesTitle": "資源中心",
   "oobeFeatureResourcesBody": "支援官方 OronBox 來源、AstroBox-Repo、BandBBS 與 Amazfit 應用程式商店",
-  "oobeFeaturePluginsTitle": "JavaScript 外掛程式",
-  "oobeFeaturePluginsBody": "高效能且高度可擴充的 JavaScript 外掛程式系統，支援裝置互動",
+  "oobeFeaturePluginsTitle": "AstroBox-NG 外掛程式",
+  "oobeFeaturePluginsBody": "使用 WebAssembly 外掛程式擴充功能並與裝置互動",
   "oobeFeaturePlatformsTitle": "多平台",
   "oobeFeaturePlatformsBody": "可在 Android、Windows、macOS、Linux 與 Web 上使用",
   "oobeOpenSourceTitle": "完全開放原始碼",
@@ -2948,5 +2948,12 @@
   "engineeringInvalidWait": "請輸入非负整數作為等待時間",
   "engineeringChecksumError": "檔案校驗失敗，請重新下載",
   "engineeringRestartUnbound": "重新啟動至工程模式",
-  "engineeringSendingRestart": "正在傳送重新啟動指令"
+  "engineeringSendingRestart": "正在傳送重新啟動指令",
+  "pluginPermissionTcp": "建立 TCP 連線",
+  "pluginPermissionTcpListen": "監聽 TCP 連線",
+  "pluginPermissionUdp": "使用 UDP",
+  "pluginPermissionLan": "存取本機與區域網路",
+  "pluginRetiredFormat": "格式已停用",
+  "pluginRetiredNotice": "此外掛格式已停用\n可解除安裝此外掛",
+  "pluginRetiredInstallNotice": "此外掛格式已停用\n無法安裝此外掛"
 }

@@ -38,6 +38,43 @@ extension _PluginHost on PluginManager {
     final session = _sessions[id];
     if (session == null) throw StateError('Plugin session ended');
     String text(int index) => args.elementAtOrNull(index)?.toString() ?? '';
+    if (method.startsWith('socket.')) {
+      return _sockets
+          .putIfAbsent(
+            id,
+            () => PluginSockets(
+              authorizeLan: () => _permissionBroker.authorize(
+                plugin,
+                PluginPermissionRequest(
+                  pluginId: id,
+                  pluginName: plugin.manifest.name,
+                  capability: 'socket.lan',
+                  operation: method,
+                  risk: PluginPermissionRisk.medium,
+                  description: method,
+                ),
+              ),
+              emit: (event, payload) async {
+                if (!identical(_sessions[id], session)) return;
+                final runtime = _runtimes[id];
+                if (runtime == null) return;
+                await _withActivity(
+                  id,
+                  () => runtime.dispatchEvent(
+                    'plugin-message',
+                    jsonEncode({
+                      'eventName': event,
+                      'payload': jsonEncode(payload),
+                      'host': true,
+                    }),
+                  ),
+                );
+              },
+            ),
+          )
+          .handle(method, args);
+    }
+
     switch (method) {
       case 'websocket.connect':
       case 'websocket.send':

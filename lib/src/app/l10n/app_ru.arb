@@ -1496,8 +1496,8 @@
   "oobeFeatureDevicesBody": "Подключайте и управляйте устройствами VelaOS и ZeppOS",
   "oobeFeatureResourcesTitle": "Центр ресурсов",
   "oobeFeatureResourcesBody": "Поддерживаются источники OronBox, AstroBox-Repo, BandBBS и магазин приложений Amazfit",
-  "oobeFeaturePluginsTitle": "Плагины JavaScript",
-  "oobeFeaturePluginsBody": "Быстрая и расширяемая система плагинов JavaScript с управлением устройствами",
+  "oobeFeaturePluginsTitle": "Плагины AstroBox-NG",
+  "oobeFeaturePluginsBody": "Расширяйте функции и взаимодействуйте с устройствами через плагины WebAssembly",
   "oobeFeaturePlatformsTitle": "Несколько платформ",
   "oobeFeaturePlatformsBody": "Доступно на Android, Windows, macOS, Linux и в веб-версии",
   "oobeOpenSourceTitle": "Полностью открытый код",
@@ -2955,5 +2955,12 @@
   "engineeringInvalidWait": "Введите целое неотрицательное время ожидания",
   "engineeringChecksumError": "Проверка файла не пройдена Скачайте файл ещё раз",
   "engineeringRestartUnbound": "Перезагрузить в инженерный режим",
-  "engineeringSendingRestart": "Отправка команды перезагрузки"
+  "engineeringSendingRestart": "Отправка команды перезагрузки",
+  "pluginPermissionTcp": "Устанавливать TCP-соединения",
+  "pluginPermissionTcpListen": "Принимать TCP-соединения",
+  "pluginPermissionUdp": "Использовать UDP",
+  "pluginPermissionLan": "Доступ к устройству и локальной сети",
+  "pluginRetiredFormat": "Формат больше не поддерживается",
+  "pluginRetiredNotice": "Этот формат плагинов больше не поддерживается\nВы можете удалить плагин",
+  "pluginRetiredInstallNotice": "Этот формат плагинов больше не поддерживается\nУстановка недоступна"
 }

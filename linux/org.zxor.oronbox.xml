@@ -20,14 +20,6 @@
     <comment>OronBox MWZ project</comment>
     <glob pattern="*.mwz"/>
   </mime-type>
-  <mime-type type="application/x-oronbox-obp">
-    <comment>OronBox plugin package</comment>
-    <glob pattern="*.obp"/>
-  </mime-type>
-  <mime-type type="application/x-oronbox-abp">
-    <comment>AstroBox plugin package</comment>
-    <glob pattern="*.abp"/>
-  </mime-type>
   <mime-type type="application/x-oronbox-canopus">
     <comment>OronBox Canopus module</comment>
     <glob pattern="*.canopus"/>

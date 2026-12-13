@@ -97,30 +97,6 @@
 		</dict>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>OronBox Plugin Package</string>
-			<key>CFBundleTypeRole</key>
-			<string>Viewer</string>
-			<key>LSHandlerRank</key>
-			<string>Owner</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>org.zxor.oronbox.obp</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
-			<string>AstroBox Plugin Package</string>
-			<key>CFBundleTypeRole</key>
-			<string>Viewer</string>
-			<key>LSHandlerRank</key>
-			<string>Owner</string>
-			<key>LSItemContentTypes</key>
-			<array>
-				<string>org.zxor.oronbox.abp</string>
-			</array>
-		</dict>
-		<dict>
-			<key>CFBundleTypeName</key>
 			<string>OronBox Canopus Module</string>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
@@ -166,6 +142,18 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.tar-archive</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>AstroBox Plugin Package</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>org.zxor.oronbox.abp</string>
 			</array>
 		</dict>
 	</array>
@@ -258,40 +246,6 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>org.zxor.oronbox.obp</string>
-			<key>UTTypeDescription</key>
-			<string>OronBox Plugin Package</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key>
-				<array>
-					<string>obp</string>
-				</array>
-			</dict>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>org.zxor.oronbox.abp</string>
-			<key>UTTypeDescription</key>
-			<string>AstroBox Plugin Package</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key>
-				<array>
-					<string>abp</string>
-				</array>
-			</dict>
-		</dict>
-		<dict>
-			<key>UTTypeIdentifier</key>
 			<string>org.zxor.oronbox.canopus</string>
 			<key>UTTypeDescription</key>
 			<string>OronBox Canopus Module</string>
@@ -323,6 +277,23 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>crpack</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>org.zxor.oronbox.abp</string>
+			<key>UTTypeDescription</key>
+			<string>AstroBox Plugin Package</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>abp</string>
 				</array>
 			</dict>
 		</dict>

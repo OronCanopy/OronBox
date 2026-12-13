@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:archive/archive.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
+import 'package:oronbox/src/features/plugins/storage/plugin_storage_factory.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +50,7 @@ void main() {
           miAccountServiceProvider.overrideWithValue(_MiAccount()),
         ],
       );
-      final bus = LocalCommandBus(container);
+      LocalCommandBus? bus;
       Future<CommandResult>? opening;
       Future<CommandResult>? closing;
       try {
@@ -61,27 +62,36 @@ void main() {
             'version': '1',
             'entry': 'plugin.wasm',
             'api_level': 4,
+            'wasi_version': 3,
           }),
         );
-        final archive = Archive()
-          ..addFile(ArchiveFile('manifest.json', manifest.length, manifest))
-          ..addFile(ArchiveFile('plugin.wasm', bytes.length, bytes));
-        final installed = await bus.execute(
-          OronBoxCommand(
-            method: 'plugin.install',
-            params: {'bytes': ZipEncoder().encode(archive)},
+        final storage = await createPluginStorage();
+        await storage.install(
+          PluginPackage(
+            manifest: const PluginPackageReader().readManifest(
+              Uint8List.fromList(manifest),
+            ),
+            files: {
+              'manifest.json': Uint8List.fromList(manifest),
+              'plugin.wasm': bytes,
+            },
           ),
+          config: {},
         );
-        expect(installed.ok, isTrue, reason: installed.error?.toString());
+        final commands = bus = LocalCommandBus(container);
+        final listed = await commands.execute(
+          const OronBoxCommand(method: 'plugin.list'),
+        );
+        expect(listed.ok, isTrue, reason: listed.error?.toString());
         holdCache = true;
-        opening = bus.execute(
+        opening = commands.execute(
           const OronBoxCommand(
             method: 'plugin.open',
             params: {'id': 'org.example.commands'},
           ),
         );
         await reachedCache.future.timeout(const Duration(seconds: 3));
-        closing = bus.execute(
+        closing = commands.execute(
           const OronBoxCommand(
             method: 'plugin.close',
             params: {'id': 'org.example.commands'},
@@ -95,7 +105,7 @@ void main() {
         if (!cacheGate.isCompleted) cacheGate.complete();
         await opening;
         await closing;
-        await bus.close();
+        await bus?.close();
         container.dispose();
         binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
         await root.delete(recursive: true);

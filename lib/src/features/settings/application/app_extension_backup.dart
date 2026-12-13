@@ -183,7 +183,9 @@ class AppExtensionBackupStore {
           pkgFiles.containsKey('manifest.json')) {
         final manifest = const PluginPackageReader().readManifest(
           pkgFiles['manifest.json']!,
+          allowRetired: true,
         );
+        if (manifest.retired) continue;
         final package = PluginPackage(manifest: manifest, files: pkgFiles);
         await storage.install(package, config: config);
         await storage.writePermissionGrants(id, permissions);

@@ -13,7 +13,9 @@ Uri _resolveFixtureDirectory() {
   final packages = (json['packages'] as List).cast<Map<String, dynamic>>();
   for (final package in packages) {
     if (package['name'] == 'wasm_abp') {
-      final root = config.uri.resolve(package['rootUri'] as String);
+      final root = Directory.fromUri(
+        config.uri.resolve(package['rootUri'] as String),
+      ).uri;
       return root.resolve('native/tests/fixtures/');
     }
   }

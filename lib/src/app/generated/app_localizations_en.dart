@@ -3163,11 +3163,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Supports the official OronBox source, AstroBox-Repo, BandBBS, and the Amazfit App Store';
 
   @override
-  String get oobeFeaturePluginsTitle => 'JavaScript plugins';
+  String get oobeFeaturePluginsTitle => 'AstroBox-NG plugins';
 
   @override
   String get oobeFeaturePluginsBody =>
-      'A high-performance, highly extensible JavaScript plugin system with device interaction';
+      'Extend features and interact with devices using WebAssembly plugins';
 
   @override
   String get oobeFeaturePlatformsTitle => 'Multi-platform';
@@ -7783,4 +7783,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get engineeringSendingRestart => 'Sending restart command';
+
+  @override
+  String get pluginPermissionTcp => 'Open TCP connections';
+
+  @override
+  String get pluginPermissionTcpListen => 'Listen for TCP connections';
+
+  @override
+  String get pluginPermissionUdp => 'Use UDP';
+
+  @override
+  String get pluginPermissionLan => 'Access this device and local networks';
+
+  @override
+  String get pluginRetiredFormat => 'Format retired';
+
+  @override
+  String get pluginRetiredNotice =>
+      'This plugin format has been retired\nYou can uninstall this plugin';
+
+  @override
+  String get pluginRetiredInstallNotice =>
+      'This plugin format has been retired\nThis plugin cannot be installed';
 }

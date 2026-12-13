@@ -3017,10 +3017,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '支持 OronBox 官方源、AstroBox-Repo、米坛社区与华米应用商店';
 
   @override
-  String get oobeFeaturePluginsTitle => 'JavaScript 插件';
+  String get oobeFeaturePluginsTitle => 'AstroBox-NG 插件';
 
   @override
-  String get oobeFeaturePluginsBody => '高性能、高扩展性的 JavaScript 插件系统，支持插件与设备交互';
+  String get oobeFeaturePluginsBody => '使用 WebAssembly 插件扩展功能并与设备交互';
 
   @override
   String get oobeFeaturePlatformsTitle => '多端适配';
@@ -7438,6 +7438,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get engineeringSendingRestart => '正在发送重启指令';
+
+  @override
+  String get pluginPermissionTcp => '建立 TCP 连接';
+
+  @override
+  String get pluginPermissionTcpListen => '监听 TCP 连接';
+
+  @override
+  String get pluginPermissionUdp => '使用 UDP';
+
+  @override
+  String get pluginPermissionLan => '访问本机与局域网';
+
+  @override
+  String get pluginRetiredFormat => '格式已停用';
+
+  @override
+  String get pluginRetiredNotice => '此插件格式已停用\n可卸载此插件';
+
+  @override
+  String get pluginRetiredInstallNotice => '此插件格式已停用\n无法安装此插件';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -10451,10 +10472,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
       '支援官方 OronBox 來源、AstroBox-Repo、BandBBS 與 Amazfit 應用程式商店';
 
   @override
-  String get oobeFeaturePluginsTitle => 'JavaScript 外掛程式';
+  String get oobeFeaturePluginsTitle => 'AstroBox-NG 外掛程式';
 
   @override
-  String get oobeFeaturePluginsBody => '高效能且高度可擴充的 JavaScript 外掛程式系統，支援裝置互動';
+  String get oobeFeaturePluginsBody => '使用 WebAssembly 外掛程式擴充功能並與裝置互動';
 
   @override
   String get oobeFeaturePlatformsTitle => '多平台';
@@ -14216,4 +14237,25 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get engineeringSendingRestart => '正在傳送重新啟動指令';
+
+  @override
+  String get pluginPermissionTcp => '建立 TCP 連線';
+
+  @override
+  String get pluginPermissionTcpListen => '監聽 TCP 連線';
+
+  @override
+  String get pluginPermissionUdp => '使用 UDP';
+
+  @override
+  String get pluginPermissionLan => '存取本機與區域網路';
+
+  @override
+  String get pluginRetiredFormat => '格式已停用';
+
+  @override
+  String get pluginRetiredNotice => '此外掛格式已停用\n可解除安裝此外掛';
+
+  @override
+  String get pluginRetiredInstallNotice => '此外掛格式已停用\n無法安裝此外掛';
 }

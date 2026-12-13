@@ -1,10 +1,16 @@
+import 'package:oronbox/src/host/application_host_provider.dart';
+import 'package:oronbox/src/features/plugins/widgets/plugin_icon.dart';
+import 'package:oronbox/src/features/plugins/widgets/plugin_install_confirmation.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
+import 'package:oronbox/src/commands/command_protocol.dart';
+
+import 'dart:convert';
+
 import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
 
 import 'dart:async';
 
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
-
-import 'dart:convert';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -15,12 +21,7 @@ import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/router/app_router.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/window/desktop_window.dart';
-import 'package:oronbox/src/commands/command_protocol.dart';
-import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
-import 'package:oronbox/src/features/plugins/widgets/plugin_install_confirmation.dart';
-import 'package:oronbox/src/features/plugins/widgets/plugin_icon.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_install_confirmation.dart';
-import 'package:oronbox/src/host/application_host_provider.dart';
 
 /// File extensions the app claims as "open with" targets. Content is still
 /// detected from the package itself before installation.
@@ -30,7 +31,6 @@ const handledFileExtensions = <String>{
   'face',
   'zpk',
   'mwz',
-  'obp',
   'abp',
   'canopus',
   'crpack',
@@ -124,7 +124,7 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
     BuildContext context,
   ) async {
     final extension = _extensionOf(file.name);
-    if (!const {'obp', 'abp', 'zip'}.contains(extension)) {
+    if (!const {'abp', 'zip'}.contains(extension)) {
       return _PluginFileResult.notPlugin;
     }
     late final Uint8List bytes;
@@ -132,8 +132,10 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
     try {
       bytes = await file.readAsBytes();
       package = const PluginPackageReader().read(bytes);
-    } catch (_) {
-      if (extension == 'zip') return _PluginFileResult.notPlugin;
+    } catch (error) {
+      if (extension == 'zip' && error is! PluginFormatRetired) {
+        return _PluginFileResult.notPlugin;
+      }
       rethrow;
     }
 
@@ -210,8 +212,21 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
         }
       } catch (error) {
         if (!context.mounted) return;
-        if (_isPluginPackageError(error)) {
-          await _showPluginPackageCorruptedDialog(context);
+        if (error is PluginFormatRetired ||
+            error is CommandError && error.code == 'plugin_format_retired') {
+          await showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(l10n.pluginErrorTitle),
+              content: Text(l10n.pluginRetiredInstallNotice),
+              actions: [
+                FilledButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.close),
+                ),
+              ],
+            ),
+          );
           continue;
         }
         appScaffoldMessengerOf(context).showSnackBar(
@@ -222,34 +237,6 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
     if (!context.mounted || enqueued == 0) return;
     appScaffoldMessengerOf(context)
         .showSnackBar(SnackBar(content: Text(l10n.queueAddedFiles(enqueued))));
-  }
-
-  Future<void> _showPluginPackageCorruptedDialog(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.pluginErrorTitle),
-        content: Text(l10n.pluginPackageCorruptedMessage),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.close),
-          ),
-        ],
-      ),
-    );
-  }
-
-  bool _isPluginPackageError(Object error) {
-    final message = switch (error) {
-      CommandError(:final message) => message,
-      FormatException(:final message) => message,
-      _ => error.toString(),
-    };
-    return message.contains('ABP manifest.json is missing') ||
-        message.contains('ABP package') ||
-        message.contains('ABP entry is missing');
   }
 
   static String _extensionOf(String path) {

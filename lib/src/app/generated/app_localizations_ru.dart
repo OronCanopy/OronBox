@@ -3189,11 +3189,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Поддерживаются источники OronBox, AstroBox-Repo, BandBBS и магазин приложений Amazfit';
 
   @override
-  String get oobeFeaturePluginsTitle => 'Плагины JavaScript';
+  String get oobeFeaturePluginsTitle => 'Плагины AstroBox-NG';
 
   @override
   String get oobeFeaturePluginsBody =>
-      'Быстрая и расширяемая система плагинов JavaScript с управлением устройствами';
+      'Расширяйте функции и взаимодействуйте с устройствами через плагины WebAssembly';
 
   @override
   String get oobeFeaturePlatformsTitle => 'Несколько платформ';
@@ -7848,4 +7848,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get engineeringSendingRestart => 'Отправка команды перезагрузки';
+
+  @override
+  String get pluginPermissionTcp => 'Устанавливать TCP-соединения';
+
+  @override
+  String get pluginPermissionTcpListen => 'Принимать TCP-соединения';
+
+  @override
+  String get pluginPermissionUdp => 'Использовать UDP';
+
+  @override
+  String get pluginPermissionLan => 'Доступ к устройству и локальной сети';
+
+  @override
+  String get pluginRetiredFormat => 'Формат больше не поддерживается';
+
+  @override
+  String get pluginRetiredNotice =>
+      'Этот формат плагинов больше не поддерживается\nВы можете удалить плагин';
+
+  @override
+  String get pluginRetiredInstallNotice =>
+      'Этот формат плагинов больше не поддерживается\nУстановка недоступна';
 }

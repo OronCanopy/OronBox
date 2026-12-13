@@ -34,6 +34,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('retired plugins expose only status and confirmed removal', (
+    tester,
+  ) async {
+    host.retired = true;
+    await render(tester);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(PluginManagementPage)),
+    )!;
+    expect(find.text(l10n.pluginRetiredFormat), findsOneWidget);
+    expect(find.text(l10n.pluginEnable), findsNothing);
+    expect(find.text(l10n.pluginDisable), findsNothing);
+    expect(find.text(l10n.pluginAutoStart), findsNothing);
+    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    expect(host.removed, isFalse);
+    expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
   testWidgets('header actions stay side by side and toggle plugin activation', (
     tester,
   ) async {
@@ -206,6 +225,7 @@ class _Host implements OronBoxCommandBus {
   };
   Map<String, Object?>? lastPermission;
   bool removed = false;
+  bool retired = false;
   final policies = <String, Object?>{
     targetKey: {
       'capability': 'interconnect',
@@ -229,6 +249,7 @@ class _Host implements OronBoxCommandBus {
           'version': '1',
           'apiLevel': 1,
           'description': 'Description',
+          'retired': retired,
           'permissions': ['interconnect'],
           'permissionPolicies': policies,
           ...settings,

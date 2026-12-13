@@ -41,6 +41,19 @@ extension _NgHost on PluginManager {
   ) {
     final capability = switch (method) {
       'ui.render' || 'ui.get-render-size' => null,
+      'socket.tcp-listen' ||
+      'socket.tcp-accept' ||
+      'socket.tcp-listener-close' ||
+      'socket.get-tcp-listener-info' => 'socket.tcp.listen',
+      _
+          when method.startsWith('socket.tcp-') ||
+              method == 'socket.get-tcp-info' ||
+              method == 'socket.resolve-host' =>
+        'socket.tcp',
+      _
+          when method.startsWith('socket.udp-') ||
+              method == 'socket.get-udp-info' =>
+        'socket.udp',
       'device.get-device-list' ||
       'device.get-connected-device-list' => 'device',
       'device.disconnect-device' => 'device',

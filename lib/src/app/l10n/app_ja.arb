@@ -1041,8 +1041,8 @@
   "oobeFeatureDevicesBody": "VelaOSとZeppOSのウェアラブルを接続・管理",
   "oobeFeatureResourcesTitle": "リソースセンター",
   "oobeFeatureResourcesBody": "公式OronBoxソース、AstroBox-Repo、BandBBS、Amazfitアプリストアに対応",
-  "oobeFeaturePluginsTitle": "JavaScriptプラグイン",
-  "oobeFeaturePluginsBody": "デバイス操作に対応した高性能で拡張性の高いJavaScriptプラグインシステム",
+  "oobeFeaturePluginsTitle": "AstroBox-NG プラグイン",
+  "oobeFeaturePluginsBody": "WebAssembly プラグインで機能を拡張し、デバイスと連携",
   "oobeFeaturePlatformsTitle": "マルチプラットフォーム",
   "oobeFeaturePlatformsBody": "Android、Windows、macOS、Linux、Webで利用可能",
   "oobeOpenSourceTitle": "完全オープンソース",
@@ -2948,5 +2948,12 @@
   "engineeringInvalidWait": "待機時間には0以上の整数を入力してください",
   "engineeringChecksumError": "ファイルの検証に失敗しました 再度ダウンロードしてください",
   "engineeringRestartUnbound": "エンジニアリングモードで再起動",
-  "engineeringSendingRestart": "再起動コマンドを送信中"
+  "engineeringSendingRestart": "再起動コマンドを送信中",
+  "pluginPermissionTcp": "TCP 接続の確立",
+  "pluginPermissionTcpListen": "TCP 接続の待受",
+  "pluginPermissionUdp": "UDP の使用",
+  "pluginPermissionLan": "この端末とローカルネットワークへのアクセス",
+  "pluginRetiredFormat": "形式の提供終了",
+  "pluginRetiredNotice": "このプラグイン形式は提供を終了しました\nプラグインを削除できます",
+  "pluginRetiredInstallNotice": "このプラグイン形式は提供を終了しました\nインストールできません"
 }

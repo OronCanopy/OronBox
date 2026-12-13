@@ -1,3 +1,5 @@
+import 'package:oronbox/src/core/network/github_cdn.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -10,7 +12,7 @@ import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
 
 class AstroBoxNgPluginRepository implements PluginRepository {
   AstroBoxNgPluginRepository({Dio? dio})
-    : _dio = dio ?? createAppHttpTransport();
+    : _dio = dio ?? createAppHttpTransport(githubCdn: () => GitHubCdn.auto);
 
   static final _log = getLogger('AstroBoxNgPluginRepository');
   static const primaryIndexUrl =
@@ -34,26 +36,28 @@ class AstroBoxNgPluginRepository implements PluginRepository {
       return _cachedEntries!;
     }
 
-    dynamic responseData;
-    try {
-      final res = await _dio.get<String>(
-        primaryIndexUrl,
-        options: Options(responseType: ResponseType.plain),
-      );
-      responseData = jsonDecode(res.data!);
-    } catch (e) {
-      _log.warning('Failed to fetch from primary repo, trying fallback: $e');
-      final res = await _dio.get<String>(
-        fallbackIndexUrl,
-        options: Options(responseType: ResponseType.plain),
-      );
-      responseData = jsonDecode(res.data!);
+    Map<String, dynamic>? responseData;
+    Object? failure;
+    for (final endpoint in [primaryIndexUrl, fallbackIndexUrl]) {
+      try {
+        final response = await _dio.get<String>(
+          endpoint,
+          options: Options(responseType: ResponseType.plain),
+        );
+        final value = jsonDecode(response.data!);
+        if (value is! Map<String, dynamic> || value['plugins'] is! List) {
+          throw const FormatException('Invalid AstroBox-NG plugin index');
+        }
+        responseData = value;
+        break;
+      } on DioException catch (error) {
+        if (error.type == DioExceptionType.cancel) rethrow;
+        failure = error;
+      } on FormatException catch (error) {
+        failure = error;
+      }
     }
-
-    if (responseData is! Map<String, dynamic> ||
-        responseData['plugins'] is! List) {
-      throw const FormatException('Invalid AstroBox-NG plugin index format');
-    }
+    if (responseData == null) throw failure!;
 
     final rawPlugins = responseData['plugins'] as List;
     final entries = <PluginCatalogEntry>[];
@@ -163,12 +167,8 @@ class AstroBoxNgPluginRepository implements PluginRepository {
     // 4. additional files
     for (final addFile in meta.additionalFiles) {
       if (addFile.isEmpty) continue;
-      try {
-        final fileBytes = await _downloadFile('${meta.baseUrl}$addFile');
-        archive.addFile(ArchiveFile(addFile, fileBytes.length, fileBytes));
-      } catch (e) {
-        _log.warning('Additional file $addFile download failed: $e');
-      }
+      final fileBytes = await _downloadFile('${meta.baseUrl}$addFile');
+      archive.addFile(ArchiveFile(addFile, fileBytes.length, fileBytes));
     }
 
     final encodedZip = ZipEncoder().encode(archive);

@@ -11,7 +11,7 @@ class PluginTypeBadge extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final label = switch (runtime) {
       'wasm' => l10n.pluginTypeAstroBox,
-      'js' || 'hybrid' => l10n.pluginTypeOronBox,
+      'js' || 'hybrid' => l10n.pluginRetiredFormat,
       _ => null,
     };
     if (label == null) return const SizedBox.shrink();

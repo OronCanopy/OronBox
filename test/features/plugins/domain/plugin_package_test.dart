@@ -9,7 +9,7 @@ void main() {
   group('PluginPackageReader', () {
     test('reads valid WebAssembly plugins', () {
       final package = const PluginPackageReader().read(
-        _package(runtime: 'wasm', entry: 'plugin.wasm'),
+        _package(entry: 'plugin.wasm'),
       );
 
       expect(package.manifest.id, 'org.example.plugin');
@@ -21,22 +21,65 @@ void main() {
       );
     });
 
-    test('defaults runtime to wasm when omitted', () {
-      final package = const PluginPackageReader().read(
-        _package(entry: 'plugin.wasm'),
-      );
-      expect(package.manifest.runtime, PluginRuntimeType.wasm);
-    });
+    test(
+      'rejects legacy WASM manifests but reads their installed metadata',
+      () {
+        const reader = PluginPackageReader();
+        expect(
+          () => reader.read(_package(runtime: 'wasm', entry: 'plugin.wasm')),
+          throwsFormatException,
+        );
+        expect(
+          () => reader.read(_package(entry: 'plugin.wasm', wasiVersion: null)),
+          throwsFormatException,
+        );
+        final metadata = Uint8List.fromList(
+          utf8.encode(
+            jsonEncode({
+              'name': 'Old',
+              'runtime': 'wasm',
+              'entry': 'plugin.wasm',
+            }),
+          ),
+        );
+        expect(
+          reader.readManifest(metadata, allowRetired: true).retired,
+          isTrue,
+        );
+      },
+    );
 
     for (final runtime in ['js', 'hybrid']) {
-      test('reads OronBox $runtime packages and preserves the source', () {
-        final source = utf8.encode('globalThis.activate = async () => "天气";');
-        final package = const PluginPackageReader().read(
-          _package(runtime: runtime, entry: 'main.js', entryBytes: source),
-        );
-        expect(package.manifest.runtime.manifestValue, runtime);
-        expect(package.installed().entryBytes, source);
-      });
+      test(
+        'rejects new $runtime packages but retains retired metadata for removal',
+        () {
+          final reader = const PluginPackageReader();
+          expect(
+            () => reader.read(
+              _package(
+                runtime: runtime,
+                entry: 'main.js',
+                entryBytes: utf8.encode('script'),
+              ),
+            ),
+            throwsFormatException,
+          );
+          final manifest = reader.readManifest(
+            Uint8List.fromList(
+              utf8.encode(
+                jsonEncode({
+                  'name': 'Old',
+                  'id': 'old',
+                  'runtime': runtime,
+                  'entry': 'main.js',
+                }),
+              ),
+            ),
+            allowRetired: true,
+          );
+          expect(manifest.toJson()['retired'], true);
+        },
+      );
     }
 
     test('rejects non-wasm runtime in manifest', () {
@@ -99,6 +142,7 @@ void main() {
 
 Uint8List _package({
   String? runtime,
+  int? wasiVersion = 3,
   required String entry,
   List<String> permissions = const [],
   List<int>? entryBytes,
@@ -113,6 +157,7 @@ Uint8List _package({
     'description': 'Test plugin',
     'api_level': 1,
     if (runtime != null) 'runtime': runtime,
+    if (wasiVersion != null) 'wasi_version': wasiVersion,
     'entry': entry,
     'permissions': permissions,
   };

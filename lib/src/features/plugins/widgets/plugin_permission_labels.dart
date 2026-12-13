@@ -25,6 +25,10 @@ String pluginPermissionLabel(AppLocalizations l10n, String capability) =>
       'clipboard.read' => l10n.pluginPermissionReadClipboard,
       'clipboard.write' => l10n.pluginPermissionWriteClipboard,
       'appside' => l10n.pluginPermissionOperateAppSide,
+      'socket.tcp' => l10n.pluginPermissionTcp,
+      'socket.tcp.listen' => l10n.pluginPermissionTcpListen,
+      'socket.udp' => l10n.pluginPermissionUdp,
+      'socket.lan' => l10n.pluginPermissionLan,
       _ => capability,
     };
 

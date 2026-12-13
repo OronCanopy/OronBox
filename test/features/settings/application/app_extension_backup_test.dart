@@ -47,7 +47,7 @@ void main() {
             'author': 'test',
             'description': 'test',
             'api_level': 1,
-            'runtime': 'wasm',
+            'wasi_version': 2,
             'entry': 'main.wasm',
             'permissions': [],
           }),

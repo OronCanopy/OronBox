@@ -43,70 +43,67 @@ void main() {
   });
 
   for (final api in [3, 4]) {
-    test(
-      'API $api reads bundled resources through relative WASI paths',
-      () async {
-        final root = await Directory.systemTemp.createTemp(
-          'oronbox-wasi-package-',
-        );
-        final storage = await createIoPluginStorage(
-          installedRoot: Directory('${root.path}/installed'),
-          cacheRoot: Directory('${root.path}/cache'),
-          temporaryRoot: Directory('${root.path}/temp'),
-        );
-        final runtime = WasmPluginRuntime(storage: storage);
-        addTearDown(() async {
-          await runtime.close();
-          await storage.close();
-          await root.delete(recursive: true);
-        });
-        final files = <String, Uint8List>{
-          'manifest.json': utf8.encode(
-            '{"name":"Files","version":"1.2.3","api_level":$api}',
-          ),
-          'plugin.wasm': await File(
-            'test/features/plugins/runtime/fixtures/package_file.wasm',
-          ).readAsBytes(),
-          'packs/index.json': utf8.encode('{"chapters":6}'),
-          'web/icon.txt': utf8.encode('bundled icon'),
-        };
-        final package = PluginPackage(
-          manifest: const PluginPackageReader().readManifest(
-            files['manifest.json']!,
-          ),
-          files: files,
-        );
-        final plugin = await storage.install(package, config: {});
-        await storage.writeFile(
-          plugin.manifest.id,
-          PluginStoragePath.parse('/data/manifest.json'),
-          utf8.encode('user data'),
-        );
-        await runtime.start(
-          pluginId: plugin.manifest.id,
-          pluginName: plugin.manifest.name,
-          pluginVersion: plugin.manifest.version,
-          runtimeVersion: '1',
-          apiLevel: api,
-          entryBytes: plugin.entryBytes,
-          hostCall: (_, _) => null,
-        );
-        for (final name in [
-          'manifest.json',
-          'packs/index.json',
-          'web/icon.txt',
-        ]) {
-          expect(
-            await runtime.renderUi(elementId: name),
-            utf8.decode(files[name]!),
-          );
-        }
+    test('API $api reads bundled resources through relative WASI paths', () async {
+      final root = await Directory.systemTemp.createTemp(
+        'oronbox-wasi-package-',
+      );
+      final storage = await createIoPluginStorage(
+        installedRoot: Directory('${root.path}/installed'),
+        cacheRoot: Directory('${root.path}/cache'),
+        temporaryRoot: Directory('${root.path}/temp'),
+      );
+      final runtime = WasmPluginRuntime(storage: storage);
+      addTearDown(() async {
+        await runtime.close();
+        await storage.close();
+        await root.delete(recursive: true);
+      });
+      final files = <String, Uint8List>{
+        'manifest.json': utf8.encode(
+          '{"name":"Files","version":"1.2.3","api_level":$api,"wasi_version":3}',
+        ),
+        'plugin.wasm': await File(
+          'test/features/plugins/runtime/fixtures/package_file.wasm',
+        ).readAsBytes(),
+        'packs/index.json': utf8.encode('{"chapters":6}'),
+        'web/icon.txt': utf8.encode('bundled icon'),
+      };
+      final package = PluginPackage(
+        manifest: const PluginPackageReader().readManifest(
+          files['manifest.json']!,
+        ),
+        files: files,
+      );
+      final plugin = await storage.install(package, config: {});
+      await storage.writeFile(
+        plugin.manifest.id,
+        PluginStoragePath.parse('/data/manifest.json'),
+        utf8.encode('user data'),
+      );
+      await runtime.start(
+        pluginId: plugin.manifest.id,
+        pluginName: plugin.manifest.name,
+        pluginVersion: plugin.manifest.version,
+        runtimeVersion: '1',
+        apiLevel: api,
+        entryBytes: plugin.entryBytes,
+        hostCall: (_, _) => null,
+      );
+      for (final name in [
+        'manifest.json',
+        'packs/index.json',
+        'web/icon.txt',
+      ]) {
         expect(
-          await runtime.renderUi(elementId: '../data/manifest.json'),
-          'missing',
+          await runtime.renderUi(elementId: name),
+          utf8.decode(files[name]!),
         );
-      },
-    );
+      }
+      expect(
+        await runtime.renderUi(elementId: '../data/manifest.json'),
+        'missing',
+      );
+    });
     test(
       'closing API $api during a pending Host call releases native resources',
       () async {

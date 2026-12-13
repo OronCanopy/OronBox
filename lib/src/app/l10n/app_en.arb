@@ -1478,8 +1478,8 @@
   "oobeFeatureDevicesBody": "Connect and manage VelaOS and ZeppOS wearable devices",
   "oobeFeatureResourcesTitle": "Resource center",
   "oobeFeatureResourcesBody": "Supports the official OronBox source, AstroBox-Repo, BandBBS, and the Amazfit App Store",
-  "oobeFeaturePluginsTitle": "JavaScript plugins",
-  "oobeFeaturePluginsBody": "A high-performance, highly extensible JavaScript plugin system with device interaction",
+  "oobeFeaturePluginsTitle": "AstroBox-NG plugins",
+  "oobeFeaturePluginsBody": "Extend features and interact with devices using WebAssembly plugins",
   "oobeFeaturePlatformsTitle": "Multi-platform",
   "oobeFeaturePlatformsBody": "Available on Android, Windows, macOS, Linux, and Web",
   "oobeOpenSourceTitle": "Fully open source",
@@ -3383,5 +3383,12 @@
   "engineeringInvalidWait": "Enter a non-negative integer for the wait time",
   "engineeringChecksumError": "File verification failed. Download the file again",
   "engineeringRestartUnbound": "Restart to engineering mode",
-  "engineeringSendingRestart": "Sending restart command"
+  "engineeringSendingRestart": "Sending restart command",
+  "pluginPermissionTcp": "Open TCP connections",
+  "pluginPermissionTcpListen": "Listen for TCP connections",
+  "pluginPermissionUdp": "Use UDP",
+  "pluginPermissionLan": "Access this device and local networks",
+  "pluginRetiredFormat": "Format retired",
+  "pluginRetiredNotice": "This plugin format has been retired\nYou can uninstall this plugin",
+  "pluginRetiredInstallNotice": "This plugin format has been retired\nThis plugin cannot be installed"
 }

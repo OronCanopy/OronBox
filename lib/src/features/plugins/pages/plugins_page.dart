@@ -1,8 +1,12 @@
-import 'dart:async';
+import 'package:oronbox/src/app/widgets/dialog_helper.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
+import 'package:oronbox/src/app/utils/picked_file.dart';
+import 'package:file_picker/file_picker.dart';
+
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +14,6 @@ import 'package:go_router/go_router.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
-import 'package:oronbox/src/app/utils/picked_file.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
@@ -18,7 +21,6 @@ import 'package:oronbox/src/app/window/desktop_window.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/core/utils/layout.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
-import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
 import 'package:oronbox/src/features/plugins/widgets/plugin_install_confirmation.dart';
 import 'package:oronbox/src/features/settings/application/update_availability.dart';
 import 'package:oronbox/src/features/settings/services/update_reminder_service.dart';
@@ -188,7 +190,7 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
   }
 
   Future<void> _importPlugin() async {
-    final bytes = await _pickPackage(const ['obp', 'abp', 'zip']);
+    final bytes = await _pickPackage(const ['abp', 'zip']);
     if (bytes == null) return;
     if (!mounted) return;
     try {
@@ -426,6 +428,26 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
   }
 
   void _showError(Object error) {
+    if (error is PluginFormatRetired ||
+        error is CommandError && error.code == 'plugin_format_retired') {
+      final l10n = AppLocalizations.of(context)!;
+      unawaited(
+        OronBoxDialog.show<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l10n.pluginErrorTitle),
+            content: Text(l10n.pluginRetiredInstallNotice),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.close),
+              ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
     if (_isPluginPackageError(error)) {
       unawaited(_showPluginPackageCorruptedDialog());
       return;
@@ -733,23 +755,33 @@ class _PluginCard extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: PluginSummary(
-                  name: plugin['name']?.toString() ?? '',
-                  author: plugin['author']?.toString() ?? '',
-                  version: plugin['version']?.toString() ?? '',
-                  runtime: plugin['runtime']?.toString(),
-                  compact: true,
-                  icon: PluginIcon(
-                    base64: plugin['icon']?.toString(),
-                    path: plugin['iconPath']?.toString(),
-                    size: 56,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PluginSummary(
+                      name: plugin['name']?.toString() ?? '',
+                      author: plugin['author']?.toString() ?? '',
+                      version: plugin['version']?.toString() ?? '',
+                      runtime: plugin['runtime']?.toString(),
+                      compact: true,
+                      icon: PluginIcon(
+                        base64: plugin['icon']?.toString(),
+                        path: plugin['iconPath']?.toString(),
+                        size: 56,
+                      ),
+                    ),
+                    if (plugin['retired'] == true) ...[
+                      const SizedBox(height: 4),
+                      Text(AppLocalizations.of(context)!.pluginRetiredFormat),
+                    ],
+                  ],
                 ),
               ),
-              UpdateActionButton(
-                checkKey: (UpdateReminderKind.plugins, ''),
-                itemId: '${plugin['runtime']}:${plugin['id']}',
-              ),
+              if (plugin['retired'] != true)
+                UpdateActionButton(
+                  checkKey: (UpdateReminderKind.plugins, ''),
+                  itemId: '${plugin['runtime']}:${plugin['id']}',
+                ),
             ],
           ),
         ),

@@ -136,6 +136,7 @@ class _IoPluginStorage implements PluginStorage {
     final manifestFile = File(_join(package.path, _manifestFile));
     final manifest = const PluginPackageReader().readManifest(
       await manifestFile.readAsBytes(),
+      allowRetired: true,
     );
     if (manifest.id != id) {
       throw const FormatException(

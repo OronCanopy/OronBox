@@ -332,6 +332,9 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
 
   Widget _features() {
     final l10n = AppLocalizations.of(context)!;
+    if (_plugin?['retired'] == true) {
+      return Padding(padding: const EdgeInsets.all(16), child: Text(l10n.pluginRetiredNotice));
+    }
     if (_plugin?['enabled'] == false) {
       return EmptyStateView(
         icon: Icons.extension_off_outlined,
