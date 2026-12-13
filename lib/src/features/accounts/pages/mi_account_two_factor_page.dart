@@ -7,6 +7,7 @@ import 'package:oronbox/src/app/router/close_root_page.dart';
 import 'package:oronbox/src/app/webview/app_webview_page.dart';
 import 'package:oronbox/src/app/webview/app_webview_session.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
+import 'package:oronbox/src/features/accounts/services/mi_account_two_factor_resolver.dart';
 
 class MiAccountTwoFactorPage extends StatefulWidget {
   const MiAccountTwoFactorPage({super.key, required this.initialUrl});
@@ -69,12 +70,10 @@ class _MiAccountTwoFactorPageState extends State<MiAccountTwoFactorPage> {
       getLogger('MiAccountTwoFactor').fine('Cookie read failed', error, stack);
       return;
     }
-    if (!['passToken', 'userId', 'cUserId'].any(cookies.containsKey)) return;
+    final header = miAccountTwoFactorCookieHeader(cookies);
+    if (header == null) return;
     _completed = true;
     _pollTimer?.cancel();
-    final header = cookies.entries
-        .map((entry) => '${entry.key}=${entry.value}')
-        .join('; ');
     await closeRootPage(
       GoRouter.of(context),
       ModalRoute.of(context)! as TransitionRoute<dynamic>,

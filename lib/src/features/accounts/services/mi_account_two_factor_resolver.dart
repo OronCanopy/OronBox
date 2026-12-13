@@ -65,11 +65,8 @@ Future<String> _verifyInWindow(AppWebViewSession session, Uri url) async {
           if (name.isNotEmpty && value.isNotEmpty) cookies[name] = value;
         }
       }
-      if (['passToken', 'userId', 'cUserId'].any(cookies.containsKey)) {
-        return cookies.entries
-            .map((entry) => '${entry.key}=${entry.value}')
-            .join('; ');
-      }
+      final header = miAccountTwoFactorCookieHeader(cookies);
+      if (header != null) return header;
       await Future.any([
         Future<void>.delayed(const Duration(seconds: 1)),
         session.done,
@@ -79,4 +76,16 @@ Future<String> _verifyInWindow(AppWebViewSession session, Uri url) async {
   } finally {
     await session.close();
   }
+}
+
+String? miAccountTwoFactorCookieHeader(Map<String, String> cookies) {
+  // Identity cookies can precede verification. Xiaomi's notification auth-end
+  // can complete without issuing a fresh passToken; server login still follows.
+  if (cookies['passToken']?.trim().isNotEmpty != true &&
+      cookies['passInfo'] != 'auth-end') {
+    return null;
+  }
+  return cookies.entries
+      .map((entry) => '${entry.key}=${entry.value}')
+      .join('; ');
 }

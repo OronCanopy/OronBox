@@ -186,6 +186,37 @@ void main() {
     },
   );
 
+  for (final name in ['userId', 'cUserId']) {
+    testWidgets('identity cookie $name does not finish verification', (
+      tester,
+    ) async {
+      await mount(tester);
+      var completed = false;
+      final result = verify().then((value) {
+        completed = true;
+        return value;
+      });
+      await tester.pumpAndSettle();
+      final controller = platform.controllers.single;
+      platform.cookies.values = [
+        WebViewCookie(name: name, value: '123', domain: 'xiaomi.com'),
+      ];
+      controller.navigation!.finished!(initialUrl.toString());
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
+      expect(completed, isFalse);
+      expect(controller.closes, 0);
+      expect(find.byType(WebViewWidget), findsOneWidget);
+      platform.cookies.values = const [
+        WebViewCookie(name: 'passToken', value: 'token', domain: 'xiaomi.com'),
+      ];
+      controller.navigation!.finished!(initialUrl.toString());
+      await tester.pumpAndSettle();
+      expect(await result, 'passToken=token');
+      expect(controller.closes, 1);
+    });
+  }
+
   testWidgets(
     'cookie polling never overlaps and close waits for an active read',
     (tester) async {
