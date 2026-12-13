@@ -1,7 +1,7 @@
 # OronBox Terms of Use and Disclaimer
 
-Version: 1.1.0
-Effective date: 2026-10-19
+Version: 1.2.0
+Effective upon publication of this revision
 
 ## 1. Service overview
 
@@ -74,7 +74,7 @@ This section does not exclude liability that cannot be excluded under applicable
 
 BandBBS, GitHub, AstroBox, Cloudflare, device manufacturers, and other third-party providers operate their services independently under their own terms and policies.
 
-OronBox cannot guarantee the authenticity, legality, safety, or continued availability of third-party content, nor does it guarantee that submissions will be accepted or published by BandBBS or AstroBox.
+OronBox cannot guarantee the authenticity, legality, safety, or continued availability of third-party content, nor does it guarantee that submissions will be accepted or published by BandBBS or AstroBox-Repo.
 
 When navigating to third-party platforms, utilizing third-party authorization services, or publishing data externally via the client, users must concurrently comply with applicable third-party platform rules.
 
@@ -82,7 +82,7 @@ Third parties may alter service interfaces, rules, or availability at any time, 
 
 ## 7. Official online service
 
-Official maintainers reserve the right, based on reasonable needs of network security, system stability, legal compliance, or community governance, to restrict accounts, suspend publishing, reject resources, delist content, or discontinue specific online features. Available administrative measures include issuing warnings, restricting permissions, invalidating sessions, suspending submissions, revoking external publishing eligibility, delisting resources, revoking creator status, and temporary or permanent account bans.
+Official maintainers reserve the right, based on reasonable needs of network security, system stability, legal compliance, or community governance, to restrict accounts, pause BandBBS cross-publishing, or discontinue specific online features. Available administrative measures include issuing warnings, restricting permissions, invalidating sessions, pausing BandBBS cross-publishing, and temporary or permanent account bans.
 
 Upon discovering malicious payloads, credential-harvesting mechanisms, hardware safety threats, serious intellectual property infringement, fraudulent activities, credential abuse, network attacks, or evasive behavior, maintainers reserve the right to deploy emergency protective interventions prior to notification.
 
@@ -92,17 +92,17 @@ Except during emergency containment, regulatory inquiries, or anti-evasion neces
 
 The official online service may be adjusted or discontinued due to architectural upgrades or operational roadmaps. Maintainers will provide advance notice to the community where reasonably feasible, excluding urgent security incidents.
 
-## 8. Content and intellectual property
+## 8. Content and publication
 
-Users retain full legal responsibility for all content created, uploaded, submitted, or published through the client and official online services, retaining all lawful intellectual property rights.
+The OronBox-owned resource source, proprietary plugin format and SDK, AstroBox v1 JavaScript plugin compatibility, standalone check-in and coin features are retired. Local JavaScript support for ZeppOS remains available.
 
-Using OronBox does not transfer ownership or copyright in user resources. Creators grant OronBox a non-exclusive license under the Resource Publishing Agreement solely for storage hosting, technical processing, compliance review, network distribution, and synchronized third-party publishing pursuant to user instructions.
+The creator center is a third-party client for AstroBox Creator Console. Files are uploaded by the client to the author's GitHub repository. Catalog changes are submitted to AstroBox-Repo through pull requests. AstroBox-Repo controls review and listing; OronBox no longer operates an independent resource review or publishing platform.
 
-Format verification and security reviews conducted by OronBox do not constitute express or implied warranties regarding legality, safety, utility, compatibility, or undisputed title of any resource.
+Optional BandBBS cross-publishing runs on the OronBox server using the user's authorization and settings. Disabling it stops subsequent synchronization. Delisting upstream stops synchronization without automatically deleting BandBBS resources. Unlinking retains those resources; confirmed deletion removes linked resources.
 
-The OronBox client and official server code are governed by the AGPL v3.0 license, which does not automatically extend to user-uploaded binary packages, artwork, trademarks, or third-party content.
+The client retrieves resources from AstroBox-Repo upstream and uses public CDN fallbacks after request failures. OronBox does not provide a resource mirror or catalog proxy and does not automatically remove historical resources or R2 objects.
 
-The OronBox name, logo, and visual marks are protected by law and must not be used for commercial promotion or misleading claims of endorsement, sponsorship, or affiliation without explicit authorization. Third-party trademarks and names remain the property of their respective owners.
+Users remain responsible for their submissions and permissions. Third-party terms and resource licenses continue to apply. OronBox's software license does not automatically cover third-party resources, plugins, artwork or trademarks.
 
 ## 9. Cooperation with third parties
 
@@ -143,5 +143,5 @@ This section does not limit lawful rights of users to lodge complaints with cons
 ## 13. Contact
 
 - Operator: OronBox Operations Team
-- Contact and Feedback Email: t3164473115@163.com
+- Contact Email: t3164473115@163.com
 - Open Source Community Discussions: <https://github.com/OronCanopy/OronBox/discussions>

@@ -1,7 +1,7 @@
 # OronBox Privacy Notice
 
-Version: 1.1.0
-Effective date: 2026-10-19
+Version: 1.2.0
+Effective upon publication of this revision
 
 ## 1. Scope
 
@@ -10,7 +10,7 @@ This notice applies to the OronBox client and official online services, but does
 ## 2. Information processed
 
 When logging in or authorizing via third-party accounts, official online services process only user identifiers, usernames, avatars, and authorization credentials necessary to verify identity and maintain sessions.
-When using resource publishing features, the service processes user-submitted resource names, descriptions, images, files, compatible device info, and publishing configurations.
+When using the creator center, the client submits resource metadata, files and catalog changes directly to GitHub and AstroBox-Repo. Enabling BandBBS cross-publishing allows the OronBox server to process the associated configuration, public resource files and synchronization status.
 
 After signing in, the client reports current version and platform info to calculate active usage and version distribution; this report excludes any audio streams, health records, workout routes, or device keys.
 
@@ -59,38 +59,46 @@ Device pairing and authentication keys are included in backups only when explici
 Backups do not contain third-party plugin permissions; restoring backups does not automatically authorize plugins.
 Exported files remain under the management and responsibility of the user.
 
-## 7. Authorization credentials and security
+## 7. Accounts and authorization credentials
 
-Authorization credentials are used solely to execute user-initiated actions, protected by encryption and strict access controls, and authentication credentials, session keys, and sensitive data are strictly excluded from operational logs.
-Users can revoke third-party authorizations or sign out at any time; revocation terminates subsequent operations without affecting previously published public content.
+The client stores and manages GitHub and AstroBox access tokens, refresh tokens, and expiry information independently.
 
-## 8. Storage locations
+GitHub sign-in uses OronBox's registered OAuth App.
+For Device Flow, the client requests the authorization code and exchanges and refreshes tokens directly with GitHub.
+For OAuth, the OronBox server uses the app secret to exchange and refresh tokens and holds the result briefly for delivery.
+The app secret remains on the server.
 
-Primary data processing and storage for official online services are located in Hong Kong, China.
-Public resource files and images are distributed and cached globally via Cloudflare's network.
+AstroBox sign-in opens in an embedded webpage.
+The client handles the callback and exchanges it for tokens directly with AstroBox.
 
-## 9. Disclosure and publication
+The client uses the BandBBS read access token. Its refresh token is encrypted and refreshed by the OronBox server. BandBBS publishing access and refresh tokens are encrypted on the server for enabled cross-publishing and confirmed deletion. The client also holds an OronBox session for cross-publishing, messages and activity statistics; the user-facing identity is the BandBBS account.
 
-Publicly published resource content, preview images, author names, and version info are made accessible to the public.
-When users synchronize publications to BandBBS or AstroBox, necessary content is submitted to the respective platform.
-Published resources may be mirrored or downloaded externally; the platform cannot delete copies saved by independent external entities.
+Credentials are excluded from logs and ordinary draft backups. Signing out or revoking authorization does not delete previously published third-party resources.
 
-Upon infringement complaints, security incidents, or legal requirements, necessary resource info and audit records may be disclosed to rightsholders, partners, or authorities.
-Public resource distribution is provided by Cloudflare, Inc., and third-party speech recognition is provided independently by user-selected providers.
+## 8. Storage and publication
+
+Primary processing and storage for official online services are in Hong Kong, China. The client reads resource descriptions, images and files directly from third-party sources. The server retrieves and stores files locally only for enabled BandBBS cross-publishing and does not use R2. Public catalogs, author repositories, pull requests, resource descriptions, media and versions are processed by the respective third-party platforms under their policies.
+
+Local drafts and files remain on the user's device and can be managed and backed up through application data management. Resource access and cross-publishing do not upload health records.
+
+## 9. BandBBS cross-publishing
+
+When enabled, the server periodically reads public catalogs, author repositories and manifests, retrieves the necessary descriptions, images and files, and submits them to BandBBS. Upstream entitlement requirements remain applicable.
+
+The server stores target categories, device-to-file mappings, upstream versions, BandBBS resource identifiers and synchronization errors. Disabling cross-publishing stops future synchronization. Upstream delisting also stops it. Unlinking removes the association while retaining BandBBS resources. Confirmed deletion requests removal of linked resources. Independently downloaded copies are outside this service's control.
 
 ## 10. Retention and deletion
 
-Session credentials expire automatically upon logout or invalidation, and associated credentials are removed from active services immediately upon revocation or account deletion.
-Unsubmitted drafts are kept for 180 days; user-deleted drafts are removed immediately.
-Operational logs are kept for 30 days, security audit logs for 180 days, and dispute records for 1 year after resolution.
+Local drafts remain until the user deletes them or clears application data. Files no longer referenced by drafts are reclaimed. Completed or expired temporary login transactions are cleared. Client credentials are managed independently upon logout or invalidation.
 
-Public resources and necessary audit records persist during publication and statutory post-delisting retention periods.
-After account deletion, personal data is deleted or anonymized within 7 days, except where retention is legally required.
+Cross-publishing records remain while linked; unlinking removes them. Failed remote deletion retains the information required for retry.
+
+The server does not automatically delete historical business data or R2 objects. Requests to access, correct or delete personal information are handled through the user-rights contact below.
 
 ## 11. User rights
 
 Users have the right to query, correct account info, revoke authorization, delete drafts, and delete accounts; content published to third-party platforms must be handled according to third-party rules.
-Users can submit rights requests via in-app feedback or official email; requests are processed within 15 business days after verification.
+Users can submit rights requests via official email; requests are processed within 15 business days after verification.
 
 ## 12. Self-hosted instances
 
