@@ -1,1 +1,1 @@
-const asrRuntimeVersion = '2.0.2';
+const asrRuntimeVersion = '2.0.4';

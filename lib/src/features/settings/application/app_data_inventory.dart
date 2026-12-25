@@ -1,6 +1,3 @@
-import 'package:oronbox/src/core/storage/app_data_directory.dart';
-import 'package:oronbox/src/features/devices/health/health_store.dart';
-
 import 'app_data_inventory_stub.dart'
     if (dart.library.io) 'app_data_inventory_io.dart'
     if (dart.library.js_interop) 'app_data_inventory_web.dart'
@@ -15,43 +12,65 @@ enum AppDataCategory {
   recovery,
   downloads,
   cache,
+  runtime,
   compilation,
   images,
   models,
   documents,
+  webview,
+  configuration,
 }
+
+const appDataDisplayOrder = [
+  AppDataCategory.creator,
+  AppDataCategory.health,
+  AppDataCategory.plugins,
+  AppDataCategory.zeppos,
+  AppDataCategory.models,
+  AppDataCategory.configuration,
+  AppDataCategory.recovery,
+  AppDataCategory.downloads,
+  AppDataCategory.cache,
+  AppDataCategory.compilation,
+  AppDataCategory.runtime,
+  AppDataCategory.images,
+  AppDataCategory.documents,
+  AppDataCategory.webview,
+  AppDataCategory.logs,
+];
 
 class AppDataUsage {
-  const AppDataUsage(this.category, this.bytes);
+  const AppDataUsage(this.category, this.bytes, {this.partial = false});
   final AppDataCategory category;
   final int? bytes;
+  final bool partial;
 }
 
-Future<List<AppDataUsage>> collectAppDataInventory() async {
-  await HealthStore().resetForStorageMigration();
-  final activityBytes = await HealthStore.activityStoredBytes();
-  final sizes = Map<AppDataCategory, int>.of(await platform.collectFileUsage());
-  sizes[AppDataCategory.health] = activityBytes;
-  for (final entry in {
-    AppDataCategory.models: ('ai/models', AppStorageLocation.data),
-    AppDataCategory.creator: ('creator', AppStorageLocation.data),
-    AppDataCategory.documents: ('documents', AppStorageLocation.cache),
-    AppDataCategory.recovery: ('storage/restore', AppStorageLocation.data),
-  }.entries) {
-    final directory = await openAppDataDirectory(
-      entry.value.$1,
-      location: entry.value.$2,
-    );
-    sizes[entry.key] = (await directory.files(includeTemporary: true))
-        .fold(0, (sum, file) => sum + file.bytes);
-  }
-  final runtime = await openAppDataDirectory('ai/runtimes');
-  sizes[AppDataCategory.models] =
-      (sizes[AppDataCategory.models] ?? 0) +
-      (await runtime.files(includeTemporary: true))
-          .fold<int>(0, (n, f) => n + f.bytes);
-  return [
-    for (final category in AppDataCategory.values)
-      AppDataUsage(category, sizes[category]),
-  ];
+class AppDataInventory {
+  const AppDataInventory(
+    this.usage, {
+    this.unclassified = const [],
+    this.unclassifiedBytes = 0,
+  });
+  final List<AppDataUsage> usage;
+  // Diagnostic paths only; never turn a difference between metrics into data.
+  final List<String> unclassified;
+  final int unclassifiedBytes;
 }
+
+class AppStorageSummary {
+  const AppStorageSummary({
+    required this.app,
+    required this.data,
+    required this.cache,
+  });
+  final int app, data, cache;
+  int get userData => data - cache;
+}
+
+Future<AppDataInventory> collectAppDataDetails() =>
+    platform.collectFileInventory();
+Future<List<AppDataUsage>> collectAppDataInventory() async =>
+    (await collectAppDataDetails()).usage;
+Future<AppStorageSummary?> collectAppStorageSummary() =>
+    platform.collectSystemSummary();

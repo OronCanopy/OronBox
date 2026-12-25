@@ -155,7 +155,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creatorDescriptionHint => '詳細な説明（複数行の Markdown を使用可能）';
 
   @override
-  String get creatorResourceMetadataRequired => 'リソース名と概要は必須です';
+  String get creatorResourceMetadataRequired => 'リソース名を入力してください';
 
   @override
   String get creatorSubmitValidationFailed => '送信前に次の項目を確認してください';
@@ -636,7 +636,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resources => 'リソース';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
+  String get communitySourceAstroBoxRepo => 'AstroBox ソース';
 
   @override
   String get communitySourceBandBbs => 'BandBBSコミュニティ';
@@ -1266,6 +1266,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthHrv => '心拍変動';
+
+  @override
+  String get deviceHealthWristTemperature => '手首の温度';
+
+  @override
+  String get deviceHealthSunlight => '日光を浴びた時間';
+
+  @override
+  String get deviceHealthRespiration => '呼吸数';
+
+  @override
   String get deviceHealthSync => 'ヘルスデータを同期';
 
   @override
@@ -1722,6 +1734,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fieldChargeStatus => '充電状態';
 
   @override
+  String deviceStorageRemaining(String size) {
+    return '音楽の空き $size';
+  }
+
+  @override
   String get fieldStorage => 'ストレージ';
 
   @override
@@ -1781,6 +1798,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get viewInOronBox => 'OronBoxで表示';
+
+  @override
+  String get appInstalledRestartForIcon =>
+      'アプリをインストールしました。デバイスを再起動するとアイコンが表示されます';
+
+  @override
+  String get selectAppToUninstallOnWatch => 'ウォッチでアンインストールするアプリを選択してください';
 
   @override
   String get uninstall => 'アンインストール';
@@ -1963,7 +1987,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMiAccount => 'Xiaomiアカウント';
 
   @override
-  String get settingsMiAccountDesc => 'Xiaomiアカウントでバインド済みデバイスを同期';
+  String get settingsMiAccountDesc => 'ログインしてアカウントの認証情報を保存';
 
   @override
   String get deviceSwitchMiAccountImport => 'Xiaomiアカウントから同期';
@@ -2252,7 +2276,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsAboutSoftwareTagline =>
-      'Flutterで作られたVelaOSとZeppOS向けの高速なウェアラブル管理ツール';
+      'Flutterで作られたVelaOS、ZeppOS、OPPO向けの高速なウェアラブル管理ツール';
 
   @override
   String get settingsAboutSoftwareRepository => 'GitHubリポジトリを開く';
@@ -2411,6 +2435,21 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settingsLogsShare => '共有';
+
+  @override
+  String get settingsLogsExporting => 'ログをエクスポート中';
+
+  @override
+  String get settingsLogsExportSuccess => 'ログの準備ができました';
+
+  @override
+  String get settingsLogsFileOpenFailed => 'ログを保存しました\nログファイルを開けません';
+
+  @override
+  String get settingsLogsShareFailed => 'ログファイルを共有できません';
+
+  @override
   String get settingsAboutLogsExport => '書き出し';
 
   @override
@@ -2447,7 +2486,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String settingsDeviceLogsSaved(Object name) {
-    return 'デバイスログを$nameとして保存しました';
+    return 'ログを $name として抽出しました';
   }
 
   @override
@@ -2472,7 +2511,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsAboutLogsWarningMessage =>
-      'ログにはBandBBS、Xiaomi、Amazfitのログイン情報など機密情報が含まれる場合があります。公式OronBoxメンテナー以外には共有しないでください！';
+      'ログにはBandBBSやメーカーアカウントのログイン情報など機密情報が含まれる場合があります。公式OronBoxメンテナー以外には共有しないでください！';
 
   @override
   String get pluginPermissionRequestTitle => 'プラグイン権限の要求';
@@ -2844,6 +2883,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get installQueueRetryDirectly => 'そのまま再試行';
 
   @override
+  String get errorDeviceBusy => 'デバイスが使用中です。しばらくしてから再試行してください';
+
+  @override
+  String get errorFileAlreadyExists => 'このファイルはすでにデバイスにあります';
+
+  @override
+  String get errorFileTransferFailed => 'ファイルの転送に失敗しました';
+
+  @override
   String get installLowStorageMessage =>
       'デバイスの予約済みストレージ容量が不足しているか、保存件数の上限に達しています';
 
@@ -2918,7 +2966,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get oobeWelcomeSlogan =>
-      'Flutterで作られた美しく高速なVelaOS / ZeppOSウェアラブル管理ツール';
+      'Flutterで作られた美しく高速なVelaOS / ZeppOS / OPPOウェアラブル管理ツール';
 
   @override
   String get oobeNext => '次へ';
@@ -2930,7 +2978,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get oobeFeatureDevicesTitle => 'デバイス接続';
 
   @override
-  String get oobeFeatureDevicesBody => 'VelaOSとZeppOSのウェアラブルを接続・管理';
+  String get oobeFeatureDevicesBody => 'VelaOS、ZeppOS、OPPOのウェアラブルを接続・管理';
 
   @override
   String get oobeFeatureResourcesTitle => 'リソースセンター';
@@ -3181,7 +3229,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cleanSourceBandBbs => 'BandBBSソース';
 
   @override
-  String get cleanSourceAstroBox => 'AstroBox-Repoソース';
+  String get cleanSourceAstroBox => 'AstroBox ソース';
 
   @override
   String get cleanExploreEntry => '探索入口';
@@ -4003,7 +4051,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'デバイスのキー操作でスクリーンショットを撮ると、ここに自動同期されます';
 
   @override
-  String get xiaomiScreenshotAction => 'スクリーンショットを取得';
+  String get deviceScreenshotDescription => 'デバイスの現在の画面を撮影して保存';
 
   @override
   String get xiaomiScreenshotLoading => '取得中…';
@@ -4587,6 +4635,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthFilesPreviousPage => '前のページ';
+
+  @override
+  String get deviceHealthFilesNextPage => '次のページ';
+
+  @override
   String get deviceHealthDebugImport => '活動ファイルをインポート';
 
   @override
@@ -4770,7 +4824,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appDataHealth => '活動ファイル';
 
   @override
-  String get appDataPlugins => 'プラグイン';
+  String get appDataPlugins => 'インストール済みプラグイン';
 
   @override
   String get appDataZeppos => 'ZeppOS アプリデータ';
@@ -4780,6 +4834,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get appDataDownloads => 'リソースと更新のダウンロード';
+
+  @override
+  String get appDataConfiguration => 'アプリ設定';
+
+  @override
+  String get appDataConfigurationDescription => 'アプリ設定、アカウント、接続情報';
+
+  @override
+  String get appDataInstalledSize => 'アプリのサイズ';
+
+  @override
+  String appDataAtLeastSize(String size) {
+    return '$size 以上';
+  }
+
+  @override
+  String get appDataWebViewCache => 'WebView キャッシュ';
+
+  @override
+  String get appDataWebViewCacheDescription => 'ログインとプラグインのウェブページが保存したサイトデータ';
+
+  @override
+  String get appDataClearWebViewDescription =>
+      'ウェブページのキャッシュ、Cookie、サイトデータを削除\n次回のウェブログイン時に情報の再入力が必要になる場合があります';
+
+  @override
+  String get appDataWebViewCleanupPending => '一部の WebView キャッシュは次回起動時に削除されます';
 
   @override
   String get appDataPluginCache => 'プラグインキャッシュ';
@@ -4976,8 +5057,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appDataClearCache => 'キャッシュを削除';
 
   @override
-  String get appDataClearCacheDescription =>
-      '画像、WebAssembly コンパイル、プラグイン、ドキュメントのキャッシュと期限切れの一時ファイルを削除\n必要に応じて再生成またはダウンロードされます\n実行中のプラグインとデバイスアプリは停止します';
+  String get appDataClearCacheDescription => '再生成できるキャッシュと一時ファイルを削除';
 
   @override
   String get appDataCacheCleared => 'キャッシュを削除しました';
@@ -5048,7 +5128,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appDataImportDescription => 'バックアップからデータを選んで復元';
 
   @override
-  String get appDataPluginDescription => 'インストール済みプラグインとデータ';
+  String get appDataPluginDescription => 'プラグイン本体、設定、ローカルデータ';
 
   @override
   String get appDataZepposDescription => 'デバイスアプリのスクリプトと設定';
@@ -7044,8 +7124,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get engineeringNoMatches => '一致する操作はありません';
 
   @override
-  String engineeringTransferProgress(int done, int total) {
-    return '$done / $total バイト転送済み';
+  String engineeringTransferProgress(String done, String total) {
+    return '$done / $total転送済み';
   }
 
   @override
@@ -7382,11 +7462,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creatorLocalDrafts => 'クリエイターの下書き';
 
   @override
-  String get creatorLocalDraftsDescription =>
-      'ローカルの下書きと関連ファイル\n削除すると未公開の変更は復元できません';
+  String get creatorLocalDraftsDescription => 'ローカルに保存した下書きと関連ファイル';
 
   @override
-  String get creatorUploadRepository => '作成してアップロード';
+  String get creatorUploadRepository => 'ファイルをアップロード';
 
   @override
   String get creatorUploadComplete => 'ファイルをアップロードしました';
@@ -7394,9 +7473,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get creatorUploadConfirm =>
       'GitHub リポジトリにファイルをアップロードします\n完了後に審査へ提出できます';
-
-  @override
-  String get pluginRetiredNotice => 'このプラグイン形式は提供を終了しました\nプラグインを削除できます';
 
   @override
   String get creatorAuthorizationWaiting => 'Web ページでログインを完了してください';
@@ -7495,6 +7571,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String canopusManualRestartEnabled(String name) {
+    return 'モジュール $name を有効化しました\n変更を適用するにはデバイスを手動で再起動してください';
+  }
+
+  @override
+  String canopusManualRestartInstalled(String name) {
+    return '$name をインストールしました\n変更を適用するにはデバイスを手動で再起動してください';
+  }
+
+  @override
   String get canopusInvalidPackage =>
       'ダウンロードしたファイルは有効な Canopus モジュールではありません\n再度ダウンロードしてください';
 
@@ -7524,4 +7610,248 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get creatorMetadataUnavailable => 'リソースの詳細を読み込めませんでした。タップして再試行';
+
+  @override
+  String get creatorUploadChanged => '内容が変更されました\n審査に提出する前に再アップロードしてください';
+
+  @override
+  String get creatorRecommendationsEmpty => '一致する項目がありません';
+
+  @override
+  String get creatorTrialFileSelected => '選択済みファイル';
+
+  @override
+  String get pluginPythonDownloadTitle => 'Python ランタイムをダウンロード';
+
+  @override
+  String get pluginPythonDownloadMessage =>
+      'このプラグインには Python ランタイムが必要です\nダウンロードサイズは約 14.8 MiB\nインストール後はすべての Python プラグインで共有されます';
+
+  @override
+  String get pluginRuntimeDownloadFailed => 'ランタイムを準備できませんでした';
+
+  @override
+  String get pluginRuntimePreparing => 'ランタイムを準備中';
+
+  @override
+  String get pluginPythonRuntimeMissing => 'Python ランタイムのダウンロードが必要です';
+
+  @override
+  String get pluginStorage => 'ストレージ';
+
+  @override
+  String get pluginStorageData => 'データ';
+
+  @override
+  String get pluginStorageCache => 'キャッシュ';
+
+  @override
+  String get pluginClearCache => 'キャッシュを削除';
+
+  @override
+  String get pluginClearData => 'プラグインデータを削除';
+
+  @override
+  String get pluginClearCacheMessage => 'このプラグインのキャッシュを削除します\n必要に応じて再生成されます';
+
+  @override
+  String get pluginClearDataMessage => 'このプラグインのデータとキャッシュを削除します\nこの操作は元に戻せません';
+
+  @override
+  String get pluginRuntimeChecksumFailed => 'ファイルの検証に失敗しました\nもう一度ダウンロードしてください';
+
+  @override
+  String get pluginRuntimeStorageFull =>
+      'ストレージの空き容量が不足しています\n空き容量を確保して再試行してください';
+
+  @override
+  String get settingsOPlusAccount => 'OPPO アカウント';
+
+  @override
+  String get settingsOPlusAccountDesc => 'ログインしてアカウントの認証情報を保存';
+
+  @override
+  String get settingsOPlusAccountSignedIn => 'OPPO にログインしました';
+
+  @override
+  String get errorOPlusAccountSessionExpired =>
+      'OPPO のセッションの有効期限が切れました\n再度ログインしてください';
+
+  @override
+  String get errorOPlusAccountAuthorizationFailed => 'OPPO アカウントの認証に失敗しました';
+
+  @override
+  String get errorOPlusAccountNetworkFailed => 'OPPO アカウントサービスに接続できません';
+
+  @override
+  String get errorOPlusAccountResponseInvalid =>
+      'OPPO アカウントサービスから無効なデータが返されました';
+
+  @override
+  String get settingsWebViewDebug => 'WebView デバッグ';
+
+  @override
+  String get settingsWebViewDebugDesc => 'ADB 経由で WebView ページのデバッグを許可';
+
+  @override
+  String get settingsWebViewDebugDescApple => 'Safari 経由で WebView ページのデバッグを許可';
+
+  @override
+  String get settingsWebViewDebugDescDesktop => 'WebView ページで開発者ツールを開くことを許可';
+
+  @override
+  String get appDataRuntimeCache => '実行時キャッシュ';
+
+  @override
+  String get appDataRuntimeDescription => '描画とアプリの実行時キャッシュ';
+
+  @override
+  String get appDataConfigurationNotice =>
+      '設定、アカウント、デバイスの接続情報が含まれます\nこのデータは削除できません';
+
+  @override
+  String get appDataRecoveryNotice => '未完了の復元用データが含まれます\n先に復元を取り消すか完了してください';
+
+  @override
+  String get appDataClearDraftsDescription =>
+      'ローカルの下書きと関連ファイルを削除します\n未公開の変更は復元できません';
+
+  @override
+  String get appDataClearPluginsDescription =>
+      'インストール済みプラグインとローカルデータを削除します\nプラグインの再インストールが必要です';
+
+  @override
+  String get appDataClearZepposDescription =>
+      'デバイスアプリのスクリプトとローカル設定を削除します\nローカル設定は復元できません';
+
+  @override
+  String get appDataClearModelsAllDescription =>
+      'ダウンロード済みの音声モデルと認識コンポーネントを削除します\n次回使用時に再ダウンロードが必要です';
+
+  @override
+  String get appDataClearLogsDescription =>
+      'ローカルの実行ログを削除します\n削除後はこれらの診断記録をエクスポートできません';
+
+  @override
+  String get appDataClearDownloadsDescription =>
+      '未使用のダウンロードとインストール用ファイルを削除します\n使用中や待機中のファイルは保持されます';
+
+  @override
+  String get appDataClearImagesDescription =>
+      'リソース閲覧時に保存した画像キャッシュを削除します\n次回閲覧時に再ダウンロードが必要です';
+
+  @override
+  String get appDataClearDocumentsDescription =>
+      '規約とプライバシー説明のローカルコピーを削除します\n次回表示時に再ダウンロードが必要です';
+
+  @override
+  String get appDataUserData => 'ユーザーデータ';
+
+  @override
+  String get appDataSystemCache => 'キャッシュ';
+
+  @override
+  String get appDataClearAllCacheNotice =>
+      '画像、ウェブ、プラグインなどのキャッシュと期限切れの一時ファイルを削除します\n実行中のプラグインとデバイスアプリは停止します';
+
+  @override
+  String get appDataRuntimeNotice =>
+      '描画とアプリの実行時に生成されたキャッシュが含まれます\nこのデータは削除できません';
+
+  @override
+  String get deviceSwitchOPlusAccountImport => 'OPPO にログインして連携済みデバイスを同期';
+
+  @override
+  String deviceAccountImportedDevices(int count) {
+    return '$count 台のデバイスを同期しました';
+  }
+
+  @override
+  String get errorOPlusCredentialsInvalid =>
+      'OPPO 認証情報が無効です\n完全な authKey を入力してください';
+
+  @override
+  String get errorOPlusCredentialsMissing =>
+      '共有する OPPO 認証情報がありません\n先に認証情報を取り込むかペアリングしてください';
+
+  @override
+  String get errorOPlusLinkFailed => 'OPPO ウォッチに接続できません\n近くにあり接続可能か確認してください';
+
+  @override
+  String get errorOPlusAuthenticationFailed =>
+      'OPPO ウォッチの認証に失敗しました\n認証情報を確認してください';
+
+  @override
+  String get errorOPlusAppManagerFailed => 'ウォッチのアプリ管理を開けませんでした';
+
+  @override
+  String get errorOPlusUninstallUnconfirmed =>
+      '削除を確認できませんでした\nウォッチで対象のアプリを選んで削除を確定してください';
+
+  @override
+  String get errorOPlusPackageSignatureRequired =>
+      'ウォッチがアプリを拒否しました\n署名済みのパッケージを使用してください';
+
+  @override
+  String get errorOPlusModeFailed => 'OPPO ウォッチのモードを取得できません\n再接続してください';
+
+  @override
+  String get errorOPlusPairingFailed =>
+      'OPPO ウォッチのペアリングに失敗しました\nウォッチの確認表示を確認してください';
+
+  @override
+  String get errorOPlusDeviceInfoFailed => 'OPPO デバイス情報を取得できません\n再接続してください';
+
+  @override
+  String get errorOPlusBindingFailed => 'OPPO デバイスの登録に失敗しました\n接続を確認して再試行してください';
+
+  @override
+  String get errorOPlusProtocolNegotiationFailed =>
+      'OPPO プロトコルのネゴシエーションに失敗しました';
+
+  @override
+  String get errorOPlusServiceNegotiationFailed =>
+      'OPPO デバイスサービスのネゴシエーションに失敗しました';
+
+  @override
+  String get settingsLogsSaveAndOpen => '保存して開く';
+
+  @override
+  String get unofficialBuildTitle => '非公式ビルド';
+
+  @override
+  String get unofficialBuildMessage =>
+      'このバージョンは OronBox 公式のものではありません\n入手元が信頼できるか確認してください';
+
+  @override
+  String get unofficialBuildUnavailable => '利用できない機能';
+
+  @override
+  String get unofficialFeatureBandBbs => 'BandBBS へのサインインと同時公開';
+
+  @override
+  String get unofficialFeatureBandBbsLogin => 'BandBBS へのサインイン';
+
+  @override
+  String get unofficialFeatureBandBbsPublish => 'BandBBS への同時公開';
+
+  @override
+  String get unofficialFeatureFirmware => 'Xiaomi オンラインファームウェア一覧';
+
+  @override
+  String get unofficialFeatureOPlus => 'OPPO へのサインインとクラウドデバイス同期';
+
+  @override
+  String unofficialFeatureOfficialOnly(String feature) {
+    return '$featureは公式版でのみ利用できます';
+  }
+
+  @override
+  String get unofficialBuildGetOfficial => '公式版を入手';
+
+  @override
+  String get unofficialBuildContinue => '続ける';
+
+  @override
+  String get errorUnofficialBuild => 'この機能は公式版でのみ利用できます';
 }

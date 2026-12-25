@@ -229,15 +229,13 @@ class GlobalAiScheduler {
         );
       case 'list_alarms':
         return _command(
-          const OronBoxCommand(method: 'device.xiaomi.alarm.list'),
+          const OronBoxCommand(method: 'device.alarm.xiaomi.list'),
           listKey: 'items',
         );
       case 'get_health_summary':
         return _healthSummary(arguments);
       case 'sync_health':
-        return _command(
-          const OronBoxCommand(method: 'device.xiaomi.health.sync'),
-        );
+        return _command(const OronBoxCommand(method: 'device.health.sync'));
       case 'get_health_series':
         return _healthData(arguments, 'samples');
       case 'get_sleep_details':
@@ -249,9 +247,7 @@ class GlobalAiScheduler {
       case 'get_health_alerts':
         return _healthData(arguments, 'abnormalHealthRecords');
       case 'get_weather':
-        return _command(
-          const OronBoxCommand(method: 'device.xiaomi.weather.cached'),
-        );
+        return _command(const OronBoxCommand(method: 'device.weather.cached'));
       case 'search_resources':
         return _command(
           OronBoxCommand(method: 'resource.search', params: arguments),
@@ -265,11 +261,11 @@ class GlobalAiScheduler {
         );
       case 'get_app_arrangement':
         return _command(
-          const OronBoxCommand(method: 'device.xiaomi.appOrder.list'),
+          const OronBoxCommand(method: 'device.app_order.xiaomi.list'),
           listKey: 'apps',
         );
       case 'get_phone_location':
-        return _command(const OronBoxCommand(method: 'device.phone.location'));
+        return _command(const OronBoxCommand(method: 'device.location.phone'));
       case 'set_app_arrangement':
         return _setAppArrangement(
           arguments: arguments,
@@ -329,8 +325,8 @@ class GlobalAiScheduler {
         return _command(
           OronBoxCommand(
             method: arguments['target'] == 'phone'
-                ? 'device.xiaomi.findPhone'
-                : 'device.xiaomi.findWearable',
+                ? 'device.find_phone'
+                : 'device.find_wearable',
             params: {'finding': arguments['enabled'] == true},
           ),
         );
@@ -348,7 +344,7 @@ class GlobalAiScheduler {
             'The device alarm is ready to be set. Reply “allow execution” or “reject execution” (optional reason)',
           ),
           command: OronBoxCommand(
-            method: 'device.xiaomi.alarm.add',
+            method: 'device.alarm.xiaomi.add',
             params: arguments,
           ),
         );
@@ -366,7 +362,7 @@ class GlobalAiScheduler {
             'The device alarm is ready to be updated. Reply “allow execution” or “reject execution” (optional reason)',
           ),
           command: OronBoxCommand(
-            method: 'device.xiaomi.alarm.update',
+            method: 'device.alarm.xiaomi.update',
             params: arguments,
           ),
         );
@@ -384,7 +380,7 @@ class GlobalAiScheduler {
             'The device alarm is ready to be deleted. Reply “allow execution” or “reject execution” (optional reason)',
           ),
           command: OronBoxCommand(
-            method: 'device.xiaomi.alarm.remove',
+            method: 'device.alarm.xiaomi.remove',
             params: arguments,
           ),
         );
@@ -402,7 +398,7 @@ class GlobalAiScheduler {
             'The device alarm state is ready to be changed. Reply “allow execution” or “reject execution” (optional reason)',
           ),
           command: OronBoxCommand(
-            method: 'device.xiaomi.alarm.enable',
+            method: 'device.alarm.xiaomi.enable',
             params: arguments,
           ),
         );
@@ -415,7 +411,7 @@ class GlobalAiScheduler {
     Map<String, dynamic> arguments,
   ) async {
     final result = await _host.execute(
-      const OronBoxCommand(method: 'device.xiaomi.health.data'),
+      const OronBoxCommand(method: 'device.health.data'),
     );
     if (!result.ok) return _fromResult(result);
     final data = (result.value as Map?)?.cast<String, Object?>() ?? const {};
@@ -451,7 +447,7 @@ class GlobalAiScheduler {
       return AiToolExecutionResult.needsInput('请提供应用名称和目标位置');
     }
     final listed = await _host.execute(
-      const OronBoxCommand(method: 'device.xiaomi.appOrder.list'),
+      const OronBoxCommand(method: 'device.app_order.xiaomi.list'),
     );
     if (!listed.ok) return _fromResult(listed);
     final apps = (listed.value as List?)?.whereType<Map>().toList() ?? [];
@@ -485,7 +481,7 @@ class GlobalAiScheduler {
         'Move ${matches.single['name']} to position $position. Reply “allow execution” or “reject execution” (optional reason)',
       ),
       command: OronBoxCommand(
-        method: 'device.xiaomi.appOrder.set',
+        method: 'device.app_order.xiaomi.set',
         params: {'apps': ordered},
       ),
     );
@@ -527,7 +523,7 @@ class GlobalAiScheduler {
     String key,
   ) async {
     final result = await _host.execute(
-      const OronBoxCommand(method: 'device.xiaomi.health.data'),
+      const OronBoxCommand(method: 'device.health.data'),
     );
     if (!result.ok) return _fromResult(result);
     final data = (result.value as Map?)?.cast<String, Object?>() ?? const {};

@@ -13,7 +13,7 @@ import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_automatic_sync_service.dart';
+import 'package:oronbox/src/features/devices/services/device_sync_service.dart';
 import 'package:oronbox/src/features/oobe/oobe_state.dart';
 import 'package:oronbox/src/features/resources/services/install_queue_notifier.dart';
 import 'package:oronbox/src/features/settings/services/update_reminder_service.dart';
@@ -21,6 +21,23 @@ import 'package:oronbox/src/features/settings/widgets/update_reminder_scheduler.
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('update notification resolves a saved device by normalized address', () {
+    const state = DeviceManagerState(
+      pairedDevices: [
+        DeviceRecord(
+          name: 'OPlus Watch S',
+          addr: 'AA:BB:CC:DD:EE:FF',
+          connectType: 'ble',
+        ),
+      ],
+    );
+    expect(
+      findUpdateReminderDevice(state, 'aa-bb-cc-dd-ee-ff')?.name,
+      'OPlus Watch S',
+    );
+    expect(findUpdateReminderDevice(state, '11:22:33:44:55:66'), isNull);
+  });
+
   testWidgets('resource checks use the periodic tick independently of sync', (
     tester,
   ) async {
@@ -47,7 +64,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const XiaomiAutomaticSyncScheduler(
+        child: const DeviceSyncScheduler(
           child: UpdateReminderScheduler(child: SizedBox()),
         ),
       ),
@@ -191,7 +208,7 @@ class _Devices extends LocalDeviceManager {
 
   @override
   DeviceManagerState build() => const DeviceManagerState(
-    currentDevice: MiWearState(
+    currentDevice: DeviceRecord(
       name: 'Test device',
       addr: 'AA:BB:CC:DD:EE:FF',
       connectType: 'ble',

@@ -319,14 +319,14 @@ void main() {
       'canopusconnect.send',
     });
     for (final (method, path, payload, command) in [
-      ('GET', '/v1/modules', null, 'device.module.list'),
+      ('GET', '/v1/modules', null, 'device.canopus.list'),
       (
         'PUT',
         '/v1/modules/demo/enabled',
         {'enabled': false},
-        'device.module.enable',
+        'device.canopus.enable',
       ),
-      ('DELETE', '/v1/modules/demo', null, 'device.module.remove'),
+      ('DELETE', '/v1/modules/demo', null, 'device.canopus.remove'),
       (
         'POST',
         '/v1/canopus-connect/send',

@@ -11,6 +11,7 @@ _BTDeviceInfo _$BTDeviceInfoFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String,
       addr: json['addr'] as String,
       connectType: json['connectType'] as String,
+      kind: $enumDecodeNullable(_$DeviceKindEnumMap, json['kind']),
       xiaomiRegistered: json['xiaomiRegistered'] as bool?,
     );
 
@@ -19,27 +20,37 @@ Map<String, dynamic> _$BTDeviceInfoToJson(_BTDeviceInfo instance) =>
       'name': instance.name,
       'addr': instance.addr,
       'connectType': instance.connectType,
+      'kind': _$DeviceKindEnumMap[instance.kind],
       'xiaomiRegistered': instance.xiaomiRegistered,
     };
 
-_MiWearState _$MiWearStateFromJson(Map<String, dynamic> json) => _MiWearState(
-  name: json['name'] as String,
-  addr: json['addr'] as String,
-  connectType: json['connectType'] as String,
-  authkey: json['authkey'] as String?,
-  appDeviceId: json['appDeviceId'] as String?,
-  bindingOob: json['bindingOob'] as String?,
-  codename: json['codename'] as String?,
-  disconnected: json['disconnected'] as bool? ?? false,
-  deviceCapability: (json['deviceCapability'] as num?)?.toInt() ?? 0,
-  deviceCapabilityV2: (json['deviceCapabilityV2'] as num?)?.toInt() ?? 0,
-);
+const _$DeviceKindEnumMap = {
+  DeviceKind.xiaomi: 'xiaomi',
+  DeviceKind.zepp: 'zepp',
+  DeviceKind.oplus: 'oplus',
+};
 
-Map<String, dynamic> _$MiWearStateToJson(_MiWearState instance) =>
+_DeviceRecord _$DeviceRecordFromJson(Map<String, dynamic> json) =>
+    _DeviceRecord(
+      name: json['name'] as String,
+      addr: json['addr'] as String,
+      connectType: json['connectType'] as String,
+      kind: $enumDecodeNullable(_$DeviceKindEnumMap, json['kind']),
+      authkey: json['authkey'] as String?,
+      appDeviceId: json['appDeviceId'] as String?,
+      bindingOob: json['bindingOob'] as String?,
+      codename: json['codename'] as String?,
+      disconnected: json['disconnected'] as bool? ?? false,
+      deviceCapability: (json['deviceCapability'] as num?)?.toInt() ?? 0,
+      deviceCapabilityV2: (json['deviceCapabilityV2'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$DeviceRecordToJson(_DeviceRecord instance) =>
     <String, dynamic>{
       'name': instance.name,
       'addr': instance.addr,
       'connectType': instance.connectType,
+      'kind': _$DeviceKindEnumMap[instance.kind],
       'authkey': instance.authkey,
       'appDeviceId': instance.appDeviceId,
       'bindingOob': instance.bindingOob,

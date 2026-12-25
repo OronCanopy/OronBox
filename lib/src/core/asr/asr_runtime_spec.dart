@@ -27,8 +27,8 @@ const downloadedAsrRuntimes = <Abi, AsrRuntimeSpec>{
   Abi.androidArm64: AsrRuntimeSpec(
     'sherpa_onnx_android_arm64',
     'android/src/main/jniLibs/arm64-v8a',
-    10819916,
-    '155c8fbe1c4d917be13327e91c929ea3aaa0b78abc811cf76dbcbcbac730439d',
+    11771323,
+    '8aab5f9db91711210e61eb059ac9f15d674101f595136a96aa07fc9feab84e92',
     [
       AsrRuntimeFile(
         'libonnxruntime.so',
@@ -37,16 +37,16 @@ const downloadedAsrRuntimes = <Abi, AsrRuntimeSpec>{
       ),
       AsrRuntimeFile(
         'libsherpa-onnx-c-api.so',
-        5216240,
-        'b3dfbc28e69a5876a44a6e66da7dc41af3a28d6bd3c3e8dd78efc501f1634d7e',
+        6729320,
+        '96610fac88176275f59f54f6b5f27f8a5e1d3d0ed6c7182026b3aa70e5b63578',
       ),
     ],
   ),
   Abi.androidArm: AsrRuntimeSpec(
     'sherpa_onnx_android_armeabi',
     'android/src/main/jniLibs/armeabi-v7a',
-    9754879,
-    'd3999189aa222ac2d820b9704f3e3e9e80b8ff1fd2725c0ebb48fd0dcad3631e',
+    10560232,
+    'bd7750930cfa8248eae0249ef360b93e4ca59f1f783ebb08d11205078ea9f12c',
     [
       AsrRuntimeFile(
         'libonnxruntime.so',
@@ -55,16 +55,16 @@ const downloadedAsrRuntimes = <Abi, AsrRuntimeSpec>{
       ),
       AsrRuntimeFile(
         'libsherpa-onnx-c-api.so',
-        3753188,
-        'd6fa1130428367624304ee9281dec796301c4829727021d711cd3935069bc821',
+        4757180,
+        '69210f94215e99eacbf6bbcfc3d8c95e6045d4b7984637b8606d004efd0e0d48',
       ),
     ],
   ),
   Abi.androidX64: AsrRuntimeSpec(
     'sherpa_onnx_android_x86_64',
     'android/src/main/jniLibs/x86_64',
-    11826058,
-    '1cd10fa17c7ca3afb9b48297111bb9fc5e2cbdb0507f87ab62f5f667b6c34cde',
+    12818020,
+    '9492bc2c14f1ad28bc338786371312ab852e0ddf9cea5f0bd21744f6d1dcca8e',
     [
       AsrRuntimeFile(
         'libonnxruntime.so',
@@ -73,16 +73,16 @@ const downloadedAsrRuntimes = <Abi, AsrRuntimeSpec>{
       ),
       AsrRuntimeFile(
         'libsherpa-onnx-c-api.so',
-        5798360,
-        '796d73b5ff941fabf9415b6dad2c7ee2604c0d35b4e44a7b7b4ce4e3142bc493',
+        7394192,
+        '24a85998328ff99b6e314148bb3252d4ad2bbf21f6d5ded7e31bf48cb2766fa3',
       ),
     ],
   ),
   Abi.linuxX64: AsrRuntimeSpec(
     'sherpa_onnx_linux',
     'linux/x64',
-    25084417,
-    '83338f0f5838c32d6fb5e86ea28991f1345aa9dbf984ba6e51776ddea9916e27',
+    26823786,
+    '7f35e104b32975f61bb29a812d97fba4544c3de9ea82eb0403ba10299eeabe49',
     [
       AsrRuntimeFile(
         'libonnxruntime.so',
@@ -91,16 +91,16 @@ const downloadedAsrRuntimes = <Abi, AsrRuntimeSpec>{
       ),
       AsrRuntimeFile(
         'libsherpa-onnx-c-api.so',
-        5776528,
-        'f4aef0f40389c60d79d131a9259dda806425f6a1d7b27501f28140eea0ebf27b',
+        8151816,
+        'adaf7a92ef26eb14270160dded31b9426d6824b39d87828431c1fdd288a3dcd1',
       ),
     ],
   ),
   Abi.linuxArm64: AsrRuntimeSpec(
     'sherpa_onnx_linux',
     'linux/aarch64',
-    25084417,
-    '83338f0f5838c32d6fb5e86ea28991f1345aa9dbf984ba6e51776ddea9916e27',
+    26823786,
+    '7f35e104b32975f61bb29a812d97fba4544c3de9ea82eb0403ba10299eeabe49',
     [
       AsrRuntimeFile(
         'libonnxruntime.so',
@@ -109,16 +109,16 @@ const downloadedAsrRuntimes = <Abi, AsrRuntimeSpec>{
       ),
       AsrRuntimeFile(
         'libsherpa-onnx-c-api.so',
-        5233368,
-        'b83483d9173fb84bb1ec82e07a56bd896ba98f147f4061b07a579350031a7025',
+        7431768,
+        'b76ad4bdd9b01c68a1e00e1bdfe5d30c745df5474f9add44293fa8df268dca67',
       ),
     ],
   ),
   Abi.windowsX64: AsrRuntimeSpec(
     'sherpa_onnx_windows',
     'windows/x64',
-    17211266,
-    '89c6d176c474ddedcc255c36ca77a7128d4158634e6557d0fc0882a9161f68be',
+    18386675,
+    '775ce795b307bec27889e7776f4394fb3a89a11175e470e82be4c7aecf634683',
     [
       AsrRuntimeFile(
         'onnxruntime.dll',
@@ -127,16 +127,16 @@ const downloadedAsrRuntimes = <Abi, AsrRuntimeSpec>{
       ),
       AsrRuntimeFile(
         'sherpa-onnx-c-api.dll',
-        4775424,
-        '14e14b118fa3bde3eb0aa9cc651d47defa1e5280f2b22dfa172a74d1428f87cb',
+        5864960,
+        '71a630221b5c4e6e9c5fbcf7768d9d98f5ce8c68c894fa49793a56853e249f73',
       ),
     ],
   ),
   Abi.windowsArm64: AsrRuntimeSpec(
     'sherpa_onnx_windows',
     'windows/arm64',
-    17211266,
-    '89c6d176c474ddedcc255c36ca77a7128d4158634e6557d0fc0882a9161f68be',
+    18386675,
+    '775ce795b307bec27889e7776f4394fb3a89a11175e470e82be4c7aecf634683',
     [
       AsrRuntimeFile(
         'onnxruntime.dll',
@@ -145,8 +145,8 @@ const downloadedAsrRuntimes = <Abi, AsrRuntimeSpec>{
       ),
       AsrRuntimeFile(
         'sherpa-onnx-c-api.dll',
-        4862464,
-        'd0157161c741f3462e63e362a7f9c8fff0f15ed402013ed3df80dc5626938c1e',
+        5963776,
+        'b330229d52c9cd91b73ddf2f876e7df6e7e2ae857495f5010ba10816d39a6360',
       ),
     ],
   ),

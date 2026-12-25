@@ -47,7 +47,7 @@
   "creatorResourceSummary": "Resource summary",
   "creatorSummaryHint": "Brief one or two sentences, single-line plain text",
   "creatorDescriptionHint": "Detailed description, supports multi-line Markdown",
-  "creatorResourceMetadataRequired": "Resource name and summary are required",
+  "creatorResourceMetadataRequired": "Enter a resource name",
   "creatorSubmitValidationFailed": "Please fix the following before submitting",
   "creatorPaidType": "Payment type",
   "creatorSaveDraft": "Save draft",
@@ -242,7 +242,7 @@
   },
   "appearance": "Appearance",
   "resources": "Resources",
-  "communitySourceAstroBoxRepo": "AstroBox-Repo",
+  "communitySourceAstroBoxRepo": "AstroBox source",
   "communitySourceBandBbs": "BandBBS Community",
   "communitySourceHuamiAppStore": "Amazfit App Store",
   "devices": "Devices",
@@ -571,6 +571,10 @@
       }
     }
   },
+  "deviceHealthHrv": "Heart rate variability",
+  "deviceHealthWristTemperature": "Wrist temperature",
+  "deviceHealthSunlight": "Sunlight exposure",
+  "deviceHealthRespiration": "Respiratory rate",
   "deviceHealthSync": "Synchronize health data",
   "deviceHealthSyncing": "Synchronizing",
   "deviceHealthAutoSyncTitle": "Automatically sync health data",
@@ -860,6 +864,14 @@
   "fieldSerial": "Serial",
   "fieldBattery": "Battery",
   "fieldChargeStatus": "Charge status",
+  "deviceStorageRemaining": "Music free: {size}",
+  "@deviceStorageRemaining": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "fieldStorage": "Storage",
   "appManagementTitle": "App management",
   "appManagementNone": "No installed apps",
@@ -893,6 +905,8 @@
   "externalLinkAstroBoxResourceHint": "This appears to be an AstroBox-Repo resource. You can also view and install it within OronBox",
   "continueToWebsite": "Continue",
   "viewInOronBox": "View in OronBox",
+  "appInstalledRestartForIcon": "App installed. Restart your device to see the app icon",
+  "selectAppToUninstallOnWatch": "Select the app to uninstall on your watch",
   "uninstall": "Uninstall",
   "enable": "Enable",
   "show": "Show",
@@ -957,7 +971,7 @@
   "bandBbsShowAllCategories": "Show all categories",
   "bandBbsShowAllCategoriesDesc": "Include categories for unsupported devices hidden by default",
   "settingsMiAccount": "Xiaomi account",
-  "settingsMiAccountDesc": "Sign in and sync authkeys from bound devices",
+  "settingsMiAccountDesc": "Sign in and save account credentials",
   "deviceSwitchMiAccountImport": "Sign in to Xiaomi account and sync bound devices",
   "deviceSwitchWearableLogImport": "Import devices from Xiaomi Fitness logs",
   "settingsMiAccountLoginTitle": "Xiaomi account login",
@@ -1073,7 +1087,7 @@
   "settingsTeamRoleZeppOS": "ZeppOS adaptation and implementation",
   "settingsAboutSoftware": "About software",
   "settingsAboutSoftwareDesc": "Version, changelog and development team",
-  "settingsAboutSoftwareTagline": "A pretty fast wearable management tool for VelaOS and ZeppOS, built with Flutter",
+  "settingsAboutSoftwareTagline": "A pretty fast wearable management tool for VelaOS, ZeppOS and OPPO, built with Flutter",
   "settingsAboutSoftwareRepository": "Open GitHub repository",
   "settingsAboutSoftwareTeam": "Development team",
   "settingsAboutSoftwareBuildInfo": "Build info",
@@ -1157,6 +1171,11 @@
       "size": {}
     }
   },
+  "settingsLogsShare": "Share",
+  "settingsLogsExporting": "Exporting logs",
+  "settingsLogsExportSuccess": "Logs ready",
+  "settingsLogsFileOpenFailed": "Logs saved\nUnable to open the log file",
+  "settingsLogsShareFailed": "Could not share the log file",
   "settingsAboutLogsExport": "Export",
   "settingsAboutLogsExported": "Exported to {path}",
   "@settingsAboutLogsExported": {
@@ -1177,7 +1196,7 @@
       "progress": {}
     }
   },
-  "settingsDeviceLogsSaved": "Device logs saved as {name}",
+  "settingsDeviceLogsSaved": "Logs extracted as {name}",
   "@settingsDeviceLogsSaved": {
     "placeholders": {
       "name": {}
@@ -1194,7 +1213,7 @@
   "settingsAboutLogsOpenFailed": "Unable to open the logs folder",
   "settingsLogsFileList": "Log files",
   "settingsAboutLogsWarningTitle": "Sensitive information warning",
-  "settingsAboutLogsWarningMessage": "Logs may contain BandBBS, Xiaomi, or Amazfit login credentials and other sensitive information. Do not share them with anyone other than official OronBox maintainers!",
+  "settingsAboutLogsWarningMessage": "Logs may contain BandBBS or manufacturer account login credentials and other sensitive information. Do not share them with anyone other than official OronBox maintainers!",
   "pluginPermissionRequestTitle": "Plugin permission request",
   "pluginPermissionRequestMessage": "\"{plugin}\" wants to {operation}.",
   "@pluginPermissionRequestMessage": {
@@ -1404,6 +1423,9 @@
   "installQueueFixWatchfaceIdHint": "Enter a new watchface ID",
   "installQueueReinstallWatchface": "Reinstall watch face",
   "installQueueRetryDirectly": "Retry directly",
+  "errorDeviceBusy": "Device is busy. Try again later",
+  "errorFileAlreadyExists": "This file is already on the device",
+  "errorFileTransferFailed": "File transfer failed",
   "installLowStorageMessage": "The device has insufficient reserved storage or has reached its item limit",
   "installLowBatteryMessage": "The device battery is too low",
   "installQuantityLimitMessage": "The device has reached its installation limit",
@@ -1438,11 +1460,11 @@
       "version": {}
     }
   },
-  "oobeWelcomeSlogan": "A beautiful and fast VelaOS / ZeppOS wearable device manager, built with Flutter",
+  "oobeWelcomeSlogan": "A beautiful and fast VelaOS / ZeppOS / OPPO wearable device manager, built with Flutter",
   "oobeNext": "Next",
   "oobeBack": "Back",
   "oobeFeatureDevicesTitle": "Device connection",
-  "oobeFeatureDevicesBody": "Connect and manage VelaOS and ZeppOS wearable devices",
+  "oobeFeatureDevicesBody": "Connect and manage VelaOS, ZeppOS and OPPO wearable devices",
   "oobeFeatureResourcesTitle": "Resource center",
   "oobeFeatureResourcesBody": "Supports AstroBox-Repo, BandBBS and the Amazfit App Store",
   "oobeFeaturePluginsTitle": "AstroBox-NG plugins",
@@ -1562,7 +1584,7 @@
   "cleanGitHubLogin": "GitHub sign-in",
   "cleanSourceOronBox": "OronBox source",
   "cleanSourceBandBbs": "BandBBS source",
-  "cleanSourceAstroBox": "AstroBox-Repo source",
+  "cleanSourceAstroBox": "AstroBox source",
   "cleanExploreEntry": "Explore entry",
   "cleanNavigationGroup": "Main navigation",
   "cleanExploreContentGroup": "Explore content",
@@ -1936,7 +1958,7 @@
   "windNorthWest": "NW",
   "xiaomiScreenshotTitle": "Device screenshot",
   "xiaomiScreenshotDescription": "Use the wearable's key combination to take a screenshot; it will sync here automatically",
-  "xiaomiScreenshotAction": "Capture screenshot",
+  "deviceScreenshotDescription": "Capture and save the current device screen",
   "xiaomiScreenshotLoading": "Capturing screenshot…",
   "xiaomiScreenshotEmpty": "No screenshot yet",
   "xiaomiScreenshotFailed": "Screenshot failed",
@@ -2187,6 +2209,8 @@
       }
     }
   },
+  "deviceHealthFilesPreviousPage": "Previous",
+  "deviceHealthFilesNextPage": "Next",
   "deviceHealthDebugImport": "Import activity files",
   "deviceHealthDebugImportDescription": "Import previously exported activity files",
   "deviceHealthDebugImported": "Imported {deviceCode} ({files} files)",
@@ -2290,10 +2314,25 @@
   "appDataDescription": "View stored data and export files",
   "appDataSpaceUsage": "Storage by category",
   "appDataHealth": "Activity files",
-  "appDataPlugins": "Plugins",
+  "appDataPlugins": "Installed plugins",
   "appDataZeppos": "ZeppOS app data",
   "appDataRecovery": "Import recovery data",
   "appDataDownloads": "Resource and update downloads",
+  "appDataConfiguration": "App configuration",
+  "appDataConfigurationDescription": "App settings, accounts and connection information",
+  "appDataInstalledSize": "App size",
+  "appDataAtLeastSize": "At least {size}",
+  "@appDataAtLeastSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "appDataWebViewCache": "WebView cache",
+  "appDataWebViewCacheDescription": "Website data saved by login and plugin webpages",
+  "appDataClearWebViewDescription": "Clear webpage cache, cookies and website data\nYou may need to enter your details again when signing in on a webpage",
+  "appDataWebViewCleanupPending": "Some WebView cache will be cleared the next time the app starts",
   "appDataPluginCache": "Plugin cache",
   "appDataManageSnapshots": "Manage saved activity files",
   "appDataExported": "Export saved",
@@ -2370,7 +2409,7 @@
   "voiceAsrReconnectDescription": "This will register a new connection with this recognition service\nYour signed-in accounts are unaffected",
   "voiceAsrReconnectFailed": "Could not reconnect",
   "appDataClearCache": "Clear cache",
-  "appDataClearCacheDescription": "Clear image, WebAssembly compilation, plugin and document caches, and expired temporary files\nRegenerated or downloaded when needed\nRunning plugins and device apps will stop",
+  "appDataClearCacheDescription": "Clear regenerable caches and temporary files",
   "appDataCacheCleared": "Cache cleared",
   "voiceAsrReplayRecording": "Replay recording",
   "voiceAsrImportWave": "Import WAV",
@@ -2405,7 +2444,7 @@
   "appDataXiaomiAccountDescription": "Account password and current sign-in session",
   "appDataSensitiveBackup": "The backup contains unencrypted account credentials\nKeep it secure and do not share it",
   "appDataImportDescription": "Choose data to restore from a backup",
-  "appDataPluginDescription": "Installed plugins and their local data",
+  "appDataPluginDescription": "Plugin packages, settings and local data",
   "appDataZepposDescription": "Device app scripts and local settings",
   "appDataLogsDescription": "App activity and troubleshooting logs",
   "appDataRecoveryDescription": "Data retained for interrupted restores",
@@ -3145,14 +3184,14 @@
   "engineeringOpenPath": "Open path",
   "engineeringOutput": "Result",
   "engineeringNoMatches": "No matching operations",
-  "engineeringTransferProgress": "Transferred {done} / {total} bytes",
+  "engineeringTransferProgress": "Transferred {done} / {total}",
   "@engineeringTransferProgress": {
     "placeholders": {
       "done": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -3266,11 +3305,10 @@
   "creatorUnsupportedInstall": "This installation method is not supported yet",
   "creatorPluginInstallNotice": "This resource requires installation through a plugin",
   "creatorLocalDrafts": "Creator drafts",
-  "creatorLocalDraftsDescription": "Local drafts and related files\nClearing removes unpublished changes",
-  "creatorUploadRepository": "Create and upload",
+  "creatorLocalDraftsDescription": "Locally saved drafts and related files",
+  "creatorUploadRepository": "Upload files",
   "creatorUploadComplete": "Files uploaded",
   "creatorUploadConfirm": "Upload files to your GitHub repository\nYou can submit for review after uploading",
-  "pluginRetiredNotice": "This plugin format has been retired\nYou can uninstall this plugin",
   "creatorAuthorizationWaiting": "Complete sign-in in the web page",
   "creatorDayChange": "Change from yesterday",
   "githubDeviceFlowUnavailableWeb": "Device Flow is unavailable in this browser\nChoose OAuth to sign in",
@@ -3359,6 +3397,22 @@
       }
     }
   },
+  "canopusManualRestartEnabled": "Module {name} enabled\nRestart the device manually to apply changes",
+  "@canopusManualRestartEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusManualRestartInstalled": "Installed {name}\nRestart the device manually to apply changes",
+  "@canopusManualRestartInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "canopusInvalidPackage": "The downloaded file is not a valid Canopus module\nDownload it again",
   "canopusModuleMismatch": "The downloaded module does not match this resource\nDownload it again",
   "canopusTargetMismatch": "This module has no installation file for the current device target",
@@ -3377,5 +3431,91 @@
   },
   "canopusIncompatible": "This module is incompatible with Canopus on this device",
   "canopusRestartDevice": "Restart device",
-  "creatorMetadataUnavailable": "Could not load resource details. Tap to retry"
+  "creatorMetadataUnavailable": "Could not load resource details. Tap to retry",
+  "creatorUploadChanged": "Content has changed\nUpload again before submitting for review",
+  "creatorRecommendationsEmpty": "No matching items",
+  "creatorTrialFileSelected": "Selected file",
+  "pluginPythonDownloadTitle": "Download Python runtime",
+  "pluginPythonDownloadMessage": "This plugin requires the Python runtime\nDownload size: approximately 14.8 MiB\nShared by all Python plugins after installation",
+  "pluginRuntimeDownloadFailed": "Could not prepare the runtime",
+  "pluginRuntimePreparing": "Preparing runtime",
+  "pluginPythonRuntimeMissing": "Python runtime download required",
+  "pluginStorage": "Storage",
+  "pluginStorageData": "Data",
+  "pluginStorageCache": "Cache",
+  "pluginClearCache": "Clear cache",
+  "pluginClearData": "Clear plugin data",
+  "pluginClearCacheMessage": "This plugin’s cache will be deleted\nIt will be regenerated when needed",
+  "pluginClearDataMessage": "This plugin’s saved data and cache will be deleted\nThis cannot be undone",
+  "pluginRuntimeChecksumFailed": "File verification failed\nDownload it again",
+  "pluginRuntimeStorageFull": "Not enough storage\nFree up space and try again",
+  "settingsOPlusAccount": "OPPO account",
+  "settingsOPlusAccountDesc": "Sign in and save account credentials",
+  "settingsOPlusAccountSignedIn": "Signed in to OPPO",
+  "errorOPlusAccountSessionExpired": "Your OPPO session has expired\nSign in again",
+  "errorOPlusAccountAuthorizationFailed": "OPPO account authorization failed",
+  "errorOPlusAccountNetworkFailed": "Cannot connect to the OPPO account service",
+  "errorOPlusAccountResponseInvalid": "The OPPO account service returned invalid data",
+  "settingsWebViewDebug": "WebView debugging support",
+  "settingsWebViewDebugDesc": "Allow debugging WebView pages through ADB",
+  "settingsWebViewDebugDescApple": "Allow debugging WebView pages through Safari",
+  "settingsWebViewDebugDescDesktop": "Allow opening developer tools on WebView pages",
+  "appDataRuntimeCache": "Runtime cache",
+  "appDataRuntimeDescription": "Graphics and application runtime cache",
+  "appDataConfigurationNotice": "Contains settings, accounts and device connection information\nThis data cannot be cleared",
+  "appDataRecoveryNotice": "Contains data kept for an unfinished restore\nUndo or complete the restore first",
+  "appDataClearDraftsDescription": "Delete local drafts and related files\nUnpublished changes cannot be recovered",
+  "appDataClearPluginsDescription": "Remove installed plugins and their local data\nPlugins will need to be installed again",
+  "appDataClearZepposDescription": "Delete device app scripts and local settings\nLocal settings cannot be recovered",
+  "appDataClearModelsAllDescription": "Delete downloaded speech models and recognition components\nThey will need to be downloaded again",
+  "appDataClearLogsDescription": "Delete local runtime logs\nThese diagnostic records can no longer be exported",
+  "appDataClearDownloadsDescription": "Clear unused download and installation files\nFiles in use or queued will be kept",
+  "appDataClearImagesDescription": "Clear images saved while browsing resources\nImages will need to be downloaded again",
+  "appDataClearDocumentsDescription": "Clear local copies of agreements and privacy notices\nThey will need to be downloaded again",
+  "appDataUserData": "User data",
+  "appDataSystemCache": "Cache",
+  "appDataClearAllCacheNotice": "Clear image, web, plugin and other caches and expired temporary files\nRunning plugins and device apps will stop",
+  "appDataRuntimeNotice": "Contains caches generated by graphics and the app runtime\nThis data cannot be cleared",
+  "deviceSwitchOPlusAccountImport": "Sign in to OPPO to sync bound devices",
+  "deviceAccountImportedDevices": "Synced {count} devices",
+  "@deviceAccountImportedDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorOPlusCredentialsInvalid": "Invalid OPPO credential\nEnter the complete authKey",
+  "errorOPlusCredentialsMissing": "No OPPO credential to share\nImport a credential or finish pairing first",
+  "errorOPlusLinkFailed": "Could not connect to the OPPO watch\nKeep the watch nearby and available",
+  "errorOPlusAuthenticationFailed": "OPPO watch authentication failed\nCheck that the credential is valid",
+  "errorOPlusAppManagerFailed": "Could not open app management on the watch",
+  "errorOPlusUninstallUnconfirmed": "Removal not confirmed\nSelect the app on your watch and confirm removal",
+  "errorOPlusPackageSignatureRequired": "The watch rejected this app\nUse a signed package",
+  "errorOPlusModeFailed": "Could not read the OPPO watch mode\nTry connecting again",
+  "errorOPlusPairingFailed": "OPPO watch pairing failed\nCheck the confirmation on your watch",
+  "errorOPlusDeviceInfoFailed": "Could not read OPPO device information\nTry connecting again",
+  "errorOPlusBindingFailed": "OPPO device binding failed\nCheck the watch connection and try again",
+  "errorOPlusProtocolNegotiationFailed": "OPPO protocol negotiation failed",
+  "errorOPlusServiceNegotiationFailed": "OPPO device service negotiation failed",
+  "settingsLogsSaveAndOpen": "Save and open",
+  "unofficialBuildTitle": "Unofficial build",
+  "unofficialBuildMessage": "This version was not released by OronBox\nMake sure you trust its source",
+  "unofficialBuildUnavailable": "Unavailable features",
+  "unofficialFeatureBandBbs": "BandBBS sign-in and cross-publishing",
+  "unofficialFeatureBandBbsLogin": "BandBBS sign-in",
+  "unofficialFeatureBandBbsPublish": "BandBBS cross-publishing",
+  "unofficialFeatureFirmware": "Xiaomi online firmware catalog",
+  "unofficialFeatureOPlus": "OPPO sign-in and cloud device sync",
+  "unofficialFeatureOfficialOnly": "Only available in official versions: {feature}",
+  "@unofficialFeatureOfficialOnly": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "unofficialBuildGetOfficial": "Get official version",
+  "unofficialBuildContinue": "Continue",
+  "errorUnofficialBuild": "This feature is only available in official versions"
 }

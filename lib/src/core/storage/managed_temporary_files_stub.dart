@@ -8,6 +8,7 @@ Future<String> create(
 Future<void> release(String path, {bool delete = true}) async {}
 Future<int> cleanup(Duration minimumAge, Set<String> protectedPaths) async => 0;
 Future<void> releaseImport(String path) async {}
+Future<void> registerImport(String path) async {}
 Future<int> cleanupImports(
   Duration minimumAge,
   Set<String> protectedPaths,

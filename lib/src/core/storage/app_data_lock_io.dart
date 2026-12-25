@@ -13,6 +13,7 @@ Future<SendPort>? _service;
 Future<Future<void> Function()?> acquireAppDataLock(
   String path, {
   required bool wait,
+  bool shared = false,
 }) async {
   final directory = Directory(path);
   await directory.create(recursive: true);
@@ -20,7 +21,7 @@ Future<Future<void> Function()?> acquireAppDataLock(
   final server = await _coordinator();
   final reply = ReceivePort();
   final token = const Uuid().v4();
-  server.send(['acquire', path, _owner, token, reply.sendPort, wait]);
+  server.send(['acquire', path, _owner, token, reply.sendPort, wait, shared]);
   final result = await reply.first;
   reply.close();
   if (result is String) throw FileSystemException(result);
@@ -71,15 +72,16 @@ Future<SendPort> _connect() async {
 }
 
 class _Request {
-  _Request(this.owner, this.token, this.reply, this.wait);
+  _Request(this.owner, this.token, this.reply, this.wait, this.shared);
   final String owner, token;
   final SendPort reply;
-  final bool wait;
+  final bool wait, shared;
 }
 
 class _Lock {
   final pending = <_Request>[];
-  _Request? active;
+  final active = <String, _Request>{};
+  bool shared = false;
   RandomAccessFile? handle;
   bool pumping = false;
   Future<void>? releasing;
@@ -92,31 +94,39 @@ void _serve(SendPort ready) {
   ready.send(messages.sendPort);
 
   Future<void> pump(String path, _Lock lock) async {
-    if (lock.pumping || lock.active != null || lock.releasing != null) return;
+    if (lock.pumping || lock.releasing != null) return;
     lock.pumping = true;
     try {
       while (lock.pending.isNotEmpty) {
-        final request = lock.pending.removeAt(0);
+        final request = lock.pending.first;
+        if (lock.active.isNotEmpty && (!lock.shared || !request.shared)) break;
+        lock.pending.removeAt(0);
         if (exited.contains(request.owner)) continue;
         RandomAccessFile? handle;
         try {
-          await Directory(path).create(recursive: true);
-          handle = await File('$path/.lock').open(mode: FileMode.append);
-          try {
-            await handle.lock(
-              request.wait ? FileLock.blockingExclusive : FileLock.exclusive,
-            );
-          } on FileSystemException {
-            if (request.wait) rethrow;
-            request.reply.send(false);
-            continue;
+          if (lock.active.isEmpty) {
+            await Directory(path).create(recursive: true);
+            handle = await File('$path/.lock').open(mode: FileMode.append);
+            try {
+              await handle.lock(
+                request.shared
+                    ? (request.wait ? FileLock.blockingShared : FileLock.shared)
+                    : (request.wait
+                          ? FileLock.blockingExclusive
+                          : FileLock.exclusive),
+              );
+            } on FileSystemException {
+              if (request.wait) rethrow;
+              request.reply.send(false);
+              continue;
+            }
+            if (exited.contains(request.owner)) continue;
+            lock.handle = handle;
+            lock.shared = request.shared;
+            handle = null;
           }
-          if (exited.contains(request.owner)) continue;
-          lock.active = request;
-          lock.handle = handle;
-          handle = null;
+          lock.active[request.token] = request;
           request.reply.send(true);
-          return;
         } catch (_) {
           request.reply.send('Unable to acquire application storage lock');
         } finally {
@@ -125,15 +135,15 @@ void _serve(SendPort ready) {
       }
     } finally {
       lock.pumping = false;
-      if (lock.active == null &&
-          lock.pending.isEmpty &&
-          lock.releasing == null) {
+      if (lock.active.isEmpty && lock.pending.isEmpty && lock.releasing == null) {
         locks.remove(path);
       }
     }
   }
 
-  Future<void> release(String path, _Lock lock) async {
+  Future<void> release(String path, _Lock lock, String token) async {
+    lock.active.remove(token);
+    if (lock.active.isNotEmpty) return;
     final closing = lock.releasing;
     if (closing != null) return closing;
     final done = Completer<void>();
@@ -141,7 +151,6 @@ void _serve(SendPort ready) {
     try {
       await lock.handle?.close();
       lock.handle = null;
-      lock.active = null;
     } finally {
       lock.releasing = null;
       done.complete();
@@ -156,8 +165,11 @@ void _serve(SendPort ready) {
       exited.add(owner);
       for (final entry in locks.entries.toList()) {
         entry.value.pending.removeWhere((request) => request.owner == owner);
-        if (entry.value.active?.owner == owner) {
-          unawaited(release(entry.key, entry.value));
+        for (final request
+            in entry.value.active.values
+                .where((request) => request.owner == owner)
+                .toList()) {
+          unawaited(release(entry.key, entry.value, request.token));
         }
       }
     } else if (message[0] == 'acquire') {
@@ -167,11 +179,12 @@ void _serve(SendPort ready) {
         message[3] as String,
         message[4] as SendPort,
         message[5] as bool,
+        message[6] as bool,
       );
       final lock = locks.putIfAbsent(path, _Lock.new);
       if (exited.contains(request.owner)) return;
       if (!request.wait &&
-          (lock.active != null ||
+          ((lock.active.isNotEmpty && (!lock.shared || !request.shared)) ||
               lock.pumping ||
               lock.releasing != null ||
               lock.pending.isNotEmpty)) {
@@ -184,9 +197,14 @@ void _serve(SendPort ready) {
       final path = message[1] as String;
       final lock = locks[path];
       final reply = message[4] as SendPort;
-      if (lock?.active?.owner == message[2] &&
-          lock?.active?.token == message[3]) {
-        unawaited(release(path, lock!).then((_) => reply.send(true)));
+      if (lock?.active[message[3]]?.owner == message[2]) {
+        unawaited(
+          release(
+            path,
+            lock!,
+            message[3] as String,
+          ).then((_) => reply.send(true)),
+        );
       } else {
         reply.send(false);
       }

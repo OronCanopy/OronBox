@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -83,8 +83,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -92,9 +91,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -391,7 +388,7 @@ abstract class AppLocalizations {
   /// No description provided for @creatorResourceMetadataRequired.
   ///
   /// In en, this message translates to:
-  /// **'Resource name and summary are required'**
+  /// **'Enter a resource name'**
   String get creatorResourceMetadataRequired;
 
   /// No description provided for @creatorSubmitValidationFailed.
@@ -1267,7 +1264,7 @@ abstract class AppLocalizations {
   /// No description provided for @communitySourceAstroBoxRepo.
   ///
   /// In en, this message translates to:
-  /// **'AstroBox-Repo'**
+  /// **'AstroBox source'**
   String get communitySourceAstroBoxRepo;
 
   /// No description provided for @communitySourceBandBbs.
@@ -2410,6 +2407,30 @@ abstract class AppLocalizations {
   /// **'Last synchronized {time}'**
   String deviceHealthLastSynced(String time);
 
+  /// No description provided for @deviceHealthHrv.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate variability'**
+  String get deviceHealthHrv;
+
+  /// No description provided for @deviceHealthWristTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrist temperature'**
+  String get deviceHealthWristTemperature;
+
+  /// No description provided for @deviceHealthSunlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunlight exposure'**
+  String get deviceHealthSunlight;
+
+  /// No description provided for @deviceHealthRespiration.
+  ///
+  /// In en, this message translates to:
+  /// **'Respiratory rate'**
+  String get deviceHealthRespiration;
+
   /// No description provided for @deviceHealthSync.
   ///
   /// In en, this message translates to:
@@ -3238,6 +3259,12 @@ abstract class AppLocalizations {
   /// **'Charge status'**
   String get fieldChargeStatus;
 
+  /// No description provided for @deviceStorageRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Music free: {size}'**
+  String deviceStorageRemaining(String size);
+
   /// No description provided for @fieldStorage.
   ///
   /// In en, this message translates to:
@@ -3351,6 +3378,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View in OronBox'**
   String get viewInOronBox;
+
+  /// No description provided for @appInstalledRestartForIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'App installed. Restart your device to see the app icon'**
+  String get appInstalledRestartForIcon;
+
+  /// No description provided for @selectAppToUninstallOnWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the app to uninstall on your watch'**
+  String get selectAppToUninstallOnWatch;
 
   /// No description provided for @uninstall.
   ///
@@ -3709,7 +3748,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMiAccountDesc.
   ///
   /// In en, this message translates to:
-  /// **'Sign in and sync authkeys from bound devices'**
+  /// **'Sign in and save account credentials'**
   String get settingsMiAccountDesc;
 
   /// No description provided for @deviceSwitchMiAccountImport.
@@ -4261,7 +4300,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutSoftwareTagline.
   ///
   /// In en, this message translates to:
-  /// **'A pretty fast wearable management tool for VelaOS and ZeppOS, built with Flutter'**
+  /// **'A pretty fast wearable management tool for VelaOS, ZeppOS and OPPO, built with Flutter'**
   String get settingsAboutSoftwareTagline;
 
   /// No description provided for @settingsAboutSoftwareRepository.
@@ -4546,6 +4585,36 @@ abstract class AppLocalizations {
   /// **'Currently using {size}'**
   String settingsAboutLogsSize(Object size);
 
+  /// No description provided for @settingsLogsShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get settingsLogsShare;
+
+  /// No description provided for @settingsLogsExporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting logs'**
+  String get settingsLogsExporting;
+
+  /// No description provided for @settingsLogsExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs ready'**
+  String get settingsLogsExportSuccess;
+
+  /// No description provided for @settingsLogsFileOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs saved\nUnable to open the log file'**
+  String get settingsLogsFileOpenFailed;
+
+  /// No description provided for @settingsLogsShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the log file'**
+  String get settingsLogsShareFailed;
+
   /// No description provided for @settingsAboutLogsExport.
   ///
   /// In en, this message translates to:
@@ -4609,7 +4678,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeviceLogsSaved.
   ///
   /// In en, this message translates to:
-  /// **'Device logs saved as {name}'**
+  /// **'Logs extracted as {name}'**
   String settingsDeviceLogsSaved(Object name);
 
   /// No description provided for @settingsDeviceLogsFailed.
@@ -4651,7 +4720,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutLogsWarningMessage.
   ///
   /// In en, this message translates to:
-  /// **'Logs may contain BandBBS, Xiaomi, or Amazfit login credentials and other sensitive information. Do not share them with anyone other than official OronBox maintainers!'**
+  /// **'Logs may contain BandBBS or manufacturer account login credentials and other sensitive information. Do not share them with anyone other than official OronBox maintainers!'**
   String get settingsAboutLogsWarningMessage;
 
   /// No description provided for @pluginPermissionRequestTitle.
@@ -5307,6 +5376,24 @@ abstract class AppLocalizations {
   /// **'Retry directly'**
   String get installQueueRetryDirectly;
 
+  /// No description provided for @errorDeviceBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Device is busy. Try again later'**
+  String get errorDeviceBusy;
+
+  /// No description provided for @errorFileAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is already on the device'**
+  String get errorFileAlreadyExists;
+
+  /// No description provided for @errorFileTransferFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'File transfer failed'**
+  String get errorFileTransferFailed;
+
   /// No description provided for @installLowStorageMessage.
   ///
   /// In en, this message translates to:
@@ -5442,7 +5529,7 @@ abstract class AppLocalizations {
   /// No description provided for @oobeWelcomeSlogan.
   ///
   /// In en, this message translates to:
-  /// **'A beautiful and fast VelaOS / ZeppOS wearable device manager, built with Flutter'**
+  /// **'A beautiful and fast VelaOS / ZeppOS / OPPO wearable device manager, built with Flutter'**
   String get oobeWelcomeSlogan;
 
   /// No description provided for @oobeNext.
@@ -5466,7 +5553,7 @@ abstract class AppLocalizations {
   /// No description provided for @oobeFeatureDevicesBody.
   ///
   /// In en, this message translates to:
-  /// **'Connect and manage VelaOS and ZeppOS wearable devices'**
+  /// **'Connect and manage VelaOS, ZeppOS and OPPO wearable devices'**
   String get oobeFeatureDevicesBody;
 
   /// No description provided for @oobeFeatureResourcesTitle.
@@ -5934,7 +6021,7 @@ abstract class AppLocalizations {
   /// No description provided for @cleanSourceAstroBox.
   ///
   /// In en, this message translates to:
-  /// **'AstroBox-Repo source'**
+  /// **'AstroBox source'**
   String get cleanSourceAstroBox;
 
   /// No description provided for @cleanExploreEntry.
@@ -7453,11 +7540,11 @@ abstract class AppLocalizations {
   /// **'Use the wearable\'s key combination to take a screenshot; it will sync here automatically'**
   String get xiaomiScreenshotDescription;
 
-  /// No description provided for @xiaomiScreenshotAction.
+  /// No description provided for @deviceScreenshotDescription.
   ///
   /// In en, this message translates to:
-  /// **'Capture screenshot'**
-  String get xiaomiScreenshotAction;
+  /// **'Capture and save the current device screen'**
+  String get deviceScreenshotDescription;
 
   /// No description provided for @xiaomiScreenshotLoading.
   ///
@@ -8557,6 +8644,18 @@ abstract class AppLocalizations {
   /// **'Could not export activity files: {error}'**
   String deviceHealthDebugExportFailed(String error);
 
+  /// No description provided for @deviceHealthFilesPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get deviceHealthFilesPreviousPage;
+
+  /// No description provided for @deviceHealthFilesNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get deviceHealthFilesNextPage;
+
   /// Import button label on the Xiaomi health debug page
   ///
   /// In en, this message translates to:
@@ -8902,7 +9001,7 @@ abstract class AppLocalizations {
   /// No description provided for @appDataPlugins.
   ///
   /// In en, this message translates to:
-  /// **'Plugins'**
+  /// **'Installed plugins'**
   String get appDataPlugins;
 
   /// No description provided for @appDataZeppos.
@@ -8922,6 +9021,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resource and update downloads'**
   String get appDataDownloads;
+
+  /// No description provided for @appDataConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'App configuration'**
+  String get appDataConfiguration;
+
+  /// No description provided for @appDataConfigurationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'App settings, accounts and connection information'**
+  String get appDataConfigurationDescription;
+
+  /// No description provided for @appDataInstalledSize.
+  ///
+  /// In en, this message translates to:
+  /// **'App size'**
+  String get appDataInstalledSize;
+
+  /// No description provided for @appDataAtLeastSize.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {size}'**
+  String appDataAtLeastSize(String size);
+
+  /// No description provided for @appDataWebViewCache.
+  ///
+  /// In en, this message translates to:
+  /// **'WebView cache'**
+  String get appDataWebViewCache;
+
+  /// No description provided for @appDataWebViewCacheDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Website data saved by login and plugin webpages'**
+  String get appDataWebViewCacheDescription;
+
+  /// No description provided for @appDataClearWebViewDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear webpage cache, cookies and website data\nYou may need to enter your details again when signing in on a webpage'**
+  String get appDataClearWebViewDescription;
+
+  /// No description provided for @appDataWebViewCleanupPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Some WebView cache will be cleared the next time the app starts'**
+  String get appDataWebViewCleanupPending;
 
   /// No description provided for @appDataPluginCache.
   ///
@@ -9298,7 +9445,7 @@ abstract class AppLocalizations {
   /// No description provided for @appDataClearCacheDescription.
   ///
   /// In en, this message translates to:
-  /// **'Clear image, WebAssembly compilation, plugin and document caches, and expired temporary files\nRegenerated or downloaded when needed\nRunning plugins and device apps will stop'**
+  /// **'Clear regenerable caches and temporary files'**
   String get appDataClearCacheDescription;
 
   /// No description provided for @appDataCacheCleared.
@@ -9430,7 +9577,7 @@ abstract class AppLocalizations {
   /// No description provided for @appDataPluginDescription.
   ///
   /// In en, this message translates to:
-  /// **'Installed plugins and their local data'**
+  /// **'Plugin packages, settings and local data'**
   String get appDataPluginDescription;
 
   /// No description provided for @appDataZepposDescription.
@@ -13294,8 +13441,8 @@ abstract class AppLocalizations {
   /// No description provided for @engineeringTransferProgress.
   ///
   /// In en, this message translates to:
-  /// **'Transferred {done} / {total} bytes'**
-  String engineeringTransferProgress(int done, int total);
+  /// **'Transferred {done} / {total}'**
+  String engineeringTransferProgress(String done, String total);
 
   /// No description provided for @engineeringParameterHint.
   ///
@@ -13960,13 +14107,13 @@ abstract class AppLocalizations {
   /// No description provided for @creatorLocalDraftsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Local drafts and related files\nClearing removes unpublished changes'**
+  /// **'Locally saved drafts and related files'**
   String get creatorLocalDraftsDescription;
 
   /// No description provided for @creatorUploadRepository.
   ///
   /// In en, this message translates to:
-  /// **'Create and upload'**
+  /// **'Upload files'**
   String get creatorUploadRepository;
 
   /// No description provided for @creatorUploadComplete.
@@ -13980,12 +14127,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload files to your GitHub repository\nYou can submit for review after uploading'**
   String get creatorUploadConfirm;
-
-  /// No description provided for @pluginRetiredNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'This plugin format has been retired\nYou can uninstall this plugin'**
-  String get pluginRetiredNotice;
 
   /// No description provided for @creatorAuthorizationWaiting.
   ///
@@ -14143,6 +14284,18 @@ abstract class AppLocalizations {
   /// **'Installed {name}\nRestart the device to apply changes'**
   String canopusRestartInstalled(String name);
 
+  /// No description provided for @canopusManualRestartEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Module {name} enabled\nRestart the device manually to apply changes'**
+  String canopusManualRestartEnabled(String name);
+
+  /// No description provided for @canopusManualRestartInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed {name}\nRestart the device manually to apply changes'**
+  String canopusManualRestartInstalled(String name);
+
   /// No description provided for @canopusInvalidPackage.
   ///
   /// In en, this message translates to:
@@ -14196,6 +14349,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load resource details. Tap to retry'**
   String get creatorMetadataUnavailable;
+
+  /// No description provided for @creatorUploadChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Content has changed\nUpload again before submitting for review'**
+  String get creatorUploadChanged;
+
+  /// No description provided for @creatorRecommendationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching items'**
+  String get creatorRecommendationsEmpty;
+
+  /// No description provided for @creatorTrialFileSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected file'**
+  String get creatorTrialFileSelected;
+
+  /// No description provided for @pluginPythonDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Python runtime'**
+  String get pluginPythonDownloadTitle;
+
+  /// No description provided for @pluginPythonDownloadMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin requires the Python runtime\nDownload size: approximately 14.8 MiB\nShared by all Python plugins after installation'**
+  String get pluginPythonDownloadMessage;
+
+  /// No description provided for @pluginRuntimeDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not prepare the runtime'**
+  String get pluginRuntimeDownloadFailed;
+
+  /// No description provided for @pluginRuntimePreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing runtime'**
+  String get pluginRuntimePreparing;
+
+  /// No description provided for @pluginPythonRuntimeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Python runtime download required'**
+  String get pluginPythonRuntimeMissing;
+
+  /// No description provided for @pluginStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get pluginStorage;
+
+  /// No description provided for @pluginStorageData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get pluginStorageData;
+
+  /// No description provided for @pluginStorageCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache'**
+  String get pluginStorageCache;
+
+  /// No description provided for @pluginClearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get pluginClearCache;
+
+  /// No description provided for @pluginClearData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear plugin data'**
+  String get pluginClearData;
+
+  /// No description provided for @pluginClearCacheMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin’s cache will be deleted\nIt will be regenerated when needed'**
+  String get pluginClearCacheMessage;
+
+  /// No description provided for @pluginClearDataMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This plugin’s saved data and cache will be deleted\nThis cannot be undone'**
+  String get pluginClearDataMessage;
+
+  /// No description provided for @pluginRuntimeChecksumFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'File verification failed\nDownload it again'**
+  String get pluginRuntimeChecksumFailed;
+
+  /// No description provided for @pluginRuntimeStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough storage\nFree up space and try again'**
+  String get pluginRuntimeStorageFull;
+
+  /// No description provided for @settingsOPlusAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO account'**
+  String get settingsOPlusAccount;
+
+  /// No description provided for @settingsOPlusAccountDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in and save account credentials'**
+  String get settingsOPlusAccountDesc;
+
+  /// No description provided for @settingsOPlusAccountSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to OPPO'**
+  String get settingsOPlusAccountSignedIn;
+
+  /// No description provided for @errorOPlusAccountSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your OPPO session has expired\nSign in again'**
+  String get errorOPlusAccountSessionExpired;
+
+  /// No description provided for @errorOPlusAccountAuthorizationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO account authorization failed'**
+  String get errorOPlusAccountAuthorizationFailed;
+
+  /// No description provided for @errorOPlusAccountNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot connect to the OPPO account service'**
+  String get errorOPlusAccountNetworkFailed;
+
+  /// No description provided for @errorOPlusAccountResponseInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The OPPO account service returned invalid data'**
+  String get errorOPlusAccountResponseInvalid;
+
+  /// No description provided for @settingsWebViewDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'WebView debugging support'**
+  String get settingsWebViewDebug;
+
+  /// No description provided for @settingsWebViewDebugDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow debugging WebView pages through ADB'**
+  String get settingsWebViewDebugDesc;
+
+  /// No description provided for @settingsWebViewDebugDescApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow debugging WebView pages through Safari'**
+  String get settingsWebViewDebugDescApple;
+
+  /// No description provided for @settingsWebViewDebugDescDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow opening developer tools on WebView pages'**
+  String get settingsWebViewDebugDescDesktop;
+
+  /// No description provided for @appDataRuntimeCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime cache'**
+  String get appDataRuntimeCache;
+
+  /// No description provided for @appDataRuntimeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics and application runtime cache'**
+  String get appDataRuntimeDescription;
+
+  /// No description provided for @appDataConfigurationNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains settings, accounts and device connection information\nThis data cannot be cleared'**
+  String get appDataConfigurationNotice;
+
+  /// No description provided for @appDataRecoveryNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains data kept for an unfinished restore\nUndo or complete the restore first'**
+  String get appDataRecoveryNotice;
+
+  /// No description provided for @appDataClearDraftsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete local drafts and related files\nUnpublished changes cannot be recovered'**
+  String get appDataClearDraftsDescription;
+
+  /// No description provided for @appDataClearPluginsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove installed plugins and their local data\nPlugins will need to be installed again'**
+  String get appDataClearPluginsDescription;
+
+  /// No description provided for @appDataClearZepposDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete device app scripts and local settings\nLocal settings cannot be recovered'**
+  String get appDataClearZepposDescription;
+
+  /// No description provided for @appDataClearModelsAllDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete downloaded speech models and recognition components\nThey will need to be downloaded again'**
+  String get appDataClearModelsAllDescription;
+
+  /// No description provided for @appDataClearLogsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete local runtime logs\nThese diagnostic records can no longer be exported'**
+  String get appDataClearLogsDescription;
+
+  /// No description provided for @appDataClearDownloadsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear unused download and installation files\nFiles in use or queued will be kept'**
+  String get appDataClearDownloadsDescription;
+
+  /// No description provided for @appDataClearImagesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear images saved while browsing resources\nImages will need to be downloaded again'**
+  String get appDataClearImagesDescription;
+
+  /// No description provided for @appDataClearDocumentsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear local copies of agreements and privacy notices\nThey will need to be downloaded again'**
+  String get appDataClearDocumentsDescription;
+
+  /// No description provided for @appDataUserData.
+  ///
+  /// In en, this message translates to:
+  /// **'User data'**
+  String get appDataUserData;
+
+  /// No description provided for @appDataSystemCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache'**
+  String get appDataSystemCache;
+
+  /// No description provided for @appDataClearAllCacheNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear image, web, plugin and other caches and expired temporary files\nRunning plugins and device apps will stop'**
+  String get appDataClearAllCacheNotice;
+
+  /// No description provided for @appDataRuntimeNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains caches generated by graphics and the app runtime\nThis data cannot be cleared'**
+  String get appDataRuntimeNotice;
+
+  /// No description provided for @deviceSwitchOPlusAccountImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to OPPO to sync bound devices'**
+  String get deviceSwitchOPlusAccountImport;
+
+  /// No description provided for @deviceAccountImportedDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {count} devices'**
+  String deviceAccountImportedDevices(int count);
+
+  /// No description provided for @errorOPlusCredentialsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid OPPO credential\nEnter the complete authKey'**
+  String get errorOPlusCredentialsInvalid;
+
+  /// No description provided for @errorOPlusCredentialsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No OPPO credential to share\nImport a credential or finish pairing first'**
+  String get errorOPlusCredentialsMissing;
+
+  /// No description provided for @errorOPlusLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to the OPPO watch\nKeep the watch nearby and available'**
+  String get errorOPlusLinkFailed;
+
+  /// No description provided for @errorOPlusAuthenticationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO watch authentication failed\nCheck that the credential is valid'**
+  String get errorOPlusAuthenticationFailed;
+
+  /// No description provided for @errorOPlusAppManagerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open app management on the watch'**
+  String get errorOPlusAppManagerFailed;
+
+  /// No description provided for @errorOPlusUninstallUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removal not confirmed\nSelect the app on your watch and confirm removal'**
+  String get errorOPlusUninstallUnconfirmed;
+
+  /// No description provided for @errorOPlusPackageSignatureRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The watch rejected this app\nUse a signed package'**
+  String get errorOPlusPackageSignatureRequired;
+
+  /// No description provided for @errorOPlusModeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the OPPO watch mode\nTry connecting again'**
+  String get errorOPlusModeFailed;
+
+  /// No description provided for @errorOPlusPairingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO watch pairing failed\nCheck the confirmation on your watch'**
+  String get errorOPlusPairingFailed;
+
+  /// No description provided for @errorOPlusDeviceInfoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read OPPO device information\nTry connecting again'**
+  String get errorOPlusDeviceInfoFailed;
+
+  /// No description provided for @errorOPlusBindingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO device binding failed\nCheck the watch connection and try again'**
+  String get errorOPlusBindingFailed;
+
+  /// No description provided for @errorOPlusProtocolNegotiationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO protocol negotiation failed'**
+  String get errorOPlusProtocolNegotiationFailed;
+
+  /// No description provided for @errorOPlusServiceNegotiationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO device service negotiation failed'**
+  String get errorOPlusServiceNegotiationFailed;
+
+  /// No description provided for @settingsLogsSaveAndOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and open'**
+  String get settingsLogsSaveAndOpen;
+
+  /// No description provided for @unofficialBuildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unofficial build'**
+  String get unofficialBuildTitle;
+
+  /// No description provided for @unofficialBuildMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This version was not released by OronBox\nMake sure you trust its source'**
+  String get unofficialBuildMessage;
+
+  /// No description provided for @unofficialBuildUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable features'**
+  String get unofficialBuildUnavailable;
+
+  /// No description provided for @unofficialFeatureBandBbs.
+  ///
+  /// In en, this message translates to:
+  /// **'BandBBS sign-in and cross-publishing'**
+  String get unofficialFeatureBandBbs;
+
+  /// No description provided for @unofficialFeatureBandBbsLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'BandBBS sign-in'**
+  String get unofficialFeatureBandBbsLogin;
+
+  /// No description provided for @unofficialFeatureBandBbsPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'BandBBS cross-publishing'**
+  String get unofficialFeatureBandBbsPublish;
+
+  /// No description provided for @unofficialFeatureFirmware.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi online firmware catalog'**
+  String get unofficialFeatureFirmware;
+
+  /// No description provided for @unofficialFeatureOPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'OPPO sign-in and cloud device sync'**
+  String get unofficialFeatureOPlus;
+
+  /// No description provided for @unofficialFeatureOfficialOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only available in official versions: {feature}'**
+  String unofficialFeatureOfficialOnly(String feature);
+
+  /// No description provided for @unofficialBuildGetOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Get official version'**
+  String get unofficialBuildGetOfficial;
+
+  /// No description provided for @unofficialBuildContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get unofficialBuildContinue;
+
+  /// No description provided for @errorUnofficialBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is only available in official versions'**
+  String get errorUnofficialBuild;
 }
 
 class _AppLocalizationsDelegate

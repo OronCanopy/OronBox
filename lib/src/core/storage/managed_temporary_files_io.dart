@@ -1,9 +1,12 @@
 import 'dart:io';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'managed_temporary_files.dart';
+import 'app_data_directory.dart';
 
 final _leases = <String, RandomAccessFile>{};
 Future<Directory> _root() async =>
@@ -112,6 +115,42 @@ Future<List<Directory>> _importRoots() async {
   ];
 }
 
+Future<List<String>> registeredImports() async {
+  final store = await openAppDataDirectory(
+    'imports',
+    location: AppStorageLocation.cache,
+  );
+  final bytes = await store.read('registered.json');
+  return bytes == null
+      ? []
+      : (jsonDecode(utf8.decode(bytes)) as List).cast<String>();
+}
+
+Future<void> registerImport(String path) async {
+  if (!await File(path).exists()) return;
+  final resolved = await File(path).resolveSymbolicLinks();
+  for (final root in await _importRoots()) {
+    if (!await root.exists() ||
+        !resolved.startsWith(
+          '${await root.resolveSymbolicLinks()}${Platform.pathSeparator}',
+        )) {
+      continue;
+    }
+    final store = await openAppDataDirectory(
+      'imports',
+      location: AppStorageLocation.cache,
+    );
+    await store.exclusive(() async {
+      final paths = {...await registeredImports(), resolved};
+      await store.write(
+        'registered.json',
+        Uint8List.fromList(utf8.encode(jsonEncode(paths.toList()))),
+      );
+    });
+    return;
+  }
+}
+
 Future<void> releaseImport(String path) async {
   if (path.isEmpty) return;
   try {
@@ -151,25 +190,61 @@ Future<int> cleanupImports(
     }
   }
   var removed = 0;
-  for (final root in await _importRoots()) {
-    if (!await root.exists()) continue;
-    final files = await root
-        .list(recursive: true, followLinks: false)
-        .where((entry) => entry is File)
-        .cast<File>()
-        .toList();
-    for (final file in files) {
-      try {
-        if (protected.contains(await file.resolveSymbolicLinks()) ||
-            (await file.stat()).modified.isAfter(cutoff)) {
-          continue;
-        }
-        await releaseImport(file.path);
-        if (!await file.exists()) removed++;
-      } on FileSystemException {
-        // A concurrent consumer may have released this file already.
+  final registered = await registeredImports();
+  final files = <File>[for (final path in registered) File(path)];
+  if (!(Platform.isWindows || Platform.isLinux)) {
+    final temporary = await getTemporaryDirectory();
+    for (final root in await _importRoots()) {
+      if (!root.path.startsWith('${temporary.path}${Platform.pathSeparator}') ||
+          !await root.exists()) {
+        continue;
       }
+      files.addAll(
+        await root
+            .list(recursive: true, followLinks: false)
+            .where((entry) => entry is File)
+            .cast<File>()
+            .toList(),
+      );
     }
   }
+  final retained = <String>{};
+  final visited = <String>{};
+  for (final file in files) {
+    try {
+      if (!await file.exists()) continue;
+      final resolved = await file.resolveSymbolicLinks();
+      if (!visited.add(resolved)) continue;
+      if (protected.contains(resolved) ||
+          (await file.stat()).modified.isAfter(cutoff)) {
+        retained.add(resolved);
+        continue;
+      }
+      await releaseImport(file.path);
+      if (!await file.exists()) {
+        removed++;
+      } else {
+        retained.add(resolved);
+      }
+    } on FileSystemException {
+      retained.add(file.path);
+      // A concurrent consumer may have released this file already.
+    }
+  }
+  final store = await openAppDataDirectory(
+    'imports',
+    location: AppStorageLocation.cache,
+  );
+  await store.exclusive(() async {
+    final added = (await registeredImports()).where(
+      (p) => !registered.contains(p),
+    );
+    await store.write(
+      'registered.json',
+      Uint8List.fromList(
+        utf8.encode(jsonEncode({...retained, ...added}.toList())),
+      ),
+    );
+  });
   return removed;
 }

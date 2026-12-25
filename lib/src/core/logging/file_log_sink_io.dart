@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:oronbox/src/core/services/build_info_service.dart';
 
-const _androidLogsChannel = MethodChannel('org.oroncanopy.oronbox/logs');
+import 'file_log_sink.dart' show LogExport, PendingLogExport;
+
+const _logsChannel = MethodChannel('org.oroncanopy.oronbox/logs');
 
 bool _isManagedLogFile(File file) {
   final name = file.uri.pathSegments.last;
@@ -145,7 +147,7 @@ Future<List<LogFileInfo>> listLogFiles() async {
   return result;
 }
 
-Future<String?> saveDeviceLogFile(String name, List<int> bytes) async {
+Future<LogExport?> saveDeviceLogFile(String name, List<int> bytes) async {
   if (bytes.isEmpty) return null;
   final safeName = name
       .split(RegExp(r'[/\\]'))
@@ -169,32 +171,64 @@ Future<String?> saveDeviceLogFile(String name, List<int> bytes) async {
     rethrow;
   }
 
-  if (Platform.isAndroid) {
+  return _publishLog(file);
+}
+
+Future<LogExport> _publishLog(File file) async {
+  if (!Platform.isAndroid) return (path: file.path, uri: null);
+  try {
+    final result = await _logsChannel.invokeMapMethod<String, String>(
+      'export',
+      {'name': file.uri.pathSegments.last},
+    );
+    if (result == null || result['path'] == null || result['uri'] == null) {
+      throw const FileSystemException('Log export failed');
+    }
+    return (path: result['path']!, uri: result['uri']);
+  } finally {
     try {
-      final exportedPath = await _androidLogsChannel.invokeMethod<String>(
-        'export',
-        {'name': file.uri.pathSegments.last},
-      );
-      if (exportedPath != null && exportedPath.isNotEmpty) {
-        return exportedPath;
-      }
-    } catch (_) {
-      // Fallback to internal file path if export fails
-    } finally {
-      try {
-        await file.delete();
-      } catch (_) {}
+      await file.delete();
+    } on FileSystemException {
+      // The exported copy is independent of the staging file.
     }
   }
+}
 
-  return file.path;
+Future<bool> accessLogExport(LogExport file, {required bool share}) async {
+  try {
+    if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS && share) {
+      return await _logsChannel.invokeMethod<bool>(
+            share ? 'shareExport' : 'openExport',
+            {'path': file.path, 'uri': file.uri},
+          ) ??
+          false;
+    }
+    if (share) return false;
+    if (Platform.isWindows) {
+      await Process.start('explorer.exe', [
+        file.path,
+      ], mode: ProcessStartMode.detached);
+      return true;
+    }
+    if (Platform.isLinux || Platform.isMacOS) {
+      return (await Process.run(Platform.isLinux ? 'xdg-open' : 'open', [
+            file.path,
+          ])).exitCode ==
+          0;
+    }
+    return false;
+  } on Exception {
+    return false;
+  }
 }
 
 Future<File> _uniqueLogFile(File requested) async {
   if (!await requested.exists()) return requested;
   final directory = requested.parent;
   final name = requested.uri.pathSegments.last;
-  final dot = name.lastIndexOf('.');
+  final dot = name.endsWith('.tar.gz')
+      ? name.length - 7
+      : name.lastIndexOf('.');
   final stem = dot > 0 ? name.substring(0, dot) : name;
   final extension = dot > 0 ? name.substring(dot) : '';
   for (var index = 2; index < 100000; index++) {
@@ -209,7 +243,7 @@ Future<File> _uniqueLogFile(File requested) async {
 Future<bool> openLogFile(LogFileInfo file) async {
   if (Platform.isAndroid) {
     try {
-      return await _androidLogsChannel.invokeMethod<bool>('share', {
+      return await _logsChannel.invokeMethod<bool>('share', {
             'name': file.name,
           }) ??
           false;
@@ -249,7 +283,7 @@ Future<int> clearLogFiles() async {
   return removed;
 }
 
-Future<String?> exportLogsZip() async {
+Future<PendingLogExport?> exportLogsZip() async {
   final path = await getLogDirectoryPath();
   if (path == null) return null;
   final archive = Archive();
@@ -262,33 +296,11 @@ Future<String?> exportLogsZip() async {
   }
   if (archive.isEmpty) return null;
   final zipped = ZipEncoder().encode(archive);
-  final directory = await _exportDirectory();
   final now = DateTime.now();
   final timestamp =
       '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-'
       '${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}${now.second.toString().padLeft(2, '0')}';
-  final target = File(
-    '${directory.path}${Platform.pathSeparator}oronbox-logs-$timestamp.zip',
-  );
-  await target.writeAsBytes(zipped);
-  if (Platform.isAndroid) {
-    try {
-      final exportedPath = await _androidLogsChannel.invokeMethod<String>(
-        'export',
-        {'name': target.uri.pathSegments.last},
-      );
-      if (exportedPath != null && exportedPath.isNotEmpty) {
-        return exportedPath;
-      }
-    } catch (_) {
-      return null;
-    } finally {
-      try {
-        await target.delete();
-      } catch (_) {}
-    }
-  }
-  return target.path;
+  return PendingLogExport('oronbox-logs-$timestamp.zip', zipped);
 }
 
 Future<Directory> _exportDirectory() async {
@@ -329,7 +341,7 @@ Future<String?> getLogDirectoryPath() async {
 Future<bool> openLogDirectory() async {
   if (Platform.isAndroid) {
     try {
-      return await _androidLogsChannel.invokeMethod<bool>('open') ?? false;
+      return await _logsChannel.invokeMethod<bool>('open') ?? false;
     } catch (_) {
       return false;
     }
@@ -348,4 +360,24 @@ Future<bool> openLogDirectory() async {
   } catch (_) {
     return false;
   }
+}
+
+Future<bool> sharePendingLog(PendingLogExport pending) async {
+  final root = Platform.isAndroid
+      ? await getApplicationSupportDirectory()
+      : await getTemporaryDirectory();
+  final directory = Directory('${root.path}/apk/log-share');
+  await directory.create(recursive: true);
+  await for (final old in directory.list()) {
+    if (old is File &&
+        (await old.stat()).modified.isBefore(
+          DateTime.now().subtract(const Duration(days: 1)),
+        )) {
+      await old.delete();
+    }
+  }
+  final name = pending.name.split(RegExp(r'[/\\]')).last;
+  final file = await _uniqueLogFile(File('${directory.path}/$name'));
+  await file.writeAsBytes(pending.bytes, flush: true);
+  return accessLogExport((path: file.path, uri: null), share: true);
 }

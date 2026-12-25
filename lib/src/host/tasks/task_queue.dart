@@ -243,13 +243,7 @@ class HostTaskQueue {
   int startHeld() {
     var count = 0;
     for (final entry in _tasks.entries.toList()) {
-      if (entry.value.status != 'held' && entry.value.status != 'failed') {
-        continue;
-      }
-      if (entry.value.status == 'failed' &&
-          entry.value.command.params['pluginId'] != null) {
-        continue;
-      }
+      if (entry.value.status != 'held') continue;
       _tasks[entry.key] = entry.value.copyWith(
         status: 'pending',
         progress: 0,

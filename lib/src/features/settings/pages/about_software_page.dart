@@ -1,3 +1,4 @@
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/features/devices/widgets/device_import_dialog.dart';
 
@@ -21,15 +22,16 @@ import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/app/widgets/app_icon.dart';
 import 'package:oronbox/src/features/settings/widgets/interactive_3d_icon.dart';
+import 'package:oronbox/src/features/settings/widgets/log_export_dialog.dart';
 import 'package:oronbox/src/app/widgets/release_notes_view.dart';
 import 'package:oronbox/src/app/widgets/smooth_linear_progress_indicator.dart';
 import 'package:oronbox/src/core/constants/app_constants.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/logging/file_log_sink.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/core/services/build_info_service.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
-import 'package:oronbox/src/host/application_host.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 import 'package:oronbox/src/features/settings/services/oronbox_support_api.dart';
 import 'package:oronbox/src/features/settings/services/update_check_service.dart';
@@ -185,8 +187,7 @@ class _ChangelogSection extends ConsumerWidget {
 
 String _roleLabel(AppLocalizations l10n, TeamRole role) {
   return switch (role) {
-    TeamRole.mainDeveloperArchitecture =>
-      l10n.settingsTeamRoleMain,
+    TeamRole.mainDeveloperArchitecture => l10n.settingsTeamRoleMain,
     TeamRole.zeppOSImplementation => l10n.settingsTeamRoleZeppOS,
     TeamRole.harmonyOSPorting => l10n.settingsTeamRoleHarmonyOS,
     TeamRole.deviceConnectionCollaboration =>
@@ -225,6 +226,14 @@ class _AboutHeader extends ConsumerWidget {
           style: Theme.of(context).textTheme.bodyMedium
               ?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.35),
         ),
+        if (!BuildCapabilities.current.isOfficial) ...[
+          const SizedBox(height: 8),
+          Text(
+            l10n.unofficialBuildTitle,
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: colorScheme.error),
+          ),
+        ],
         const SizedBox(height: 16),
         const _UpdatePill(),
         const SizedBox(height: 12),
@@ -434,38 +443,18 @@ class _RuntimeLogsPageState extends ConsumerState<RuntimeLogsPage> {
     }
   }
 
-  String _fileSizeLabel(int size) {
-    if (size >= 1024 * 1024) {
-      return '${(size / 1024 / 1024).toStringAsFixed(1)} MB';
-    }
-    return '${(size / 1024).toStringAsFixed(size < 1024 ? 1 : 0)} KB';
-  }
-
-  String get _sizeLabel {
-    if (_size >= 1024 * 1024) {
-      return '${(_size / 1024 / 1024).toStringAsFixed(1)} MB';
-    }
-    return '${(_size / 1024).toStringAsFixed(0)} KB';
-  }
-
   Future<void> _export() async {
-    final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
-    final path = await exportLogsZip();
-    if (!mounted) return;
-    if (path != null) {
-      _log.info('Exported runtime logs to $path');
+    try {
+      late final export = exportLogsZip();
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => LogExportDialog(export: export),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    setState(() => _busy = false);
-    appScaffoldMessengerOf(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          path == null
-              ? l10n.settingsAboutLogsEmpty
-              : l10n.settingsAboutLogsExported(path),
-        ),
-      ),
-    );
   }
 
   Future<void> _clear() async {
@@ -519,11 +508,12 @@ class _RuntimeLogsPageState extends ConsumerState<RuntimeLogsPage> {
     final progress = ValueNotifier<double>(0);
     final fileName = ValueNotifier<String>('');
     final cancelling = ValueNotifier<bool>(false);
+    final exported = Completer<PendingLogExport>();
     var cancelRequested = false;
     final dialogReady = Completer<BuildContext>();
     final host = ref.read(applicationHostProvider);
     final subscription = host.events.listen((event) {
-      if (event.event != 'device.log.progress') return;
+      if (event.event != 'device.logs.progress') return;
       progress.value = (event.data['progress'] as num?)?.toDouble() ?? 0;
       fileName.value = (event.data['fileName']?.toString() ?? '')
           .split(RegExp(r'[/\\]'))
@@ -534,18 +524,21 @@ class _RuntimeLogsPageState extends ConsumerState<RuntimeLogsPage> {
       barrierDismissible: false,
       builder: (dialogContext) {
         if (!dialogReady.isCompleted) dialogReady.complete(dialogContext);
-        return _DeviceLogProgressDialog(
-          progress: progress,
-          fileName: fileName,
-          cancelling: cancelling,
-          onCancel: () async {
-            if (cancelRequested) return;
-            cancelRequested = true;
-            cancelling.value = true;
-            await host.execute(
-              const OronBoxCommand(method: 'device.logs.cancel'),
-            );
-          },
+        return LogExportDialog(
+          export: exported.future,
+          deviceProgress: _DeviceLogProgressDialog(
+            progress: progress,
+            fileName: fileName,
+            cancelling: cancelling,
+            onCancel: () async {
+              if (cancelRequested) return;
+              cancelRequested = true;
+              cancelling.value = true;
+              await host.execute(
+                const OronBoxCommand(method: 'device.logs.cancel'),
+              );
+            },
+          ),
         );
       },
     );
@@ -561,35 +554,22 @@ class _RuntimeLogsPageState extends ConsumerState<RuntimeLogsPage> {
       final value = (result.value as Map).cast<String, Object?>();
       final bytes = (value['bytes'] as List? ?? const [])
           .whereType<num>()
-          .map((item) => item.toInt())
-          .toList(growable: false);
-      // The in-process mobile host has already written the archive into the
-      // shared log directory. Desktop receives the archive from its daemon
-      // over IPC and must mirror it into the GUI process's log directory.
-      final mirrorToGui = host is! ApplicationHost || value['stored'] != true;
-      if (bytes.isNotEmpty && mirrorToGui) {
-        await saveDeviceLogFile(value['name']?.toString() ?? '', bytes);
-        final currentLog = (value['currentLogBytes'] as List? ?? const [])
-            .whereType<num>()
-            .map((item) => item.toInt())
-            .toList(growable: false);
-        if (currentLog.isNotEmpty) {
-          await saveDeviceLogFile(
-            value['currentLogName']?.toString() ?? 'device-tmp.log',
-            currentLog,
-          );
-        }
-      }
-      await _reload();
-      _log.info('Pulled device logs: ${value['name']}');
-      if (mounted && !cancelRequested) {
-        appScaffoldMessengerOf(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              l10n.settingsDeviceLogsSaved(value['name']?.toString() ?? ''),
-            ),
-          ),
-        );
+          .map((v) => v.toInt())
+          .toList();
+      if (bytes.isEmpty) throw const FileSystemException('Missing log archive');
+      final extra = (value['currentLogBytes'] as List? ?? const [])
+          .whereType<num>()
+          .map((v) => v.toInt())
+          .toList();
+      final file = PendingLogExport(
+        value['name']?.toString() ?? 'device-logs.tar.gz',
+        bytes,
+        additional: extra.isEmpty
+            ? const {}
+            : {value['currentLogName']?.toString() ?? 'device-tmp.log': extra},
+      );
+      if (mounted && !cancelRequested && dialogContext.mounted) {
+        exported.complete(file);
       }
     } catch (error) {
       if (mounted && !cancelRequested) {
@@ -602,9 +582,12 @@ class _RuntimeLogsPageState extends ConsumerState<RuntimeLogsPage> {
         );
       }
     } finally {
-      if (dialogContext.mounted) Navigator.pop(dialogContext);
-      await dialogClosed;
+      if (!exported.isCompleted && dialogContext.mounted) {
+        Navigator.pop(dialogContext);
+      }
       await subscription.cancel();
+      await dialogClosed;
+      await _reload();
       progress.dispose();
       fileName.dispose();
       cancelling.dispose();
@@ -674,7 +657,9 @@ class _RuntimeLogsPageState extends ConsumerState<RuntimeLogsPage> {
               SegmentedTile(
                 leading: const Icon(Icons.archive_outlined),
                 title: Text(l10n.settingsAboutLogsExport),
-                description: Text(l10n.settingsAboutLogsSize(_sizeLabel)),
+                description: Text(
+                  l10n.settingsAboutLogsSize(formatBytes(_size)),
+                ),
                 enabled: !_busy && _files.isNotEmpty,
                 onPressed: (_) => _export(),
               ),
@@ -729,7 +714,7 @@ class _RuntimeLogsPageState extends ConsumerState<RuntimeLogsPage> {
       leading: const Icon(Icons.description_outlined),
       title: Text(file.name),
       description: Text(
-        '${_fileSizeLabel(file.size)} · ${MaterialLocalizations.of(context).formatShortDate(file.modifiedAt)}',
+        '${formatBytes(file.size)} · ${MaterialLocalizations.of(context).formatShortDate(file.modifiedAt)}',
       ),
       trailing: IconButton(
         icon: Icon(

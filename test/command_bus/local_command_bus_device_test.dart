@@ -10,6 +10,7 @@ import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/device/core/event_bus.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
 import 'package:oronbox/src/features/accounts/services/mi_account_service.dart';
@@ -39,6 +40,15 @@ void main() {
     final bus = LocalCommandBus(container);
     final manager = container.read(deviceManagerProvider.notifier) as _Devices;
     try {
+      final snapshot = await bus.execute(
+        const OronBoxCommand(method: 'device.snapshot'),
+      );
+      final paired = (snapshot.value as Map)['pairedDevices'] as List;
+      expect(paired.last['codename'], 'zepp:balance');
+      expect(
+        container.read(deviceManagerProvider).pairedDevices.last.codename,
+        'balance',
+      );
       final sending = bus.execute(
         const OronBoxCommand(
           method: 'device.interconnect.send',
@@ -123,8 +133,15 @@ void main() {
 
 class _Devices extends LocalDeviceManager {
   static const devices = [
-    MiWearState(name: 'First', addr: 'AA', connectType: 'ble', authkey: 'key'),
-    MiWearState(name: 'Second', addr: 'BB', connectType: 'ble', authkey: 'key'),
+    DeviceRecord(name: 'First', addr: 'AA', connectType: 'ble', authkey: 'key'),
+    DeviceRecord(
+      name: 'Second',
+      kind: DeviceKind.zepp,
+      codename: 'balance',
+      addr: 'BB',
+      connectType: 'ble',
+      authkey: 'key',
+    ),
   ];
   final connectStarted = Completer<void>();
   final connectionGate = Completer<void>();

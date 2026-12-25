@@ -11,6 +11,7 @@ class NativeRfcommConnection implements RfcommConnection {
     required this.deviceId,
     required this.deviceName,
     required this._service,
+    required this.generation,
   });
 
   @override
@@ -20,42 +21,62 @@ class NativeRfcommConnection implements RfcommConnection {
   final String deviceName;
 
   final NativeRfcommDriver _service;
+  final int generation;
   bool _disposed = false;
+  bool get _ownsSession => generation == _service._generation;
 
   @override
-  Stream<Uint8List> get incomingData => _service.incomingData;
+  Stream<Uint8List> get incomingData =>
+      _service.incomingData.where((_) => _ownsSession);
 
   @override
-  Stream<bool> get connectionState => _service.connectionState;
+  Stream<bool> get connectionState =>
+      _service.connectionState.where((_) => _ownsSession);
 
   @override
   Future<void> start() async {
+    if (!_ownsSession) throw StateError('SPP connection has been replaced');
     _service._markConnected();
   }
 
   @override
-  Future<void> send(Uint8List data) => _service.send(data);
+  Future<void> send(Uint8List data) {
+    if (!_ownsSession || _disposed) {
+      throw StateError('SPP connection has been replaced');
+    }
+    return _service.send(data);
+  }
 
   @override
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
-    await _service.disconnect();
+    if (_ownsSession) await _service.disconnect();
   }
 }
 
 class NativeRfcommDriver implements RfcommDriver {
-  NativeRfcommDriver() : _log = getLogger('RfcommDriver');
+  NativeRfcommDriver({bool secondary = false})
+    : _log = getLogger('RfcommDriver'),
+      _method = MethodChannel(
+        'org.oroncanopy.oronbox/classic_spp${secondary ? '/secondary' : ''}',
+      ),
+      _events = EventChannel(
+        'org.oroncanopy.oronbox/classic_spp/events${secondary ? '/secondary' : ''}',
+      );
 
-  static const _method = MethodChannel('org.oroncanopy.oronbox/classic_spp');
-  static const _events = EventChannel(
-    'org.oroncanopy.oronbox/classic_spp/events',
-  );
+  final MethodChannel _method;
+  final EventChannel _events;
   static const _scanEvents = EventChannel(
     'org.oroncanopy.oronbox/classic_spp/scan_events',
   );
 
   final Logger _log;
+  int _generation = 0;
+  int? _nativeGeneration;
+  bool _connecting = false;
+  bool _connected = false;
+  final _pendingNativeEvents = <Object?>[];
   Stream<BluetoothEndpoint>? _scanData;
   StreamSubscription<Object?>? _eventSubscription;
   final _incomingController = StreamController<Uint8List>.broadcast();
@@ -85,7 +106,7 @@ class NativeRfcommDriver implements RfcommDriver {
       _onNativeEvent,
       onError: (Object e, StackTrace st) {
         _log.warning('SPP event stream error', e, st);
-        _eventSubscription = null;
+        // Event-channel errors do not close the subscription.
         _markDisconnected();
       },
       onDone: () {
@@ -105,6 +126,13 @@ class NativeRfcommDriver implements RfcommDriver {
       return;
     }
     if (event is Map) {
+      if (event['generation'] case final num generation) {
+        if (_connecting && _nativeGeneration == null) {
+          _pendingNativeEvents.add(event);
+          return;
+        }
+        if (generation.toInt() != _nativeGeneration) return;
+      }
       final kind = event['event'] as String?;
       if (kind == 'diagnostic') {
         final levelName = event['level']?.toString() ?? Level.INFO.name;
@@ -129,7 +157,17 @@ class NativeRfcommDriver implements RfcommDriver {
         return;
       }
       if (kind == 'disconnected') {
-        _log.info('SPP native event: disconnected');
+        logDiagnostic(
+          _log,
+          event['error'] == null ? Level.INFO : Level.WARNING,
+          'SPP native event: disconnected',
+          fields: {
+            'generation': event['generation'],
+            'reason': event['reason'],
+            'connectionMs': event['connectionMs'],
+          },
+          error: event['error'],
+        );
         _markDisconnected();
         return;
       }
@@ -149,13 +187,15 @@ class NativeRfcommDriver implements RfcommDriver {
   }
 
   void _markConnected() {
-    if (!_connectionController.isClosed) {
+    if (!_connected && !_connectionController.isClosed) {
+      _connected = true;
       _connectionController.add(true);
     }
   }
 
   void _markDisconnected() {
-    if (!_connectionController.isClosed) {
+    if (_connected && !_connectionController.isClosed) {
+      _connected = false;
       _connectionController.add(false);
     }
   }
@@ -255,6 +295,11 @@ class NativeRfcommDriver implements RfcommDriver {
     List<int> fallbackChannels = const [5, 1],
     bool removeBond = false,
   }) async {
+    final generation = ++_generation;
+    _nativeGeneration = null;
+    _connecting = true;
+    _connected = false;
+    _pendingNativeEvents.clear();
     _ensureEventSubscription();
     _log.info('[$deviceId] initiating SPP connection');
     final Map<String, Object?>? result;
@@ -266,6 +311,10 @@ class NativeRfcommDriver implements RfcommDriver {
         'removeBond': removeBond,
       });
     } on PlatformException catch (e) {
+      if (generation == _generation) {
+        _connecting = false;
+        _pendingNativeEvents.clear();
+      }
       // Normalize the platform-specific native error (Android Java exception
       // text, macOS FlutterError) into one stable shape so the UI error
       // mapping does not have to match every native wording.
@@ -275,6 +324,11 @@ class NativeRfcommDriver implements RfcommDriver {
       }
       throw StateError('SPP connect failed: ${e.code}: ${e.message}');
     }
+    if (generation != _generation) {
+      throw StateError('SPP connect was cancelled');
+    }
+    _nativeGeneration = (result?['generation'] as num?)?.toInt();
+    _connecting = false;
     _log.info(
       '[$deviceId] SPP connected '
       'channel=${result?['channel']} '
@@ -287,24 +341,41 @@ class NativeRfcommDriver implements RfcommDriver {
       deviceId: deviceId,
       deviceName: deviceName,
       service: this,
+      generation: generation,
     );
     await connection.start();
+    final pending = List<Object?>.of(_pendingNativeEvents);
+    _pendingNativeEvents.clear();
+    for (final event in pending) {
+      _onNativeEvent(event);
+    }
+    if (!_connected) {
+      throw StateError('SPP disconnected during connection setup');
+    }
     return connection;
   }
 
   @override
   Future<void> send(Uint8List data) async {
-    await _method.invokeMethod<void>('send', {'data': data});
+    await _method.invokeMethod<void>('send', {
+      'data': data,
+      if (_nativeGeneration != null) 'generation': _nativeGeneration,
+    });
   }
 
   @override
   Future<void> disconnect() async {
+    final generation = ++_generation;
+    _nativeGeneration = null;
+    _connecting = false;
+    _pendingNativeEvents.clear();
     await _method.invokeMethod<void>('disconnect');
-    _markDisconnected();
+    if (generation == _generation) _markDisconnected();
   }
 }
 
-RfcommDriver createRfcommDriver() => NativeRfcommDriver();
+RfcommDriver createRfcommDriver({bool secondary = false}) =>
+    NativeRfcommDriver(secondary: secondary);
 RfcommConnection createRfcommConnection({
   required String deviceId,
   required String deviceName,
@@ -313,4 +384,5 @@ RfcommConnection createRfcommConnection({
   deviceId: deviceId,
   deviceName: deviceName,
   service: service as NativeRfcommDriver,
+  generation: service._generation,
 );

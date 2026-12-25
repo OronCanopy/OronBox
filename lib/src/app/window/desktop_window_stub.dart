@@ -47,6 +47,7 @@ Future<bool> takePluginWindow(String pluginId) async => true;
 Future<String> createWebViewWindow(String id) async =>
     throw UnsupportedError('Desktop windows are unavailable');
 Future<void> closeWebViewWindow(String id) async {}
+Future<void> closeWebViewStorageWindows() async {}
 Future<void> focusSecondaryWindow() async {}
 Future<void> setSecondaryWindowIcon(String? base64Icon) async {}
 Future<void> setSecondaryWindowTitle(String title) async {}

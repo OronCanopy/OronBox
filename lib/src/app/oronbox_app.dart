@@ -15,7 +15,7 @@ import 'package:oronbox/src/app/app_localizations_delegates.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/core/providers/theme_locale_providers.dart';
 import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_automatic_sync_service.dart';
+import 'package:oronbox/src/features/devices/services/device_sync_service.dart';
 import 'package:oronbox/src/app/integrations/app_link_handler.dart';
 import 'package:oronbox/src/app/integrations/file_open_handler.dart';
 import 'package:oronbox/src/features/devices/widgets/xms_wearable_bridge.dart';
@@ -87,7 +87,7 @@ class OronBoxApp extends ConsumerWidget {
                       child: XmsWearableBridge(
                         child: UpdateCheckHandler(
                           child: FileOpenHandler(
-                            child: XiaomiAutomaticSyncScheduler(
+                            child: DeviceSyncScheduler(
                               child: UpdateReminderScheduler(
                                 child: PhoneNotificationForwarder(
                                   child: AutoBackupScheduler(

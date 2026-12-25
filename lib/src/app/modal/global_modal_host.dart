@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/router/app_router.dart';
+import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/device/core/event_bus.dart';
@@ -14,6 +15,7 @@ import 'package:oronbox/src/host/application_host_provider.dart';
 
 import 'global_modal_coordinator.dart';
 import 'global_modal_models.dart';
+import 'unofficial_build_dialog.dart';
 import 'wasm_compatibility_dialog.dart';
 
 import 'package:oronbox/src/core/wasm/wasm_compatibility.dart';
@@ -41,6 +43,11 @@ class _GlobalModalHostState extends ConsumerState<GlobalModalHost> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (UnofficialBuildReminder.shouldShow) {
+        ref
+            .read(globalModalCoordinatorProvider.notifier)
+            .enqueue(UnofficialBuildModalRequest());
+      }
       unawaited(_initializeWasm());
       _initEventListener();
       final active = ref.read(globalModalCoordinatorProvider).activeModal;
@@ -103,6 +110,18 @@ class _GlobalModalHostState extends ConsumerState<GlobalModalHost> {
   }
 
   void _handleCommandEvent(CommandEvent event) {
+    if (event.event == InstalledAppChanged.restartEvent) {
+      final context = rootNavigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      appScaffoldMessengerOf(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.appInstalledRestartForIcon,
+          ),
+        ),
+      );
+      return;
+    }
     if (event.event == XiaomiWifiPasswordRequested.commandEvent) {
       final deviceId = event.data['deviceId']?.toString() ?? '';
       final ssid = event.data['ssid']?.toString() ?? '';
@@ -121,7 +140,7 @@ class _GlobalModalHostState extends ConsumerState<GlobalModalHost> {
               unawaited(
                 host.execute(
                   OronBoxCommand(
-                    method: 'device.xiaomi.wifi.respond',
+                    method: 'device.wifi.xiaomi.respond',
                     params: {
                       'deviceId': deviceId,
                       'ssid': ssid,
@@ -138,7 +157,7 @@ class _GlobalModalHostState extends ConsumerState<GlobalModalHost> {
               unawaited(
                 host.execute(
                   OronBoxCommand(
-                    method: 'device.xiaomi.wifi.respond',
+                    method: 'device.wifi.xiaomi.respond',
                     params: {
                       'deviceId': deviceId,
                       'ssid': ssid,
@@ -194,7 +213,8 @@ class _GlobalModalHostState extends ConsumerState<GlobalModalHost> {
         if (!mounted) return;
         final state = ref.read(globalModalCoordinatorProvider);
         final preempted =
-            modal is UpdateModalRequest &&
+            (modal is UpdateModalRequest ||
+                modal is UnofficialBuildModalRequest) &&
             state.queue.any((item) => item.id == modal.id);
         if (!handled && !preempted) _handleDismiss(modal);
         _isShowing = false;
@@ -244,6 +264,9 @@ class _GlobalModalHostState extends ConsumerState<GlobalModalHost> {
     }
     if (request is AnnouncementModalRequest) {
       return _AnnouncementDialog(modal: request, onComplete: onComplete);
+    }
+    if (request is UnofficialBuildModalRequest) {
+      return UnofficialBuildDialog(onComplete: onComplete);
     }
     if (request is UpdateModalRequest) {
       return request.buildDialog(context, onComplete);

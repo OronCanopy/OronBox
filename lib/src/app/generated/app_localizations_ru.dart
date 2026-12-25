@@ -158,8 +158,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Подробное описание, поддерживается многострочный Markdown';
 
   @override
-  String get creatorResourceMetadataRequired =>
-      'Название и описание ресурса обязательны';
+  String get creatorResourceMetadataRequired => 'Введите название ресурса';
 
   @override
   String get creatorSubmitValidationFailed =>
@@ -666,7 +665,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resources => 'Ресурсы';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
+  String get communitySourceAstroBoxRepo => 'Источник AstroBox';
 
   @override
   String get communitySourceBandBbs => 'Сообщество BandBBS';
@@ -1327,6 +1326,18 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthHrv => 'Вариабельность пульса';
+
+  @override
+  String get deviceHealthWristTemperature => 'Температура запястья';
+
+  @override
+  String get deviceHealthSunlight => 'Время на солнце';
+
+  @override
+  String get deviceHealthRespiration => 'Частота дыхания';
+
+  @override
   String get deviceHealthSync => 'Синхронизировать данные о здоровье';
 
   @override
@@ -1799,6 +1810,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fieldChargeStatus => 'Состояние зарядки';
 
   @override
+  String deviceStorageRemaining(String size) {
+    return 'Для музыки $size';
+  }
+
+  @override
   String get fieldStorage => 'Хранилище';
 
   @override
@@ -1859,6 +1875,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get viewInOronBox => 'Открыть в OronBox';
+
+  @override
+  String get appInstalledRestartForIcon =>
+      'Приложение установлено. Перезагрузите устройство, чтобы увидеть значок';
+
+  @override
+  String get selectAppToUninstallOnWatch =>
+      'Выберите на часах приложение для удаления';
 
   @override
   String get uninstall => 'Удалить';
@@ -2049,8 +2073,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsMiAccount => 'Аккаунт Xiaomi';
 
   @override
-  String get settingsMiAccountDesc =>
-      'Войти в аккаунт Xiaomi и синхронизировать привязанные устройства';
+  String get settingsMiAccountDesc => 'Войти и сохранить учётные данные';
 
   @override
   String get deviceSwitchMiAccountImport =>
@@ -2364,7 +2387,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsAboutSoftwareTagline =>
-      'Быстрый менеджер носимых устройств VelaOS и ZeppOS на Flutter';
+      'Быстрый менеджер носимых устройств VelaOS, ZeppOS и OPPO на Flutter';
 
   @override
   String get settingsAboutSoftwareRepository => 'Открыть репозиторий GitHub';
@@ -2534,6 +2557,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get settingsLogsShare => 'Поделиться';
+
+  @override
+  String get settingsLogsExporting => 'Экспорт журналов';
+
+  @override
+  String get settingsLogsExportSuccess => 'Журналы готовы';
+
+  @override
+  String get settingsLogsFileOpenFailed =>
+      'Журналы сохранены\nНе удалось открыть файл журнала';
+
+  @override
+  String get settingsLogsShareFailed => 'Не удалось поделиться файлом журнала';
+
+  @override
   String get settingsAboutLogsExport => 'Экспортировать';
 
   @override
@@ -2570,7 +2609,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String settingsDeviceLogsSaved(Object name) {
-    return 'Журналы сохранены как $name';
+    return 'Журналы извлечены в $name';
   }
 
   @override
@@ -2597,7 +2636,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsAboutLogsWarningMessage =>
-      'Журналы могут содержать данные входа BandBBS, Xiaomi или Amazfit и другую конфиденциальную информацию. Не передавайте их никому, кроме официальных сопровождающих OronBox';
+      'Журналы могут содержать данные входа BandBBS или аккаунтов производителей и другую конфиденциальную информацию. Не передавайте их никому, кроме официальных сопровождающих OronBox';
 
   @override
   String get pluginPermissionRequestTitle => 'Запрос разрешения плагина';
@@ -2982,6 +3021,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get installQueueRetryDirectly => 'Повторить без удаления';
 
   @override
+  String get errorDeviceBusy => 'Устройство занято. Повторите попытку позже';
+
+  @override
+  String get errorFileAlreadyExists => 'Этот файл уже есть на устройстве';
+
+  @override
+  String get errorFileTransferFailed => 'Не удалось передать файл';
+
+  @override
   String get installLowStorageMessage =>
       'На устройстве недостаточно зарезервированного места или достигнут предел количества объектов';
 
@@ -3060,7 +3108,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get oobeWelcomeSlogan =>
-      'Красивый и быстрый менеджер носимых устройств VelaOS и ZeppOS на Flutter';
+      'Красивый и быстрый менеджер носимых устройств VelaOS, ZeppOS и OPPO на Flutter';
 
   @override
   String get oobeNext => 'Далее';
@@ -3073,7 +3121,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get oobeFeatureDevicesBody =>
-      'Подключайте и управляйте устройствами VelaOS и ZeppOS';
+      'Подключайте и управляйте устройствами VelaOS, ZeppOS и OPPO';
 
   @override
   String get oobeFeatureResourcesTitle => 'Центр ресурсов';
@@ -3332,7 +3380,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cleanSourceBandBbs => 'Источник BandBBS';
 
   @override
-  String get cleanSourceAstroBox => 'Источник AstroBox-Repo';
+  String get cleanSourceAstroBox => 'Источник AstroBox';
 
   @override
   String get cleanExploreEntry => 'Раздел библиотеки';
@@ -4181,7 +4229,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сделайте снимок сочетанием клавиш на устройстве, и он автоматически появится здесь';
 
   @override
-  String get xiaomiScreenshotAction => 'Сделать снимок экрана';
+  String get deviceScreenshotDescription =>
+      'Сделать и сохранить снимок экрана устройства';
 
   @override
   String get xiaomiScreenshotLoading => 'Получение…';
@@ -4767,6 +4816,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthFilesPreviousPage => 'Назад';
+
+  @override
+  String get deviceHealthFilesNextPage => 'Вперёд';
+
+  @override
   String get deviceHealthDebugImport => 'Импортировать файлы активности';
 
   @override
@@ -4964,7 +5019,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appDataHealth => 'Файлы активности';
 
   @override
-  String get appDataPlugins => 'Плагины';
+  String get appDataPlugins => 'Установленные плагины';
 
   @override
   String get appDataZeppos => 'Данные приложений ZeppOS';
@@ -4974,6 +5029,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appDataDownloads => 'Загрузки ресурсов и обновлений';
+
+  @override
+  String get appDataConfiguration => 'Конфигурация приложения';
+
+  @override
+  String get appDataConfigurationDescription =>
+      'Настройки, аккаунты и данные подключения';
+
+  @override
+  String get appDataInstalledSize => 'Размер приложения';
+
+  @override
+  String appDataAtLeastSize(String size) {
+    return 'Не менее $size';
+  }
+
+  @override
+  String get appDataWebViewCache => 'Кэш WebView';
+
+  @override
+  String get appDataWebViewCacheDescription =>
+      'Данные сайтов, сохранённые страницами входа и плагинов';
+
+  @override
+  String get appDataClearWebViewDescription =>
+      'Удалить кэш веб-страниц, cookie и данные сайтов\nПри следующем входе на веб-странице может потребоваться повторный ввод данных';
+
+  @override
+  String get appDataWebViewCleanupPending =>
+      'Часть кэша WebView будет удалена при следующем запуске приложения';
 
   @override
   String get appDataPluginCache => 'Кэш плагинов';
@@ -5189,7 +5274,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appDataClearCacheDescription =>
-      'Очистить кэш изображений, компиляции WebAssembly, плагинов и документов, а также устаревшие временные файлы\nПри необходимости они будут созданы заново или загружены\nРаботающие плагины и приложения устройства будут остановлены';
+      'Очистить восстанавливаемый кэш и временные файлы';
 
   @override
   String get appDataCacheCleared => 'Кэш очищен';
@@ -5266,7 +5351,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appDataImportDescription => 'Выбор данных для восстановления';
 
   @override
-  String get appDataPluginDescription => 'Плагины и их локальные данные';
+  String get appDataPluginDescription =>
+      'Файлы плагинов, настройки и локальные данные';
 
   @override
   String get appDataZepposDescription =>
@@ -7348,8 +7434,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get engineeringNoMatches => 'Подходящих операций нет';
 
   @override
-  String engineeringTransferProgress(int done, int total) {
-    return 'Передано $done / $total байт';
+  String engineeringTransferProgress(String done, String total) {
+    return 'Передано $done / $total';
   }
 
   @override
@@ -7697,10 +7783,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creatorLocalDraftsDescription =>
-      'Локальные черновики и файлы\nНеопубликованные изменения будут удалены';
+      'Сохранённые локально черновики и файлы';
 
   @override
-  String get creatorUploadRepository => 'Создать и загрузить';
+  String get creatorUploadRepository => 'Загрузить файлы';
 
   @override
   String get creatorUploadComplete => 'Файлы загружены';
@@ -7708,10 +7794,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get creatorUploadConfirm =>
       'Файлы будут загружены в ваш репозиторий GitHub\nПосле загрузки можно отправить их на проверку';
-
-  @override
-  String get pluginRetiredNotice =>
-      'Этот формат плагинов больше не поддерживается\nВы можете удалить плагин';
 
   @override
   String get creatorAuthorizationWaiting => 'Завершите вход на веб-странице';
@@ -7811,6 +7893,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String canopusManualRestartEnabled(String name) {
+    return 'Модуль $name включён\nПерезагрузите устройство вручную для применения изменений';
+  }
+
+  @override
+  String canopusManualRestartInstalled(String name) {
+    return 'Установлен $name\nПерезагрузите устройство вручную для применения изменений';
+  }
+
+  @override
   String get canopusInvalidPackage =>
       'Загруженный файл не является корректным модулем Canopus\nЗагрузите его заново';
 
@@ -7844,4 +7936,269 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get creatorMetadataUnavailable =>
       'Не удалось загрузить сведения о ресурсе. Нажмите для повтора';
+
+  @override
+  String get creatorUploadChanged =>
+      'Содержимое изменено\nЗагрузите файлы повторно перед отправкой на проверку';
+
+  @override
+  String get creatorRecommendationsEmpty => 'Нет подходящих элементов';
+
+  @override
+  String get creatorTrialFileSelected => 'Файл выбран';
+
+  @override
+  String get pluginPythonDownloadTitle => 'Загрузить среду Python';
+
+  @override
+  String get pluginPythonDownloadMessage =>
+      'Для плагина нужна среда Python\nРазмер загрузки — около 14,8 МиБ\nПосле установки она доступна всем плагинам Python';
+
+  @override
+  String get pluginRuntimeDownloadFailed =>
+      'Не удалось подготовить среду выполнения';
+
+  @override
+  String get pluginRuntimePreparing => 'Подготовка среды';
+
+  @override
+  String get pluginPythonRuntimeMissing => 'Нужна загрузка среды Python';
+
+  @override
+  String get pluginStorage => 'Хранилище';
+
+  @override
+  String get pluginStorageData => 'Данные';
+
+  @override
+  String get pluginStorageCache => 'Кэш';
+
+  @override
+  String get pluginClearCache => 'Очистить кэш';
+
+  @override
+  String get pluginClearData => 'Очистить данные плагина';
+
+  @override
+  String get pluginClearCacheMessage =>
+      'Кэш плагина будет удалён\nПри необходимости он будет создан заново';
+
+  @override
+  String get pluginClearDataMessage =>
+      'Данные и кэш плагина будут удалены\nЭто действие нельзя отменить';
+
+  @override
+  String get pluginRuntimeChecksumFailed =>
+      'Не удалось проверить файл\nЗагрузите его заново';
+
+  @override
+  String get pluginRuntimeStorageFull =>
+      'Недостаточно места\nОсвободите место и повторите попытку';
+
+  @override
+  String get settingsOPlusAccount => 'Аккаунт OPPO';
+
+  @override
+  String get settingsOPlusAccountDesc => 'Войти и сохранить учётные данные';
+
+  @override
+  String get settingsOPlusAccountSignedIn => 'Вход в OPPO выполнен';
+
+  @override
+  String get errorOPlusAccountSessionExpired =>
+      'Сессия OPPO истекла\nВойдите снова';
+
+  @override
+  String get errorOPlusAccountAuthorizationFailed =>
+      'Не удалось авторизовать аккаунт OPPO';
+
+  @override
+  String get errorOPlusAccountNetworkFailed =>
+      'Не удалось подключиться к сервису аккаунтов OPPO';
+
+  @override
+  String get errorOPlusAccountResponseInvalid =>
+      'Сервис аккаунтов OPPO вернул некорректные данные';
+
+  @override
+  String get settingsWebViewDebug => 'Отладка WebView';
+
+  @override
+  String get settingsWebViewDebugDesc =>
+      'Разрешить отладку страниц WebView через ADB';
+
+  @override
+  String get settingsWebViewDebugDescApple =>
+      'Разрешить отладку страниц WebView через Safari';
+
+  @override
+  String get settingsWebViewDebugDescDesktop =>
+      'Разрешить открывать инструменты разработчика на страницах WebView';
+
+  @override
+  String get appDataRuntimeCache => 'Кэш выполнения';
+
+  @override
+  String get appDataRuntimeDescription => 'Кэш графики и выполнения приложения';
+
+  @override
+  String get appDataConfigurationNotice =>
+      'Содержит настройки, аккаунты и данные подключения устройств\nЭти данные нельзя очистить';
+
+  @override
+  String get appDataRecoveryNotice =>
+      'Содержит данные незавершённого восстановления\nСначала отмените или завершите восстановление';
+
+  @override
+  String get appDataClearDraftsDescription =>
+      'Удалить локальные черновики и связанные файлы\nНеопубликованные изменения нельзя восстановить';
+
+  @override
+  String get appDataClearPluginsDescription =>
+      'Удалить установленные плагины и их локальные данные\nПлагины потребуется установить заново';
+
+  @override
+  String get appDataClearZepposDescription =>
+      'Удалить скрипты приложений устройства и локальные настройки\nЛокальные настройки нельзя восстановить';
+
+  @override
+  String get appDataClearModelsAllDescription =>
+      'Удалить загруженные речевые модели и компоненты распознавания\nПри следующем использовании потребуется загрузка';
+
+  @override
+  String get appDataClearLogsDescription =>
+      'Удалить локальные журналы работы\nЭти диагностические записи больше нельзя будет экспортировать';
+
+  @override
+  String get appDataClearDownloadsDescription =>
+      'Очистить неиспользуемые файлы загрузки и установки\nИспользуемые и ожидающие файлы будут сохранены';
+
+  @override
+  String get appDataClearImagesDescription =>
+      'Очистить изображения, сохранённые при просмотре ресурсов\nПри следующем просмотре потребуется загрузка';
+
+  @override
+  String get appDataClearDocumentsDescription =>
+      'Очистить локальные копии соглашений и уведомлений о конфиденциальности\nПри следующем просмотре потребуется загрузка';
+
+  @override
+  String get appDataUserData => 'Данные пользователя';
+
+  @override
+  String get appDataSystemCache => 'Кэш';
+
+  @override
+  String get appDataClearAllCacheNotice =>
+      'Очистить кэш изображений, веб-страниц, плагинов и устаревшие временные файлы\nРаботающие плагины и приложения устройств будут остановлены';
+
+  @override
+  String get appDataRuntimeNotice =>
+      'Содержит кэш графики и выполнения приложения\nЭти данные нельзя очистить';
+
+  @override
+  String get deviceSwitchOPlusAccountImport =>
+      'Войти в OPPO и синхронизировать привязанные устройства';
+
+  @override
+  String deviceAccountImportedDevices(int count) {
+    return 'Синхронизировано устройств: $count';
+  }
+
+  @override
+  String get errorOPlusCredentialsInvalid =>
+      'Недействительные данные OPPO\nВведите полный authKey';
+
+  @override
+  String get errorOPlusCredentialsMissing =>
+      'Нет данных OPPO для передачи\nИмпортируйте данные или выполните сопряжение';
+
+  @override
+  String get errorOPlusLinkFailed =>
+      'Не удалось подключиться к часам OPPO\nПроверьте доступность часов поблизости';
+
+  @override
+  String get errorOPlusAuthenticationFailed =>
+      'Ошибка аутентификации OPPO\nПроверьте действительность данных';
+
+  @override
+  String get errorOPlusAppManagerFailed =>
+      'Не удалось открыть управление приложениями на часах';
+
+  @override
+  String get errorOPlusUninstallUnconfirmed =>
+      'Удаление не подтверждено\nВыберите приложение на часах и подтвердите удаление';
+
+  @override
+  String get errorOPlusPackageSignatureRequired =>
+      'Часы отклонили приложение\nИспользуйте подписанный пакет';
+
+  @override
+  String get errorOPlusModeFailed =>
+      'Не удалось получить режим часов OPPO\nПовторите подключение';
+
+  @override
+  String get errorOPlusPairingFailed =>
+      'Сопряжение OPPO не удалось\nПроверьте подтверждение на часах';
+
+  @override
+  String get errorOPlusDeviceInfoFailed =>
+      'Не удалось прочитать данные устройства OPPO\nПовторите подключение';
+
+  @override
+  String get errorOPlusBindingFailed =>
+      'Не удалось привязать устройство OPPO\nПроверьте подключение и повторите попытку';
+
+  @override
+  String get errorOPlusProtocolNegotiationFailed =>
+      'Не удалось согласовать протокол OPPO';
+
+  @override
+  String get errorOPlusServiceNegotiationFailed =>
+      'Не удалось согласовать службу устройства OPPO';
+
+  @override
+  String get settingsLogsSaveAndOpen => 'Сохранить и открыть';
+
+  @override
+  String get unofficialBuildTitle => 'Неофициальная сборка';
+
+  @override
+  String get unofficialBuildMessage =>
+      'Эта версия выпущена не командой OronBox\nУбедитесь, что доверяете её источнику';
+
+  @override
+  String get unofficialBuildUnavailable => 'Недоступные функции';
+
+  @override
+  String get unofficialFeatureBandBbs =>
+      'Вход в BandBBS и совместная публикация';
+
+  @override
+  String get unofficialFeatureBandBbsLogin => 'Вход в BandBBS';
+
+  @override
+  String get unofficialFeatureBandBbsPublish =>
+      'Совместная публикация в BandBBS';
+
+  @override
+  String get unofficialFeatureFirmware => 'Онлайн-каталог прошивок Xiaomi';
+
+  @override
+  String get unofficialFeatureOPlus =>
+      'Вход в OPPO и облачная синхронизация устройств';
+
+  @override
+  String unofficialFeatureOfficialOnly(String feature) {
+    return 'Доступно только в официальной версии: $feature';
+  }
+
+  @override
+  String get unofficialBuildGetOfficial => 'Официальная версия';
+
+  @override
+  String get unofficialBuildContinue => 'Продолжить';
+
+  @override
+  String get errorUnofficialBuild =>
+      'Эта функция доступна только в официальной версии';
 }

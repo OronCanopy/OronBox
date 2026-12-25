@@ -541,6 +541,16 @@ Future<void> closeWebViewWindow(String id) async {
   await _coordinator.close('webview:$id');
 }
 
+Future<void> closeWebViewStorageWindows() async {
+  if (!supportsSecondaryWindows) return;
+  for (final window in await WindowController.getAll()) {
+    if (window.arguments.contains('"role":"webview"') ||
+        window.arguments.contains('"role":"plugin"')) {
+      await window.invokeMethod('close');
+    }
+  }
+}
+
 Future<void> focusSecondaryWindow() async {
   final window = _secondaryWindow;
   if (window == null) return;

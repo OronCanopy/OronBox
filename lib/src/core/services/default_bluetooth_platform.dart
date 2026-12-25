@@ -8,8 +8,13 @@ import 'package:oronbox/src/device/core/bluetooth_platform.dart';
 import 'package:oronbox/src/features/devices/utils/device_address.dart';
 
 class DefaultBluetoothPlatform implements BluetoothPlatform {
-  DefaultBluetoothPlatform(this._ble, this._rfcomm)
-    : _log = getLogger('BluetoothPlatform') {
+  DefaultBluetoothPlatform(
+    this._ble,
+    this._rfcomm, {
+    RfcommDriver? secondaryRfcomm,
+  }) : _secondaryRfcomm =
+           secondaryRfcomm ?? createRfcommDriver(secondary: true),
+       _log = getLogger('BluetoothPlatform') {
     _bleSubscription = _ble.scanStream.listen(
       _onEndpoint,
       onError: _scanController.addError,
@@ -22,6 +27,7 @@ class DefaultBluetoothPlatform implements BluetoothPlatform {
 
   final BleGattDriver _ble;
   final RfcommDriver _rfcomm;
+  final RfcommDriver _secondaryRfcomm;
   final Logger _log;
   final _scanController = StreamController<BluetoothEndpoint>.broadcast();
   final _scanResults = <String, BluetoothEndpoint>{};
@@ -141,10 +147,12 @@ class DefaultBluetoothPlatform implements BluetoothPlatform {
   ) async {
     await requestPermissions();
     await stopScan();
-    final connectionKey = _connectionKey(address, options.connectType);
+    final baseKey = _connectionKey(address, options.connectType);
+    final connectionKey = options.sppSecondary ? '$baseKey/secondary' : baseKey;
     if (options.connectType == ConnectType.spp) {
       for (final entry in _connections.entries.toList()) {
-        if (entry.value.connectType == ConnectType.spp) {
+        if (entry.value.connectType == ConnectType.spp &&
+            (!options.sppSecondary || entry.key == connectionKey)) {
           await _disposeConnection(entry.key);
         }
       }
@@ -160,16 +168,18 @@ class DefaultBluetoothPlatform implements BluetoothPlatform {
           requiredCharacteristics: options.bleRequiredCharacteristics,
           desiredMtu: options.bleDesiredMtu,
           attemptPair: options.bleAttemptPair,
+          serviceDiscoveryDelay: options.bleServiceDiscoveryDelay,
         );
         connection = _BleBluetoothConnection(bleConnection);
       case ConnectType.spp:
-        final sppConnection = await _rfcomm.connect(
-          formatDeviceAddress(address),
-          name,
-          serviceUuid: options.sppServiceUuid,
-          fallbackChannels: options.sppFallbackChannels,
-          removeBond: options.sppRemoveBond,
-        );
+        final sppConnection =
+            await (options.sppSecondary ? _secondaryRfcomm : _rfcomm).connect(
+              formatDeviceAddress(address),
+              name,
+              serviceUuid: options.sppServiceUuid,
+              fallbackChannels: options.sppFallbackChannels,
+              removeBond: options.sppRemoveBond,
+            );
         connection = _SppBluetoothConnection(sppConnection);
     }
     _connections[connectionKey] = connection;
@@ -177,12 +187,18 @@ class DefaultBluetoothPlatform implements BluetoothPlatform {
   }
 
   @override
-  Future<void> cancelPendingSppConnection() => _rfcomm.disconnect();
+  Future<void> cancelPendingSppConnection({bool secondaryOnly = false}) async {
+    await Future.wait([
+      if (!secondaryOnly) _rfcomm.disconnect(),
+      _secondaryRfcomm.disconnect(),
+    ]);
+  }
 
   @override
   Future<void> disconnect(String address) async {
     await _disposeConnection(address);
     final canonical = _connectionKey(address, ConnectType.spp);
+    await _disposeConnection('$canonical/secondary');
     if (canonical != address) {
       await _disposeConnection(canonical);
     }
@@ -274,6 +290,7 @@ class _BleBluetoothConnection implements BluetoothConnection {
         _incomingController.add(data);
         onData?.call(data);
       },
+      descriptorUuid: target.notificationDescriptorUuid,
     );
   }
 
@@ -285,6 +302,7 @@ class _BleBluetoothConnection implements BluetoothConnection {
     await _connection.unsubscribe(
       target.serviceUuid,
       target.characteristicUuid,
+      descriptorUuid: target.notificationDescriptorUuid,
     );
   }
 

@@ -1,3 +1,8 @@
+import 'package:oronbox/src/features/devices/utils/device_address.dart';
+import 'package:oronbox/src/features/devices/health/health_store.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
+import 'package:oronbox/src/device/oplus/oplus_device_store.dart';
+import 'package:oronbox/src/features/accounts/services/oplus_health_cloud_client.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/features/resources/application/creator/creator_copublication_client.dart';
 import 'package:oronbox/src/features/resources/application/creator/astrobox_creator_client.dart';
@@ -29,7 +34,6 @@ import 'package:oronbox/src/command_bus/command_observability.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
-import 'package:oronbox/src/core/logging/file_log_sink.dart';
 import 'package:oronbox/src/core/logging/diagnostic_event.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
@@ -45,11 +49,12 @@ import 'package:oronbox/src/features/devices/models/xiaomi_device_features.dart'
 import 'package:oronbox/src/features/devices/services/device_log_archive.dart';
 import 'package:oronbox/src/features/devices/services/phone_finder.dart';
 import 'package:oronbox/src/core/services/phone_location_sessions.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_sync_preferences.dart';
+import 'package:oronbox/src/features/devices/services/device_sync_preferences.dart';
 import 'package:oronbox/src/features/devices/controllers/interconnect_event_codec.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
 import 'package:oronbox/src/features/accounts/services/huami_auth_service.dart';
 import 'package:oronbox/src/features/accounts/services/mi_account_service.dart';
+import 'package:oronbox/src/features/accounts/services/oplus_account_service.dart';
 import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
 import 'package:oronbox/src/features/resources/services/resource_install_service.dart';
 import 'package:oronbox/src/features/debug/application/debug_environment.dart';
@@ -98,6 +103,7 @@ class LocalCommandBus
                 _accountStatus('xiaomi'),
                 _accountStatus('amazfit'),
                 _accountStatus('bandbbs'),
+                _accountStatus('oplus'),
               ]),
               if (next.lastError case final reason?) 'reason': reason,
             },
@@ -113,7 +119,7 @@ class LocalCommandBus
     _xiaoAiSubscription = _manager.xiaoAiOpusFrames.listen(
       (frame) => _events.add(
         CommandEvent(
-          'device.zeppos.xiaoai.opus',
+          'device.event.xiaoai.zeppos.opus',
           data: {'frame': frame.toList(growable: false)},
         ),
       ),
@@ -134,7 +140,14 @@ class LocalCommandBus
       ),
     );
     _deviceEventSubscription = _manager.deviceEvents.listen((event) {
-      if (event is CanopusConnectMessage) {
+      if (event is InstalledAppChanged && event.restartRequired) {
+        _events.add(
+          CommandEvent(
+            InstalledAppChanged.restartEvent,
+            data: {'deviceId': event.deviceId},
+          ),
+        );
+      } else if (event is CanopusConnectMessage) {
         _events.add(
           CommandEvent(
             canopusConnectMessageEvent,
@@ -159,18 +172,22 @@ class LocalCommandBus
           ),
         );
       }
-      if (event case XiaomiFindPhoneRequested(:final finding)) {
+      if (event case FindPhoneRequested(:final finding)) {
         // Handle the native reaction at the backend boundary. The GUI adapter
         // can be paused or absent while Android is in the background, but the
         // local command bus remains alive with the connected device manager.
         unawaited(
-          PhoneFinder.setFinding(finding).catchError((error) {
+          PhoneFinder.setFinding(
+            finding,
+            oneShot: event.oneShot,
+            onComplete: () => _manager.setFindingPhone(false),
+          ).catchError((error) {
             _log.warning('phone finder playback failed', error);
           }),
         );
         _events.add(
           CommandEvent(
-            'device.xiaomi.find_phone',
+            'device.event.xiaomi.find_phone',
             data: {'deviceId': event.deviceId, 'finding': finding},
           ),
         );
@@ -178,7 +195,7 @@ class LocalCommandBus
       if (event case XiaomiScreenshotReceived(:final bytes)) {
         _events.add(
           CommandEvent(
-            'device.xiaomi.screenshot.received',
+            'device.event.xiaomi.screenshot.received',
             data: {
               'deviceId': event.deviceId,
               'bytes': bytes.toList(growable: false),
@@ -189,7 +206,7 @@ class LocalCommandBus
       if (event case XiaomiAudioRecordReceived(:final id, :final bytes)) {
         _events.add(
           CommandEvent(
-            'device.xiaomi.audio_record.received',
+            'device.event.xiaomi.audio_record.received',
             data: {
               'deviceId': event.deviceId,
               'id': id,
@@ -296,13 +313,10 @@ class LocalCommandBus
   bool canRunTask(HostTask task) =>
       task.command.params['pluginId'] == null ||
       _manager.connectedAddresses.any(
-        (address) =>
-            address.toUpperCase().replaceAll('-', ':') ==
-            task.command.params['device']
-                ?.toString()
-                .trim()
-                .toUpperCase()
-                .replaceAll('-', ':'),
+        (address) => deviceAddressEquals(
+          address,
+          task.command.params['device']?.toString().trim(),
+        ),
       );
   late final PluginRepositories _pluginRepositories;
   final _zmlAttachments = <int>{};
@@ -481,9 +495,9 @@ class LocalCommandBus
   }
 
   static bool _isMaintenanceBlockedCommand(String method) {
-    if (method.startsWith('device.zeppos.appside.')) {
-      return method == 'device.zeppos.appside.start' ||
-          method == 'device.zeppos.appside.stop';
+    if (method.startsWith('device.appside.zeppos.')) {
+      return method == 'device.appside.zeppos.start' ||
+          method == 'device.appside.zeppos.stop';
     }
     if (method.startsWith('plugin.')) {
       const blockedPluginMethods = {
@@ -491,6 +505,8 @@ class LocalCommandBus
         'plugin.remove',
         'plugin.data.clear',
         'plugin.open',
+        'plugin.web.frontend',
+        'plugin.web.request',
         'plugin.view.attach',
         'plugin.view.visibility',
         'plugin.settings.set',
@@ -519,8 +535,7 @@ class LocalCommandBus
         if (allowedDevices.isNotEmpty &&
             (target == null ||
                 !allowedDevices.any(
-                  (allowed) =>
-                      allowed.toString().toLowerCase() == target.toLowerCase(),
+                  (allowed) => deviceAddressEquals(allowed.toString(), target),
                 ))) {
           throw const CommandFailure('forbidden', 'Device is not authorized');
         }
@@ -544,7 +559,7 @@ class LocalCommandBus
       }
       final result = await _dispatch(command);
       final wireValue = switch (command.method) {
-        'device.xiaomi.health.data' || 'device.xiaomi.health.sync' => result,
+        'device.health.data' || 'device.health.sync' => result,
         _ => _wireValue(result),
       };
       return CommandResult.success(wireValue);
@@ -675,112 +690,112 @@ class LocalCommandBus
     'device.refresh.storage' => _refreshStorage(),
     'device.sync' => _syncDevice(),
     'device.sync.time' => _syncTime(),
-    'device.xiaomi.music.upload' => _uploadXiaomiMusic(command.params),
-    'device.xiaomi.music.library' => _manager.loadXiaomiMusicLibrary().then(
+    'device.music.upload' => _uploadMusic(command.params),
+    'device.music.library' => _manager.loadMusicLibrary().then(
       (value) => value.toJson(),
     ),
-    'device.xiaomi.music.playlist.create' => _manager.createXiaomiMusicPlaylist(
+    'device.music.playlist.create' => _manager.createMusicPlaylist(
       command.params['name']?.toString() ?? '',
     ),
-    'device.xiaomi.music.playlist.rename' => _manager.renameXiaomiMusicPlaylist(
+    'device.music.playlist.rename' => _manager.renameMusicPlaylist(
       (command.params['id'] as num).toInt(),
       command.params['name']?.toString() ?? '',
     ),
-    'device.xiaomi.music.playlist.remove' => _manager.removeXiaomiMusicPlaylist(
+    'device.music.playlist.remove' => _manager.removeMusicPlaylist(
       (command.params['id'] as num).toInt(),
     ),
-    'device.xiaomi.music.song.remove' => _manager.removeXiaomiMusicSong(
+    'device.music.song.remove' => _manager.removeMusicSong(
       (command.params['id'] as List)
           .map((value) => (value as num).toInt())
           .toList(),
     ),
-    'device.xiaomi.music.song.playlist.set' =>
-      _manager.setXiaomiMusicSongInPlaylist(
-        playlistId: (command.params['playlistId'] as num).toInt(),
-        songId: (command.params['songId'] as List)
-            .map((value) => (value as num).toInt())
-            .toList(),
-        included: command.params['included'] == true,
-      ),
-    'device.xiaomi.health.data' => _manager.loadXiaomiHealthData().then(
+    'device.music.song.playlist.set' => _manager.setMusicSongInPlaylist(
+      playlistId: (command.params['playlistId'] as num).toInt(),
+      songId: (command.params['songId'] as List)
+          .map((value) => (value as num).toInt())
+          .toList(),
+      included: command.params['included'] == true,
+    ),
+    'device.health.data' => _manager.loadHealthData().then(
       (value) => value.toJson(),
     ),
-    'device.xiaomi.health.sync' => _manager.syncXiaomiHealth().then(
-      (value) => value.toJson(),
-    ),
-    'device.xiaomi.health.snapshot.replay' => _replayXiaomiHealthSnapshot(
+    'device.health.sync' => _syncHealth(),
+    'device.health.xiaomi.raw.replay' => _replayXiaomiHealthSnapshot(
       command.params,
     ),
-    'device.xiaomi.weather.cached' => Future.value(_cachedXiaomiWeather()),
-    'device.phone.location' => _phoneLocation(),
-    'device.xiaomi.wifi.respond' => _respondXiaomiWifi(command.params),
-    'device.xiaomi.appLayout.get' => _getXiaomiAppLayout(),
-    'device.xiaomi.appLayout.set' => _setXiaomiAppLayout(command.params),
-    'device.xiaomi.recordings.download' => _downloadXiaomiRecordings(),
+    'device.health.activity.restore' => _restoreHealthActivityFiles(
+      command.params,
+    ),
+    'device.weather.cached' => Future.value(_cachedWeather()),
+    'device.location.phone' => _phoneLocation(),
+    'device.wifi.xiaomi.respond' => _respondXiaomiWifi(command.params),
+    'device.settings.oplus.get' => _oplusSettings(command.params, false),
+    'device.settings.oplus.set' => _oplusSettings(command.params, true),
+    'device.app_layout.xiaomi.get' => _getXiaomiAppLayout(),
+    'device.app_layout.xiaomi.set' => _setXiaomiAppLayout(command.params),
+    'device.recordings.download' => _downloadRecordings(),
     'device.recordings.cancel' => _cancelRecordingSync(),
-    'device.zeppos.find' => _setFindingZeppOsDevice(
+    'device.find.zeppos' => _setFindingZeppOsDevice(
       command.params['finding'] == true,
     ),
-    'device.xiaomi.findPhone' => _setFindingXiaomiPhone(
+    'device.find_phone' => _setFindingPhone(command.params['finding'] == true),
+    'device.find_wearable' => _setFindingWearable(
       command.params['finding'] == true,
     ),
-    'device.xiaomi.findWearable' => _setFindingXiaomiWearable(
-      command.params['finding'] == true,
-    ),
-    'device.zeppos.screenshot' => _manager.requestZeppOsScreenshot(),
-    'device.zeppos.voice_memos.download' => _downloadVoiceMemos(),
+    'device.screenshot.zeppos' => _manager.requestZeppOsScreenshot(),
+    'device.voice_memos.zeppos.download' => _downloadVoiceMemos(),
     'device.logs.pull' => _pullDeviceLogs(command.params),
     'device.logs.cancel' => _cancelDeviceLogPull(command.params),
-    'device.zeppos.appside.list' => _manager.listZeppOsAppSides(),
-    'device.zeppos.appside.observed' => _manager.observedZeppOsAppSideIds(),
-    'device.zeppos.appside.sessions' => _appSideSessions(),
-    'device.zeppos.appside.events' => _appSideEvents(command.params),
-    'device.zeppos.appside.events.clear' => _appSideEventsClear(command.params),
-    'device.zeppos.appside.start' => _appSideStart(command.params),
-    'device.zeppos.appside.stop' => _appSideStop(command.params),
-    'device.zeppos.appside.inject' => _appSideMessage(
+    'device.appside.zeppos.list' => _manager.listZeppOsAppSides(),
+    'device.appside.zeppos.observed' => _manager.observedZeppOsAppSideIds(),
+    'device.appside.zeppos.sessions' => _appSideSessions(),
+    'device.appside.zeppos.events' => _appSideEvents(command.params),
+    'device.appside.zeppos.events.clear' => _appSideEventsClear(command.params),
+    'device.appside.zeppos.start' => _appSideStart(command.params),
+    'device.appside.zeppos.stop' => _appSideStop(command.params),
+    'device.appside.zeppos.inject' => _appSideMessage(
       command.params,
       inject: true,
     ),
-    'device.zeppos.appside.send' => _appSideMessage(
+    'device.appside.zeppos.send' => _appSideMessage(
       command.params,
       inject: false,
     ),
-    'device.zeppos.xiaoai.reply' => _sendXiaoAiReply(
+    'device.xiaoai.zeppos.reply' => _sendXiaoAiReply(
       command.params['text']?.toString(),
       command.params['recognizedText']?.toString(),
     ),
-    'device.zeppos.xiaoai.continuous' => _setXiaoAiContinuousCapture(
+    'device.xiaoai.zeppos.continuous' => _setXiaoAiContinuousCapture(
       command.params['enabled'] == true,
     ),
-    'device.zeppos.xiaoai.endpoint' => _setXiaoAiEndpoint(
+    'device.xiaoai.zeppos.endpoint' => _setXiaoAiEndpoint(
       (command.params['endpoint'] as num?)?.toInt(),
     ),
-    'device.module.list' => _listCanopusModules(),
-    'device.module.activate' => _activateCanopusModule(command.params),
-    'device.module.enable' => _updateCanopusModule(command.params),
-    'device.module.remove' => _updateCanopusModule(
+    'device.canopus.list' => _listCanopusModules(),
+    'device.canopus.activate' => _activateCanopusModule(command.params),
+    'device.canopus.enable' => _updateCanopusModule(command.params),
+    'device.canopus.remove' => _updateCanopusModule(
       command.params,
       remove: true,
     ),
     'device.canopus.send' => _sendCanopusConnect(command.params),
     'device.interconnect.send' => _sendInterconnectMessage(command.params),
-    'device.raw.send' => _sendRaw(command.params),
-    'device.raw.request' => _requestRaw(command.params),
-    'device.zeppos.zml.attach' => _zmlAttach(command.params),
-    'device.zeppos.zml.invoke' => _zmlInvoke(command.params),
-    'device.zeppos.zml.respond' => _zmlRespond(command.params),
+    'device.protocol.raw.send' => _sendRaw(command.params),
+    'device.protocol.raw.request' => _requestRaw(command.params),
+    'device.zml.zeppos.attach' => _zmlAttach(command.params),
+    'device.zml.zeppos.invoke' => _zmlInvoke(command.params),
+    'device.zml.zeppos.respond' => _zmlRespond(command.params),
     'device.remove' => _removeDevice(command.params['device']?.toString()),
     'device.import' => _importDevice(command.params),
     'app.list' => _listApps(),
-    'device.xiaomi.appOrder.list' => _listXiaomiAppOrder(),
-    'device.xiaomi.appOrder.set' => _setXiaomiAppOrder(command.params),
-    'device.xiaomi.alarm.list' => _listXiaomiAlarms(),
-    'device.xiaomi.alarm.add' => _addXiaomiAlarm(command.params),
-    'device.xiaomi.alarm.update' => _updateXiaomiAlarm(command.params),
-    'device.xiaomi.alarm.remove' => _removeXiaomiAlarm(command.params),
-    'device.xiaomi.alarm.enable' => _setXiaomiAlarmEnabled(command.params),
-    'device.xiaomi.weather.sync' => _syncXiaomiWeather(command.params),
+    'device.app_order.xiaomi.list' => _listXiaomiAppOrder(),
+    'device.app_order.xiaomi.set' => _setXiaomiAppOrder(command.params),
+    'device.alarm.xiaomi.list' => _listXiaomiAlarms(),
+    'device.alarm.xiaomi.add' => _addXiaomiAlarm(command.params),
+    'device.alarm.xiaomi.update' => _updateXiaomiAlarm(command.params),
+    'device.alarm.xiaomi.remove' => _removeXiaomiAlarm(command.params),
+    'device.alarm.xiaomi.enable' => _setXiaomiAlarmEnabled(command.params),
+    'device.weather.sync' => _syncWeather(command.params),
     'app.uninstall' => _uninstallApp(command.params['package']?.toString()),
     'app.launch' => _launchApp(
       command.params['package']?.toString(),
@@ -848,6 +863,17 @@ class LocalCommandBus
       () => _completeXiaomiLogin(command.params),
       () => _accountList(),
     ),
+    'account.oplus.complete' => _withStateEvent(
+      'account.state',
+      () => _completeOPlusLogin(command.params),
+      () => _accountList(),
+    ),
+    'account.oplus.cancel' => _cancelOPlusLogin(command.params),
+    'account.devices.import' => _withStateEvent(
+      'account.state',
+      () => _importAccountDevices(command.params['provider']?.toString()),
+      () => _accountList(),
+    ),
     'account.bandbbs.callback' => _withStateEvent(
       'account.state',
       () => _bandBbsCallback(command.params),
@@ -902,6 +928,15 @@ class LocalCommandBus
     ),
     'plugin.install' => _installPlugin(command.params),
     'plugin.get' => _pluginManager.get(command.params['id']?.toString() ?? ''),
+    'plugin.web.frontend' => _pluginManager.webFrontend(
+      command.params['id'] as String,
+    ),
+    'plugin.web.request' => _pluginManager.webRequest(
+      command.params['id'] as String,
+      (command.params['generation'] as num).toInt(),
+      command.params['method'] as String,
+      command.params['payload'] as String,
+    ),
     'plugin.open' => _pluginManager.open(
       command.params['id']?.toString() ?? '',
       interactive: true,
@@ -960,6 +995,7 @@ class LocalCommandBus
     'plugin.remove' => _removePlugin(command.params),
     'plugin.data.clear' => _pluginManager.clearData(
       command.params['id']?.toString() ?? '',
+      cacheOnly: command.params['cacheOnly'] == true,
     ),
     'plugin.provider.list' => _pluginManager.providers(),
     'plugin.resourceInstall' => _pluginManager.installResource(command.params),
@@ -1513,7 +1549,7 @@ class LocalCommandBus
     _zmlHookResponses[requestId] = completer;
     _events.add(
       CommandEvent(
-        'device.zeppos.zml.hook',
+        'device.event.zml.zeppos.hook',
         data: {
           'appId': appId,
           'requestId': requestId,
@@ -1567,10 +1603,15 @@ class LocalCommandBus
     };
   }
 
+  Map<String, Object?> _externalRecord(DeviceRecord device) => {
+    ...device.toJson(),
+    'codename': device.externalCodename,
+  };
+
   Map<String, Object?> _deviceStateJson(DeviceManagerState state) => {
     if (state.currentDevice != null)
-      'currentDevice': state.currentDevice!.toJson(),
-    'pairedDevices': state.pairedDevices.map((item) => item.toJson()).toList(),
+      'currentDevice': _externalRecord(state.currentDevice!),
+    'pairedDevices': state.pairedDevices.map(_externalRecord).toList(),
     'scannedDevices': state.scannedDevices
         .map((item) => item.toJson())
         .toList(),
@@ -1594,7 +1635,8 @@ class LocalCommandBus
     'xiaoAiActive': state.xiaoAiActive,
     'xiaoAiFrameCount': state.xiaoAiFrameCount,
     'xiaoAiCapabilities': state.xiaoAiCapabilities,
-    'findingXiaomiWearable': state.findingXiaomiWearable,
+    'findingWearable': state.findingWearable,
+    'findingXiaomiWearable': state.findingWearable,
     'uploadBytesPerSecond': state.uploadBytesPerSecond,
     'downloadBytesPerSecond': state.downloadBytesPerSecond,
     if (state.error != null) 'error': state.error,
@@ -1609,8 +1651,7 @@ class LocalCommandBus
         ? paired.first
         : paired
               .where(
-                (device) =>
-                    device.addr.toLowerCase() == requestedAddress.toLowerCase(),
+                (device) => deviceAddressEquals(device.addr, requestedAddress),
               )
               .firstOrNull;
     if (target == null) {
@@ -1620,11 +1661,11 @@ class LocalCommandBus
       );
     }
     if (_state.protocolState == ProtocolState.ready &&
-        _state.currentDevice?.addr.toLowerCase() == target.addr.toLowerCase()) {
+        deviceAddressEquals(_state.currentDevice?.addr, target.addr)) {
       return _deviceJson(target);
     }
     final authKey = target.authkey ?? '';
-    if (authKey.isEmpty) {
+    if (authKey.isEmpty && target.profile.kind != DeviceKind.oplus) {
       throw CommandFailure(
         'connection',
         'Device has no authentication key: ${target.addr}',
@@ -1635,6 +1676,7 @@ class LocalCommandBus
       target.addr,
       target.name,
       authKey,
+      kind: target.kind,
       connectType: target.connectType,
     );
     if (_state.protocolState != ProtocolState.ready) {
@@ -1652,7 +1694,8 @@ class LocalCommandBus
 
   Future<Object?> _disconnect(String? address) async {
     final disconnectedActiveDevice =
-        address == null || address == _state.currentDevice?.addr;
+        address == null ||
+        deviceAddressEquals(address, _state.currentDevice?.addr);
     await _manager.disconnect(address);
     if (disconnectedActiveDevice) {
       _events.add(const CommandEvent('disconnected'));
@@ -1680,6 +1723,7 @@ class LocalCommandBus
             'name': device.name,
             'address': device.addr,
             'connectType': device.connectType,
+            if (device.kind case final kind?) 'kind': kind.name,
           },
         )
         .toList(growable: false);
@@ -1713,7 +1757,7 @@ class LocalCommandBus
       throw const CommandFailure('usage', 'Missing device payload');
     }
     await _manager.importSharedDevice(
-      MiWearState.fromJson(raw.cast<String, dynamic>()),
+      DeviceRecord.fromJson(raw.cast<String, dynamic>()),
     );
     return _deviceStateJson(_state);
   }
@@ -1734,7 +1778,8 @@ class LocalCommandBus
           'address': device.addr,
           if (device.authkey != null) 'authKey': device.authkey,
           'connectionType': device.connectType,
-          if (device.codename != null) 'codename': device.codename,
+          if (device.externalCodename case final code?) 'codename': code,
+          if (device.kind case final kind?) 'kind': kind.name,
         },
       if (battery != null) 'battery': battery.capacity,
       if (storage != null)
@@ -1766,7 +1811,7 @@ class LocalCommandBus
     final deviceId = params['deviceId'] ?? _state.currentDevice?.addr;
     _events.add(
       CommandEvent(
-        'device.log.progress',
+        'device.logs.progress',
         data: {
           'stage': 'preparing',
           if (operationId != null) 'operationId': operationId,
@@ -1781,7 +1826,7 @@ class LocalCommandBus
       pulled = await _manager.pullDeviceLogs(
         onStage: (stage) => _events.add(
           CommandEvent(
-            'device.log.progress',
+            'device.logs.progress',
             data: {
               'stage': stage,
               if (operationId != null) 'operationId': operationId,
@@ -1800,7 +1845,7 @@ class LocalCommandBus
           lastLogProgressAt = now;
           _events.add(
             CommandEvent(
-              'device.log.progress',
+              'device.logs.progress',
               data: {
                 'stage': 'transferring',
                 'progress': value.progress,
@@ -1818,7 +1863,7 @@ class LocalCommandBus
     } catch (error) {
       _events.add(
         CommandEvent(
-          'device.log.progress',
+          'device.logs.progress',
           data: {
             'stage': 'failed',
             'message': error.toString(),
@@ -1860,71 +1905,12 @@ class LocalCommandBus
         'device-${codename.isEmpty ? 'unknown' : codename}-$stamp-'
         '${safeName.isEmpty ? 'logs.tar.gz' : safeName}';
 
-    _events.add(
-      CommandEvent(
-        'device.log.progress',
-        data: {
-          'stage': 'storing',
-          'progress': 0.98,
-          'fileName': name,
-          if (operationId != null) 'operationId': operationId,
-          if (deviceId != null) 'deviceId': deviceId,
-        },
-      ),
-    );
-
-    late final String savedPath;
-    try {
-      final path = await saveDeviceLogFile(name, pulled.data);
-      if (path == null) {
-        throw const CommandFailure(
-          'storage_unavailable',
-          'Failed to store device log archive',
-        );
-      }
-      savedPath = path;
-    } catch (error) {
-      _events.add(
-        CommandEvent(
-          'device.log.progress',
-          data: {
-            'stage': 'failed',
-            'message': error.toString(),
-            if (operationId != null) 'operationId': operationId,
-            if (deviceId != null) 'deviceId': deviceId,
-          },
-        ),
-      );
-      rethrow;
-    }
-
     final currentLog = extractCurrentDeviceLog(pulled.data);
-    if (currentLog == null) {
-      _log.warning(
-        'device log archive did not contain offlinelog/tmp.log '
-        '(archive=${pulled.data.length} bytes)',
-      );
-    }
-    String? currentLogName;
-    if (currentLog != null && currentLog.isNotEmpty) {
-      try {
-        final tmpName =
-            '${name.replaceFirst(RegExp(r'(?:\.tar\.gz|\.tgz|\.zip)$'), '')}-tmp.log';
-        final tmpPath = await saveDeviceLogFile(tmpName, currentLog);
-        if (tmpPath != null) {
-          currentLogName = tmpPath.split(Platform.pathSeparator).last;
-        }
-      } catch (error, stackTrace) {
-        _log.warning(
-          'failed to save extracted current device log',
-          error,
-          stackTrace,
-        );
-      }
-    }
+    final currentLogName =
+        '${name.replaceFirst(RegExp(r'(?:\.tar\.gz|\.tgz|\.zip)$'), '')}-tmp.log';
     _events.add(
       CommandEvent(
-        'device.log.progress',
+        'device.logs.progress',
         data: {
           'stage': 'completed',
           'progress': 1.0,
@@ -1938,15 +1924,11 @@ class LocalCommandBus
     );
     return {
       'name': name,
-      'path': savedPath,
       'size': pulled.data.length,
-      'stored': true,
-      if (currentLogName != null) 'currentLogName': currentLogName,
+      'stored': false,
+      if (currentLog != null) 'currentLogName': currentLogName,
       if (currentLog != null)
         'currentLogBytes': currentLog.toList(growable: false),
-      // The GUI may be a separate desktop process from the device daemon.
-      // Return the archive so the GUI can mirror it into its own OronBox logs
-      // directory instead of leaving it inaccessible in the daemon sandbox.
       'bytes': pulled.data.toList(growable: false),
     };
   }
@@ -2002,6 +1984,35 @@ class LocalCommandBus
     return _deviceStateJson(_state);
   }
 
+  Future<Object?> _syncHealth() async {
+    await _ensureConnected(null);
+    final result = await _manager.syncHealth();
+    return result.toJson();
+  }
+
+  Future<Object?> _restoreHealthActivityFiles(
+    Map<String, Object?> params,
+  ) async {
+    final raw = params['files'];
+    if (raw is! Map) {
+      throw const FormatException('Health activity files are required');
+    }
+    final files = <String, Uint8List>{};
+    for (final entry in raw.entries) {
+      final path = entry.key.toString();
+      final data = entry.value;
+      if (data is! String || data.isEmpty) {
+        throw const FormatException('Invalid health activity file');
+      }
+      files[path] = base64Decode(data);
+    }
+    if (files.isEmpty) {
+      throw const FormatException('Health activity files are empty');
+    }
+    await HealthStore.restoreActivityFiles(files);
+    return const {'restored': true};
+  }
+
   Future<Object?> _replayXiaomiHealthSnapshot(
     Map<String, Object?> params,
   ) async {
@@ -2027,14 +2038,17 @@ class LocalCommandBus
     return value.toJson();
   }
 
-  Map<String, Object?> _cachedXiaomiWeather() => {
-    'available': XiaomiSyncPreferences.cachedWeather != null,
-    if (XiaomiSyncPreferences.cachedWeather != null)
-      'weather': XiaomiSyncPreferences.cachedWeather!.toJson(),
-    if (XiaomiSyncPreferences.cachedWeatherSyncedAt != null)
-      'syncedAt': XiaomiSyncPreferences.cachedWeatherSyncedAt!
-          .toIso8601String(),
-  };
+  Map<String, Object?> _cachedWeather() {
+    final kind = _manager.currentDeviceKind;
+    if (kind == null) return {'available': false};
+    final weather = DeviceSyncPreferences.cachedWeatherFor(kind);
+    final syncedAt = DeviceSyncPreferences.cachedWeatherSyncedAtFor(kind);
+    return {
+      'available': weather != null,
+      if (weather != null) 'weather': weather.toJson(),
+      if (syncedAt != null) 'syncedAt': syncedAt.toIso8601String(),
+    };
+  }
 
   Future<Object?> _phoneLocation() async {
     final lease = Object();
@@ -2078,7 +2092,7 @@ class LocalCommandBus
     return const {'sent': true};
   }
 
-  Future<Object?> _uploadXiaomiMusic(Map<String, Object?> params) async {
+  Future<Object?> _uploadMusic(Map<String, Object?> params) async {
     await _ensureConnected(null);
     final bytes = Uint8List.fromList(
       (params['bytes'] as List? ?? const [])
@@ -2086,7 +2100,7 @@ class LocalCommandBus
           .map((value) => value.toInt())
           .toList(growable: false),
     );
-    await _manager.uploadXiaomiMusic(
+    await _manager.uploadMusic(
       bytes,
       title: params['title']?.toString() ?? 'Unknown',
       artist: params['artist']?.toString() ?? 'Unknown',
@@ -2100,9 +2114,9 @@ class LocalCommandBus
     return const {'uploaded': true};
   }
 
-  Future<Object?> _downloadXiaomiRecordings() async {
+  Future<Object?> _downloadRecordings() async {
     await _ensureConnected(null);
-    final recordings = await _manager.downloadXiaomiRecordings(
+    final recordings = await _manager.downloadRecordings(
       onProgress: (completed, total, fileName) => _events.add(
         CommandEvent(
           'progress',
@@ -2139,9 +2153,9 @@ class LocalCommandBus
     return {'finding': finding};
   }
 
-  Future<Object?> _setFindingXiaomiPhone(bool finding) async {
+  Future<Object?> _setFindingPhone(bool finding) async {
     await _ensureConnected(null);
-    await _manager.setFindingXiaomiPhone(finding);
+    await _manager.setFindingPhone(finding);
     if (!finding) await PhoneFinder.setFinding(false);
     return {'finding': finding};
   }
@@ -2153,6 +2167,44 @@ class LocalCommandBus
       if (layout.hasLayout()) 'layout': layout.layout.value,
       if (layout.hasSupportLayouts()) 'supportLayouts': layout.supportLayouts,
     };
+  }
+
+  Future<Object?> _oplusSettings(
+    Map<String, Object?> params,
+    bool write,
+  ) async {
+    await _ensureConnected(null);
+    final setting = params['setting'];
+    if (setting is! String ||
+        !const [
+          'controlCenter',
+          'quickCenter',
+          'musicControl',
+        ].contains(setting)) {
+      throw const CommandFailure('invalid_argument', 'Unknown OPlus setting');
+    }
+    final update = write ? params['value'] : null;
+    if (write &&
+        (update is! Map ||
+            (setting == 'musicControl'
+                ? update['enabled'] is! bool
+                : update['items'] is! List))) {
+      throw const CommandFailure(
+        'invalid_argument',
+        'Setting value is required',
+      );
+    }
+    if (update is Map &&
+        setting != 'musicControl' &&
+        (update['items'] as List).any(
+          (item) => item is! Map || item['id'] is! int || item['state'] is! int,
+        )) {
+      throw const CommandFailure('invalid_argument', 'Invalid setting entries');
+    }
+    return _manager.oplusSettings(
+      setting,
+      (update as Map?)?.cast<String, Object?>(),
+    );
   }
 
   Future<Object?> _setXiaomiAppLayout(Map<String, Object?> params) async {
@@ -2168,9 +2220,9 @@ class LocalCommandBus
     return {'layout': layout.value};
   }
 
-  Future<Object?> _setFindingXiaomiWearable(bool finding) async {
+  Future<Object?> _setFindingWearable(bool finding) async {
     await _ensureConnected(null);
-    await _manager.setFindingXiaomiWearable(finding);
+    await _manager.setFindingWearable(finding);
     return {'finding': finding};
   }
 
@@ -2382,9 +2434,9 @@ class LocalCommandBus
     return {'id': id, 'enabled': enabled};
   }
 
-  Future<Object?> _syncXiaomiWeather(Map<String, Object?> params) async {
+  Future<Object?> _syncWeather(Map<String, Object?> params) async {
     await _ensureConnected(null);
-    await _manager.syncXiaomiWeather(XiaomiWeatherData.fromJson(params));
+    await _manager.syncWeather(DeviceWeatherData.fromJson(params));
     return const {'synced': true};
   }
 
@@ -3073,17 +3125,22 @@ class LocalCommandBus
     await Future.wait([
       _ensureAccountsRestored(),
       _restoreXiaomiAccountSession(),
+      container.read(oplusAccountServiceProvider).restore(),
     ]);
     return [
       _accountStatus('xiaomi'),
       _accountStatus('amazfit'),
       _accountStatus('bandbbs'),
+      _accountStatus('oplus'),
     ];
   }
 
   Future<Map<String, Object?>> _freshAccountStatus(String? provider) async {
     if (provider == 'bandbbs') await _ensureAccountsRestored();
     if (provider == 'xiaomi') await _restoreXiaomiAccountSession();
+    if (provider == 'oplus') {
+      await container.read(oplusAccountServiceProvider).restore();
+    }
     return _accountStatus(provider);
   }
 
@@ -3111,6 +3168,7 @@ class LocalCommandBus
             _accountStatus('xiaomi'),
             _accountStatus('amazfit'),
             _accountStatus('bandbbs'),
+            _accountStatus('oplus'),
           ]),
         },
       ),
@@ -3154,6 +3212,7 @@ class LocalCommandBus
 
   Map<String, Object?> _accountStatus(String? provider) {
     return switch (provider) {
+      'oplus' => container.read(oplusAccountServiceProvider).status,
       'xiaomi' => {
         'provider': 'xiaomi',
         'signedIn': _xiaomiAccountToken?.isValid == true,
@@ -3243,6 +3302,11 @@ class LocalCommandBus
     final username = params['username']?.toString() ?? '';
     final password = params['password']?.toString() ?? '';
     switch (provider) {
+      case 'oplus':
+        final status = await container
+            .read(oplusAccountServiceProvider)
+            .startLogin();
+        return status;
       case 'amazfit':
       case 'huami':
         if (username.isEmpty || password.isEmpty) {
@@ -3276,22 +3340,11 @@ class LocalCommandBus
             currentToken.isValid &&
             currentToken.region == region &&
             isSameUser) {
-          try {
-            final devices = await _fetchXiaomiBoundDevices(
-              service,
-              currentToken,
-            );
-            final imported = await _manager.importMiCloudDevices(devices);
-            return {
-              'provider': 'xiaomi',
-              'signedIn': true,
-              'importedDevices': imported,
-              'userId': _xiaomiAccountToken?.userId ?? currentToken.userId,
-            };
-          } on CommandFailure catch (e) {
-            if (e.code != 'xiaomi_account_session_expired') rethrow;
-            // Both AT and RT failed/expired, fall through to full login
-          }
+          return {
+            'provider': 'xiaomi',
+            'signedIn': true,
+            'userId': currentToken.userId,
+          };
         }
 
         if (username.isEmpty || password.isEmpty) {
@@ -3321,14 +3374,7 @@ class LocalCommandBus
         await service.persistToken(token);
         _xiaomiAccountToken = token;
         _xiaomiAccountSessionLoaded = true;
-        final devices = await _fetchXiaomiBoundDevices(service, token);
-        final imported = await _manager.importMiCloudDevices(devices);
-        return {
-          'provider': 'xiaomi',
-          'signedIn': true,
-          'importedDevices': imported,
-          'userId': token.userId,
-        };
+        return {'provider': 'xiaomi', 'signedIn': true, 'userId': token.userId};
       case 'bandbbs':
         await container.read(bandBbsAuthProvider.notifier).startLogin();
         return const {'provider': 'bandbbs', 'authorizationStarted': true};
@@ -3352,14 +3398,90 @@ class LocalCommandBus
     await service.persistToken(token);
     _xiaomiAccountToken = token;
     _xiaomiAccountSessionLoaded = true;
-    final devices = await _fetchXiaomiBoundDevices(service, token);
+    return {'provider': 'xiaomi', 'signedIn': true, 'userId': token.userId};
+  }
+
+  Future<Object?> _completeOPlusLogin(Map<String, Object?> params) async {
+    final response = params['loginResponse'];
+    final attempt = params['attemptId'];
+    if (response is! Map || attempt is! String || attempt.isEmpty) {
+      throw const CommandFailure('usage', 'Invalid OPlus login completion');
+    }
+    await container
+        .read(oplusAccountServiceProvider)
+        .completeLogin(attempt, response.cast<String, Object?>());
+    return _accountStatus('oplus');
+  }
+
+  Future<Object?> _importAccountDevices(String? provider) async {
+    if (provider == 'oplus') return _importOPlusDevices();
+    if (provider != 'xiaomi') {
+      throw const CommandFailure('usage', 'Unsupported device import provider');
+    }
+    await _restoreXiaomiAccountSession();
+    final token = _xiaomiAccountToken;
+    if (token == null) {
+      throw const CommandFailure(
+        'xiaomi_account_session_expired',
+        'Xiaomi account session expired',
+      );
+    }
+    final devices = await _fetchXiaomiBoundDevices(
+      container.read(miAccountServiceProvider),
+      token,
+    );
     final imported = await _manager.importMiCloudDevices(devices);
     return {
       'provider': 'xiaomi',
       'signedIn': true,
+      'userId': _xiaomiAccountToken?.userId ?? token.userId,
       'importedDevices': imported,
-      'userId': token.userId,
     };
+  }
+
+  Future<Map<String, Object?>> _importOPlusDevices() async {
+    final service = container.read(oplusAccountServiceProvider);
+    await service.businessAuthorization();
+    final isCurrent = service.accountGuard();
+    final userId = service.status['userId'] as String;
+    try {
+      final devices = await container
+          .read(oplusHealthCloudClientProvider)
+          .devices();
+      if (!isCurrent()) {
+        throw const CommandFailure('cancelled', 'Account changed');
+      }
+      final committed = await const OPlusDeviceStore().replace(
+        userId,
+        devices,
+        isCurrent: isCurrent,
+      );
+      if (!committed || !isCurrent()) {
+        throw const CommandFailure('cancelled', 'Account changed');
+      }
+      final imported = await _manager.importOPlusCloudDevices(
+        devices,
+        isCurrent: isCurrent,
+      );
+      if (!isCurrent()) {
+        throw const CommandFailure('cancelled', 'Account changed');
+      }
+      return {...service.status, 'importedDevices': imported};
+    } catch (_) {
+      _events.add(
+        CommandEvent('account.state', data: {'state': await _accountList()}),
+      );
+      rethrow;
+    }
+  }
+
+  Future<Object?> _cancelOPlusLogin(Map<String, Object?> params) async {
+    final attempt = params['attemptId'];
+    if (attempt is! String || attempt.isEmpty) {
+      throw const CommandFailure('usage', 'Invalid OPlus login cancellation');
+    }
+    container.read(oplusAccountServiceProvider).cancelLogin(attempt);
+    return _accountStatus('oplus');
   }
 
   Future<Object?> _bandBbsCallback(Map<String, Object?> params) async {
@@ -3387,6 +3509,9 @@ class LocalCommandBus
 
   Future<Object?> _accountLogout(String? provider) async {
     switch (provider) {
+      case 'oplus':
+        await container.read(oplusAccountServiceProvider).signOut();
+        return _accountStatus('oplus');
       case 'amazfit':
       case 'huami':
         await container.read(huamiAuthProvider.notifier).signOut();
@@ -3409,19 +3534,19 @@ class LocalCommandBus
     final isCurrent =
         address == null ||
         address.isEmpty ||
-        (current != null &&
-            current.addr.toLowerCase() == address.toLowerCase());
+        deviceAddressEquals(current?.addr, address);
     if (_state.protocolState == ProtocolState.ready && isCurrent) {
       return;
     }
     await _connect(address);
   }
 
-  Map<String, Object?> _deviceJson(MiWearState device) => {
+  Map<String, Object?> _deviceJson(DeviceRecord device) => {
     'name': device.name,
     'address': device.addr,
     'connectType': device.connectType,
-    if (device.codename != null) 'codename': device.codename,
+    if (device.externalCodename case final code?) 'codename': code,
+    if (device.kind case final kind?) 'kind': kind.name,
     'disconnected': device.disconnected,
   };
 

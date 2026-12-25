@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/core/storage/app_data_directory_io.dart';
 import 'package:oronbox/src/core/storage/data_archive.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
+import 'package:oronbox/src/device/oplus/protocol/generated/activity_file.pb.dart';
 import 'package:oronbox/src/device/xiaomi/health/models/xiaomi_activity_models.dart';
 import 'package:oronbox/src/features/devices/health/health_store.dart';
 import 'package:oronbox/src/features/settings/application/app_data_backup.dart';
@@ -179,11 +181,40 @@ void main() {
     },
   );
 
+  test('full backup restores OWS progress with its activity files', () async {
+    final store = HealthStore();
+    final synced = DateTime(2026, 1, 3);
+    await store.saveActivityFiles(
+      deviceId: 'watch',
+      kind: DeviceKind.oplus,
+      records: [
+        ActivityRecord(type: 2, timestamp: 1760457700, item: [8, 1]),
+      ],
+      cursor: {'2': 1760457700},
+      synced: synced,
+    );
+    final backup = await service.inspect(
+      await service.export(
+        selection: const BackupSelection(
+          settings: false,
+          health: true,
+          extensions: false,
+        ),
+      ),
+    );
+    await HealthStore.clearActivityFiles();
+    await service.restore(backup);
+    expect(await store.activityCursor('watch'), {'2': 1760457700});
+    expect((await store.read('watch')).lastSyncedAt, synced);
+    expect((await HealthStore.listActivityFiles()).single.files, hasLength(1));
+  });
+
   test(
     'archive exports and restores real activity files and plugin files',
     () async {
       final healthStore = HealthStore();
       await healthStore.saveActivityFiles(
+        kind: DeviceKind.xiaomi,
         deviceId: 'dev-1',
         files: [
           XiaomiActivityRawFile(
@@ -225,10 +256,10 @@ void main() {
 
       await HealthStore.clearActivityFiles();
       HealthStore.clearCache();
-      expect(await HealthStore.listActivityBatches(), isEmpty);
+      expect(await HealthStore.listActivityFiles(), isEmpty);
 
       await service.restore(inspected);
-      final restoredBatches = await HealthStore.listActivityBatches();
+      final restoredBatches = await HealthStore.listActivityFiles();
       expect(restoredBatches.length, 1);
       expect(restoredBatches.first.deviceId, 'dev-1');
       expect(restoredBatches.first.files.first.id, '12345');
@@ -240,6 +271,7 @@ void main() {
     () async {
       final healthStore = HealthStore();
       await healthStore.saveActivityFiles(
+        kind: DeviceKind.xiaomi,
         deviceId: 'old-device',
         files: [
           XiaomiActivityRawFile(
@@ -249,6 +281,7 @@ void main() {
         ],
       );
       await healthStore.saveActivityFiles(
+        kind: DeviceKind.xiaomi,
         deviceId: 'new-device',
         files: [
           XiaomiActivityRawFile(
@@ -267,6 +300,7 @@ void main() {
 
       await HealthStore.clearActivityFiles();
       await healthStore.saveActivityFiles(
+        kind: DeviceKind.xiaomi,
         deviceId: 'old-device',
         files: [
           XiaomiActivityRawFile(
@@ -287,7 +321,7 @@ void main() {
         ),
         throwsStateError,
       );
-      final batches = await HealthStore.listActivityBatches();
+      final batches = await HealthStore.listActivityFiles();
       expect(batches, hasLength(1));
       expect(batches.single.deviceId, 'old-device');
       expect(

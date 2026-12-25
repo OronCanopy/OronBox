@@ -1,3 +1,4 @@
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'dart:async';
@@ -319,10 +320,7 @@ class _MiWearEngineeringPageState extends ConsumerState<MiWearEngineeringPage> {
             _state['totalBytes'] is num &&
             (_state['totalBytes'] as num) > 0 &&
             _state['waitingForEngineering'] != true);
-    String megabytes(String key) =>
-        (((_state[key] as num?) ?? 0) / 1000000).toStringAsFixed(1);
-    final speed = (((_state['bytesPerSecond'] as num?) ?? 0) / 1000)
-        .toStringAsFixed(0);
+    String size(String key) => formatBytes(_state[key] as num? ?? 0);
     final devices = (_state['devices'] as List? ?? const []).whereType<Map>();
     final labels = [
       l10n.engineeringUser,
@@ -518,8 +516,8 @@ class _MiWearEngineeringPageState extends ConsumerState<MiWearEngineeringPage> {
                           children: [
                             Text(
                               '${(progress * 100).floor()}% · '
-                              '${megabytes('sentBytes')} MB / '
-                              '${megabytes('totalBytes')} MB · $speed KB/s',
+                              '${size('sentBytes')} / '
+                              '${size('totalBytes')} · ${size('bytesPerSecond')}/s',
                             ),
                             LinearProgressIndicator(value: progress),
                           ],

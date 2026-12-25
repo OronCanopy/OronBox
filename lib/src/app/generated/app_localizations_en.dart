@@ -159,8 +159,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Detailed description, supports multi-line Markdown';
 
   @override
-  String get creatorResourceMetadataRequired =>
-      'Resource name and summary are required';
+  String get creatorResourceMetadataRequired => 'Enter a resource name';
 
   @override
   String get creatorSubmitValidationFailed =>
@@ -666,7 +665,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resources => 'Resources';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
+  String get communitySourceAstroBoxRepo => 'AstroBox source';
 
   @override
   String get communitySourceBandBbs => 'BandBBS Community';
@@ -1319,6 +1318,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthHrv => 'Heart rate variability';
+
+  @override
+  String get deviceHealthWristTemperature => 'Wrist temperature';
+
+  @override
+  String get deviceHealthSunlight => 'Sunlight exposure';
+
+  @override
+  String get deviceHealthRespiration => 'Respiratory rate';
+
+  @override
   String get deviceHealthSync => 'Synchronize health data';
 
   @override
@@ -1789,6 +1800,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldChargeStatus => 'Charge status';
 
   @override
+  String deviceStorageRemaining(String size) {
+    return 'Music free: $size';
+  }
+
+  @override
   String get fieldStorage => 'Storage';
 
   @override
@@ -1849,6 +1865,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewInOronBox => 'View in OronBox';
+
+  @override
+  String get appInstalledRestartForIcon =>
+      'App installed. Restart your device to see the app icon';
+
+  @override
+  String get selectAppToUninstallOnWatch =>
+      'Select the app to uninstall on your watch';
 
   @override
   String get uninstall => 'Uninstall';
@@ -2038,8 +2062,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMiAccount => 'Xiaomi account';
 
   @override
-  String get settingsMiAccountDesc =>
-      'Sign in and sync authkeys from bound devices';
+  String get settingsMiAccountDesc => 'Sign in and save account credentials';
 
   @override
   String get deviceSwitchMiAccountImport =>
@@ -2349,7 +2372,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutSoftwareTagline =>
-      'A pretty fast wearable management tool for VelaOS and ZeppOS, built with Flutter';
+      'A pretty fast wearable management tool for VelaOS, ZeppOS and OPPO, built with Flutter';
 
   @override
   String get settingsAboutSoftwareRepository => 'Open GitHub repository';
@@ -2520,6 +2543,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsLogsShare => 'Share';
+
+  @override
+  String get settingsLogsExporting => 'Exporting logs';
+
+  @override
+  String get settingsLogsExportSuccess => 'Logs ready';
+
+  @override
+  String get settingsLogsFileOpenFailed =>
+      'Logs saved\nUnable to open the log file';
+
+  @override
+  String get settingsLogsShareFailed => 'Could not share the log file';
+
+  @override
   String get settingsAboutLogsExport => 'Export';
 
   @override
@@ -2556,7 +2595,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsDeviceLogsSaved(Object name) {
-    return 'Device logs saved as $name';
+    return 'Logs extracted as $name';
   }
 
   @override
@@ -2582,7 +2621,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAboutLogsWarningMessage =>
-      'Logs may contain BandBBS, Xiaomi, or Amazfit login credentials and other sensitive information. Do not share them with anyone other than official OronBox maintainers!';
+      'Logs may contain BandBBS or manufacturer account login credentials and other sensitive information. Do not share them with anyone other than official OronBox maintainers!';
 
   @override
   String get pluginPermissionRequestTitle => 'Plugin permission request';
@@ -2959,6 +2998,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get installQueueRetryDirectly => 'Retry directly';
 
   @override
+  String get errorDeviceBusy => 'Device is busy. Try again later';
+
+  @override
+  String get errorFileAlreadyExists => 'This file is already on the device';
+
+  @override
+  String get errorFileTransferFailed => 'File transfer failed';
+
+  @override
   String get installLowStorageMessage =>
       'The device has insufficient reserved storage or has reached its item limit';
 
@@ -3035,7 +3083,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oobeWelcomeSlogan =>
-      'A beautiful and fast VelaOS / ZeppOS wearable device manager, built with Flutter';
+      'A beautiful and fast VelaOS / ZeppOS / OPPO wearable device manager, built with Flutter';
 
   @override
   String get oobeNext => 'Next';
@@ -3048,7 +3096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oobeFeatureDevicesBody =>
-      'Connect and manage VelaOS and ZeppOS wearable devices';
+      'Connect and manage VelaOS, ZeppOS and OPPO wearable devices';
 
   @override
   String get oobeFeatureResourcesTitle => 'Resource center';
@@ -3306,7 +3354,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cleanSourceBandBbs => 'BandBBS source';
 
   @override
-  String get cleanSourceAstroBox => 'AstroBox-Repo source';
+  String get cleanSourceAstroBox => 'AstroBox source';
 
   @override
   String get cleanExploreEntry => 'Explore entry';
@@ -4150,7 +4198,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use the wearable\'s key combination to take a screenshot; it will sync here automatically';
 
   @override
-  String get xiaomiScreenshotAction => 'Capture screenshot';
+  String get deviceScreenshotDescription =>
+      'Capture and save the current device screen';
 
   @override
   String get xiaomiScreenshotLoading => 'Capturing screenshot…';
@@ -4736,6 +4785,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthFilesPreviousPage => 'Previous';
+
+  @override
+  String get deviceHealthFilesNextPage => 'Next';
+
+  @override
   String get deviceHealthDebugImport => 'Import activity files';
 
   @override
@@ -4930,7 +4985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appDataHealth => 'Activity files';
 
   @override
-  String get appDataPlugins => 'Plugins';
+  String get appDataPlugins => 'Installed plugins';
 
   @override
   String get appDataZeppos => 'ZeppOS app data';
@@ -4940,6 +4995,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appDataDownloads => 'Resource and update downloads';
+
+  @override
+  String get appDataConfiguration => 'App configuration';
+
+  @override
+  String get appDataConfigurationDescription =>
+      'App settings, accounts and connection information';
+
+  @override
+  String get appDataInstalledSize => 'App size';
+
+  @override
+  String appDataAtLeastSize(String size) {
+    return 'At least $size';
+  }
+
+  @override
+  String get appDataWebViewCache => 'WebView cache';
+
+  @override
+  String get appDataWebViewCacheDescription =>
+      'Website data saved by login and plugin webpages';
+
+  @override
+  String get appDataClearWebViewDescription =>
+      'Clear webpage cache, cookies and website data\nYou may need to enter your details again when signing in on a webpage';
+
+  @override
+  String get appDataWebViewCleanupPending =>
+      'Some WebView cache will be cleared the next time the app starts';
 
   @override
   String get appDataPluginCache => 'Plugin cache';
@@ -5154,7 +5239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appDataClearCacheDescription =>
-      'Clear image, WebAssembly compilation, plugin and document caches, and expired temporary files\nRegenerated or downloaded when needed\nRunning plugins and device apps will stop';
+      'Clear regenerable caches and temporary files';
 
   @override
   String get appDataCacheCleared => 'Cache cleared';
@@ -5233,7 +5318,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appDataPluginDescription =>
-      'Installed plugins and their local data';
+      'Plugin packages, settings and local data';
 
   @override
   String get appDataZepposDescription =>
@@ -7288,8 +7373,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get engineeringNoMatches => 'No matching operations';
 
   @override
-  String engineeringTransferProgress(int done, int total) {
-    return 'Transferred $done / $total bytes';
+  String engineeringTransferProgress(String done, String total) {
+    return 'Transferred $done / $total';
   }
 
   @override
@@ -7635,10 +7720,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creatorLocalDraftsDescription =>
-      'Local drafts and related files\nClearing removes unpublished changes';
+      'Locally saved drafts and related files';
 
   @override
-  String get creatorUploadRepository => 'Create and upload';
+  String get creatorUploadRepository => 'Upload files';
 
   @override
   String get creatorUploadComplete => 'Files uploaded';
@@ -7646,10 +7731,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get creatorUploadConfirm =>
       'Upload files to your GitHub repository\nYou can submit for review after uploading';
-
-  @override
-  String get pluginRetiredNotice =>
-      'This plugin format has been retired\nYou can uninstall this plugin';
 
   @override
   String get creatorAuthorizationWaiting => 'Complete sign-in in the web page';
@@ -7749,6 +7830,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String canopusManualRestartEnabled(String name) {
+    return 'Module $name enabled\nRestart the device manually to apply changes';
+  }
+
+  @override
+  String canopusManualRestartInstalled(String name) {
+    return 'Installed $name\nRestart the device manually to apply changes';
+  }
+
+  @override
   String get canopusInvalidPackage =>
       'The downloaded file is not a valid Canopus module\nDownload it again';
 
@@ -7782,4 +7873,266 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get creatorMetadataUnavailable =>
       'Could not load resource details. Tap to retry';
+
+  @override
+  String get creatorUploadChanged =>
+      'Content has changed\nUpload again before submitting for review';
+
+  @override
+  String get creatorRecommendationsEmpty => 'No matching items';
+
+  @override
+  String get creatorTrialFileSelected => 'Selected file';
+
+  @override
+  String get pluginPythonDownloadTitle => 'Download Python runtime';
+
+  @override
+  String get pluginPythonDownloadMessage =>
+      'This plugin requires the Python runtime\nDownload size: approximately 14.8 MiB\nShared by all Python plugins after installation';
+
+  @override
+  String get pluginRuntimeDownloadFailed => 'Could not prepare the runtime';
+
+  @override
+  String get pluginRuntimePreparing => 'Preparing runtime';
+
+  @override
+  String get pluginPythonRuntimeMissing => 'Python runtime download required';
+
+  @override
+  String get pluginStorage => 'Storage';
+
+  @override
+  String get pluginStorageData => 'Data';
+
+  @override
+  String get pluginStorageCache => 'Cache';
+
+  @override
+  String get pluginClearCache => 'Clear cache';
+
+  @override
+  String get pluginClearData => 'Clear plugin data';
+
+  @override
+  String get pluginClearCacheMessage =>
+      'This plugin’s cache will be deleted\nIt will be regenerated when needed';
+
+  @override
+  String get pluginClearDataMessage =>
+      'This plugin’s saved data and cache will be deleted\nThis cannot be undone';
+
+  @override
+  String get pluginRuntimeChecksumFailed =>
+      'File verification failed\nDownload it again';
+
+  @override
+  String get pluginRuntimeStorageFull =>
+      'Not enough storage\nFree up space and try again';
+
+  @override
+  String get settingsOPlusAccount => 'OPPO account';
+
+  @override
+  String get settingsOPlusAccountDesc => 'Sign in and save account credentials';
+
+  @override
+  String get settingsOPlusAccountSignedIn => 'Signed in to OPPO';
+
+  @override
+  String get errorOPlusAccountSessionExpired =>
+      'Your OPPO session has expired\nSign in again';
+
+  @override
+  String get errorOPlusAccountAuthorizationFailed =>
+      'OPPO account authorization failed';
+
+  @override
+  String get errorOPlusAccountNetworkFailed =>
+      'Cannot connect to the OPPO account service';
+
+  @override
+  String get errorOPlusAccountResponseInvalid =>
+      'The OPPO account service returned invalid data';
+
+  @override
+  String get settingsWebViewDebug => 'WebView debugging support';
+
+  @override
+  String get settingsWebViewDebugDesc =>
+      'Allow debugging WebView pages through ADB';
+
+  @override
+  String get settingsWebViewDebugDescApple =>
+      'Allow debugging WebView pages through Safari';
+
+  @override
+  String get settingsWebViewDebugDescDesktop =>
+      'Allow opening developer tools on WebView pages';
+
+  @override
+  String get appDataRuntimeCache => 'Runtime cache';
+
+  @override
+  String get appDataRuntimeDescription =>
+      'Graphics and application runtime cache';
+
+  @override
+  String get appDataConfigurationNotice =>
+      'Contains settings, accounts and device connection information\nThis data cannot be cleared';
+
+  @override
+  String get appDataRecoveryNotice =>
+      'Contains data kept for an unfinished restore\nUndo or complete the restore first';
+
+  @override
+  String get appDataClearDraftsDescription =>
+      'Delete local drafts and related files\nUnpublished changes cannot be recovered';
+
+  @override
+  String get appDataClearPluginsDescription =>
+      'Remove installed plugins and their local data\nPlugins will need to be installed again';
+
+  @override
+  String get appDataClearZepposDescription =>
+      'Delete device app scripts and local settings\nLocal settings cannot be recovered';
+
+  @override
+  String get appDataClearModelsAllDescription =>
+      'Delete downloaded speech models and recognition components\nThey will need to be downloaded again';
+
+  @override
+  String get appDataClearLogsDescription =>
+      'Delete local runtime logs\nThese diagnostic records can no longer be exported';
+
+  @override
+  String get appDataClearDownloadsDescription =>
+      'Clear unused download and installation files\nFiles in use or queued will be kept';
+
+  @override
+  String get appDataClearImagesDescription =>
+      'Clear images saved while browsing resources\nImages will need to be downloaded again';
+
+  @override
+  String get appDataClearDocumentsDescription =>
+      'Clear local copies of agreements and privacy notices\nThey will need to be downloaded again';
+
+  @override
+  String get appDataUserData => 'User data';
+
+  @override
+  String get appDataSystemCache => 'Cache';
+
+  @override
+  String get appDataClearAllCacheNotice =>
+      'Clear image, web, plugin and other caches and expired temporary files\nRunning plugins and device apps will stop';
+
+  @override
+  String get appDataRuntimeNotice =>
+      'Contains caches generated by graphics and the app runtime\nThis data cannot be cleared';
+
+  @override
+  String get deviceSwitchOPlusAccountImport =>
+      'Sign in to OPPO to sync bound devices';
+
+  @override
+  String deviceAccountImportedDevices(int count) {
+    return 'Synced $count devices';
+  }
+
+  @override
+  String get errorOPlusCredentialsInvalid =>
+      'Invalid OPPO credential\nEnter the complete authKey';
+
+  @override
+  String get errorOPlusCredentialsMissing =>
+      'No OPPO credential to share\nImport a credential or finish pairing first';
+
+  @override
+  String get errorOPlusLinkFailed =>
+      'Could not connect to the OPPO watch\nKeep the watch nearby and available';
+
+  @override
+  String get errorOPlusAuthenticationFailed =>
+      'OPPO watch authentication failed\nCheck that the credential is valid';
+
+  @override
+  String get errorOPlusAppManagerFailed =>
+      'Could not open app management on the watch';
+
+  @override
+  String get errorOPlusUninstallUnconfirmed =>
+      'Removal not confirmed\nSelect the app on your watch and confirm removal';
+
+  @override
+  String get errorOPlusPackageSignatureRequired =>
+      'The watch rejected this app\nUse a signed package';
+
+  @override
+  String get errorOPlusModeFailed =>
+      'Could not read the OPPO watch mode\nTry connecting again';
+
+  @override
+  String get errorOPlusPairingFailed =>
+      'OPPO watch pairing failed\nCheck the confirmation on your watch';
+
+  @override
+  String get errorOPlusDeviceInfoFailed =>
+      'Could not read OPPO device information\nTry connecting again';
+
+  @override
+  String get errorOPlusBindingFailed =>
+      'OPPO device binding failed\nCheck the watch connection and try again';
+
+  @override
+  String get errorOPlusProtocolNegotiationFailed =>
+      'OPPO protocol negotiation failed';
+
+  @override
+  String get errorOPlusServiceNegotiationFailed =>
+      'OPPO device service negotiation failed';
+
+  @override
+  String get settingsLogsSaveAndOpen => 'Save and open';
+
+  @override
+  String get unofficialBuildTitle => 'Unofficial build';
+
+  @override
+  String get unofficialBuildMessage =>
+      'This version was not released by OronBox\nMake sure you trust its source';
+
+  @override
+  String get unofficialBuildUnavailable => 'Unavailable features';
+
+  @override
+  String get unofficialFeatureBandBbs => 'BandBBS sign-in and cross-publishing';
+
+  @override
+  String get unofficialFeatureBandBbsLogin => 'BandBBS sign-in';
+
+  @override
+  String get unofficialFeatureBandBbsPublish => 'BandBBS cross-publishing';
+
+  @override
+  String get unofficialFeatureFirmware => 'Xiaomi online firmware catalog';
+
+  @override
+  String get unofficialFeatureOPlus => 'OPPO sign-in and cloud device sync';
+
+  @override
+  String unofficialFeatureOfficialOnly(String feature) {
+    return 'Only available in official versions: $feature';
+  }
+
+  @override
+  String get unofficialBuildGetOfficial => 'Get official version';
+
+  @override
+  String get unofficialBuildContinue => 'Continue';
+
+  @override
+  String get errorUnofficialBuild =>
+      'This feature is only available in official versions';
 }

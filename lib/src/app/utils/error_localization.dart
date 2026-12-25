@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart';
 
@@ -29,6 +30,10 @@ const oronBoxKnownErrorCodes = <String>{
   'astrobox_purchase_required',
   'github_device_flow_unavailable_web',
   'wasm_compatibility_required',
+  UnofficialBuildException.errorCode,
+  'plugin_python_runtime_missing',
+  'plugin_runtime_checksum_failed',
+  'plugin_runtime_storage_full',
   'private_state_read_failed',
   'private_state_write_failed',
   'already_exists',
@@ -120,6 +125,23 @@ const oronBoxKnownErrorCodes = <String>{
   'service_unavailable',
   'session_expired',
   'xiaomi_account_session_expired',
+  'oplus_account_session_expired',
+  'oplus_account_authorization_failed',
+  'oplus_account_network_failed',
+  'oplus_account_response_invalid',
+  'oplus_credentials_invalid',
+  'oplus_device_info_failed',
+  'oplus_binding_failed',
+  'oplus_credentials_missing',
+  'oplus_link_failed',
+  'oplus_authentication_failed',
+  'oplus_app_manager_failed',
+  'oplus_uninstall_unconfirmed',
+  'oplus_package_signature_required',
+  'oplus_mode_failed',
+  'oplus_protocol_negotiation_failed',
+  'oplus_service_negotiation_failed',
+  'oplus_pairing_failed',
   'target_lookup_failed',
   'token_create_failed',
   'token_decrypt_failed',
@@ -131,6 +153,9 @@ const oronBoxKnownErrorCodes = <String>{
   'validation',
   'watchface_install_blocked',
   'watchface_downgrade',
+  'device_busy',
+  'file_already_exists',
+  'file_transfer_failed',
   'install_low_storage',
   'install_low_battery',
   'install_quantity_limit',
@@ -165,6 +190,18 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
   if (code == 'oauth_popup_blocked') return l10n.oauthPopupBlocked;
   if (code == 'oauth_callback_failed') {
     return l10n.settingsAccountBandBbsLoginFailed;
+  }
+  if (code == 'plugin_runtime_checksum_failed') {
+    return l10n.pluginRuntimeChecksumFailed;
+  }
+  if (code == 'plugin_runtime_storage_full') {
+    return l10n.pluginRuntimeStorageFull;
+  }
+  if (code == 'plugin_python_runtime_missing') {
+    return l10n.pluginPythonRuntimeMissing;
+  }
+  if (code == UnofficialBuildException.errorCode) {
+    return l10n.errorUnofficialBuild;
   }
   if (code == 'wasm_compatibility_required') {
     return l10n.wasmCompatibilityRequired;
@@ -235,6 +272,12 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
   if (backendMessage != null) return backendMessage;
 
   switch (code) {
+    case 'device_busy':
+      return l10n.errorDeviceBusy;
+    case 'file_already_exists':
+      return l10n.errorFileAlreadyExists;
+    case 'file_transfer_failed':
+      return l10n.errorFileTransferFailed;
     case 'private_state_read_failed':
       return l10n.privateStateLoadFailed;
     case 'private_state_write_failed':
@@ -254,6 +297,40 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.errorOronBoxSessionExpired;
     case 'xiaomi_account_session_expired':
       return l10n.errorXiaomiAccountSessionExpired;
+    case 'oplus_account_session_expired':
+      return l10n.errorOPlusAccountSessionExpired;
+    case 'oplus_account_authorization_failed':
+      return l10n.errorOPlusAccountAuthorizationFailed;
+    case 'oplus_account_network_failed':
+      return l10n.errorOPlusAccountNetworkFailed;
+    case 'oplus_device_info_failed':
+      return l10n.errorOPlusDeviceInfoFailed;
+    case 'oplus_binding_failed':
+      return l10n.errorOPlusBindingFailed;
+    case 'oplus_credentials_invalid':
+      return l10n.errorOPlusCredentialsInvalid;
+    case 'oplus_credentials_missing':
+      return l10n.errorOPlusCredentialsMissing;
+    case 'oplus_link_failed':
+      return l10n.errorOPlusLinkFailed;
+    case 'oplus_authentication_failed':
+      return l10n.errorOPlusAuthenticationFailed;
+    case 'oplus_protocol_negotiation_failed':
+      return l10n.errorOPlusProtocolNegotiationFailed;
+    case 'oplus_service_negotiation_failed':
+      return l10n.errorOPlusServiceNegotiationFailed;
+    case 'oplus_app_manager_failed':
+      return l10n.errorOPlusAppManagerFailed;
+    case 'oplus_uninstall_unconfirmed':
+      return l10n.errorOPlusUninstallUnconfirmed;
+    case 'oplus_package_signature_required':
+      return l10n.errorOPlusPackageSignatureRequired;
+    case 'oplus_mode_failed':
+      return l10n.errorOPlusModeFailed;
+    case 'oplus_pairing_failed':
+      return l10n.errorOPlusPairingFailed;
+    case 'oplus_account_response_invalid':
+      return l10n.errorOPlusAccountResponseInvalid;
     case 'auth_required':
     case 'unauthenticated':
     case 'bandbbs_grant_invalid':
@@ -591,6 +668,9 @@ String _errorCode(Object? error, String normalized) {
     return 'wasm_compatibility_required';
   }
   if (error is DioException) {
+    if (error.error is UnofficialBuildException) {
+      return UnofficialBuildException.errorCode;
+    }
     final data = error.response?.data;
     if (data is Map) {
       final nested = data['error'];
@@ -671,6 +751,10 @@ bool _isGenericAuthOrSessionMessage(String message) {
 String? _backendMessage(Object? error) {
   String? message;
   if (error is CodedError) {
+    if (error.message == error.code &&
+        oronBoxKnownErrorCodes.contains(error.code)) {
+      return null;
+    }
     message = error.message;
   } else if (error is DioException) {
     final data = error.response?.data;

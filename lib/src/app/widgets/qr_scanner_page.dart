@@ -3,8 +3,7 @@ import 'package:file_picker/file_picker.dart' show FileType;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, compute;
 import 'package:image/image.dart' as image;
-import 'package:material_ui/material_ui.dart' as flutter;
-import 'package:flutter_zxing/flutter_zxing.dart' as zxing;
+import 'package:flutter_zxing/scanner.dart' as zxing;
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/utils/picked_file.dart';
@@ -33,6 +32,27 @@ class _QrScannerPageState extends State<QrScannerPage> {
   bool _pickingImage = false;
   bool _cameraFailed = false;
   int _cameraGeneration = 0;
+  zxing.ScannerController? _controller;
+
+  zxing.ScannerController _ensureController() {
+    return _controller ??= zxing.ScannerController(
+      formats: const {zxing.BarcodeFormat.qrCode},
+      options: const zxing.ReaderOptions(tryInvert: true),
+      scanWindow: const zxing.ScanWindow.full(),
+      repeatAfter: const Duration(milliseconds: 200),
+    );
+  }
+
+  void _resetController() {
+    _controller?.dispose();
+    _controller = null;
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
 
   bool get _supportsCamera =>
       !kIsWeb &&
@@ -170,38 +190,28 @@ class _QrScannerPageState extends State<QrScannerPage> {
                                 retryLabel: l10n.retry,
                                 onRetry: () => setState(() {
                                   _cameraFailed = false;
+                                  _resetController();
                                   _cameraGeneration++;
                                 }),
                               )
-                            : flutter.Theme(
-                                data: flutter.ThemeData(
-                                  colorScheme: flutter.ColorScheme.fromSeed(
-                                    seedColor: colors.primary,
-                                  ),
+                            : zxing.BarcodeScanner(
+                                key: ValueKey(_cameraGeneration),
+                                controller: _ensureController(),
+                                placeholderBuilder: (_) => const Center(
+                                  child: CircularProgressIndicator(),
                                 ),
-                                child: zxing.ReaderWidget(
-                                  key: ValueKey(_cameraGeneration),
-                                  codeFormat: zxing.Format.qrCode,
-                                  showGallery: false,
-                                  showToggleCamera: false,
-                                  showFlashlight: false,
-                                  showScannerOverlay: false,
-                                  cropPercent: 0,
-                                  scanDelay: const Duration(milliseconds: 200),
-                                  tryRotate: true,
-                                  tryInverted: true,
-                                  loading: const Center(
+                                errorBuilder: (_, _) {
+                                  _cameraError();
+                                  return const Center(
                                     child: CircularProgressIndicator(),
-                                  ),
-                                  onScan: (code) {
-                                    if (!_pickingImage && code.isValid) {
-                                      _finish(code.text);
-                                    }
-                                  },
-                                  onControllerCreated: (_, error) {
-                                    if (error != null) _cameraError();
-                                  },
-                                ),
+                                  );
+                                },
+                                onDetect: (capture) {
+                                  if (!_pickingImage &&
+                                      capture.barcodes.isNotEmpty) {
+                                    _finish(capture.barcodes.first.text);
+                                  }
+                                },
                               ),
                       ),
                     ),
@@ -249,27 +259,22 @@ Future<({List<String> values, bool failed})> _decodeQrImage(
       info.width * info.height > 32000000) {
     return (values: <String>[], failed: true);
   }
-  final result = await zxing.zx.readBarcodesImagePath(
-    file,
-    zxing.DecodeParams(
-      format: zxing.Format.qrCode,
+  const reader = zxing.BarcodeReader(
+    formats: {zxing.BarcodeFormat.qrCode},
+    options: zxing.ReaderOptions(
       tryHarder: true,
       tryRotate: true,
-      tryInverted: true,
+      tryInvert: true,
       tryDownscale: true,
-      maxSize: 2048,
-      maxNumberOfSymbols: 16,
-      isMultiScan: true,
     ),
   );
+  final codes = await reader.readAll(bytes, maxBarcodes: 16);
   return (
-    values: result.codes
-        .where((code) => code.isValid)
-        .map((code) => code.text?.trim())
-        .whereType<String>()
+    values: codes
+        .map((code) => code.text.trim())
         .where((text) => text.isNotEmpty)
         .toSet()
         .toList(),
-    failed: result.error != null && result.codes.isEmpty,
+    failed: false,
   );
 }

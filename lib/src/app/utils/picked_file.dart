@@ -87,6 +87,9 @@ Future<List<PickedFileData>> pickFilesData({
   return Future.wait(
     files.map((file) async {
       try {
+        if (file.path != null) {
+          await ManagedTemporaryFiles.registerImport(file.path!);
+        }
         final knownSize = maxBytes == null ? null : file.lengthSync();
         if (maxBytes != null && knownSize != null && knownSize > maxBytes) {
           throw const PickedFileTooLarge();

@@ -67,7 +67,7 @@ void main() {
           manager.response = Completer<Uint8List>();
           final request = bus.execute(
             const OronBoxCommand(
-              method: 'device.raw.request',
+              method: 'device.protocol.raw.request',
               params: {
                 'payload': [1],
               },

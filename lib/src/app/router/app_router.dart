@@ -33,8 +33,8 @@ import 'package:oronbox/src/features/ai/pages/global_ai_page.dart';
 import 'package:oronbox/src/features/devices/pages/tools/zeppos_app_side_debug_page.dart';
 import 'package:oronbox/src/features/devices/pages/tools/zeppos_app_settings_page.dart';
 import 'package:oronbox/src/features/devices/pages/tools/zeppos_setting_viewer_page.dart';
-import 'package:oronbox/src/features/devices/pages/tools/zeppos_music_upload_page.dart';
-import 'package:oronbox/src/features/devices/pages/tools/xiaomi_recordings_page.dart';
+import 'package:oronbox/src/features/devices/pages/tools/device_music_upload_page.dart';
+import 'package:oronbox/src/features/devices/pages/tools/device_recordings_page.dart';
 import 'package:oronbox/src/features/devices/health/pages/xiaomi_health_page.dart';
 import 'package:oronbox/src/features/devices/health/pages/xiaomi_health_detail_page.dart';
 import 'package:oronbox/src/features/devices/health/pages/xiaomi_health_debug_page.dart';
@@ -260,9 +260,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'pair',
                     redirect: (_, state) =>
-                        state.extra is MiWearState ? null : '/devices/switch',
+                        state.extra is DeviceRecord ? null : '/devices/switch',
                     builder: (context, state) =>
-                        XiaomiPairingPage(device: state.extra! as MiWearState),
+                        XiaomiPairingPage(device: state.extra! as DeviceRecord),
                   ),
                   GoRoute(
                     path: 'info',
@@ -353,15 +353,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'velaos-music',
                     builder: (context, state) =>
-                        const DeviceMusicUploadPage(xiaomi: true),
+                        const DeviceMusicUploadPage(manageLibrary: true),
                   ),
                   GoRoute(
                     path: 'velaos-recordings',
-                    builder: (context, state) => const XiaomiRecordingsPage(),
+                    builder: (context, state) => const DeviceRecordingsPage(),
                   ),
                   GoRoute(
                     path: 'velaos-health',
-                    builder: (context, state) => const XiaomiHealthPage(),
+                    redirect: (_, state) => state.uri
+                        .toString()
+                        .replaceFirst('velaos-health', 'health')
+                        .replaceFirst('/debug', '/files'),
+                    routes: [
+                      GoRoute(
+                        path: ':tail(.*)',
+                        redirect: (_, state) => state.uri
+                            .toString()
+                            .replaceFirst('velaos-health', 'health')
+                            .replaceFirst('/debug', '/files'),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'health',
+                    builder: (context, state) => const HealthPage(),
                     routes: [
                       GoRoute(
                         path: 'detail',
@@ -373,8 +389,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                             _ => null,
                           };
                           final child = detailArgs == null
-                              ? const XiaomiHealthPage()
-                              : XiaomiHealthDetailPage(args: detailArgs);
+                              ? const HealthPage()
+                              : HealthDetailPage(args: detailArgs);
                           return OronBoxScaffoldMessenger(child: child);
                         },
                         routes: [
@@ -389,7 +405,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                                 _ => null,
                               };
                               return OronBoxScaffoldMessenger(
-                                child: XiaomiHealthWorkoutPage(
+                                child: HealthWorkoutPage(
                                   workoutId: state.pathParameters['id']!,
                                   preview: preview,
                                   deviceId:
@@ -403,10 +419,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         ],
                       ),
                       GoRoute(
-                        path: 'debug',
+                        path: 'files',
                         builder: (context, state) =>
                             const OronBoxScaffoldMessenger(
-                              child: XiaomiHealthDebugPage(),
+                              child: HealthActivityFilesPage(),
                             ),
                       ),
                     ],
@@ -435,7 +451,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'velaos-weather',
-                    builder: (context, state) => const XiaomiWeatherPage(),
+                    builder: (context, state) => const DeviceWeatherPage(),
                   ),
                   GoRoute(
                     path: 'zeppos-more',

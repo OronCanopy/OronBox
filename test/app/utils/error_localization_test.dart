@@ -1,5 +1,7 @@
+import 'package:oronbox/src/device/oplus/oplus_credentials.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/app/generated/app_localizations_en.dart';
 import 'package:oronbox/src/app/generated/app_localizations_ja.dart';
 import 'package:oronbox/src/app/generated/app_localizations_ru.dart';
@@ -16,6 +18,52 @@ void main() {
   final en = AppLocalizationsEn();
   final zh = AppLocalizationsZh();
 
+  test('install queue localizes file transfer failures by code', () {
+    for (final code in [
+      'device_busy',
+      'file_already_exists',
+      'file_transfer_failed',
+      'unsupported',
+      'network_error',
+    ]) {
+      expect(
+        localizedErrorMessage(zh, _TestCodedError(code, code)),
+        localizedErrorMessage(zh, code),
+      );
+    }
+    expect(localizedErrorMessage(zh, 'device_busy'), '设备正忙，请稍后重试');
+    expect(localizedErrorMessage(zh, 'file_already_exists'), '设备上已有此文件');
+    expect(
+      localizedErrorMessage(zh, 'install_low_storage'),
+      zh.installLowStorageMessage,
+    );
+    expect(
+      localizedErrorMessage(en, 'file_transfer_failed'),
+      'File transfer failed',
+    );
+  });
+
+  test(
+    'OPlus stage errors remain specific after crossing the host boundary',
+    () {
+      for (final entry in {
+        'oplus_credentials_invalid': zh.errorOPlusCredentialsInvalid,
+        'oplus_link_failed': zh.errorOPlusLinkFailed,
+        'oplus_authentication_failed': zh.errorOPlusAuthenticationFailed,
+        'oplus_mode_failed': zh.errorOPlusModeFailed,
+        'oplus_app_manager_failed': zh.errorOPlusAppManagerFailed,
+        'oplus_uninstall_unconfirmed': zh.errorOPlusUninstallUnconfirmed,
+        'oplus_package_signature_required':
+            zh.errorOPlusPackageSignatureRequired,
+      }.entries) {
+        expect(
+          localizedErrorMessage(zh, OPlusConnectionException(entry.key)),
+          entry.value,
+        );
+        expect(localizedErrorMessage(zh, entry.key), entry.value);
+      }
+    },
+  );
   group('localizedErrorMessage', () {
     test(
       'device session errors remain localized through plugin boundaries',
@@ -264,6 +312,19 @@ void main() {
       );
     });
 
+    test('explains requests blocked by an unofficial build', () {
+      expect(
+        localizedErrorMessage(
+          en,
+          DioException(
+            requestOptions: RequestOptions(path: '/resources'),
+            error: const UnofficialBuildException(),
+          ),
+        ),
+        en.errorUnofficialBuild,
+      );
+    });
+
     test('preserves structured backend messages', () {
       for (final code in oronBoxKnownErrorCodes) {
         expect(
@@ -272,6 +333,14 @@ void main() {
             _TestCodedError(code, 'actual backend message'),
           ),
           switch (code) {
+            'unofficial_build' => en.errorUnofficialBuild,
+            'canopus_incompatible' => en.canopusIncompatible,
+            'canopus_manager_unresponsive' => en.canopusManagerMessage,
+            'canopus_target_mismatch' => en.canopusTargetMismatch,
+            'canopus_invalid_package' => en.canopusInvalidPackage,
+            'canopus_module_mismatch' => en.canopusModuleMismatch,
+            'canopus_timeout' => en.canopusTransferTimeout,
+            'canopus_command_rejected' => en.canopusRejected,
             'device_not_connected' => en.errorDeviceNotReady,
             'resource_archive_invalid' => en.resourceArchiveInvalid,
             'resource_archive_too_large' => en.resourceArchiveTooLarge,
@@ -283,6 +352,9 @@ void main() {
             'github_device_flow_unavailable_web' =>
               en.githubDeviceFlowUnavailableWeb,
             'wasm_compatibility_required' => en.wasmCompatibilityRequired,
+            'plugin_python_runtime_missing' => en.pluginPythonRuntimeMissing,
+            'plugin_runtime_checksum_failed' => en.pluginRuntimeChecksumFailed,
+            'plugin_runtime_storage_full' => en.pluginRuntimeStorageFull,
             'watchface_downgrade' => en.watchfaceDowngradeMessage,
             'install_low_storage' => en.installLowStorageMessage,
             'install_low_battery' => en.installLowBatteryMessage,

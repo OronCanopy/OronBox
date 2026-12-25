@@ -155,7 +155,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorDescriptionHint => '详细描述，可使用多行 Markdown';
 
   @override
-  String get creatorResourceMetadataRequired => '资源名称和简介不能为空';
+  String get creatorResourceMetadataRequired => '请输入资源名称';
 
   @override
   String get creatorSubmitValidationFailed => '提交前请先处理以下问题';
@@ -625,7 +625,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resources => '资源';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
+  String get communitySourceAstroBoxRepo => 'AstroBox 资源源';
 
   @override
   String get communitySourceBandBbs => '米坛社区';
@@ -1254,6 +1254,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthHrv => '心率变异性';
+
+  @override
+  String get deviceHealthWristTemperature => '腕温';
+
+  @override
+  String get deviceHealthSunlight => '日照时长';
+
+  @override
+  String get deviceHealthRespiration => '呼吸频率';
+
+  @override
   String get deviceHealthSync => '同步运动健康数据';
 
   @override
@@ -1711,6 +1723,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fieldChargeStatus => '充电状态';
 
   @override
+  String deviceStorageRemaining(String size) {
+    return '音乐剩余 $size';
+  }
+
+  @override
   String get fieldStorage => '存储空间';
 
   @override
@@ -1771,6 +1788,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get viewInOronBox => '在 OronBox 中查看';
+
+  @override
+  String get appInstalledRestartForIcon => '应用安装成功，重启设备后可见入口';
+
+  @override
+  String get selectAppToUninstallOnWatch => '请在手表上选择要卸载的应用';
 
   @override
   String get uninstall => '卸载';
@@ -1953,7 +1976,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMiAccount => '小米账号';
 
   @override
-  String get settingsMiAccountDesc => '登录并同步已绑定设备 authkey';
+  String get settingsMiAccountDesc => '登录并保存账号凭证';
 
   @override
   String get deviceSwitchMiAccountImport => '登录小米账号同步绑定的设备';
@@ -2239,7 +2262,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAboutSoftwareTagline =>
-      '一个又好看又快的 VelaOS / ZeppOS 可穿戴设备管理软件，使用 Flutter 构建';
+      '一个又好看又快的 VelaOS / ZeppOS / OPPO 可穿戴设备管理软件，使用 Flutter 构建';
 
   @override
   String get settingsAboutSoftwareRepository => '打开 GitHub 仓库';
@@ -2395,6 +2418,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settingsLogsShare => '分享';
+
+  @override
+  String get settingsLogsExporting => '正在导出日志';
+
+  @override
+  String get settingsLogsExportSuccess => '日志已准备好';
+
+  @override
+  String get settingsLogsFileOpenFailed => '日志已保存\n无法打开日志文件';
+
+  @override
+  String get settingsLogsShareFailed => '无法分享日志文件';
+
+  @override
   String get settingsAboutLogsExport => '导出';
 
   @override
@@ -2431,7 +2469,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settingsDeviceLogsSaved(Object name) {
-    return '设备日志已保存为 $name';
+    return '日志已提取为 $name';
   }
 
   @override
@@ -2456,7 +2494,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAboutLogsWarningMessage =>
-      '日志可能包含米坛/小米/华米登录凭证等敏感信息，请勿随意分享给除 OronBox 官方维护者以外的其他人！';
+      '日志可能包含米坛及厂商账号登录凭证等敏感信息，请勿随意分享给除 OronBox 官方维护者以外的其他人！';
 
   @override
   String get pluginPermissionRequestTitle => '插件权限请求';
@@ -2824,6 +2862,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get installQueueRetryDirectly => '直接重试';
 
   @override
+  String get errorDeviceBusy => '设备正忙，请稍后重试';
+
+  @override
+  String get errorFileAlreadyExists => '设备上已有此文件';
+
+  @override
+  String get errorFileTransferFailed => '文件传输失败';
+
+  @override
   String get installLowStorageMessage => '设备预留存储空间不足或达到数量上限';
 
   @override
@@ -2895,7 +2942,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get oobeWelcomeSlogan =>
-      '一个又好看又快的 VelaOS / ZeppOS 可穿戴设备管理软件，使用 Flutter 构建';
+      '一个又好看又快的 VelaOS / ZeppOS / OPPO 可穿戴设备管理软件，使用 Flutter 构建';
 
   @override
   String get oobeNext => '下一步';
@@ -2907,7 +2954,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get oobeFeatureDevicesTitle => '设备连接';
 
   @override
-  String get oobeFeatureDevicesBody => '连接并管理 VelaOS 与 ZeppOS 可穿戴设备';
+  String get oobeFeatureDevicesBody => '连接并管理 VelaOS、ZeppOS 与 OPPO 可穿戴设备';
 
   @override
   String get oobeFeatureResourcesTitle => '资源中心';
@@ -3153,7 +3200,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cleanSourceBandBbs => '米坛资源源';
 
   @override
-  String get cleanSourceAstroBox => 'AstroBox-Repo 资源源';
+  String get cleanSourceAstroBox => 'AstroBox 资源源';
 
   @override
   String get cleanExploreEntry => '探索主入口';
@@ -3963,7 +4010,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get xiaomiScreenshotDescription => '在设备上使用组合键截图，截图会自动同步到这里';
 
   @override
-  String get xiaomiScreenshotAction => '获取截图';
+  String get deviceScreenshotDescription => '截取并保存设备当前屏幕画面';
 
   @override
   String get xiaomiScreenshotLoading => '获取中…';
@@ -4540,6 +4587,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthFilesPreviousPage => '上一页';
+
+  @override
+  String get deviceHealthFilesNextPage => '下一页';
+
+  @override
   String get deviceHealthDebugImport => '导入活动文件';
 
   @override
@@ -4722,7 +4775,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appDataHealth => '活动文件';
 
   @override
-  String get appDataPlugins => '插件';
+  String get appDataPlugins => '已安装插件';
 
   @override
   String get appDataZeppos => 'ZeppOS 应用数据';
@@ -4732,6 +4785,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appDataDownloads => '资源和更新下载';
+
+  @override
+  String get appDataConfiguration => '应用配置';
+
+  @override
+  String get appDataConfigurationDescription => '应用设置、账号和连接信息';
+
+  @override
+  String get appDataInstalledSize => '应用大小';
+
+  @override
+  String appDataAtLeastSize(String size) {
+    return '至少 $size';
+  }
+
+  @override
+  String get appDataWebViewCache => 'WebView 缓存';
+
+  @override
+  String get appDataWebViewCacheDescription => '登录和插件网页保存的网站数据';
+
+  @override
+  String get appDataClearWebViewDescription =>
+      '清理网页缓存、Cookie 和网站数据\n下次网页登录时可能需要重新输入信息';
+
+  @override
+  String get appDataWebViewCleanupPending => '部分 WebView 缓存将在下次启动时清理';
 
   @override
   String get appDataPluginCache => '插件缓存';
@@ -4925,8 +5005,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appDataClearCache => '清理缓存';
 
   @override
-  String get appDataClearCacheDescription =>
-      '清理图片、WebAssembly 编译、插件和文档缓存及过期临时文件\n需要时会重新生成或下载\n运行中的插件和设备应用将停止';
+  String get appDataClearCacheDescription => '清理可重新生成的缓存和临时文件';
 
   @override
   String get appDataCacheCleared => '缓存已清理';
@@ -4995,7 +5074,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appDataImportDescription => '从备份文件选择数据进行恢复';
 
   @override
-  String get appDataPluginDescription => '已安装插件及其本地数据';
+  String get appDataPluginDescription => '插件本体、设置和本地数据';
 
   @override
   String get appDataZepposDescription => '设备应用脚本和本地设置';
@@ -6956,8 +7035,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get engineeringNoMatches => '没有匹配的操作';
 
   @override
-  String engineeringTransferProgress(int done, int total) {
-    return '已传输 $done / $total 字节';
+  String engineeringTransferProgress(String done, String total) {
+    return '已传输 $done / $total';
   }
 
   @override
@@ -7292,19 +7371,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorLocalDrafts => '创作者草稿';
 
   @override
-  String get creatorLocalDraftsDescription => '本地草稿和相关文件\n清理后无法恢复未发布的修改';
+  String get creatorLocalDraftsDescription => '本地保存的草稿和相关文件';
 
   @override
-  String get creatorUploadRepository => '创建并上传';
+  String get creatorUploadRepository => '上传文件';
 
   @override
   String get creatorUploadComplete => '文件已上传';
 
   @override
   String get creatorUploadConfirm => '将文件上传至你的 GitHub 仓库\n上传完成后可提交审核';
-
-  @override
-  String get pluginRetiredNotice => '此插件格式已停用\n可卸载此插件';
 
   @override
   String get creatorAuthorizationWaiting => '请在网页完成登录';
@@ -7403,6 +7479,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String canopusManualRestartEnabled(String name) {
+    return '模块 $name 已启用\n请手动重启设备，使更改生效';
+  }
+
+  @override
+  String canopusManualRestartInstalled(String name) {
+    return '已安装 $name\n请手动重启设备，使更改生效';
+  }
+
+  @override
   String get canopusInvalidPackage => '下载的文件不是有效的 Canopus 模块\n请重新下载';
 
   @override
@@ -7430,6 +7516,230 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get creatorMetadataUnavailable => '资源详情加载失败，点击重试';
+
+  @override
+  String get creatorUploadChanged => '内容已修改\n请重新上传后再提交审核';
+
+  @override
+  String get creatorRecommendationsEmpty => '暂无匹配内容';
+
+  @override
+  String get creatorTrialFileSelected => '已选择文件';
+
+  @override
+  String get pluginPythonDownloadTitle => '下载 Python 运行时';
+
+  @override
+  String get pluginPythonDownloadMessage =>
+      '运行此插件需要 Python 运行时\n下载大小约 14.8 MiB\n下载后可供所有 Python 插件使用';
+
+  @override
+  String get pluginRuntimeDownloadFailed => '运行时准备失败';
+
+  @override
+  String get pluginRuntimePreparing => '正在准备运行时';
+
+  @override
+  String get pluginPythonRuntimeMissing => '需要下载 Python 运行时';
+
+  @override
+  String get pluginStorage => '存储';
+
+  @override
+  String get pluginStorageData => '数据';
+
+  @override
+  String get pluginStorageCache => '缓存';
+
+  @override
+  String get pluginClearCache => '清除缓存';
+
+  @override
+  String get pluginClearData => '清除插件数据';
+
+  @override
+  String get pluginClearCacheMessage => '将删除此插件的缓存\n需要时会重新生成';
+
+  @override
+  String get pluginClearDataMessage => '将删除此插件保存的数据和缓存\n此操作无法撤销';
+
+  @override
+  String get pluginRuntimeChecksumFailed => '文件校验失败\n请重新下载';
+
+  @override
+  String get pluginRuntimeStorageFull => '存储空间不足\n请清理后重试';
+
+  @override
+  String get settingsOPlusAccount => 'OPPO 账号';
+
+  @override
+  String get settingsOPlusAccountDesc => '登录并保存账号凭证';
+
+  @override
+  String get settingsOPlusAccountSignedIn => 'OPPO 账号登录成功';
+
+  @override
+  String get errorOPlusAccountSessionExpired => 'OPPO 账号登录已过期\n请重新登录';
+
+  @override
+  String get errorOPlusAccountAuthorizationFailed => 'OPPO 账号授权失败';
+
+  @override
+  String get errorOPlusAccountNetworkFailed => '无法连接 OPPO 账号服务';
+
+  @override
+  String get errorOPlusAccountResponseInvalid => 'OPPO 账号服务返回的数据无效';
+
+  @override
+  String get settingsWebViewDebug => 'WebView 调试支持';
+
+  @override
+  String get settingsWebViewDebugDesc => '允许通过 ADB 调试 WebView 页面';
+
+  @override
+  String get settingsWebViewDebugDescApple => '允许通过 Safari 调试 WebView 页面';
+
+  @override
+  String get settingsWebViewDebugDescDesktop => '允许在 WebView 页面打开开发者工具';
+
+  @override
+  String get appDataRuntimeCache => '运行缓存';
+
+  @override
+  String get appDataRuntimeDescription => '图形和应用运行产生的缓存';
+
+  @override
+  String get appDataConfigurationNotice => '包含应用设置、账号和设备连接信息\n此项数据不支持清理';
+
+  @override
+  String get appDataRecoveryNotice => '包含恢复未完成时保留的数据\n请先撤销或完成恢复';
+
+  @override
+  String get appDataClearDraftsDescription => '将删除本地草稿和相关文件\n未发布的修改无法恢复';
+
+  @override
+  String get appDataClearPluginsDescription => '将删除已安装插件及其本地数据\n清理后需要重新安装插件';
+
+  @override
+  String get appDataClearZepposDescription => '将删除设备应用脚本和本地设置\n本地设置无法恢复';
+
+  @override
+  String get appDataClearModelsAllDescription =>
+      '将删除已下载的语音模型和识别组件\n再次使用时需要重新下载';
+
+  @override
+  String get appDataClearLogsDescription => '将删除本地运行日志\n清理后无法导出这些排查记录';
+
+  @override
+  String get appDataClearDownloadsDescription =>
+      '清理未使用的下载和安装临时文件\n正在使用和等待执行的文件将保留';
+
+  @override
+  String get appDataClearImagesDescription => '清理浏览资源时保存的图片缓存\n再次浏览时需要重新下载';
+
+  @override
+  String get appDataClearDocumentsDescription => '清理协议和隐私说明的本地副本\n再次查看时需要重新下载';
+
+  @override
+  String get appDataUserData => '用户数据';
+
+  @override
+  String get appDataSystemCache => '缓存';
+
+  @override
+  String get appDataClearAllCacheNotice =>
+      '清理图片、网页、插件等缓存和过期临时文件\n运行中的插件和设备应用将停止';
+
+  @override
+  String get appDataRuntimeNotice => '包含图形和应用运行时生成的缓存\n此项数据不支持清理';
+
+  @override
+  String get deviceSwitchOPlusAccountImport => '登录 OPPO 账号同步已绑定的设备';
+
+  @override
+  String deviceAccountImportedDevices(int count) {
+    return '已同步 $count 台设备';
+  }
+
+  @override
+  String get errorOPlusCredentialsInvalid => 'OPPO 认证凭据无效\n请输入完整的 authKey';
+
+  @override
+  String get errorOPlusCredentialsMissing => '尚无可分享的 OPPO 认证凭据\n请先导入凭据或完成配对';
+
+  @override
+  String get errorOPlusLinkFailed => '无法连接 OPPO 手表\n请确认手表在附近且可连接';
+
+  @override
+  String get errorOPlusAuthenticationFailed => 'OPPO 手表认证失败\n请检查凭据是否有效';
+
+  @override
+  String get errorOPlusAppManagerFailed => '未能打开手表上的应用管理';
+
+  @override
+  String get errorOPlusUninstallUnconfirmed => '未确认卸载\n请在手表上选择并确认卸载该应用';
+
+  @override
+  String get errorOPlusPackageSignatureRequired => '手表未接受此应用\n请使用带签名的安装包';
+
+  @override
+  String get errorOPlusModeFailed => '未能获取 OPPO 手表工作模式\n请重试连接';
+
+  @override
+  String get errorOPlusPairingFailed => 'OPPO 手表配对失败\n请检查手表上的确认提示';
+
+  @override
+  String get errorOPlusDeviceInfoFailed => '未能读取 OPPO 设备信息\n请重试连接';
+
+  @override
+  String get errorOPlusBindingFailed => 'OPPO 设备绑定失败\n请确认手表连接正常后重试';
+
+  @override
+  String get errorOPlusProtocolNegotiationFailed => 'OPPO 协议协商失败';
+
+  @override
+  String get errorOPlusServiceNegotiationFailed => 'OPPO 设备服务协商失败';
+
+  @override
+  String get settingsLogsSaveAndOpen => '保存并打开';
+
+  @override
+  String get unofficialBuildTitle => '非官方构建';
+
+  @override
+  String get unofficialBuildMessage => '此版本并非由 OronBox 官方发布\n请确认你信任它的来源';
+
+  @override
+  String get unofficialBuildUnavailable => '以下功能不可用';
+
+  @override
+  String get unofficialFeatureBandBbs => '米坛账号登录与联发';
+
+  @override
+  String get unofficialFeatureBandBbsLogin => '米坛账号登录';
+
+  @override
+  String get unofficialFeatureBandBbsPublish => '米坛联发';
+
+  @override
+  String get unofficialFeatureFirmware => '小米固件在线目录';
+
+  @override
+  String get unofficialFeatureOPlus => 'OPPO 登录与云端设备同步';
+
+  @override
+  String unofficialFeatureOfficialOnly(String feature) {
+    return '$feature仅在官方版本中提供';
+  }
+
+  @override
+  String get unofficialBuildGetOfficial => '获取官方版本';
+
+  @override
+  String get unofficialBuildContinue => '继续使用';
+
+  @override
+  String get errorUnofficialBuild => '此功能仅在官方版本中提供';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -7579,7 +7889,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get creatorDescriptionHint => '詳細描述，可使用多行 Markdown';
 
   @override
-  String get creatorResourceMetadataRequired => '資源名稱和簡介為必填項目';
+  String get creatorResourceMetadataRequired => '請輸入資源名稱';
 
   @override
   String get creatorSubmitValidationFailed => '提交前請先處理以下問題';
@@ -8050,7 +8360,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get resources => '資源';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
+  String get communitySourceAstroBoxRepo => 'AstroBox 資源來源';
 
   @override
   String get communitySourceBandBbs => 'BandBBS 社群';
@@ -8677,6 +8987,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String get deviceHealthHrv => '心率變異性';
+
+  @override
+  String get deviceHealthWristTemperature => '腕溫';
+
+  @override
+  String get deviceHealthSunlight => '日照時長';
+
+  @override
+  String get deviceHealthRespiration => '呼吸頻率';
+
+  @override
   String get deviceHealthSync => '同步運動健康資料';
 
   @override
@@ -9133,6 +9455,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get fieldChargeStatus => '充電狀態';
 
   @override
+  String deviceStorageRemaining(String size) {
+    return '音樂剩餘 $size';
+  }
+
+  @override
   String get fieldStorage => '儲存空間';
 
   @override
@@ -9193,6 +9520,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get viewInOronBox => '在 OronBox 中查看';
+
+  @override
+  String get appInstalledRestartForIcon => '應用程式安裝成功，重新啟動裝置後即可看到圖示';
+
+  @override
+  String get selectAppToUninstallOnWatch => '請在手錶上選擇要解除安裝的應用程式';
 
   @override
   String get uninstall => '解除安裝';
@@ -9376,7 +9709,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settingsMiAccount => 'Xiaomi帳號';
 
   @override
-  String get settingsMiAccountDesc => '登入並同步已繫結裝置的 Auth key';
+  String get settingsMiAccountDesc => '登入並儲存帳號憑證';
 
   @override
   String get deviceSwitchMiAccountImport => '登入 Xiaomi 帳號並同步已繫結裝置';
@@ -9662,7 +9995,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get settingsAboutSoftwareTagline =>
-      '一款以 Flutter 打造、快速美觀的 VelaOS 與 ZeppOS 穿戴式裝置管理工具';
+      '一款以 Flutter 打造、快速美觀的 VelaOS、ZeppOS 與 OPPO 穿戴式裝置管理工具';
 
   @override
   String get settingsAboutSoftwareRepository => '開啟 GitHub 儲存庫';
@@ -9819,6 +10152,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String get settingsLogsShare => '分享';
+
+  @override
+  String get settingsLogsExporting => '正在匯出日誌';
+
+  @override
+  String get settingsLogsExportSuccess => '日誌已準備好';
+
+  @override
+  String get settingsLogsFileOpenFailed => '日誌已儲存\n無法開啟日誌檔案';
+
+  @override
+  String get settingsLogsShareFailed => '無法分享日誌檔案';
+
+  @override
   String get settingsAboutLogsExport => '匯出';
 
   @override
@@ -9855,7 +10203,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String settingsDeviceLogsSaved(Object name) {
-    return '裝置日誌已儲存為 $name';
+    return '日誌已擷取為 $name';
   }
 
   @override
@@ -9880,7 +10228,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get settingsAboutLogsWarningMessage =>
-      '日誌可能包含 BandBBS、Xiaomi 或 Amazfit 登入憑證及其他敏感資訊\n請勿與 OronBox 官方維護者以外的任何人分享！';
+      '日誌可能包含 BandBBS 或廠商帳號登入憑證及其他敏感資訊\n請勿與 OronBox 官方維護者以外的任何人分享！';
 
   @override
   String get pluginPermissionRequestTitle => '外掛程式權限請求';
@@ -10248,6 +10596,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get installQueueRetryDirectly => '直接重試';
 
   @override
+  String get errorDeviceBusy => '裝置忙碌中，請稍後再試';
+
+  @override
+  String get errorFileAlreadyExists => '裝置上已有此檔案';
+
+  @override
+  String get errorFileTransferFailed => '檔案傳輸失敗';
+
+  @override
   String get installLowStorageMessage => '裝置預留儲存空間不足或已達數量上限';
 
   @override
@@ -10320,7 +10677,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get oobeWelcomeSlogan =>
-      '一款美觀快速的 VelaOS／ZeppOS 穿戴式裝置管理工具，以 Flutter 打造';
+      '一款美觀快速的 VelaOS／ZeppOS／OPPO 穿戴式裝置管理工具，以 Flutter 打造';
 
   @override
   String get oobeNext => '下一步';
@@ -10332,7 +10689,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get oobeFeatureDevicesTitle => '裝置連線';
 
   @override
-  String get oobeFeatureDevicesBody => '連線並管理 VelaOS 與 ZeppOS 穿戴式裝置';
+  String get oobeFeatureDevicesBody => '連線並管理 VelaOS、ZeppOS 與 OPPO 穿戴式裝置';
 
   @override
   String get oobeFeatureResourcesTitle => '資源中心';
@@ -10581,7 +10938,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get cleanSourceBandBbs => 'BandBBS 來源';
 
   @override
-  String get cleanSourceAstroBox => 'AstroBox-Repo 來源';
+  String get cleanSourceAstroBox => 'AstroBox 資源來源';
 
   @override
   String get cleanExploreEntry => '探索入口';
@@ -11068,7 +11425,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get xiaomiScreenshotDescription => '在裝置上使用組合鍵截圖，截圖會自動同步到這裡';
 
   @override
-  String get xiaomiScreenshotAction => '取得截圖';
+  String get deviceScreenshotDescription => '擷取並儲存裝置目前的螢幕畫面';
 
   @override
   String get xiaomiScreenshotLoading => '取得中…';
@@ -11645,6 +12002,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String get deviceHealthFilesPreviousPage => '上一頁';
+
+  @override
+  String get deviceHealthFilesNextPage => '下一頁';
+
+  @override
   String get deviceHealthDebugImport => '匯入活動檔案';
 
   @override
@@ -11827,7 +12190,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get appDataHealth => '活動檔案';
 
   @override
-  String get appDataPlugins => '外掛程式';
+  String get appDataPlugins => '已安裝外掛';
 
   @override
   String get appDataZeppos => 'ZeppOS 應用程式資料';
@@ -11837,6 +12200,33 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get appDataDownloads => '資源與更新下載';
+
+  @override
+  String get appDataConfiguration => '應用程式設定';
+
+  @override
+  String get appDataConfigurationDescription => '應用程式設定、帳號和連線資訊';
+
+  @override
+  String get appDataInstalledSize => '應用程式大小';
+
+  @override
+  String appDataAtLeastSize(String size) {
+    return '至少 $size';
+  }
+
+  @override
+  String get appDataWebViewCache => 'WebView 快取';
+
+  @override
+  String get appDataWebViewCacheDescription => '登入和外掛網頁儲存的網站資料';
+
+  @override
+  String get appDataClearWebViewDescription =>
+      '清理網頁快取、Cookie 和網站資料\n下次登入網頁時可能需要重新輸入資訊';
+
+  @override
+  String get appDataWebViewCleanupPending => '部分 WebView 快取將在下次啟動時清理';
 
   @override
   String get appDataPluginCache => '外掛程式快取';
@@ -12030,8 +12420,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get appDataClearCache => '清理快取';
 
   @override
-  String get appDataClearCacheDescription =>
-      '清除圖片、WebAssembly 編譯、外掛和文件快取及過期暫存檔案\n需要時會重新產生或下載\n執行中的外掛和裝置應用程式將停止';
+  String get appDataClearCacheDescription => '清理可重新產生的快取和暫存檔案';
 
   @override
   String get appDataCacheCleared => '快取已清理';
@@ -12100,7 +12489,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get appDataImportDescription => '從備份檔案選擇資料進行還原';
 
   @override
-  String get appDataPluginDescription => '已安裝外掛及其本機資料';
+  String get appDataPluginDescription => '外掛本體、設定和本機資料';
 
   @override
   String get appDataZepposDescription => '裝置應用程式腳本和本機設定';
@@ -13726,8 +14115,8 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get engineeringNoMatches => '没有匹配的操作';
 
   @override
-  String engineeringTransferProgress(int done, int total) {
-    return '已傳輸 $done / $total 字節';
+  String engineeringTransferProgress(String done, String total) {
+    return '已傳輸 $done / $total';
   }
 
   @override
@@ -14062,19 +14451,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get creatorLocalDrafts => '創作者草稿';
 
   @override
-  String get creatorLocalDraftsDescription => '本機草稿和相關檔案\n清理後無法復原未發布的修改';
+  String get creatorLocalDraftsDescription => '本機儲存的草稿和相關檔案';
 
   @override
-  String get creatorUploadRepository => '建立並上傳';
+  String get creatorUploadRepository => '上傳檔案';
 
   @override
   String get creatorUploadComplete => '檔案已上傳';
 
   @override
   String get creatorUploadConfirm => '將檔案上傳至你的 GitHub 倉庫\n上傳完成後可提交審核';
-
-  @override
-  String get pluginRetiredNotice => '此外掛格式已停用\n可解除安裝此外掛';
 
   @override
   String get creatorAuthorizationWaiting => '請在網頁完成登入';
@@ -14173,6 +14559,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String canopusManualRestartEnabled(String name) {
+    return '模塊 $name 已啟用\n請手動重新啟動裝置，使更改生效';
+  }
+
+  @override
+  String canopusManualRestartInstalled(String name) {
+    return '已安装 $name\n請手動重新啟動裝置，使更改生效';
+  }
+
+  @override
   String get canopusInvalidPackage => '下載的文件不是有效的 Canopus 模塊\n請重新下載';
 
   @override
@@ -14200,4 +14596,228 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get creatorMetadataUnavailable => '資源詳情載入失敗，點擊重試';
+
+  @override
+  String get creatorUploadChanged => '內容已修改\n請重新上傳後再提交審核';
+
+  @override
+  String get creatorRecommendationsEmpty => '暫無符合的內容';
+
+  @override
+  String get creatorTrialFileSelected => '已選擇檔案';
+
+  @override
+  String get pluginPythonDownloadTitle => '下載 Python 執行環境';
+
+  @override
+  String get pluginPythonDownloadMessage =>
+      '執行此外掛需要 Python 執行環境\n下載大小約 14.8 MiB\n下載後可供所有 Python 外掛使用';
+
+  @override
+  String get pluginRuntimeDownloadFailed => '執行階段準備失敗';
+
+  @override
+  String get pluginRuntimePreparing => '正在準備執行環境';
+
+  @override
+  String get pluginPythonRuntimeMissing => '需要下載 Python 執行環境';
+
+  @override
+  String get pluginStorage => '儲存空間';
+
+  @override
+  String get pluginStorageData => '資料';
+
+  @override
+  String get pluginStorageCache => '快取';
+
+  @override
+  String get pluginClearCache => '清除快取';
+
+  @override
+  String get pluginClearData => '清除外掛資料';
+
+  @override
+  String get pluginClearCacheMessage => '將刪除此外掛的快取\n需要時會重新產生';
+
+  @override
+  String get pluginClearDataMessage => '將刪除此外掛儲存的資料和快取\n此操作無法復原';
+
+  @override
+  String get pluginRuntimeChecksumFailed => '檔案驗證失敗\n請重新下載';
+
+  @override
+  String get pluginRuntimeStorageFull => '儲存空間不足\n請清理後重試';
+
+  @override
+  String get settingsOPlusAccount => 'OPPO 帳號';
+
+  @override
+  String get settingsOPlusAccountDesc => '登入並儲存帳號憑證';
+
+  @override
+  String get settingsOPlusAccountSignedIn => 'OPPO 帳號登入成功';
+
+  @override
+  String get errorOPlusAccountSessionExpired => 'OPPO 帳號登入已過期\n請重新登入';
+
+  @override
+  String get errorOPlusAccountAuthorizationFailed => 'OPPO 帳號授權失敗';
+
+  @override
+  String get errorOPlusAccountNetworkFailed => '無法連線至 OPPO 帳號服務';
+
+  @override
+  String get errorOPlusAccountResponseInvalid => 'OPPO 帳號服務傳回的資料無效';
+
+  @override
+  String get settingsWebViewDebug => 'WebView 偵錯支援';
+
+  @override
+  String get settingsWebViewDebugDesc => '允許透過 ADB 偵錯 WebView 頁面';
+
+  @override
+  String get settingsWebViewDebugDescApple => '允許透過 Safari 偵錯 WebView 頁面';
+
+  @override
+  String get settingsWebViewDebugDescDesktop => '允許在 WebView 頁面開啟開發者工具';
+
+  @override
+  String get appDataRuntimeCache => '執行快取';
+
+  @override
+  String get appDataRuntimeDescription => '圖形和應用程式執行產生的快取';
+
+  @override
+  String get appDataConfigurationNotice => '包含應用程式設定、帳號和裝置連線資訊\n此項資料不支援清理';
+
+  @override
+  String get appDataRecoveryNotice => '包含還原未完成時保留的資料\n請先復原或完成還原';
+
+  @override
+  String get appDataClearDraftsDescription => '將刪除本機草稿和相關檔案\n未發布的修改無法復原';
+
+  @override
+  String get appDataClearPluginsDescription => '將刪除已安裝外掛及其本機資料\n清理後需要重新安裝外掛';
+
+  @override
+  String get appDataClearZepposDescription => '將刪除裝置應用腳本和本機設定\n本機設定無法復原';
+
+  @override
+  String get appDataClearModelsAllDescription =>
+      '將刪除已下載的語音模型和辨識元件\n再次使用時需要重新下載';
+
+  @override
+  String get appDataClearLogsDescription => '將刪除本機執行記錄\n清理後無法匯出這些排查記錄';
+
+  @override
+  String get appDataClearDownloadsDescription =>
+      '清理未使用的下載和安裝暫存檔案\n使用中和等待執行的檔案將保留';
+
+  @override
+  String get appDataClearImagesDescription => '清理瀏覽資源時儲存的圖片快取\n再次瀏覽時需要重新下載';
+
+  @override
+  String get appDataClearDocumentsDescription => '清理協議和隱私說明的本機副本\n再次查看時需要重新下載';
+
+  @override
+  String get appDataUserData => '使用者資料';
+
+  @override
+  String get appDataSystemCache => '快取';
+
+  @override
+  String get appDataClearAllCacheNotice =>
+      '清理圖片、網頁、外掛等快取和過期暫存檔案\n執行中的外掛和裝置應用將停止';
+
+  @override
+  String get appDataRuntimeNotice => '包含圖形和應用程式執行時產生的快取\n此項資料不支援清理';
+
+  @override
+  String get deviceSwitchOPlusAccountImport => '登入 OPPO 帳號同步已綁定的裝置';
+
+  @override
+  String deviceAccountImportedDevices(int count) {
+    return '已同步 $count 部裝置';
+  }
+
+  @override
+  String get errorOPlusCredentialsInvalid => 'OPPO 認證憑證無效\n請輸入完整的 authKey';
+
+  @override
+  String get errorOPlusCredentialsMissing => '尚無可分享的 OPPO 認證憑證\n請先匯入憑證或完成配對';
+
+  @override
+  String get errorOPlusLinkFailed => '無法連線 OPPO 手錶\n請確認手錶在附近且可連線';
+
+  @override
+  String get errorOPlusAuthenticationFailed => 'OPPO 手錶認證失敗\n請檢查憑證是否有效';
+
+  @override
+  String get errorOPlusAppManagerFailed => '無法開啟手錶上的應用程式管理';
+
+  @override
+  String get errorOPlusUninstallUnconfirmed => '未確認解除安裝\n請在手錶上選取並確認解除安裝此應用程式';
+
+  @override
+  String get errorOPlusPackageSignatureRequired => '手錶未接受此應用程式\n請使用已簽署的安裝套件';
+
+  @override
+  String get errorOPlusModeFailed => '未能取得 OPPO 手錶工作模式\n請重試連線';
+
+  @override
+  String get errorOPlusPairingFailed => 'OPPO 手錶配對失敗\n請檢查手錶上的確認提示';
+
+  @override
+  String get errorOPlusDeviceInfoFailed => '未能讀取 OPPO 裝置資訊\n請重試連線';
+
+  @override
+  String get errorOPlusBindingFailed => 'OPPO 裝置綁定失敗\n請確認手錶連線正常後重試';
+
+  @override
+  String get errorOPlusProtocolNegotiationFailed => 'OPPO 協定協商失敗';
+
+  @override
+  String get errorOPlusServiceNegotiationFailed => 'OPPO 裝置服務協商失敗';
+
+  @override
+  String get settingsLogsSaveAndOpen => '儲存並開啟';
+
+  @override
+  String get unofficialBuildTitle => '非官方建置';
+
+  @override
+  String get unofficialBuildMessage => '此版本並非由 OronBox 官方發布\n請確認你信任它的來源';
+
+  @override
+  String get unofficialBuildUnavailable => '以下功能無法使用';
+
+  @override
+  String get unofficialFeatureBandBbs => 'BandBBS 帳號登入與聯合發布';
+
+  @override
+  String get unofficialFeatureBandBbsLogin => 'BandBBS 帳號登入';
+
+  @override
+  String get unofficialFeatureBandBbsPublish => 'BandBBS 聯合發布';
+
+  @override
+  String get unofficialFeatureFirmware => '小米韌體線上目錄';
+
+  @override
+  String get unofficialFeatureOPlus => 'OPPO 登入與雲端裝置同步';
+
+  @override
+  String unofficialFeatureOfficialOnly(String feature) {
+    return '$feature僅在官方版本中提供';
+  }
+
+  @override
+  String get unofficialBuildGetOfficial => '取得官方版本';
+
+  @override
+  String get unofficialBuildContinue => '繼續使用';
+
+  @override
+  String get errorUnofficialBuild => '此功能僅在官方版本中提供';
 }

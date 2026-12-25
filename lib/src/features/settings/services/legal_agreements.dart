@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:oronbox/src/core/constants/oronbox_server.dart';
 import 'package:oronbox/src/core/network/app_http_transport.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/core/storage/app_data_directory.dart';
 
@@ -19,6 +20,8 @@ abstract final class LegalAgreements {
     _ => id,
   };
   static Map<String, Object?> _manifest() {
+    // Revisions newer than the bundled text can only be read from the server.
+    if (!BuildCapabilities.current.oronBoxServer) return {};
     try {
       return (jsonDecode(_prefs.getString('legal.manifest') ?? '{}') as Map)
           .cast<String, Object?>();
@@ -55,6 +58,7 @@ abstract final class LegalAgreements {
   }
 
   static Future<void> refreshManifest() async {
+    if (!BuildCapabilities.current.oronBoxServer) return;
     final dio = createAppHttpTransport(
       options: BaseOptions(
         connectTimeout: const Duration(seconds: 2),

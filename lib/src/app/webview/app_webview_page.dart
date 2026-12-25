@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_all/webview_all.dart';
@@ -19,6 +22,23 @@ class AppWebViewPage extends StatefulWidget {
 }
 
 class _AppWebViewPageState extends State<AppWebViewPage> {
+  bool _handleDebugKey(KeyEvent event) {
+    if ((ModalRoute.of(context)?.isCurrent ?? false) &&
+        event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.f12 &&
+        widget.session.debuggingEnabled) {
+      unawaited(widget.session.openDeveloperTools());
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_handleDebugKey);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -32,6 +52,7 @@ class _AppWebViewPageState extends State<AppWebViewPage> {
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleDebugKey);
     widget.session.route = null;
     widget.session.markClosed();
     super.dispose();

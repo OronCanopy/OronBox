@@ -15,6 +15,8 @@ class ManagedTemporaryFiles {
       platform.release(path, delete: delete);
   static Future<void> releaseImport(String path) =>
       platform.releaseImport(path);
+  static Future<void> registerImport(String path) =>
+      platform.registerImport(path);
   static Future<int> cleanupImports({
     Duration minimumAge = const Duration(days: 1),
     Set<String> protectedPaths = const {},

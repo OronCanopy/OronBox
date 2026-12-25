@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class MemorySecureStorage extends FlutterSecureStorage {
   final values = <String, String>{};
+  int reads = 0, writes = 0, deletes = 0;
   bool failWrites = false;
   String? failKey;
   bool mismatch = false;
@@ -18,6 +19,7 @@ class MemorySecureStorage extends FlutterSecureStorage {
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) async {
+    reads++;
     if (failReadCount > 0) {
       failReadCount--;
       throw StateError('Simulated KeyStore decryption failure');
@@ -27,6 +29,7 @@ class MemorySecureStorage extends FlutterSecureStorage {
     }
     return mismatch && values.containsKey(key) ? 'mismatch' : values[key];
   }
+
   @override
   Future<void> write({
     required String key,
@@ -38,6 +41,7 @@ class MemorySecureStorage extends FlutterSecureStorage {
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) async {
+    writes++;
     if (failWrites || key == failKey) {
       throw StateError('Test storage unavailable');
     }
@@ -58,6 +62,7 @@ class MemorySecureStorage extends FlutterSecureStorage {
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
   }) async {
+    deletes++;
     values.remove(key);
   }
 

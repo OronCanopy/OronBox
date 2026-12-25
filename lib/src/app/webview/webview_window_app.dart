@@ -70,7 +70,16 @@ class _WindowPageState extends State<_WindowPage> {
       final options = ((await connection.invoke('options')) as Map)
           .cast<String, Object?>();
       options.remove('_owner-window');
-      final session = AppWebViewSession(options)..windowContent = true;
+      final session = AppWebViewSession(
+        options,
+        onJavaScriptCall: (name, arguments, origin) =>
+            connection.invoke('javascript-handler', {
+              'name': name,
+              'arguments': arguments,
+              'origin': origin,
+              'mainFrame': true,
+            }),
+      )..windowContent = true;
       _session = session;
       _events = session.events.listen((event) {
         _forwarding = _forwarding

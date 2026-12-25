@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
+import 'package:oronbox/src/core/storage/managed_temporary_files_io.dart'
+    show registeredImports;
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +32,9 @@ void main() {
     final original = await File('${root.path}/original.bin').writeAsBytes([4]);
     final link = await Link('${picker.path}/external.bin')
         .create(original.path);
+    await ManagedTemporaryFiles.registerImport(original.path);
+    expect(await registeredImports(), isEmpty);
+    await ManagedTemporaryFiles.registerImport(queued.path);
     await ManagedTemporaryFiles.releaseImport(original.path);
     await ManagedTemporaryFiles.releaseImport(link.path);
     expect(await original.exists(), isTrue);
@@ -43,11 +48,13 @@ void main() {
       0,
     );
     expect(await queued.exists(), isTrue);
+    expect(await registeredImports(), [await queued.resolveSymbolicLinks()]);
     expect(
       await ManagedTemporaryFiles.cleanupImports(minimumAge: Duration.zero),
       1,
     );
     expect(await queued.exists(), isFalse);
+    expect(await registeredImports(), isEmpty);
     expect(await original.readAsBytes(), [4]);
   });
   test('active files and queued paths survive cleanup; released files are reclaimable', () async {

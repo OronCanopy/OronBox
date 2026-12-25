@@ -10,13 +10,38 @@ Future<void> closeRootPage(
   if (route.isActive) {
     final page = route.settings as Page<Object?>;
     final configuration = router.routerDelegate.currentConfiguration;
-    final matches = configuration.matches;
-    final owned = matches.where((match) => match.pageKey == page.key);
-    if (owned.isNotEmpty) {
-      final match = owned.single;
+    RouteMatchBase? owned;
+    List<RouteMatchBase> removeOwned(List<RouteMatchBase> matches) {
+      final remaining = <RouteMatchBase>[];
+      for (final match in matches) {
+        if (match.pageKey == page.key) {
+          owned = match;
+        } else if (match is ShellRouteMatch) {
+          final children = removeOwned(match.matches);
+          if (children.isNotEmpty) {
+            remaining.add(
+              ShellRouteMatch(
+                route: match.route,
+                matches: children,
+                matchedLocation: match.matchedLocation,
+                pageKey: match.pageKey,
+                navigatorKey: match.navigatorKey,
+              ),
+            );
+          }
+        } else {
+          remaining.add(match);
+        }
+      }
+      return remaining;
+    }
+
+    // RouteMatchList.remove would also remove pages above the target.
+    final remaining = removeOwned(configuration.matches);
+    if (owned case final match?) {
       router.restore(
         RouteMatchList(
-          matches: matches.where((item) => item != match).toList(),
+          matches: remaining,
           uri: configuration.uri,
           pathParameters: configuration.pathParameters,
           extra: configuration.extra,

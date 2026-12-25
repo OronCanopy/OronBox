@@ -16,6 +16,8 @@ import 'package:oronbox/src/core/logging/diagnostic_event.dart';
 import 'package:oronbox/src/core/services/license_registry_service.dart';
 import 'package:oronbox/src/core/services/bluetooth_permission_bootstrap.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
+import 'package:oronbox/src/core/services/app_image_cache.dart';
+import 'package:oronbox/src/core/services/webview_storage.dart';
 import 'package:oronbox/src/host/gui_host_overrides.dart';
 import 'package:oronbox/src/app/integrations/app_link_handler.dart';
 import 'package:oronbox/src/features/debug/pages/debug_window_app.dart';
@@ -29,6 +31,7 @@ import 'package:oronbox/src/features/accounts/pages/bandbbs_browser_callback_app
 void main(List<String> args) async {
   final startupStopwatch = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
+  initializeAppImageCache();
   if (isBandBbsBrowserCallback) {
     await SharedPrefsService.instance.init();
     runApp(const ProviderScope(child: BandBbsBrowserCallbackApp()));
@@ -55,6 +58,17 @@ void main(List<String> args) async {
     );
   }
   await SharedPrefsService.instance.init();
+  if (window.role == OronBoxWindowRole.main && !kIsWeb) {
+    unawaited(
+      WebViewStorage.retryCleanup().catchError((
+        Object error,
+        StackTrace stack,
+      ) {
+        getLogger('WebViewStorage')
+            .fine('Deferred cleanup failed', error, stack);
+      }),
+    );
+  }
   if (window.role == OronBoxWindowRole.webview) {
     await initializeWindowCoordinator(window);
     await initializeDesktopWindow(spec: window);

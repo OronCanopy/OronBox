@@ -73,7 +73,7 @@ void main() {
     expect(isOobeCompleted(), isFalse);
     expect(find.text('设备连接'), findsOneWidget);
     expect(find.text('资源中心'), findsOneWidget);
-    expect(find.text('JavaScript 插件'), findsOneWidget);
+    expect(find.text('AstroBox-NG 插件'), findsOneWidget);
     expect(find.text('多端适配'), findsOneWidget);
     expect(find.text('完全开源'), findsOneWidget);
     expect(find.textContaining('AGPL-3.0'), findsOneWidget);

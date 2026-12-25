@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,7 @@ import '../application/auto_backup_service.dart';
 import '../services/public_backup_storage.dart';
 import 'app_data_backup_dialog.dart';
 import 'auto_backup_dialog.dart';
+import 'app_storage_summary.dart';
 
 class AppDataPage extends ConsumerStatefulWidget {
   const AppDataPage({super.key});
@@ -33,6 +35,7 @@ class AppDataPage extends ConsumerStatefulWidget {
 
 class _AppDataPageState extends ConsumerState<AppDataPage> {
   List<AppDataUsage> _usage = const [];
+  AppStorageSummary? _summary;
   bool _busy = false;
   bool _exporting = false;
   bool _decrypting = false;
@@ -82,11 +85,13 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
       _inventoryFailed = false;
     });
     try {
-      final usage = await collectAppDataInventory();
+      final inventory = await collectAppDataDetails();
+      final summary = await collectAppStorageSummary();
       final pending = await _backup.hasPendingRecovery;
       if (mounted) {
         setState(() {
-          _usage = usage;
+          _usage = inventory.usage;
+          _summary = summary;
           _pendingRecovery = pending;
         });
       }
@@ -107,12 +112,18 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _busy = true);
     try {
-      await _withMaintenance(
+      final pending = await _withMaintenance(
         category == null
             ? cleanupApplicationCache
             : () => cleanupApplicationDataCategory(category),
       );
-      if (mounted) _message(l10n.appDataCacheCleared);
+      if (mounted) {
+        _message(
+          pending
+              ? l10n.appDataWebViewCleanupPending
+              : l10n.appDataCacheCleared,
+        );
+      }
     } catch (error) {
       _log.warning('Application cache cleanup failed', error);
       if (mounted) _message(l10n.appDataUpdateFailed);
@@ -350,46 +361,63 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
     }
   }
 
-  Future<void> _confirmCategoryCleanup(AppDataCategory category) async {
-    final removable = {
-      AppDataCategory.creator,
-      AppDataCategory.health,
-      AppDataCategory.cache,
-      AppDataCategory.compilation,
-      AppDataCategory.images,
-      AppDataCategory.downloads,
-      AppDataCategory.models,
-      AppDataCategory.documents,
-      AppDataCategory.logs,
-      AppDataCategory.plugins,
-      AppDataCategory.zeppos,
-    };
-    if (!removable.contains(category)) return;
+  Future<void> _confirmCategoryCleanup(AppDataCategory? category) async {
     final l10n = AppLocalizations.of(context)!;
+    final notice = switch (category) {
+      AppDataCategory.configuration => l10n.appDataConfigurationNotice,
+      AppDataCategory.recovery => l10n.appDataRecoveryNotice,
+      AppDataCategory.runtime => l10n.appDataRuntimeNotice,
+      _ => null,
+    };
+    if (notice != null && category != null) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(_title(category, l10n)),
+          content: Text(notice),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.creatorConfirm),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.appDataClearCategoryTitle(_title(category, l10n))),
+        title: Text(
+          category == null
+              ? l10n.appDataClearCache
+              : l10n.appDataClearCategoryTitle(_title(category, l10n)),
+        ),
         content: Text(switch (category) {
+          null => l10n.appDataClearAllCacheNotice,
+          AppDataCategory.webview => l10n.appDataClearWebViewDescription,
           AppDataCategory.compilation =>
             l10n.appDataClearCompilationCacheDescription,
           AppDataCategory.cache => l10n.appDataClearPluginCacheDescription,
-          AppDataCategory.creator => l10n.creatorLocalDraftsDescription,
+          AppDataCategory.creator => l10n.appDataClearDraftsDescription,
           AppDataCategory.health => l10n.appDataClearHealthDescription,
-          AppDataCategory.models => l10n.appDataModelsDescription,
-          AppDataCategory.plugins => l10n.appDataPluginDescription,
-          AppDataCategory.logs => l10n.appDataLogsDescription,
-          AppDataCategory.zeppos => l10n.appDataZepposDescription,
+          AppDataCategory.models => l10n.appDataClearModelsAllDescription,
+          AppDataCategory.plugins => l10n.appDataClearPluginsDescription,
+          AppDataCategory.logs => l10n.appDataClearLogsDescription,
+          AppDataCategory.zeppos => l10n.appDataClearZepposDescription,
+          AppDataCategory.downloads => l10n.appDataClearDownloadsDescription,
+          AppDataCategory.images => l10n.appDataClearImagesDescription,
+          AppDataCategory.documents => l10n.appDataClearDocumentsDescription,
           _ => l10n.appDataClearCachedCategoryDescription,
         }),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.cancel),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.delete),
+            child: Text(l10n.creatorConfirm),
           ),
         ],
       ),
@@ -407,10 +435,13 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
         AppDataCategory.recovery => l10n.appDataRecovery,
         AppDataCategory.downloads => l10n.appDataDownloads,
         AppDataCategory.cache => l10n.appDataPluginCache,
+        AppDataCategory.runtime => l10n.appDataRuntimeCache,
         AppDataCategory.compilation => l10n.appDataCompilationCache,
         AppDataCategory.images => l10n.appDataImageCache,
         AppDataCategory.models => l10n.appDataModels,
         AppDataCategory.documents => l10n.appDataDocuments,
+        AppDataCategory.webview => l10n.appDataWebViewCache,
+        AppDataCategory.configuration => l10n.appDataConfiguration,
       };
 
   String _description(AppDataCategory category, AppLocalizations l10n) =>
@@ -423,26 +454,32 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
         AppDataCategory.recovery => l10n.appDataRecoveryDescription,
         AppDataCategory.downloads => l10n.appDataDownloadsDescription,
         AppDataCategory.cache => l10n.appDataPluginCacheDescription,
+        AppDataCategory.runtime => l10n.appDataRuntimeDescription,
         AppDataCategory.compilation => l10n.appDataCompilationCacheDescription,
         AppDataCategory.images => l10n.appDataImagesDescription,
         AppDataCategory.models => l10n.appDataModelsDescription,
         AppDataCategory.documents => l10n.appDataDocumentsDescription,
+        AppDataCategory.webview => l10n.appDataWebViewCacheDescription,
+        AppDataCategory.configuration => l10n.appDataConfigurationDescription,
       };
 
-  Text _descriptionText(String text) => Text(
-    text,
-    maxLines: 2,
-    overflow: TextOverflow.ellipsis,
-    style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-  );
+  Text _descriptionText(String text) =>
+      Text(text, maxLines: 2, overflow: TextOverflow.ellipsis);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final visibleUsage = _usage
-        .where((usage) => (usage.bytes ?? 0) > 0)
+        .where(
+          (usage) =>
+              (usage.bytes ?? 0) > 0 ||
+              usage.partial ||
+              usage.category == AppDataCategory.webview && usage.bytes == null,
+        )
         .toList();
     final dataSections = <Widget>[
+      if (_summary case final summary?)
+        AppStorageSummarySection(summary: summary, formatSize: formatBytes),
       if (_inventoryFailed && _usage.isEmpty)
         CustomSegmentedSection(child: Text(l10n.appDataLoadFailed)),
       if (visibleUsage.isNotEmpty)
@@ -454,7 +491,13 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
                 description: _descriptionText(
                   _description(usage.category, l10n),
                 ),
-                trailing: Text(usage.bytes == null ? '—' : _size(usage.bytes!)),
+                trailing: Text(
+                  usage.bytes == null || usage.partial && usage.bytes == 0
+                      ? '—'
+                      : usage.partial
+                      ? l10n.appDataAtLeastSize(formatBytes(usage.bytes!))
+                      : formatBytes(usage.bytes!),
+                ),
                 enabled: !_busy,
                 onPressed: (_) => _confirmCategoryCleanup(usage.category),
               ),
@@ -534,7 +577,7 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
             title: Text(l10n.appDataClearCache),
             description: _descriptionText(l10n.appDataClearCacheDescription),
             enabled: !_busy,
-            onPressed: (_) => _cleanup(),
+            onPressed: (_) => _confirmCategoryCleanup(null),
           ),
           SegmentedTile.navigation(
             leading: const Icon(Icons.data_object),
@@ -616,10 +659,4 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
         return l10n.autoBackupUnitMonth;
     }
   }
-}
-
-String _size(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KiB';
-  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
 }

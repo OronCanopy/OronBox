@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:oronbox/src/core/wasm/wasm_compatibility.dart';
 
 import 'dart:math';
@@ -772,7 +773,7 @@ class _VoiceAssistantPageState extends ConsumerState<VoiceAssistantPage>
           value: _ready ? l10n.ready : l10n.initializing,
         ),
         _StatRow(label: l10n.voiceLabOpusFrames, value: '$_frames'),
-        _StatRow(label: l10n.voiceLabDataSize, value: _formatBytes(_opusBytes)),
+        _StatRow(label: l10n.voiceLabDataSize, value: formatBytes(_opusBytes)),
         _StatRow(label: l10n.voiceLabPcmSamples, value: '$_pcmSamples'),
         const SizedBox(height: 12),
         VoiceReplayPanel(
@@ -916,17 +917,6 @@ class _AudioWaveformPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AudioWaveformPainter oldDelegate) => true;
-}
-
-String _formatBytes(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) {
-    return '${(bytes / 1024).toStringAsFixed(1)} KB';
-  }
-  if (bytes < 1024 * 1024 * 1024) {
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-  }
-  return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
 }
 
 Uint8List _wavFile(Uint8List pcm) {

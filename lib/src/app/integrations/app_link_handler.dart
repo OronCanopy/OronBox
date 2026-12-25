@@ -131,7 +131,7 @@ class _AppLinkHandlerState extends ConsumerState<AppLinkHandler> {
     }
   }
 
-  Future<void> _showDeviceDialog(MiWearState device) =>
+  Future<void> _showDeviceDialog(DeviceRecord device) =>
       showSharedDeviceImportDialog(context, ref, device);
 
   @override

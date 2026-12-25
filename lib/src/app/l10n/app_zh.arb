@@ -47,7 +47,7 @@
   "creatorResourceSummary": "资源简介",
   "creatorSummaryHint": "一两句话简单介绍，单行纯文本",
   "creatorDescriptionHint": "详细描述，可使用多行 Markdown",
-  "creatorResourceMetadataRequired": "资源名称和简介不能为空",
+  "creatorResourceMetadataRequired": "请输入资源名称",
   "creatorSubmitValidationFailed": "提交前请先处理以下问题",
   "creatorPaidType": "付费类型",
   "creatorSaveDraft": "保存草稿",
@@ -242,7 +242,7 @@
   },
   "appearance": "外观",
   "resources": "资源",
-  "communitySourceAstroBoxRepo": "AstroBox-Repo",
+  "communitySourceAstroBoxRepo": "AstroBox 资源源",
   "communitySourceBandBbs": "米坛社区",
   "communitySourceHuamiAppStore": "华米应用商店",
   "devices": "设备",
@@ -571,6 +571,10 @@
       }
     }
   },
+  "deviceHealthHrv": "心率变异性",
+  "deviceHealthWristTemperature": "腕温",
+  "deviceHealthSunlight": "日照时长",
+  "deviceHealthRespiration": "呼吸频率",
   "deviceHealthSync": "同步运动健康数据",
   "deviceHealthSyncing": "正在同步",
   "deviceHealthAutoSyncTitle": "自动同步运动健康数据",
@@ -854,6 +858,14 @@
   "fieldSerial": "序列号",
   "fieldBattery": "电量",
   "fieldChargeStatus": "充电状态",
+  "deviceStorageRemaining": "音乐剩余 {size}",
+  "@deviceStorageRemaining": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "fieldStorage": "存储空间",
   "appManagementTitle": "应用管理",
   "appManagementNone": "没有已安装的应用",
@@ -887,6 +899,8 @@
   "externalLinkAstroBoxResourceHint": "这似乎是一个 AstroBox-Repo 资源，您也可以在 OronBox内访问并安装",
   "continueToWebsite": "继续访问",
   "viewInOronBox": "在 OronBox 中查看",
+  "appInstalledRestartForIcon": "应用安装成功，重启设备后可见入口",
+  "selectAppToUninstallOnWatch": "请在手表上选择要卸载的应用",
   "uninstall": "卸载",
   "enable": "设为当前",
   "show": "显示",
@@ -951,7 +965,7 @@
   "bandBbsShowAllCategories": "显示所有资源分区",
   "bandBbsShowAllCategoriesDesc": "包含默认隐藏的未适配设备分区",
   "settingsMiAccount": "小米账号",
-  "settingsMiAccountDesc": "登录并同步已绑定设备 authkey",
+  "settingsMiAccountDesc": "登录并保存账号凭证",
   "deviceSwitchMiAccountImport": "登录小米账号同步绑定的设备",
   "deviceSwitchWearableLogImport": "从小米运动健康日志导入设备",
   "settingsMiAccountLoginTitle": "小米账号登录",
@@ -1067,7 +1081,7 @@
   "settingsTeamRoleZeppOS": "ZeppOS 适配实现",
   "settingsAboutSoftware": "关于软件",
   "settingsAboutSoftwareDesc": "版本、更新日志与开发团队",
-  "settingsAboutSoftwareTagline": "一个又好看又快的 VelaOS / ZeppOS 可穿戴设备管理软件，使用 Flutter 构建",
+  "settingsAboutSoftwareTagline": "一个又好看又快的 VelaOS / ZeppOS / OPPO 可穿戴设备管理软件，使用 Flutter 构建",
   "settingsAboutSoftwareRepository": "打开 GitHub 仓库",
   "settingsAboutSoftwareTeam": "开发团队",
   "settingsAboutSoftwareBuildInfo": "构建信息",
@@ -1151,6 +1165,11 @@
       "size": {}
     }
   },
+  "settingsLogsShare": "分享",
+  "settingsLogsExporting": "正在导出日志",
+  "settingsLogsExportSuccess": "日志已准备好",
+  "settingsLogsFileOpenFailed": "日志已保存\n无法打开日志文件",
+  "settingsLogsShareFailed": "无法分享日志文件",
   "settingsAboutLogsExport": "导出",
   "settingsAboutLogsExported": "已导出到 {path}",
   "@settingsAboutLogsExported": {
@@ -1171,7 +1190,7 @@
       "progress": {}
     }
   },
-  "settingsDeviceLogsSaved": "设备日志已保存为 {name}",
+  "settingsDeviceLogsSaved": "日志已提取为 {name}",
   "@settingsDeviceLogsSaved": {
     "placeholders": {
       "name": {}
@@ -1188,7 +1207,7 @@
   "settingsAboutLogsOpenFailed": "无法打开日志文件夹",
   "settingsLogsFileList": "日志文件",
   "settingsAboutLogsWarningTitle": "敏感信息警告",
-  "settingsAboutLogsWarningMessage": "日志可能包含米坛/小米/华米登录凭证等敏感信息，请勿随意分享给除 OronBox 官方维护者以外的其他人！",
+  "settingsAboutLogsWarningMessage": "日志可能包含米坛及厂商账号登录凭证等敏感信息，请勿随意分享给除 OronBox 官方维护者以外的其他人！",
   "pluginPermissionRequestTitle": "插件权限请求",
   "pluginPermissionRequestMessage": "“{plugin}”希望{operation}",
   "@pluginPermissionRequestMessage": {
@@ -1398,6 +1417,9 @@
   "installQueueFixWatchfaceIdHint": "输入新的表盘 ID",
   "installQueueReinstallWatchface": "重新安装表盘",
   "installQueueRetryDirectly": "直接重试",
+  "errorDeviceBusy": "设备正忙，请稍后重试",
+  "errorFileAlreadyExists": "设备上已有此文件",
+  "errorFileTransferFailed": "文件传输失败",
   "installLowStorageMessage": "设备预留存储空间不足或达到数量上限",
   "installLowBatteryMessage": "设备电量过低",
   "installQuantityLimitMessage": "达到安装数量限制",
@@ -1432,11 +1454,11 @@
       "version": {}
     }
   },
-  "oobeWelcomeSlogan": "一个又好看又快的 VelaOS / ZeppOS 可穿戴设备管理软件，使用 Flutter 构建",
+  "oobeWelcomeSlogan": "一个又好看又快的 VelaOS / ZeppOS / OPPO 可穿戴设备管理软件，使用 Flutter 构建",
   "oobeNext": "下一步",
   "oobeBack": "上一步",
   "oobeFeatureDevicesTitle": "设备连接",
-  "oobeFeatureDevicesBody": "连接并管理 VelaOS 与 ZeppOS 可穿戴设备",
+  "oobeFeatureDevicesBody": "连接并管理 VelaOS、ZeppOS 与 OPPO 可穿戴设备",
   "oobeFeatureResourcesTitle": "资源中心",
   "oobeFeatureResourcesBody": "支持 AstroBox-Repo、米坛社区与华米应用商店",
   "oobeFeaturePluginsTitle": "AstroBox-NG 插件",
@@ -1556,7 +1578,7 @@
   "cleanGitHubLogin": "GitHub 登录",
   "cleanSourceOronBox": "OronBox 资源源",
   "cleanSourceBandBbs": "米坛资源源",
-  "cleanSourceAstroBox": "AstroBox-Repo 资源源",
+  "cleanSourceAstroBox": "AstroBox 资源源",
   "cleanExploreEntry": "探索主入口",
   "cleanNavigationGroup": "主导航",
   "cleanExploreContentGroup": "探索内容",
@@ -1902,7 +1924,7 @@
   "windNorthWest": "西北",
   "xiaomiScreenshotTitle": "设备截图",
   "xiaomiScreenshotDescription": "在设备上使用组合键截图，截图会自动同步到这里",
-  "xiaomiScreenshotAction": "获取截图",
+  "deviceScreenshotDescription": "截取并保存设备当前屏幕画面",
   "xiaomiScreenshotLoading": "获取中…",
   "xiaomiScreenshotEmpty": "暂无截图",
   "xiaomiScreenshotFailed": "获取截图失败",
@@ -2131,6 +2153,8 @@
   "deviceHealthDebugExportTooltip": "导出活动文件",
   "deviceHealthDebugExported": "活动文件已导出到：{path}",
   "deviceHealthDebugExportFailed": "无法导出活动文件：{error}",
+  "deviceHealthFilesPreviousPage": "上一页",
+  "deviceHealthFilesNextPage": "下一页",
   "deviceHealthDebugImport": "导入活动文件",
   "deviceHealthDebugImportDescription": "导入此前导出的活动文件",
   "deviceHealthDebugImported": "已导入 {deviceCode}（{files} 个文件）",
@@ -2209,10 +2233,18 @@
   "appDataDescription": "查看存储占用和导出文件",
   "appDataSpaceUsage": "分类占用",
   "appDataHealth": "活动文件",
-  "appDataPlugins": "插件",
+  "appDataPlugins": "已安装插件",
   "appDataZeppos": "ZeppOS 应用数据",
   "appDataRecovery": "导入恢复数据",
   "appDataDownloads": "资源和更新下载",
+  "appDataConfiguration": "应用配置",
+  "appDataConfigurationDescription": "应用设置、账号和连接信息",
+  "appDataInstalledSize": "应用大小",
+  "appDataAtLeastSize": "至少 {size}",
+  "appDataWebViewCache": "WebView 缓存",
+  "appDataWebViewCacheDescription": "登录和插件网页保存的网站数据",
+  "appDataClearWebViewDescription": "清理网页缓存、Cookie 和网站数据\n下次网页登录时可能需要重新输入信息",
+  "appDataWebViewCleanupPending": "部分 WebView 缓存将在下次启动时清理",
   "appDataPluginCache": "插件缓存",
   "appDataManageSnapshots": "管理已保存的活动文件",
   "appDataExported": "已保存导出文件",
@@ -2289,7 +2321,7 @@
   "voiceAsrReconnectDescription": "重新连接后将重新注册此识别服务\n不会影响已登录的账号",
   "voiceAsrReconnectFailed": "重新连接失败",
   "appDataClearCache": "清理缓存",
-  "appDataClearCacheDescription": "清理图片、WebAssembly 编译、插件和文档缓存及过期临时文件\n需要时会重新生成或下载\n运行中的插件和设备应用将停止",
+  "appDataClearCacheDescription": "清理可重新生成的缓存和临时文件",
   "appDataCacheCleared": "缓存已清理",
   "voiceAsrReplayRecording": "回放当前录音",
   "voiceAsrImportWave": "导入 WAV",
@@ -2324,7 +2356,7 @@
   "appDataXiaomiAccountDescription": "账号密码及当前登录会话",
   "appDataSensitiveBackup": "备份包含未加密的账号凭证\n请妥善保管，不要分享",
   "appDataImportDescription": "从备份文件选择数据进行恢复",
-  "appDataPluginDescription": "已安装插件及其本地数据",
+  "appDataPluginDescription": "插件本体、设置和本地数据",
   "appDataZepposDescription": "设备应用脚本和本地设置",
   "appDataLogsDescription": "应用运行和问题排查记录",
   "appDataRecoveryDescription": "恢复未完成时保留的数据",
@@ -3043,14 +3075,14 @@
   "engineeringOpenPath": "打开路径",
   "engineeringOutput": "执行结果",
   "engineeringNoMatches": "没有匹配的操作",
-  "engineeringTransferProgress": "已传输 {done} / {total} 字节",
+  "engineeringTransferProgress": "已传输 {done} / {total}",
   "@engineeringTransferProgress": {
     "placeholders": {
       "done": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -3164,11 +3196,10 @@
   "creatorUnsupportedInstall": "暂不支持此安装方式",
   "creatorPluginInstallNotice": "此资源需要通过插件安装",
   "creatorLocalDrafts": "创作者草稿",
-  "creatorLocalDraftsDescription": "本地草稿和相关文件\n清理后无法恢复未发布的修改",
-  "creatorUploadRepository": "创建并上传",
+  "creatorLocalDraftsDescription": "本地保存的草稿和相关文件",
+  "creatorUploadRepository": "上传文件",
   "creatorUploadComplete": "文件已上传",
   "creatorUploadConfirm": "将文件上传至你的 GitHub 仓库\n上传完成后可提交审核",
-  "pluginRetiredNotice": "此插件格式已停用\n可卸载此插件",
   "creatorAuthorizationWaiting": "请在网页完成登录",
   "creatorDayChange": "较昨日变化",
   "githubDeviceFlowUnavailableWeb": "当前浏览器不支持 Device Flow\n请选择 OAuth 登录",
@@ -3257,6 +3288,22 @@
       }
     }
   },
+  "canopusManualRestartEnabled": "模块 {name} 已启用\n请手动重启设备，使更改生效",
+  "@canopusManualRestartEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusManualRestartInstalled": "已安装 {name}\n请手动重启设备，使更改生效",
+  "@canopusManualRestartInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "canopusInvalidPackage": "下载的文件不是有效的 Canopus 模块\n请重新下载",
   "canopusModuleMismatch": "下载的模块与当前资源不一致\n请重新下载",
   "canopusTargetMismatch": "此模块没有适用于当前设备目标的安装文件",
@@ -3275,5 +3322,84 @@
   },
   "canopusIncompatible": "此模块与设备的 Canopus 不兼容",
   "canopusRestartDevice": "重启设备",
-  "creatorMetadataUnavailable": "资源详情加载失败，点击重试"
+  "creatorMetadataUnavailable": "资源详情加载失败，点击重试",
+  "creatorUploadChanged": "内容已修改\n请重新上传后再提交审核",
+  "creatorRecommendationsEmpty": "暂无匹配内容",
+  "creatorTrialFileSelected": "已选择文件",
+  "pluginPythonDownloadTitle": "下载 Python 运行时",
+  "pluginPythonDownloadMessage": "运行此插件需要 Python 运行时\n下载大小约 14.8 MiB\n下载后可供所有 Python 插件使用",
+  "pluginRuntimeDownloadFailed": "运行时准备失败",
+  "pluginRuntimePreparing": "正在准备运行时",
+  "pluginPythonRuntimeMissing": "需要下载 Python 运行时",
+  "pluginStorage": "存储",
+  "pluginStorageData": "数据",
+  "pluginStorageCache": "缓存",
+  "pluginClearCache": "清除缓存",
+  "pluginClearData": "清除插件数据",
+  "pluginClearCacheMessage": "将删除此插件的缓存\n需要时会重新生成",
+  "pluginClearDataMessage": "将删除此插件保存的数据和缓存\n此操作无法撤销",
+  "pluginRuntimeChecksumFailed": "文件校验失败\n请重新下载",
+  "pluginRuntimeStorageFull": "存储空间不足\n请清理后重试",
+  "settingsOPlusAccount": "OPPO 账号",
+  "settingsOPlusAccountDesc": "登录并保存账号凭证",
+  "settingsOPlusAccountSignedIn": "OPPO 账号登录成功",
+  "errorOPlusAccountSessionExpired": "OPPO 账号登录已过期\n请重新登录",
+  "errorOPlusAccountAuthorizationFailed": "OPPO 账号授权失败",
+  "errorOPlusAccountNetworkFailed": "无法连接 OPPO 账号服务",
+  "errorOPlusAccountResponseInvalid": "OPPO 账号服务返回的数据无效",
+  "settingsWebViewDebug": "WebView 调试支持",
+  "settingsWebViewDebugDesc": "允许通过 ADB 调试 WebView 页面",
+  "settingsWebViewDebugDescApple": "允许通过 Safari 调试 WebView 页面",
+  "settingsWebViewDebugDescDesktop": "允许在 WebView 页面打开开发者工具",
+  "appDataRuntimeCache": "运行缓存",
+  "appDataRuntimeDescription": "图形和应用运行产生的缓存",
+  "appDataConfigurationNotice": "包含应用设置、账号和设备连接信息\n此项数据不支持清理",
+  "appDataRecoveryNotice": "包含恢复未完成时保留的数据\n请先撤销或完成恢复",
+  "appDataClearDraftsDescription": "将删除本地草稿和相关文件\n未发布的修改无法恢复",
+  "appDataClearPluginsDescription": "将删除已安装插件及其本地数据\n清理后需要重新安装插件",
+  "appDataClearZepposDescription": "将删除设备应用脚本和本地设置\n本地设置无法恢复",
+  "appDataClearModelsAllDescription": "将删除已下载的语音模型和识别组件\n再次使用时需要重新下载",
+  "appDataClearLogsDescription": "将删除本地运行日志\n清理后无法导出这些排查记录",
+  "appDataClearDownloadsDescription": "清理未使用的下载和安装临时文件\n正在使用和等待执行的文件将保留",
+  "appDataClearImagesDescription": "清理浏览资源时保存的图片缓存\n再次浏览时需要重新下载",
+  "appDataClearDocumentsDescription": "清理协议和隐私说明的本地副本\n再次查看时需要重新下载",
+  "appDataUserData": "用户数据",
+  "appDataSystemCache": "缓存",
+  "appDataClearAllCacheNotice": "清理图片、网页、插件等缓存和过期临时文件\n运行中的插件和设备应用将停止",
+  "appDataRuntimeNotice": "包含图形和应用运行时生成的缓存\n此项数据不支持清理",
+  "deviceSwitchOPlusAccountImport": "登录 OPPO 账号同步已绑定的设备",
+  "deviceAccountImportedDevices": "已同步 {count} 台设备",
+  "@deviceAccountImportedDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorOPlusCredentialsInvalid": "OPPO 认证凭据无效\n请输入完整的 authKey",
+  "errorOPlusCredentialsMissing": "尚无可分享的 OPPO 认证凭据\n请先导入凭据或完成配对",
+  "errorOPlusLinkFailed": "无法连接 OPPO 手表\n请确认手表在附近且可连接",
+  "errorOPlusAuthenticationFailed": "OPPO 手表认证失败\n请检查凭据是否有效",
+  "errorOPlusAppManagerFailed": "未能打开手表上的应用管理",
+  "errorOPlusUninstallUnconfirmed": "未确认卸载\n请在手表上选择并确认卸载该应用",
+  "errorOPlusPackageSignatureRequired": "手表未接受此应用\n请使用带签名的安装包",
+  "errorOPlusModeFailed": "未能获取 OPPO 手表工作模式\n请重试连接",
+  "errorOPlusPairingFailed": "OPPO 手表配对失败\n请检查手表上的确认提示",
+  "errorOPlusDeviceInfoFailed": "未能读取 OPPO 设备信息\n请重试连接",
+  "errorOPlusBindingFailed": "OPPO 设备绑定失败\n请确认手表连接正常后重试",
+  "errorOPlusProtocolNegotiationFailed": "OPPO 协议协商失败",
+  "errorOPlusServiceNegotiationFailed": "OPPO 设备服务协商失败",
+  "settingsLogsSaveAndOpen": "保存并打开",
+  "unofficialBuildTitle": "非官方构建",
+  "unofficialBuildMessage": "此版本并非由 OronBox 官方发布\n请确认你信任它的来源",
+  "unofficialBuildUnavailable": "以下功能不可用",
+  "unofficialFeatureBandBbs": "米坛账号登录与联发",
+  "unofficialFeatureBandBbsLogin": "米坛账号登录",
+  "unofficialFeatureBandBbsPublish": "米坛联发",
+  "unofficialFeatureFirmware": "小米固件在线目录",
+  "unofficialFeatureOPlus": "OPPO 登录与云端设备同步",
+  "unofficialFeatureOfficialOnly": "{feature}仅在官方版本中提供",
+  "unofficialBuildGetOfficial": "获取官方版本",
+  "unofficialBuildContinue": "继续使用",
+  "errorUnofficialBuild": "此功能仅在官方版本中提供"
 }

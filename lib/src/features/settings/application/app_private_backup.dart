@@ -1,9 +1,13 @@
+import 'package:oronbox/src/features/devices/utils/device_address.dart';
+
 import 'dart:convert';
 
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/core/services/private_app_state.dart';
 import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
 import 'package:oronbox/src/features/accounts/services/huami_auth_service.dart';
+import 'package:oronbox/src/device/oplus/oplus_device_store.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
 
 class AppPrivateBackupStore {
   AppPrivateBackupStore({PrivateAppState? state})
@@ -19,16 +23,34 @@ class AppPrivateBackupStore {
     if (devices) {
       await state.reload(key: PrivateAppState.pairedDevices);
       try {
-        result['devices'] =
+        final records =
             (state.readStringList(PrivateAppState.pairedDevices) ?? <String>[])
                 .map(
                   (raw) => jsonEncode(
-                    MiWearState.fromJson(
+                    DeviceRecord.fromJson(
                       (jsonDecode(raw) as Map).cast<String, dynamic>(),
                     ).copyWith(disconnected: true).toJson(),
                   ),
                 )
                 .toList();
+        final oplusStore = const OPlusDeviceStore();
+        for (var i = 0; i < records.length; i++) {
+          final device = DeviceRecord.fromJson(
+            (jsonDecode(records[i]) as Map).cast<String, dynamic>(),
+          );
+          if (device.kind != DeviceKind.oplus ||
+              !await oplusStore.linkIsBound(device.addr)) {
+            continue;
+          }
+          final link = await oplusStore.loadLink(device.addr);
+          if (link == null) continue;
+          records[i] = jsonEncode(
+            device
+                .copyWith(authkey: base64Encode(link.writeToBuffer()))
+                .toJson(),
+          );
+        }
+        result['devices'] = records;
       } catch (_) {
         throw const PrivateStateException('private_state_read_failed');
       }
@@ -120,6 +142,7 @@ void _validatePrivateBackup(Map<String, Object?> data) {
           'authkey',
           'appDeviceId',
           'bindingOob',
+          'kind',
           'codename',
           'disconnected',
           'deviceCapability',
@@ -128,10 +151,10 @@ void _validatePrivateBackup(Map<String, Object?> data) {
       )) {
         throw const FormatException('Invalid paired device fields');
       }
-      final device = MiWearState.fromJson(json);
+      final device = DeviceRecord.fromJson(json);
       if (device.addr.isEmpty ||
           device.name.isEmpty ||
-          !seen.add(device.addr.toUpperCase())) {
+          !seen.add(formatDeviceAddress(device.addr).toUpperCase())) {
         throw const FormatException('Invalid paired device identity');
       }
     }

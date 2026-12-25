@@ -47,7 +47,7 @@
   "creatorResourceSummary": "Описание ресурса",
   "creatorSummaryHint": "Краткое описание в одно-два предложения, одна строка обычного текста",
   "creatorDescriptionHint": "Подробное описание, поддерживается многострочный Markdown",
-  "creatorResourceMetadataRequired": "Название и описание ресурса обязательны",
+  "creatorResourceMetadataRequired": "Введите название ресурса",
   "creatorSubmitValidationFailed": "Перед отправкой исправьте следующие пункты",
   "creatorPaidType": "Тип оплаты",
   "creatorSaveDraft": "Сохранить черновик",
@@ -242,7 +242,7 @@
   },
   "appearance": "Внешний вид",
   "resources": "Ресурсы",
-  "communitySourceAstroBoxRepo": "AstroBox-Repo",
+  "communitySourceAstroBoxRepo": "Источник AstroBox",
   "communitySourceBandBbs": "Сообщество BandBBS",
   "communitySourceHuamiAppStore": "Магазин приложений Amazfit",
   "devices": "Устройства",
@@ -570,6 +570,10 @@
       }
     }
   },
+  "deviceHealthHrv": "Вариабельность пульса",
+  "deviceHealthWristTemperature": "Температура запястья",
+  "deviceHealthSunlight": "Время на солнце",
+  "deviceHealthRespiration": "Частота дыхания",
   "deviceHealthSync": "Синхронизировать данные о здоровье",
   "deviceHealthSyncing": "Синхронизация",
   "deviceHealthConnectFirst": "Подключите устройство, чтобы синхронизировать данные о здоровье",
@@ -877,6 +881,14 @@
   "fieldSerial": "Серийный номер",
   "fieldBattery": "Батарея",
   "fieldChargeStatus": "Состояние зарядки",
+  "deviceStorageRemaining": "Для музыки {size}",
+  "@deviceStorageRemaining": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "fieldStorage": "Хранилище",
   "appManagementTitle": "Управление приложениями",
   "appManagementNone": "Приложений нет",
@@ -911,6 +923,8 @@
   "externalLinkAstroBoxResourceHint": "Похоже, это ресурс AstroBox-Repo. Его также можно открыть и установить в OronBox",
   "continueToWebsite": "Перейти на сайт",
   "viewInOronBox": "Открыть в OronBox",
+  "appInstalledRestartForIcon": "Приложение установлено. Перезагрузите устройство, чтобы увидеть значок",
+  "selectAppToUninstallOnWatch": "Выберите на часах приложение для удаления",
   "uninstall": "Удалить",
   "enable": "Включить",
   "show": "Показать",
@@ -975,7 +989,7 @@
   "bandBbsShowAllCategories": "Показывать все категории BandBBS",
   "bandBbsShowAllCategoriesDesc": "Показывать категории без ресурсов",
   "settingsMiAccount": "Аккаунт Xiaomi",
-  "settingsMiAccountDesc": "Войти в аккаунт Xiaomi и синхронизировать привязанные устройства",
+  "settingsMiAccountDesc": "Войти и сохранить учётные данные",
   "deviceSwitchMiAccountImport": "Импортировать устройства из аккаунта Xiaomi",
   "deviceSwitchWearableLogImport": "Импортировать устройства из журнала Xiaomi Fitness",
   "settingsMiAccountLoginTitle": "Вход в аккаунт Xiaomi",
@@ -1091,7 +1105,7 @@
   "settingsTeamRoleZeppOS": "Адаптация и реализация ZeppOS",
   "settingsAboutSoftware": "О программе",
   "settingsAboutSoftwareDesc": "Версия, список изменений и команда разработки",
-  "settingsAboutSoftwareTagline": "Быстрый менеджер носимых устройств VelaOS и ZeppOS на Flutter",
+  "settingsAboutSoftwareTagline": "Быстрый менеджер носимых устройств VelaOS, ZeppOS и OPPO на Flutter",
   "settingsAboutSoftwareRepository": "Открыть репозиторий GitHub",
   "settingsAboutSoftwareTeam": "Команда разработки",
   "settingsAboutSoftwareBuildInfo": "Сведения о сборке",
@@ -1175,6 +1189,11 @@
       "size": {}
     }
   },
+  "settingsLogsShare": "Поделиться",
+  "settingsLogsExporting": "Экспорт журналов",
+  "settingsLogsExportSuccess": "Журналы готовы",
+  "settingsLogsFileOpenFailed": "Журналы сохранены\nНе удалось открыть файл журнала",
+  "settingsLogsShareFailed": "Не удалось поделиться файлом журнала",
   "settingsAboutLogsExport": "Экспортировать",
   "settingsAboutLogsExported": "Экспортировано в {path}",
   "@settingsAboutLogsExported": {
@@ -1195,7 +1214,7 @@
       "progress": {}
     }
   },
-  "settingsDeviceLogsSaved": "Журналы сохранены как {name}",
+  "settingsDeviceLogsSaved": "Журналы извлечены в {name}",
   "@settingsDeviceLogsSaved": {
     "placeholders": {
       "name": {}
@@ -1212,7 +1231,7 @@
   "settingsAboutLogsOpenFailed": "Не удалось открыть папку журналов",
   "settingsLogsFileList": "Файлы журналов",
   "settingsAboutLogsWarningTitle": "Предупреждение о конфиденциальных данных",
-  "settingsAboutLogsWarningMessage": "Журналы могут содержать данные входа BandBBS, Xiaomi или Amazfit и другую конфиденциальную информацию. Не передавайте их никому, кроме официальных сопровождающих OronBox",
+  "settingsAboutLogsWarningMessage": "Журналы могут содержать данные входа BandBBS или аккаунтов производителей и другую конфиденциальную информацию. Не передавайте их никому, кроме официальных сопровождающих OronBox",
   "pluginPermissionRequestTitle": "Запрос разрешения плагина",
   "pluginPermissionRequestMessage": "Плагин «{plugin}» хочет выполнить действие: {operation}",
   "@pluginPermissionRequestMessage": {
@@ -1422,6 +1441,9 @@
   "installQueueFixWatchfaceIdHint": "Введите новый ID циферблата",
   "installQueueReinstallWatchface": "Переустановить циферблат",
   "installQueueRetryDirectly": "Повторить без удаления",
+  "errorDeviceBusy": "Устройство занято. Повторите попытку позже",
+  "errorFileAlreadyExists": "Этот файл уже есть на устройстве",
+  "errorFileTransferFailed": "Не удалось передать файл",
   "installLowStorageMessage": "На устройстве недостаточно зарезервированного места или достигнут предел количества объектов",
   "installLowBatteryMessage": "Уровень заряда устройства слишком низкий",
   "installQuantityLimitMessage": "Достигнут лимит количества установок на устройстве",
@@ -1456,11 +1478,11 @@
       "version": {}
     }
   },
-  "oobeWelcomeSlogan": "Красивый и быстрый менеджер носимых устройств VelaOS и ZeppOS на Flutter",
+  "oobeWelcomeSlogan": "Красивый и быстрый менеджер носимых устройств VelaOS, ZeppOS и OPPO на Flutter",
   "oobeNext": "Далее",
   "oobeBack": "Назад",
   "oobeFeatureDevicesTitle": "Подключение устройств",
-  "oobeFeatureDevicesBody": "Подключайте и управляйте устройствами VelaOS и ZeppOS",
+  "oobeFeatureDevicesBody": "Подключайте и управляйте устройствами VelaOS, ZeppOS и OPPO",
   "oobeFeatureResourcesTitle": "Центр ресурсов",
   "oobeFeatureResourcesBody": "Поддерживаются AstroBox-Repo, BandBBS и магазин приложений Amazfit",
   "oobeFeaturePluginsTitle": "Плагины AstroBox-NG",
@@ -1538,7 +1560,7 @@
   "cleanGitHubLogin": "Вход GitHub",
   "cleanSourceOronBox": "Источник OronBox",
   "cleanSourceBandBbs": "Источник BandBBS",
-  "cleanSourceAstroBox": "Источник AstroBox-Repo",
+  "cleanSourceAstroBox": "Источник AstroBox",
   "cleanExploreEntry": "Раздел библиотеки",
   "cleanNavigationGroup": "Основная навигация",
   "cleanExploreContentGroup": "Содержимое библиотеки",
@@ -1756,7 +1778,7 @@
   },
   "xiaomiScreenshotTitle": "Снимок экрана устройства",
   "xiaomiScreenshotDescription": "Сделайте снимок сочетанием клавиш на устройстве, и он автоматически появится здесь",
-  "xiaomiScreenshotAction": "Сделать снимок экрана",
+  "deviceScreenshotDescription": "Сделать и сохранить снимок экрана устройства",
   "xiaomiScreenshotLoading": "Получение…",
   "xiaomiScreenshotEmpty": "Снимков экрана пока нет",
   "xiaomiScreenshotFailed": "Не удалось получить снимок экрана",
@@ -1985,6 +2007,8 @@
   "deviceHealthDebugExportTooltip": "Экспортировать файлы активности",
   "deviceHealthDebugExported": "Файлы активности экспортированы в {path}",
   "deviceHealthDebugExportFailed": "Не удалось экспортировать файлы активности: {error}",
+  "deviceHealthFilesPreviousPage": "Назад",
+  "deviceHealthFilesNextPage": "Вперёд",
   "deviceHealthDebugImport": "Импортировать файлы активности",
   "deviceHealthDebugImportDescription": "Импорт ранее экспортированных файлов активности",
   "deviceHealthDebugImported": "Импортировано {deviceCode} ({files} файлов)",
@@ -2063,10 +2087,18 @@
   "appDataDescription": "Просмотр занятого места и экспорт файлов",
   "appDataSpaceUsage": "Объём по категориям",
   "appDataHealth": "Файлы активности",
-  "appDataPlugins": "Плагины",
+  "appDataPlugins": "Установленные плагины",
   "appDataZeppos": "Данные приложений ZeppOS",
   "appDataRecovery": "Данные восстановления импорта",
   "appDataDownloads": "Загрузки ресурсов и обновлений",
+  "appDataConfiguration": "Конфигурация приложения",
+  "appDataConfigurationDescription": "Настройки, аккаунты и данные подключения",
+  "appDataInstalledSize": "Размер приложения",
+  "appDataAtLeastSize": "Не менее {size}",
+  "appDataWebViewCache": "Кэш WebView",
+  "appDataWebViewCacheDescription": "Данные сайтов, сохранённые страницами входа и плагинов",
+  "appDataClearWebViewDescription": "Удалить кэш веб-страниц, cookie и данные сайтов\nПри следующем входе на веб-странице может потребоваться повторный ввод данных",
+  "appDataWebViewCleanupPending": "Часть кэша WebView будет удалена при следующем запуске приложения",
   "appDataPluginCache": "Кэш плагинов",
   "appDataManageSnapshots": "Управление сохранёнными файлами активности",
   "appDataExported": "Экспортированный файл сохранён",
@@ -2143,7 +2175,7 @@
   "voiceAsrReconnectDescription": "Будет создано новое подключение к этому сервису\nВаши учётные записи не изменятся",
   "voiceAsrReconnectFailed": "Не удалось переподключиться",
   "appDataClearCache": "Очистить кэш",
-  "appDataClearCacheDescription": "Очистить кэш изображений, компиляции WebAssembly, плагинов и документов, а также устаревшие временные файлы\nПри необходимости они будут созданы заново или загружены\nРаботающие плагины и приложения устройства будут остановлены",
+  "appDataClearCacheDescription": "Очистить восстанавливаемый кэш и временные файлы",
   "appDataCacheCleared": "Кэш очищен",
   "voiceAsrReplayRecording": "Повторить запись",
   "voiceAsrImportWave": "Импорт WAV",
@@ -2178,7 +2210,7 @@
   "appDataXiaomiAccountDescription": "Пароль аккаунта и текущий сеанс входа",
   "appDataSensitiveBackup": "Копия содержит незашифрованные данные аккаунта\nХраните её безопасно и не делитесь ею",
   "appDataImportDescription": "Выбор данных для восстановления",
-  "appDataPluginDescription": "Плагины и их локальные данные",
+  "appDataPluginDescription": "Файлы плагинов, настройки и локальные данные",
   "appDataZepposDescription": "Скрипты приложений устройств и настройки",
   "appDataLogsDescription": "Журналы работы и диагностики",
   "appDataRecoveryDescription": "Данные для прерванного восстановления",
@@ -2759,14 +2791,14 @@
   "engineeringOpenPath": "Открыть путь",
   "engineeringOutput": "Результат",
   "engineeringNoMatches": "Подходящих операций нет",
-  "engineeringTransferProgress": "Передано {done} / {total} байт",
+  "engineeringTransferProgress": "Передано {done} / {total}",
   "@engineeringTransferProgress": {
     "placeholders": {
       "done": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2880,11 +2912,10 @@
   "creatorUnsupportedInstall": "Этот способ установки пока не поддерживается",
   "creatorPluginInstallNotice": "Этот ресурс устанавливается через плагин",
   "creatorLocalDrafts": "Черновики автора",
-  "creatorLocalDraftsDescription": "Локальные черновики и файлы\nНеопубликованные изменения будут удалены",
-  "creatorUploadRepository": "Создать и загрузить",
+  "creatorLocalDraftsDescription": "Сохранённые локально черновики и файлы",
+  "creatorUploadRepository": "Загрузить файлы",
   "creatorUploadComplete": "Файлы загружены",
   "creatorUploadConfirm": "Файлы будут загружены в ваш репозиторий GitHub\nПосле загрузки можно отправить их на проверку",
-  "pluginRetiredNotice": "Этот формат плагинов больше не поддерживается\nВы можете удалить плагин",
   "creatorAuthorizationWaiting": "Завершите вход на веб-странице",
   "creatorDayChange": "Изменение за день",
   "githubDeviceFlowUnavailableWeb": "Device Flow недоступен в этом браузере\nВыберите OAuth для входа",
@@ -2973,6 +3004,22 @@
       }
     }
   },
+  "canopusManualRestartEnabled": "Модуль {name} включён\nПерезагрузите устройство вручную для применения изменений",
+  "@canopusManualRestartEnabled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "canopusManualRestartInstalled": "Установлен {name}\nПерезагрузите устройство вручную для применения изменений",
+  "@canopusManualRestartInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "canopusInvalidPackage": "Загруженный файл не является корректным модулем Canopus\nЗагрузите его заново",
   "canopusModuleMismatch": "Загруженный модуль не соответствует выбранному ресурсу\nЗагрузите его заново",
   "canopusTargetMismatch": "В модуле нет установочного файла для текущей цели устройства",
@@ -2991,5 +3038,84 @@
   },
   "canopusIncompatible": "Модуль несовместим с Canopus на устройстве",
   "canopusRestartDevice": "Перезагрузить устройство",
-  "creatorMetadataUnavailable": "Не удалось загрузить сведения о ресурсе. Нажмите для повтора"
+  "creatorMetadataUnavailable": "Не удалось загрузить сведения о ресурсе. Нажмите для повтора",
+  "creatorUploadChanged": "Содержимое изменено\nЗагрузите файлы повторно перед отправкой на проверку",
+  "creatorRecommendationsEmpty": "Нет подходящих элементов",
+  "creatorTrialFileSelected": "Файл выбран",
+  "pluginPythonDownloadTitle": "Загрузить среду Python",
+  "pluginPythonDownloadMessage": "Для плагина нужна среда Python\nРазмер загрузки — около 14,8 МиБ\nПосле установки она доступна всем плагинам Python",
+  "pluginRuntimeDownloadFailed": "Не удалось подготовить среду выполнения",
+  "pluginRuntimePreparing": "Подготовка среды",
+  "pluginPythonRuntimeMissing": "Нужна загрузка среды Python",
+  "pluginStorage": "Хранилище",
+  "pluginStorageData": "Данные",
+  "pluginStorageCache": "Кэш",
+  "pluginClearCache": "Очистить кэш",
+  "pluginClearData": "Очистить данные плагина",
+  "pluginClearCacheMessage": "Кэш плагина будет удалён\nПри необходимости он будет создан заново",
+  "pluginClearDataMessage": "Данные и кэш плагина будут удалены\nЭто действие нельзя отменить",
+  "pluginRuntimeChecksumFailed": "Не удалось проверить файл\nЗагрузите его заново",
+  "pluginRuntimeStorageFull": "Недостаточно места\nОсвободите место и повторите попытку",
+  "settingsOPlusAccount": "Аккаунт OPPO",
+  "settingsOPlusAccountDesc": "Войти и сохранить учётные данные",
+  "settingsOPlusAccountSignedIn": "Вход в OPPO выполнен",
+  "errorOPlusAccountSessionExpired": "Сессия OPPO истекла\nВойдите снова",
+  "errorOPlusAccountAuthorizationFailed": "Не удалось авторизовать аккаунт OPPO",
+  "errorOPlusAccountNetworkFailed": "Не удалось подключиться к сервису аккаунтов OPPO",
+  "errorOPlusAccountResponseInvalid": "Сервис аккаунтов OPPO вернул некорректные данные",
+  "settingsWebViewDebug": "Отладка WebView",
+  "settingsWebViewDebugDesc": "Разрешить отладку страниц WebView через ADB",
+  "settingsWebViewDebugDescApple": "Разрешить отладку страниц WebView через Safari",
+  "settingsWebViewDebugDescDesktop": "Разрешить открывать инструменты разработчика на страницах WebView",
+  "appDataRuntimeCache": "Кэш выполнения",
+  "appDataRuntimeDescription": "Кэш графики и выполнения приложения",
+  "appDataConfigurationNotice": "Содержит настройки, аккаунты и данные подключения устройств\nЭти данные нельзя очистить",
+  "appDataRecoveryNotice": "Содержит данные незавершённого восстановления\nСначала отмените или завершите восстановление",
+  "appDataClearDraftsDescription": "Удалить локальные черновики и связанные файлы\nНеопубликованные изменения нельзя восстановить",
+  "appDataClearPluginsDescription": "Удалить установленные плагины и их локальные данные\nПлагины потребуется установить заново",
+  "appDataClearZepposDescription": "Удалить скрипты приложений устройства и локальные настройки\nЛокальные настройки нельзя восстановить",
+  "appDataClearModelsAllDescription": "Удалить загруженные речевые модели и компоненты распознавания\nПри следующем использовании потребуется загрузка",
+  "appDataClearLogsDescription": "Удалить локальные журналы работы\nЭти диагностические записи больше нельзя будет экспортировать",
+  "appDataClearDownloadsDescription": "Очистить неиспользуемые файлы загрузки и установки\nИспользуемые и ожидающие файлы будут сохранены",
+  "appDataClearImagesDescription": "Очистить изображения, сохранённые при просмотре ресурсов\nПри следующем просмотре потребуется загрузка",
+  "appDataClearDocumentsDescription": "Очистить локальные копии соглашений и уведомлений о конфиденциальности\nПри следующем просмотре потребуется загрузка",
+  "appDataUserData": "Данные пользователя",
+  "appDataSystemCache": "Кэш",
+  "appDataClearAllCacheNotice": "Очистить кэш изображений, веб-страниц, плагинов и устаревшие временные файлы\nРаботающие плагины и приложения устройств будут остановлены",
+  "appDataRuntimeNotice": "Содержит кэш графики и выполнения приложения\nЭти данные нельзя очистить",
+  "deviceSwitchOPlusAccountImport": "Войти в OPPO и синхронизировать привязанные устройства",
+  "deviceAccountImportedDevices": "Синхронизировано устройств: {count}",
+  "@deviceAccountImportedDevices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorOPlusCredentialsInvalid": "Недействительные данные OPPO\nВведите полный authKey",
+  "errorOPlusCredentialsMissing": "Нет данных OPPO для передачи\nИмпортируйте данные или выполните сопряжение",
+  "errorOPlusLinkFailed": "Не удалось подключиться к часам OPPO\nПроверьте доступность часов поблизости",
+  "errorOPlusAuthenticationFailed": "Ошибка аутентификации OPPO\nПроверьте действительность данных",
+  "errorOPlusAppManagerFailed": "Не удалось открыть управление приложениями на часах",
+  "errorOPlusUninstallUnconfirmed": "Удаление не подтверждено\nВыберите приложение на часах и подтвердите удаление",
+  "errorOPlusPackageSignatureRequired": "Часы отклонили приложение\nИспользуйте подписанный пакет",
+  "errorOPlusModeFailed": "Не удалось получить режим часов OPPO\nПовторите подключение",
+  "errorOPlusPairingFailed": "Сопряжение OPPO не удалось\nПроверьте подтверждение на часах",
+  "errorOPlusDeviceInfoFailed": "Не удалось прочитать данные устройства OPPO\nПовторите подключение",
+  "errorOPlusBindingFailed": "Не удалось привязать устройство OPPO\nПроверьте подключение и повторите попытку",
+  "errorOPlusProtocolNegotiationFailed": "Не удалось согласовать протокол OPPO",
+  "errorOPlusServiceNegotiationFailed": "Не удалось согласовать службу устройства OPPO",
+  "settingsLogsSaveAndOpen": "Сохранить и открыть",
+  "unofficialBuildTitle": "Неофициальная сборка",
+  "unofficialBuildMessage": "Эта версия выпущена не командой OronBox\nУбедитесь, что доверяете её источнику",
+  "unofficialBuildUnavailable": "Недоступные функции",
+  "unofficialFeatureBandBbs": "Вход в BandBBS и совместная публикация",
+  "unofficialFeatureBandBbsLogin": "Вход в BandBBS",
+  "unofficialFeatureBandBbsPublish": "Совместная публикация в BandBBS",
+  "unofficialFeatureFirmware": "Онлайн-каталог прошивок Xiaomi",
+  "unofficialFeatureOPlus": "Вход в OPPO и облачная синхронизация устройств",
+  "unofficialFeatureOfficialOnly": "Доступно только в официальной версии: {feature}",
+  "unofficialBuildGetOfficial": "Официальная версия",
+  "unofficialBuildContinue": "Продолжить",
+  "errorUnofficialBuild": "Эта функция доступна только в официальной версии"
 }

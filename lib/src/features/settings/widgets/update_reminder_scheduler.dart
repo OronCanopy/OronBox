@@ -1,18 +1,24 @@
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show SnackBar, Text;
+import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/device_maintenance_tick.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/modal/global_modal_coordinator.dart';
 import 'package:oronbox/src/app/modal/global_modal_models.dart';
 import 'package:oronbox/src/app/router/app_router.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
+import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/core/services/system_notification_bridge.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
+import 'package:oronbox/src/device/oplus/oplus_device_store.dart';
+import 'package:oronbox/src/core/models/device.dart';
+import 'package:oronbox/src/core/models/bt_models.dart';
+import 'package:oronbox/src/features/devices/utils/device_address.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/messages/application/message_center.dart';
@@ -27,6 +33,13 @@ import '../services/update_reminder_service.dart';
 import '../application/update_availability.dart';
 
 import 'update_reminder_dialog.dart';
+
+DeviceRecord? findUpdateReminderDevice(
+  DeviceManagerState state,
+  String address,
+) => state.pairedDevices
+    .where((item) => deviceAddressEquals(item.addr, address))
+    .firstOrNull;
 
 class UpdateReminderScheduler extends ConsumerStatefulWidget {
   const UpdateReminderScheduler({super.key, required this.child});
@@ -56,6 +69,7 @@ class _UpdateReminderSchedulerState
   int _deviceGeneration = 0;
   DateTime? _messageCheck;
   ({UpdateReminderKind kind, String? device})? _openedUpdate;
+  bool _switchingForUpdate = false;
 
   @override
   void initState() {
@@ -102,22 +116,11 @@ class _UpdateReminderSchedulerState
         _openedUpdate = (kind: kind, device: device);
         final current = ref.read(deviceManagerProvider);
         if (device != null &&
-            (current.currentDevice?.addr != device ||
+            (!deviceAddressEquals(current.currentDevice?.addr, device) ||
                 current.currentDevice?.disconnected != false ||
                 current.protocolState != ProtocolState.ready)) {
-          ref.read(appRouterProvider).go('/devices/switch');
-          final name = uri.queryParameters['name'];
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            final l10n = AppLocalizations.of(context);
-            if (l10n != null) {
-              appScaffoldMessengerOf(context).showSnackBar(
-                SnackBar(
-                  content: Text([l10n.deviceConnect, ?name].join(' · ')),
-                ),
-              );
-            }
-          });
+          _switchingForUpdate = true;
+          unawaited(_switchToUpdateDevice(device, uri.queryParameters['name']));
         }
         _schedule(device: device != null);
       } else if (location == '/devices/firmware') {
@@ -135,6 +138,78 @@ class _UpdateReminderSchedulerState
       if (initial != null) open(initial);
     } catch (error, stack) {
       _log.warning('Unable to read notification launch', error, stack);
+    }
+  }
+
+  Future<void> _switchToUpdateDevice(String address, String? hintName) async {
+    if (!mounted) return;
+    final state = ref.read(deviceManagerProvider);
+    final target = findUpdateReminderDevice(state, address);
+    if (target == null) {
+      _switchingForUpdate = false;
+      ref.read(appRouterProvider).go('/devices/switch');
+      final l10n = AppLocalizations.of(context);
+      if (l10n != null) {
+        appScaffoldMessengerOf(context).showSnackBar(
+          SnackBar(
+            content: Text('${l10n.deviceConnect} · ${hintName ?? address}'),
+          ),
+        );
+      }
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    if (l10n == null) {
+      _switchingForUpdate = false;
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.switchDeviceTitle),
+        content: Text(l10n.deviceConnectingTo(target.localizedName())),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.deviceConnect),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) {
+      _switchingForUpdate = false;
+      _openedUpdate = null;
+      return;
+    }
+    try {
+      var authKey = target.authkey ?? '';
+      if (authKey.isEmpty && target.profile.kind == DeviceKind.oplus) {
+        final link = await const OPlusDeviceStore().loadLink(target.addr);
+        if (link != null) authKey = base64Encode(link.writeToBuffer());
+      }
+      await ref
+          .read(deviceManagerProvider.notifier)
+          .connect(
+            target.addr,
+            target.name,
+            authKey,
+            kind: target.profile.kind,
+            connectType: target.connectType,
+          );
+      if (mounted) _schedule(device: true);
+    } catch (error, stack) {
+      _switchingForUpdate = false;
+      _openedUpdate = null;
+      _log.warning('Unable to switch to update device', error, stack);
+      if (mounted) {
+        appScaffoldMessengerOf(context).showSnackBar(
+          SnackBar(content: Text(localizedErrorMessage(l10n, error))),
+        );
+      }
     }
   }
 
@@ -222,13 +297,24 @@ class _UpdateReminderSchedulerState
       final device = state.currentDevice;
       final deviceGeneration = _deviceGeneration;
       final opened = _foreground ? _openedUpdate : null;
+      if (_switchingForUpdate) {
+        final readyTarget =
+            state.protocolState == ProtocolState.ready &&
+            state.currentDevice?.disconnected == false &&
+            opened?.device != null &&
+            deviceAddressEquals(state.currentDevice?.addr, opened!.device);
+        if (!readyTarget) return;
+        _switchingForUpdate = false;
+      }
       if ((_deviceRequested || _periodicResourceCheck) &&
           device != null &&
           state.protocolState == ProtocolState.ready &&
           !device.disconnected &&
           !_transfersBusy) {
         _deviceRequested = false;
-        final openedDevice = opened?.device == device.addr ? opened : null;
+        final openedDevice = deviceAddressEquals(opened?.device, device.addr)
+            ? opened
+            : null;
         if (openedDevice?.kind == UpdateReminderKind.firmware) {
           _openedUpdate = null;
           ref.read(appRouterProvider).go('/devices/firmware');
@@ -326,7 +412,8 @@ class _UpdateReminderSchedulerState
     bool valid() =>
         mounted &&
         (deviceId == null ||
-            (_device == deviceId && generation == _deviceGeneration));
+            (deviceAddressEquals(_device, deviceId) &&
+                generation == _deviceGeneration));
     try {
       final (items: result, :complete) = await ref
           .read(updateAvailabilityProvider.notifier)
@@ -535,7 +622,7 @@ class _UpdateReminderSchedulerState
         final address = after.$2 == ProtocolState.ready && after.$4 == false
             ? after.$1
             : null;
-        if (address != _device) {
+        if (!deviceAddressEquals(address, _device)) {
           final previous = _device;
           _deviceGeneration++;
           _device = address;

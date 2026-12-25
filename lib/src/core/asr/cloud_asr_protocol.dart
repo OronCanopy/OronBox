@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:oronbox/src/core/storage/credential_file.dart';
 import 'package:pointycastle/export.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
 
@@ -236,54 +237,67 @@ Uint8List _hex(String value) => Uint8List.fromList([
 ]);
 
 class AsrIdentityStore {
-  static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(resetOnError: false),
-    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
-  );
+  AsrIdentityStore({FlutterSecureStorage? storage})
+    : _legacy =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(resetOnError: false),
+            mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+          );
+  static const _file = CredentialFile('credentials', 'asr.json');
+  final FlutterSecureStorage _legacy;
+  // Registration may still run when local writes fail. Share its fallback so
+  // resetting from settings also invalidates the running engine's identity.
   static final _memory = <String, Map<String, dynamic>>{};
-  static bool _secureAvailable = true;
+
   Future<Map<String, dynamic>?> read(String provider) async {
     final cached = _memory[provider];
     if (cached != null) return Map.of(cached);
-    if (!_secureAvailable) return null;
     try {
-      final raw = await _storage.read(key: 'oronbox.asr.$provider');
-      if (raw == null) return null;
-      final value = (jsonDecode(raw) as Map).cast<String, dynamic>();
-      _memory[provider] = value;
+      final raw = await _file.transaction(
+        (transaction) =>
+            transaction.readMigrating('oronbox.asr.$provider', () async {
+              final value = await _legacy.read(key: 'oronbox.asr.$provider');
+              if (value != null) _decode(value);
+              return value;
+            }),
+      );
+      if (raw == null) {
+        _memory.remove(provider);
+        return null;
+      }
+      final value = _decode(raw);
+      _memory.remove(provider);
       return Map.of(value);
-    } on FormatException {
-      return null;
     } catch (_) {
-      _secureAvailable = false;
-      getLogger('ASR')
-          .warning('Anonymous recognition identity will remain in memory');
-      return null;
+      getLogger('ASR').warning('Recognition identity could not be loaded');
+      final cached = _memory[provider];
+      return cached == null ? null : Map.of(cached);
     }
   }
+
+  Map<String, dynamic> _decode(String raw) =>
+      (jsonDecode(raw) as Map).cast<String, dynamic>();
 
   Future<void> reset(String provider) async {
     if (provider != 'wetype' && provider != 'doubao') {
       throw ArgumentError.value(provider);
     }
-    await _storage.delete(key: 'oronbox.asr.$provider');
-    if (await _storage.read(key: 'oronbox.asr.$provider') != null) {
-      throw StateError('ASR identity was not removed');
-    }
+    await _file.transaction(
+      (transaction) async => transaction.write('oronbox.asr.$provider', null),
+    );
     _memory.remove(provider);
-    _secureAvailable = true;
   }
 
   Future<void> write(String provider, Map<String, dynamic> value) async {
-    _memory[provider] = Map.of(value);
-    if (!_secureAvailable) return;
     try {
-      await _storage.write(
-        key: 'oronbox.asr.$provider',
-        value: jsonEncode(value),
+      await _file.transaction(
+        (transaction) async =>
+            transaction.write('oronbox.asr.$provider', jsonEncode(value)),
       );
+      _memory.remove(provider);
     } catch (_) {
-      _secureAvailable = false;
+      _memory[provider] = Map.of(value);
       getLogger('ASR')
           .warning('Anonymous recognition identity will remain in memory');
     }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -266,8 +267,8 @@ class _MiWearEngineeringFilesPageState
                 SegmentedTile(
                   title: Text(
                     l10n.engineeringTransferProgress(
-                      (session['sentBytes'] as num?)?.toInt() ?? 0,
-                      (session['totalBytes'] as num?)?.toInt() ?? 0,
+                      formatBytes(session['sentBytes'] as num? ?? 0),
+                      formatBytes(session['totalBytes'] as num? ?? 0),
                     ),
                   ),
                   description: Text(

@@ -10,6 +10,11 @@ abstract final class SystemNotificationBridge {
           defaultTargetPlatform == TargetPlatform.iOS ||
           defaultTargetPlatform == TargetPlatform.macOS);
 
+  static Future<Uint8List?> appIcon(String package) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+    return _channel.invokeMethod<Uint8List>('getAppIcon', package);
+  }
+
   static Future<bool> hasPermission() async =>
       await _channel.invokeMethod<bool>('hasSendPermission') ?? false;
 

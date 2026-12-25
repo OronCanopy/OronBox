@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/core/network/dio_provider.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/data/astrobox/astrobox_repo_resource_provider.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
+import 'package:oronbox/src/features/devices/utils/device_address.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/devices/services/firmware_catalog.dart';
 import 'package:oronbox/src/features/devices/services/firmware_download_resource.dart';
@@ -107,13 +109,15 @@ class UpdateReminderService {
 
   Future<List<UpdateReminderItem>> firmware(String deviceId) async {
     final state = ref.read(deviceManagerProvider);
+    final manager = ref.read(deviceManagerProvider.notifier);
     final device = state.currentDevice;
     final info = state.systemInfo;
     final kind = ref.read(deviceManagerProvider.notifier).currentDeviceKind;
-    if (device?.addr != deviceId ||
+    if (!deviceAddressEquals(device?.addr, deviceId) ||
         info == null ||
         kind == null ||
-        kind == DeviceKind.zepp) {
+        kind != DeviceKind.xiaomi && kind != DeviceKind.oplus ||
+        kind == DeviceKind.xiaomi && !BuildCapabilities.current.oronBoxServer) {
       return const [];
     }
     final current = info.firmwareVersion;
@@ -123,6 +127,12 @@ class UpdateReminderService {
       codename: device!.codename,
       model: info.model,
       productDevice: info.productDevice,
+      deviceIdentifier: kind == DeviceKind.oplus
+          ? (manager.currentOPlusGuid ?? info.serialNumber)
+          : null,
+      currentSoftwareVersion: kind == DeviceKind.oplus
+          ? manager.currentOPlusSoftwareVersion
+          : null,
       currentVersion: current,
     );
     final catalog = ref.read(firmwareCatalogProvider);
@@ -181,6 +191,9 @@ class UpdateReminderService {
     bool refreshInventory = true,
   }) async {
     final manager = ref.read(deviceManagerProvider.notifier);
+    if (manager.currentDeviceKind == DeviceKind.oplus) {
+      return (items: const <UpdateReminderItem>[], complete: true);
+    }
     Future<bool> read(Future<void> Function() fetch, String kind) async {
       if (!ref.mounted || !canRead()) return false;
       try {
@@ -224,6 +237,9 @@ class UpdateReminderService {
               app.versionCode,
             ),
       ],
+      legacyKey: kind == DeviceKind.zepp
+          ? state.currentDevice?.externalCodename
+          : null,
     );
     if (!ref.mounted || !_isCurrent(deviceId)) {
       return (items: const <UpdateReminderItem>[], complete: false);
@@ -385,7 +401,7 @@ class UpdateReminderService {
   bool _isCurrent(String deviceId) {
     if (!ref.mounted) return false;
     final device = ref.read(deviceManagerProvider).currentDevice;
-    return device?.addr == deviceId &&
+    return deviceAddressEquals(device?.addr, deviceId) &&
         device?.disconnected == false &&
         ref.read(deviceManagerProvider).protocolState == ProtocolState.ready;
   }

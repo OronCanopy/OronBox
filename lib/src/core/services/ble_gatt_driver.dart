@@ -111,12 +111,18 @@ class BleConnection {
   Future<StreamSubscription<Uint8List>> subscribe(
     String serviceUuid,
     String charUuid,
-    void Function(Uint8List data) onData,
-  ) async {
+    void Function(Uint8List data) onData, {
+    String? descriptorUuid,
+  }) async {
     final characteristic = findCharacteristic(serviceUuid, charUuid);
     if (characteristic == null) {
       _log.severe('[$deviceId] characteristic $charUuid not found');
       throw StateError('Characteristic $charUuid not found');
+    }
+    if (descriptorUuid != null &&
+        !characteristic.properties.contains(CharacteristicProperty.notify) &&
+        !characteristic.properties.contains(CharacteristicProperty.indicate)) {
+      throw StateError('Characteristic $charUuid cannot notify or indicate');
     }
     _log.fine('[$deviceId] subscribing to $charUuid');
     await characteristic.notifications.subscribe().timeout(
@@ -126,7 +132,7 @@ class BleConnection {
         const Duration(seconds: 8),
       ),
     );
-    return characteristic.onValueReceived.listen(
+    final subscription = characteristic.onValueReceived.listen(
       (data) {
         _log.fine('[$deviceId] received ${data.length} bytes from $charUuid');
         onData(data);
@@ -134,9 +140,44 @@ class BleConnection {
       onError: (Object e) =>
           _log.warning('[$deviceId] notification stream error', e),
     );
+    try {
+      if (descriptorUuid != null) {
+        await UniversalBle.writeDescriptor(
+          deviceId,
+          serviceUuid,
+          charUuid,
+          descriptorUuid,
+          Uint8List.fromList([
+            characteristic.properties.contains(CharacteristicProperty.notify)
+                ? 1
+                : 2,
+            0,
+          ]),
+          timeout: const Duration(seconds: 8),
+        );
+      }
+      return subscription;
+    } catch (_) {
+      await subscription.cancel();
+      rethrow;
+    }
   }
 
-  Future<void> unsubscribe(String serviceUuid, String charUuid) async {
+  Future<void> unsubscribe(
+    String serviceUuid,
+    String charUuid, {
+    String? descriptorUuid,
+  }) async {
+    if (descriptorUuid != null) {
+      await UniversalBle.writeDescriptor(
+        deviceId,
+        serviceUuid,
+        charUuid,
+        descriptorUuid,
+        Uint8List.fromList([0, 0]),
+        timeout: const Duration(seconds: 8),
+      );
+    }
     final characteristic = findCharacteristic(serviceUuid, charUuid);
     if (characteristic == null) return;
     _log.fine('[$deviceId] unsubscribing from $charUuid');
@@ -355,6 +396,7 @@ class BleGattDriver {
         xiaomiRequiredCharacteristics,
     int? desiredMtu = 517,
     bool attemptPair = true,
+    Duration serviceDiscoveryDelay = Duration.zero,
   }) async {
     final connectTimeout = defaultTargetPlatform == TargetPlatform.linux
         ? const Duration(seconds: 8)
@@ -530,6 +572,9 @@ class BleGattDriver {
     }
 
     try {
+      if (serviceDiscoveryDelay > Duration.zero) {
+        await Future<void>.delayed(serviceDiscoveryDelay);
+      }
       await connection.discoverServices();
     } catch (e) {
       _log.severe('[$deviceId] service discovery failed', e);

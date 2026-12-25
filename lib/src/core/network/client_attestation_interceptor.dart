@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:oronbox/src/core/constants/oronbox_server.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 
 /// Only a per-build derived key is embedded. The master key belongs on the
 /// server/build machine and must never be passed as a Dart define.
@@ -67,7 +68,17 @@ class ClientAttestationInterceptor extends Interceptor {
     }
     final key = config.key;
     if (key == null) {
-      handler.next(options);
+      if (BuildCapabilities.current.oronBoxServer) {
+        handler.next(options);
+      } else {
+        // The server always refuses unsigned requests, so never send them.
+        handler.reject(
+          DioException(
+            requestOptions: options,
+            error: const UnofficialBuildException(),
+          ),
+        );
+      }
       return;
     }
     try {

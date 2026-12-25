@@ -115,6 +115,17 @@ class WasmCompatibilityModalRequest extends GlobalModalRequest {
   GlobalModalPriority get priority => GlobalModalPriority.urgent;
 }
 
+class UnofficialBuildModalRequest extends GlobalModalRequest {
+  UnofficialBuildModalRequest();
+
+  @override
+  final DateTime createdAt = DateTime.now().toUtc();
+  @override
+  String get id => 'unofficial-build';
+  @override
+  GlobalModalPriority get priority => GlobalModalPriority.normal;
+}
+
 class UpdateModalRequest extends GlobalModalRequest {
   UpdateModalRequest({
     required this.id,

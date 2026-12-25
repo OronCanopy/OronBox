@@ -3,6 +3,16 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+class AppBackGestureProgressNotification extends Notification {
+  const AppBackGestureProgressNotification(
+    this.progress, {
+    this.cancelled = false,
+  });
+
+  final double progress;
+  final bool cancelled;
+}
+
 class AppSlidePageTransitionsBuilder extends PageTransitionsBuilder {
   const AppSlidePageTransitionsBuilder();
 
@@ -102,6 +112,8 @@ class _AppSlideTransitionState extends State<_AppSlideTransition>
   @override
   void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
     if (!_handlingGesture) return;
+    AppBackGestureProgressNotification(1 - backEvent.progress)
+        .dispatch(context);
     widget.route.handleUpdateBackGestureProgress(
       progress: 1 - backEvent.progress,
     );
@@ -111,6 +123,10 @@ class _AppSlideTransitionState extends State<_AppSlideTransition>
   void handleCancelBackGesture() {
     if (!_handlingGesture) return;
     _handlingGesture = false;
+    const AppBackGestureProgressNotification(
+      0,
+      cancelled: true,
+    ).dispatch(context);
     widget.route.handleCancelBackGesture();
   }
 
@@ -118,6 +134,7 @@ class _AppSlideTransitionState extends State<_AppSlideTransition>
   void handleCommitBackGesture() {
     if (!_handlingGesture) return;
     _handlingGesture = false;
+    const AppBackGestureProgressNotification(1).dispatch(context);
     final navigator = widget.route.navigator!;
     // Keep the route's primary, secondary and Hero animations on the same
     // controller progress instead of resetting it on gesture commit.

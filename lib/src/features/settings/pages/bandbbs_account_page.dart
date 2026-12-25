@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/modal/unofficial_build_dialog.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/app/widgets/network_img_layer.dart';
@@ -39,6 +40,9 @@ class _BandBbsAccountPageState extends ConsumerState<BandBbsAccountPage> {
   }
 
   Future<void> _authorizePublishing() async {
+    if (!await ensureOfficialFeature(context, OfficialFeature.bandBbsPublish)) {
+      return;
+    }
     try {
       await ref
           .read(hostAccountsProvider.notifier)

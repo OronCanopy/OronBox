@@ -501,7 +501,7 @@ class LocalServer {
         if (!_hasScope(session, 'module.read')) {
           return _sendError(request, 403, 'scope_required');
         }
-        return await _executeDeviceCommand(request, 'device.module.list');
+        return await _executeDeviceCommand(request, 'device.canopus.list');
       }
 
       final moduleMatch = RegExp(r'^/v1/modules/([^/]+)(/enabled)?$')
@@ -524,7 +524,7 @@ class LocalServer {
         }
         return await _executeDeviceCommand(
           request,
-          settingEnabled ? 'device.module.enable' : 'device.module.remove',
+          settingEnabled ? 'device.canopus.enable' : 'device.canopus.remove',
           params: {
             'moduleId': moduleId,
             if (settingEnabled) 'enabled': body['enabled'],
@@ -1017,7 +1017,7 @@ class LocalServer {
     operation.stage = 'preparing';
     final subscription = commandBus.events.listen((event) {
       if (!isCurrent() ||
-          event.event != 'device.log.progress' ||
+          event.event != 'device.logs.progress' ||
           event.data['operationId']?.toString() != operation.id) {
         return;
       }

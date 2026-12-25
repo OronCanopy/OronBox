@@ -1,3 +1,5 @@
+import 'package:oronbox/src/device/core/device_kind.dart';
+import 'package:oronbox/src/device/core/device_profile.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'bt_models.freezed.dart';
@@ -11,6 +13,7 @@ abstract class BTDeviceInfo with _$BTDeviceInfo {
     required String name,
     required String addr,
     required String connectType,
+    DeviceKind? kind,
     bool? xiaomiRegistered,
   }) = _BTDeviceInfo;
 
@@ -19,11 +22,27 @@ abstract class BTDeviceInfo with _$BTDeviceInfo {
 }
 
 @freezed
-abstract class MiWearState with _$MiWearState {
-  const factory MiWearState({
+abstract class DeviceRecord with _$DeviceRecord {
+  const DeviceRecord._();
+
+  DeviceProfile get profile => DeviceRegistry.resolveIdentity(
+    name: name,
+    kind: kind,
+    codename: codename,
+  );
+
+  String? get externalCodename => switch (kind) {
+    DeviceKind.zepp when codename != null => 'zepp:$codename',
+    DeviceKind.oplus =>
+      'oplus:${appDeviceId?.isNotEmpty == true ? appDeviceId : addr}',
+    _ => codename,
+  };
+
+  const factory DeviceRecord({
     required String name,
     required String addr,
     required String connectType,
+    DeviceKind? kind,
     String? authkey,
     String? appDeviceId,
     String? bindingOob,
@@ -31,10 +50,10 @@ abstract class MiWearState with _$MiWearState {
     @Default(false) bool disconnected,
     @Default(0) int deviceCapability,
     @Default(0) int deviceCapabilityV2,
-  }) = _MiWearState;
+  }) = _DeviceRecord;
 
-  factory MiWearState.fromJson(Map<String, dynamic> json) =>
-      _$MiWearStateFromJson(json);
+  factory DeviceRecord.fromJson(Map<String, dynamic> json) =>
+      _$DeviceRecordFromJson(DeviceRegistry.decodeRecord(json));
 }
 
 @freezed

@@ -8,6 +8,43 @@ import 'package:uuid/uuid.dart';
 import 'app_data_directory.dart';
 
 final _directories = <String, Future<AppDataDirectory>>{};
+
+Future<Map<String, int>?> readExistingWebFileSizes(String name) async {
+  final request = web.window.indexedDB.open(name);
+  var missing = false;
+  request.onupgradeneeded = ((web.Event _) {
+    missing = true;
+    request.transaction!.abort();
+  }).toJS;
+  web.IDBDatabase db;
+  try {
+    db = await _request(request) as web.IDBDatabase;
+  } catch (_) {
+    if (missing) return {};
+    rethrow;
+  }
+  try {
+    if (!db.objectStoreNames.contains('sizes')) return null;
+    final tx = db.transaction('sizes'.toJS, 'readonly');
+    final done = _transaction(tx);
+    final keys = _request(tx.objectStore('sizes').getAllKeys());
+    final values = _request(tx.objectStore('sizes').getAll());
+    final names = ((await keys)!.dartify() as List).cast<String>();
+    final sizes = (await values)!.dartify() as List;
+    await done;
+    return {
+      for (var i = 0; i < names.length; i++)
+        names[i]:
+            (sizes[i] is num
+                    ? sizes[i] as num
+                    : (sizes[i] as Map)['bytes'] as num)
+                .toInt(),
+    };
+  } finally {
+    db.close();
+  }
+}
+
 Future<AppDataDirectory> openAppDataDirectory(
   String namespace,
   AppStorageLocation location,

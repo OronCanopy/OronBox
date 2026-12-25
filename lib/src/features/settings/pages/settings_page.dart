@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oronbox/src/app/webview/webview_debug_preference.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/modal/unofficial_build_dialog.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/window/desktop_window.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
@@ -25,6 +27,7 @@ import 'package:oronbox/src/features/resources/application/creator/creator_works
 import 'package:oronbox/src/features/resources/pages/creator/creator_shared.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/accounts/widgets/mi_account_login_dialog.dart';
+import 'package:oronbox/src/features/accounts/widgets/oplus_account_login.dart';
 
 final _desktopExitBehaviorProvider = Provider<int?>((ref) {
   return SharedPrefsService.instance.getInt('desktop.exit_behavior');
@@ -125,6 +128,41 @@ class SettingsPage extends ConsumerWidget {
                             ? l10n.settingsConnected
                             : l10n.settingsTapToSignIn,
                       );
+                    },
+                  ),
+                ),
+                SegmentedTile.navigation(
+                  onPressed: (_) => showOPlusAccountLogin(context),
+                  leading: const _AccountBrandLogo(
+                    asset: 'assets/images/brands/oplus.svg',
+                    semanticsLabel: 'OPPO',
+                  ),
+                  title: Text(l10n.settingsOPlusAccount),
+                  description: Consumer(
+                    builder: (context, ref, _) {
+                      final account = ref.watch(hostAccountsProvider).oplus;
+                      return Text(
+                        account.isSignedIn
+                            ? (account.username?.isNotEmpty == true
+                                  ? account.username!
+                                  : account.userId ?? l10n.settingsConnected)
+                            : l10n.settingsOPlusAccountDesc,
+                      );
+                    },
+                  ),
+                  value: Consumer(
+                    builder: (context, ref, _) {
+                      final account = ref.watch(hostAccountsProvider).oplus;
+                      return account.isBusy
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(
+                              account.isSignedIn
+                                  ? l10n.settingsConnected
+                                  : l10n.settingsTapToSignIn,
+                            );
                     },
                   ),
                 ),
@@ -549,6 +587,33 @@ class SettingsPage extends ConsumerWidget {
                           : l10n.devToolsDescriptionEntry,
                     ),
                   ),
+                SegmentedTile.switchTile(
+                  initialValue: ref.watch(webViewDebugProvider),
+                  onToggle: (value) async {
+                    try {
+                      await ref
+                          .read(webViewDebugProvider.notifier)
+                          .setEnabled(value ?? false);
+                    } catch (error) {
+                      if (context.mounted) {
+                        appScaffoldMessengerOf(context).showSnackBar(
+                          SnackBar(
+                            content: Text(localizedErrorMessage(l10n, error)),
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  leading: const Icon(Icons.web_outlined),
+                  title: Text(l10n.settingsWebViewDebug),
+                  description: Text(switch (defaultTargetPlatform) {
+                    TargetPlatform.iOS ||
+                    TargetPlatform.macOS => l10n.settingsWebViewDebugDescApple,
+                    TargetPlatform.windows || TargetPlatform.linux =>
+                      l10n.settingsWebViewDebugDescDesktop,
+                    _ => l10n.settingsWebViewDebugDesc,
+                  }),
+                ),
                 if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
                   SegmentedTile.switchTile(
                     onToggle: (value) => ref
@@ -1140,6 +1205,10 @@ class SettingsPage extends ConsumerWidget {
   }
 
   Future<void> _startBandBbsLogin(BuildContext context, WidgetRef ref) async {
+    if (!await ensureOfficialFeature(context, OfficialFeature.bandBbsLogin)) {
+      return;
+    }
+    if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
     try {
       await ref.read(hostAccountsProvider.notifier).startBandBbsLogin();

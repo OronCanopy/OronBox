@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -449,7 +450,7 @@ class _DebugStorageInspectorState extends State<DebugStorageInspector> {
                       ),
                 trailing: directory
                     ? const Icon(Icons.chevron_right)
-                    : Text(_formatBytes(entry['size'])),
+                    : Text(formatBytes(entry['size'] as num? ?? 0)),
                 onTap: () => _open(entry),
               );
             },
@@ -462,7 +463,7 @@ class _DebugStorageInspectorState extends State<DebugStorageInspector> {
         Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
-            '${preview['path']}  ·  ${_formatBytes(preview['size'])}'
+            '${preview['path']}  ·  ${formatBytes(preview['size'] as num? ?? 0)}'
             '${preview['truncated'] == true ? '  ·  preview truncated' : ''}',
             style: const TextStyle(fontFamily: 'monospace'),
           ),
@@ -547,7 +548,7 @@ class _PropertyTable extends StatelessWidget {
 
   String _propertyValue(String key, Object? value) {
     if (value is int && key.toLowerCase().contains('memory')) {
-      return '${_formatBytes(value)} ($value bytes)';
+      return '${formatBytes(value)} ($value bytes)';
     }
     return value?.toString() ?? 'null';
   }
@@ -570,14 +571,4 @@ class _JsonView extends StatelessWidget {
       ),
     ),
   );
-}
-
-String _formatBytes(Object? raw) {
-  final bytes = raw is num ? raw.toDouble() : 0;
-  if (bytes < 1024) return '${bytes.toInt()} B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KiB';
-  if (bytes < 1024 * 1024 * 1024) {
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MiB';
-  }
-  return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GiB';
 }

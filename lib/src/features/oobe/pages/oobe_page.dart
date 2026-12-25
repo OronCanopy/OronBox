@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:segmented_list/segmented_list.dart';
 
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/modal/unofficial_build_dialog.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/utils/picked_file.dart';
 import 'package:oronbox/src/app/widgets/app_icon.dart';
@@ -1096,6 +1097,10 @@ class _BrandLogo extends StatelessWidget {
 }
 
 Future<void> _startBandBbsLogin(BuildContext context, WidgetRef ref) async {
+  if (!await ensureOfficialFeature(context, OfficialFeature.bandBbsLogin)) {
+    return;
+  }
+  if (!context.mounted) return;
   final l10n = AppLocalizations.of(context)!;
   try {
     await ref.read(hostAccountsProvider.notifier).startBandBbsLogin();

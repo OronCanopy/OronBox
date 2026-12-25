@@ -27,6 +27,7 @@ import 'package:oronbox/src/features/resources/widgets/resource_install_confirma
 /// detected from the package itself before installation.
 const handledFileExtensions = <String>{
   'rpk',
+  'pkg',
   'bin',
   'face',
   'zpk',

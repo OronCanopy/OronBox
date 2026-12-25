@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BTDeviceInfo {
 
- String get name; String get addr; String get connectType; bool? get xiaomiRegistered;
+ String get name; String get addr; String get connectType; DeviceKind? get kind; bool? get xiaomiRegistered;
 /// Create a copy of BTDeviceInfo
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $BTDeviceInfoCopyWith<BTDeviceInfo> get copyWith => _$BTDeviceInfoCopyWithImpl<B
 @override
 bool operator ==(Object other) {
   final _this = this as BTDeviceInfo;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BTDeviceInfo&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.addr, _this.addr) || other.addr == _this.addr)&&(identical(other.connectType, _this.connectType) || other.connectType == _this.connectType)&&(identical(other.xiaomiRegistered, _this.xiaomiRegistered) || other.xiaomiRegistered == _this.xiaomiRegistered));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BTDeviceInfo&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.addr, _this.addr) || other.addr == _this.addr)&&(identical(other.connectType, _this.connectType) || other.connectType == _this.connectType)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.xiaomiRegistered, _this.xiaomiRegistered) || other.xiaomiRegistered == _this.xiaomiRegistered));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as BTDeviceInfo;
-  return Object.hash(runtimeType,_this.name,_this.addr,_this.connectType,_this.xiaomiRegistered);
+  return Object.hash(runtimeType,_this.name,_this.addr,_this.connectType,_this.kind,_this.xiaomiRegistered);
 }
 
 @override
 String toString() {
   final _this = this as BTDeviceInfo;
-  return 'BTDeviceInfo(name: ${_this.name}, addr: ${_this.addr}, connectType: ${_this.connectType}, xiaomiRegistered: ${_this.xiaomiRegistered})';
+  return 'BTDeviceInfo(name: ${_this.name}, addr: ${_this.addr}, connectType: ${_this.connectType}, kind: ${_this.kind}, xiaomiRegistered: ${_this.xiaomiRegistered})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $BTDeviceInfoCopyWith<$Res>  {
   factory $BTDeviceInfoCopyWith(BTDeviceInfo value, $Res Function(BTDeviceInfo) _then) = _$BTDeviceInfoCopyWithImpl;
 @useResult
 $Res call({
- String name, String addr, String connectType, bool? xiaomiRegistered
+ String name, String addr, String connectType, DeviceKind? kind, bool? xiaomiRegistered
 });
 
 
@@ -71,12 +71,13 @@ class _$BTDeviceInfoCopyWithImpl<$Res>
 
 /// Create a copy of BTDeviceInfo
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? addr = null,Object? connectType = null,Object? xiaomiRegistered = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? addr = null,Object? connectType = null,Object? kind = freezed,Object? xiaomiRegistered = freezed,}) {
   return _then(BTDeviceInfo(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,addr: null == addr ? _self.addr : addr // ignore: cast_nullable_to_non_nullable
 as String,connectType: null == connectType ? _self.connectType : connectType // ignore: cast_nullable_to_non_nullable
-as String,xiaomiRegistered: freezed == xiaomiRegistered ? _self.xiaomiRegistered : xiaomiRegistered // ignore: cast_nullable_to_non_nullable
+as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as DeviceKind?,xiaomiRegistered: freezed == xiaomiRegistered ? _self.xiaomiRegistered : xiaomiRegistered // ignore: cast_nullable_to_non_nullable
 as bool?,
   ));
 }
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String addr,  String connectType,  bool? xiaomiRegistered)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String addr,  String connectType,  DeviceKind? kind,  bool? xiaomiRegistered)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BTDeviceInfo() when $default != null:
-return $default(_that.name,_that.addr,_that.connectType,_that.xiaomiRegistered);case _:
+return $default(_that.name,_that.addr,_that.connectType,_that.kind,_that.xiaomiRegistered);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.name,_that.addr,_that.connectType,_that.xiaomiRegistered);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String addr,  String connectType,  bool? xiaomiRegistered)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String addr,  String connectType,  DeviceKind? kind,  bool? xiaomiRegistered)  $default,) {final _that = this;
 switch (_that) {
 case _BTDeviceInfo():
-return $default(_that.name,_that.addr,_that.connectType,_that.xiaomiRegistered);case _:
+return $default(_that.name,_that.addr,_that.connectType,_that.kind,_that.xiaomiRegistered);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.name,_that.addr,_that.connectType,_that.xiaomiRegistered);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String addr,  String connectType,  bool? xiaomiRegistered)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String addr,  String connectType,  DeviceKind? kind,  bool? xiaomiRegistered)?  $default,) {final _that = this;
 switch (_that) {
 case _BTDeviceInfo() when $default != null:
-return $default(_that.name,_that.addr,_that.connectType,_that.xiaomiRegistered);case _:
+return $default(_that.name,_that.addr,_that.connectType,_that.kind,_that.xiaomiRegistered);case _:
   return null;
 
 }
@@ -218,12 +219,13 @@ return $default(_that.name,_that.addr,_that.connectType,_that.xiaomiRegistered);
 @JsonSerializable()
 
 class _BTDeviceInfo implements BTDeviceInfo {
-  const _BTDeviceInfo({required this.name, required this.addr, required this.connectType, this.xiaomiRegistered});
+  const _BTDeviceInfo({required this.name, required this.addr, required this.connectType, this.kind, this.xiaomiRegistered});
   factory _BTDeviceInfo.fromJson(Map<String, dynamic> json) => _$BTDeviceInfoFromJson(json);
 
 @override final  String name;
 @override final  String addr;
 @override final  String connectType;
+@override final  DeviceKind? kind;
 @override final  bool? xiaomiRegistered;
 
 /// Create a copy of BTDeviceInfo
@@ -239,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BTDeviceInfo&&(identical(other.name, name) || other.name == name)&&(identical(other.addr, addr) || other.addr == addr)&&(identical(other.connectType, connectType) || other.connectType == connectType)&&(identical(other.xiaomiRegistered, xiaomiRegistered) || other.xiaomiRegistered == xiaomiRegistered));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BTDeviceInfo&&(identical(other.name, name) || other.name == name)&&(identical(other.addr, addr) || other.addr == addr)&&(identical(other.connectType, connectType) || other.connectType == connectType)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.xiaomiRegistered, xiaomiRegistered) || other.xiaomiRegistered == xiaomiRegistered));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,addr,connectType,xiaomiRegistered);
+    return Object.hash(runtimeType,name,addr,connectType,kind,xiaomiRegistered);
 }
 
 @override
 String toString() {
-    return 'BTDeviceInfo(name: $name, addr: $addr, connectType: $connectType, xiaomiRegistered: $xiaomiRegistered)';
+    return 'BTDeviceInfo(name: $name, addr: $addr, connectType: $connectType, kind: $kind, xiaomiRegistered: $xiaomiRegistered)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$BTDeviceInfoCopyWith<$Res> implements $BTDeviceInfoCopyWi
   factory _$BTDeviceInfoCopyWith(_BTDeviceInfo value, $Res Function(_BTDeviceInfo) _then) = __$BTDeviceInfoCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String addr, String connectType, bool? xiaomiRegistered
+ String name, String addr, String connectType, DeviceKind? kind, bool? xiaomiRegistered
 });
 
 
@@ -278,12 +280,13 @@ class __$BTDeviceInfoCopyWithImpl<$Res>
 
 /// Create a copy of BTDeviceInfo
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? addr = null,Object? connectType = null,Object? xiaomiRegistered = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? addr = null,Object? connectType = null,Object? kind = freezed,Object? xiaomiRegistered = freezed,}) {
   return _then(_BTDeviceInfo(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,addr: null == addr ? _self.addr : addr // ignore: cast_nullable_to_non_nullable
 as String,connectType: null == connectType ? _self.connectType : connectType // ignore: cast_nullable_to_non_nullable
-as String,xiaomiRegistered: freezed == xiaomiRegistered ? _self.xiaomiRegistered : xiaomiRegistered // ignore: cast_nullable_to_non_nullable
+as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as DeviceKind?,xiaomiRegistered: freezed == xiaomiRegistered ? _self.xiaomiRegistered : xiaomiRegistered // ignore: cast_nullable_to_non_nullable
 as bool?,
   ));
 }
@@ -293,47 +296,47 @@ as bool?,
 
 
 /// @nodoc
-mixin _$MiWearState {
+mixin _$DeviceRecord {
 
- String get name; String get addr; String get connectType; String? get authkey; String? get appDeviceId; String? get bindingOob; String? get codename; bool get disconnected; int get deviceCapability; int get deviceCapabilityV2;
-/// Create a copy of MiWearState
+ String get name; String get addr; String get connectType; DeviceKind? get kind; String? get authkey; String? get appDeviceId; String? get bindingOob; String? get codename; bool get disconnected; int get deviceCapability; int get deviceCapabilityV2;
+/// Create a copy of DeviceRecord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$MiWearStateCopyWith<MiWearState> get copyWith => _$MiWearStateCopyWithImpl<MiWearState>(this as MiWearState, _$identity);
+$DeviceRecordCopyWith<DeviceRecord> get copyWith => _$DeviceRecordCopyWithImpl<DeviceRecord>(this as DeviceRecord, _$identity);
 
-  /// Serializes this MiWearState to a JSON map.
+  /// Serializes this DeviceRecord to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as MiWearState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MiWearState&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.addr, _this.addr) || other.addr == _this.addr)&&(identical(other.connectType, _this.connectType) || other.connectType == _this.connectType)&&(identical(other.authkey, _this.authkey) || other.authkey == _this.authkey)&&(identical(other.appDeviceId, _this.appDeviceId) || other.appDeviceId == _this.appDeviceId)&&(identical(other.bindingOob, _this.bindingOob) || other.bindingOob == _this.bindingOob)&&(identical(other.codename, _this.codename) || other.codename == _this.codename)&&(identical(other.disconnected, _this.disconnected) || other.disconnected == _this.disconnected)&&(identical(other.deviceCapability, _this.deviceCapability) || other.deviceCapability == _this.deviceCapability)&&(identical(other.deviceCapabilityV2, _this.deviceCapabilityV2) || other.deviceCapabilityV2 == _this.deviceCapabilityV2));
+  final _this = this as DeviceRecord;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceRecord&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.addr, _this.addr) || other.addr == _this.addr)&&(identical(other.connectType, _this.connectType) || other.connectType == _this.connectType)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.authkey, _this.authkey) || other.authkey == _this.authkey)&&(identical(other.appDeviceId, _this.appDeviceId) || other.appDeviceId == _this.appDeviceId)&&(identical(other.bindingOob, _this.bindingOob) || other.bindingOob == _this.bindingOob)&&(identical(other.codename, _this.codename) || other.codename == _this.codename)&&(identical(other.disconnected, _this.disconnected) || other.disconnected == _this.disconnected)&&(identical(other.deviceCapability, _this.deviceCapability) || other.deviceCapability == _this.deviceCapability)&&(identical(other.deviceCapabilityV2, _this.deviceCapabilityV2) || other.deviceCapabilityV2 == _this.deviceCapabilityV2));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-  final _this = this as MiWearState;
-  return Object.hash(runtimeType,_this.name,_this.addr,_this.connectType,_this.authkey,_this.appDeviceId,_this.bindingOob,_this.codename,_this.disconnected,_this.deviceCapability,_this.deviceCapabilityV2);
+  final _this = this as DeviceRecord;
+  return Object.hash(runtimeType,_this.name,_this.addr,_this.connectType,_this.kind,_this.authkey,_this.appDeviceId,_this.bindingOob,_this.codename,_this.disconnected,_this.deviceCapability,_this.deviceCapabilityV2);
 }
 
 @override
 String toString() {
-  final _this = this as MiWearState;
-  return 'MiWearState(name: ${_this.name}, addr: ${_this.addr}, connectType: ${_this.connectType}, authkey: ${_this.authkey}, appDeviceId: ${_this.appDeviceId}, bindingOob: ${_this.bindingOob}, codename: ${_this.codename}, disconnected: ${_this.disconnected}, deviceCapability: ${_this.deviceCapability}, deviceCapabilityV2: ${_this.deviceCapabilityV2})';
+  final _this = this as DeviceRecord;
+  return 'DeviceRecord(name: ${_this.name}, addr: ${_this.addr}, connectType: ${_this.connectType}, kind: ${_this.kind}, authkey: ${_this.authkey}, appDeviceId: ${_this.appDeviceId}, bindingOob: ${_this.bindingOob}, codename: ${_this.codename}, disconnected: ${_this.disconnected}, deviceCapability: ${_this.deviceCapability}, deviceCapabilityV2: ${_this.deviceCapabilityV2})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $MiWearStateCopyWith<$Res>  {
-  factory $MiWearStateCopyWith(MiWearState value, $Res Function(MiWearState) _then) = _$MiWearStateCopyWithImpl;
+abstract mixin class $DeviceRecordCopyWith<$Res>  {
+  factory $DeviceRecordCopyWith(DeviceRecord value, $Res Function(DeviceRecord) _then) = _$DeviceRecordCopyWithImpl;
 @useResult
 $Res call({
- String name, String addr, String connectType, String? authkey, String? appDeviceId, String? bindingOob, String? codename, bool disconnected, int deviceCapability, int deviceCapabilityV2
+ String name, String addr, String connectType, DeviceKind? kind, String? authkey, String? appDeviceId, String? bindingOob, String? codename, bool disconnected, int deviceCapability, int deviceCapabilityV2
 });
 
 
@@ -341,21 +344,22 @@ $Res call({
 
 }
 /// @nodoc
-class _$MiWearStateCopyWithImpl<$Res>
-    implements $MiWearStateCopyWith<$Res> {
-  _$MiWearStateCopyWithImpl(this._self, this._then);
+class _$DeviceRecordCopyWithImpl<$Res>
+    implements $DeviceRecordCopyWith<$Res> {
+  _$DeviceRecordCopyWithImpl(this._self, this._then);
 
-  final MiWearState _self;
-  final $Res Function(MiWearState) _then;
+  final DeviceRecord _self;
+  final $Res Function(DeviceRecord) _then;
 
-/// Create a copy of MiWearState
+/// Create a copy of DeviceRecord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? addr = null,Object? connectType = null,Object? authkey = freezed,Object? appDeviceId = freezed,Object? bindingOob = freezed,Object? codename = freezed,Object? disconnected = null,Object? deviceCapability = null,Object? deviceCapabilityV2 = null,}) {
-  return _then(MiWearState(
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? addr = null,Object? connectType = null,Object? kind = freezed,Object? authkey = freezed,Object? appDeviceId = freezed,Object? bindingOob = freezed,Object? codename = freezed,Object? disconnected = null,Object? deviceCapability = null,Object? deviceCapabilityV2 = null,}) {
+  return _then(DeviceRecord(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,addr: null == addr ? _self.addr : addr // ignore: cast_nullable_to_non_nullable
 as String,connectType: null == connectType ? _self.connectType : connectType // ignore: cast_nullable_to_non_nullable
-as String,authkey: freezed == authkey ? _self.authkey : authkey // ignore: cast_nullable_to_non_nullable
+as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as DeviceKind?,authkey: freezed == authkey ? _self.authkey : authkey // ignore: cast_nullable_to_non_nullable
 as String?,appDeviceId: freezed == appDeviceId ? _self.appDeviceId : appDeviceId // ignore: cast_nullable_to_non_nullable
 as String?,bindingOob: freezed == bindingOob ? _self.bindingOob : bindingOob // ignore: cast_nullable_to_non_nullable
 as String?,codename: freezed == codename ? _self.codename : codename // ignore: cast_nullable_to_non_nullable
@@ -369,8 +373,8 @@ as int,
 }
 
 
-/// Adds pattern-matching-related methods to [MiWearState].
-extension MiWearStatePatterns on MiWearState {
+/// Adds pattern-matching-related methods to [DeviceRecord].
+extension DeviceRecordPatterns on DeviceRecord {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -383,10 +387,10 @@ extension MiWearStatePatterns on MiWearState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MiWearState value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DeviceRecord value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _MiWearState() when $default != null:
+case _DeviceRecord() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -405,10 +409,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MiWearState value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DeviceRecord value)  $default,){
 final _that = this;
 switch (_that) {
-case _MiWearState():
+case _DeviceRecord():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -426,10 +430,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MiWearState value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DeviceRecord value)?  $default,){
 final _that = this;
 switch (_that) {
-case _MiWearState() when $default != null:
+case _DeviceRecord() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -447,10 +451,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String addr,  String connectType,  String? authkey,  String? appDeviceId,  String? bindingOob,  String? codename,  bool disconnected,  int deviceCapability,  int deviceCapabilityV2)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String addr,  String connectType,  DeviceKind? kind,  String? authkey,  String? appDeviceId,  String? bindingOob,  String? codename,  bool disconnected,  int deviceCapability,  int deviceCapabilityV2)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _MiWearState() when $default != null:
-return $default(_that.name,_that.addr,_that.connectType,_that.authkey,_that.appDeviceId,_that.bindingOob,_that.codename,_that.disconnected,_that.deviceCapability,_that.deviceCapabilityV2);case _:
+case _DeviceRecord() when $default != null:
+return $default(_that.name,_that.addr,_that.connectType,_that.kind,_that.authkey,_that.appDeviceId,_that.bindingOob,_that.codename,_that.disconnected,_that.deviceCapability,_that.deviceCapabilityV2);case _:
   return orElse();
 
 }
@@ -468,10 +472,10 @@ return $default(_that.name,_that.addr,_that.connectType,_that.authkey,_that.appD
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String addr,  String connectType,  String? authkey,  String? appDeviceId,  String? bindingOob,  String? codename,  bool disconnected,  int deviceCapability,  int deviceCapabilityV2)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String addr,  String connectType,  DeviceKind? kind,  String? authkey,  String? appDeviceId,  String? bindingOob,  String? codename,  bool disconnected,  int deviceCapability,  int deviceCapabilityV2)  $default,) {final _that = this;
 switch (_that) {
-case _MiWearState():
-return $default(_that.name,_that.addr,_that.connectType,_that.authkey,_that.appDeviceId,_that.bindingOob,_that.codename,_that.disconnected,_that.deviceCapability,_that.deviceCapabilityV2);case _:
+case _DeviceRecord():
+return $default(_that.name,_that.addr,_that.connectType,_that.kind,_that.authkey,_that.appDeviceId,_that.bindingOob,_that.codename,_that.disconnected,_that.deviceCapability,_that.deviceCapabilityV2);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -488,10 +492,10 @@ return $default(_that.name,_that.addr,_that.connectType,_that.authkey,_that.appD
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String addr,  String connectType,  String? authkey,  String? appDeviceId,  String? bindingOob,  String? codename,  bool disconnected,  int deviceCapability,  int deviceCapabilityV2)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String addr,  String connectType,  DeviceKind? kind,  String? authkey,  String? appDeviceId,  String? bindingOob,  String? codename,  bool disconnected,  int deviceCapability,  int deviceCapabilityV2)?  $default,) {final _that = this;
 switch (_that) {
-case _MiWearState() when $default != null:
-return $default(_that.name,_that.addr,_that.connectType,_that.authkey,_that.appDeviceId,_that.bindingOob,_that.codename,_that.disconnected,_that.deviceCapability,_that.deviceCapabilityV2);case _:
+case _DeviceRecord() when $default != null:
+return $default(_that.name,_that.addr,_that.connectType,_that.kind,_that.authkey,_that.appDeviceId,_that.bindingOob,_that.codename,_that.disconnected,_that.deviceCapability,_that.deviceCapabilityV2);case _:
   return null;
 
 }
@@ -502,13 +506,14 @@ return $default(_that.name,_that.addr,_that.connectType,_that.authkey,_that.appD
 /// @nodoc
 @JsonSerializable()
 
-class _MiWearState implements MiWearState {
-  const _MiWearState({required this.name, required this.addr, required this.connectType, this.authkey, this.appDeviceId, this.bindingOob, this.codename, this.disconnected = false, this.deviceCapability = 0, this.deviceCapabilityV2 = 0});
-  factory _MiWearState.fromJson(Map<String, dynamic> json) => _$MiWearStateFromJson(json);
+class _DeviceRecord extends DeviceRecord {
+  const _DeviceRecord({required this.name, required this.addr, required this.connectType, this.kind, this.authkey, this.appDeviceId, this.bindingOob, this.codename, this.disconnected = false, this.deviceCapability = 0, this.deviceCapabilityV2 = 0}): super._();
+  factory _DeviceRecord.fromJson(Map<String, dynamic> json) => _$DeviceRecordFromJson(json);
 
 @override final  String name;
 @override final  String addr;
 @override final  String connectType;
+@override final  DeviceKind? kind;
 @override final  String? authkey;
 @override final  String? appDeviceId;
 @override final  String? bindingOob;
@@ -517,42 +522,42 @@ class _MiWearState implements MiWearState {
 @override@JsonKey() final  int deviceCapability;
 @override@JsonKey() final  int deviceCapabilityV2;
 
-/// Create a copy of MiWearState
+/// Create a copy of DeviceRecord
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$MiWearStateCopyWith<_MiWearState> get copyWith => __$MiWearStateCopyWithImpl<_MiWearState>(this, _$identity);
+_$DeviceRecordCopyWith<_DeviceRecord> get copyWith => __$DeviceRecordCopyWithImpl<_DeviceRecord>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$MiWearStateToJson(this, );
+  return _$DeviceRecordToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MiWearState&&(identical(other.name, name) || other.name == name)&&(identical(other.addr, addr) || other.addr == addr)&&(identical(other.connectType, connectType) || other.connectType == connectType)&&(identical(other.authkey, authkey) || other.authkey == authkey)&&(identical(other.appDeviceId, appDeviceId) || other.appDeviceId == appDeviceId)&&(identical(other.bindingOob, bindingOob) || other.bindingOob == bindingOob)&&(identical(other.codename, codename) || other.codename == codename)&&(identical(other.disconnected, disconnected) || other.disconnected == disconnected)&&(identical(other.deviceCapability, deviceCapability) || other.deviceCapability == deviceCapability)&&(identical(other.deviceCapabilityV2, deviceCapabilityV2) || other.deviceCapabilityV2 == deviceCapabilityV2));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceRecord&&(identical(other.name, name) || other.name == name)&&(identical(other.addr, addr) || other.addr == addr)&&(identical(other.connectType, connectType) || other.connectType == connectType)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.authkey, authkey) || other.authkey == authkey)&&(identical(other.appDeviceId, appDeviceId) || other.appDeviceId == appDeviceId)&&(identical(other.bindingOob, bindingOob) || other.bindingOob == bindingOob)&&(identical(other.codename, codename) || other.codename == codename)&&(identical(other.disconnected, disconnected) || other.disconnected == disconnected)&&(identical(other.deviceCapability, deviceCapability) || other.deviceCapability == deviceCapability)&&(identical(other.deviceCapabilityV2, deviceCapabilityV2) || other.deviceCapabilityV2 == deviceCapabilityV2));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,addr,connectType,authkey,appDeviceId,bindingOob,codename,disconnected,deviceCapability,deviceCapabilityV2);
+    return Object.hash(runtimeType,name,addr,connectType,kind,authkey,appDeviceId,bindingOob,codename,disconnected,deviceCapability,deviceCapabilityV2);
 }
 
 @override
 String toString() {
-    return 'MiWearState(name: $name, addr: $addr, connectType: $connectType, authkey: $authkey, appDeviceId: $appDeviceId, bindingOob: $bindingOob, codename: $codename, disconnected: $disconnected, deviceCapability: $deviceCapability, deviceCapabilityV2: $deviceCapabilityV2)';
+    return 'DeviceRecord(name: $name, addr: $addr, connectType: $connectType, kind: $kind, authkey: $authkey, appDeviceId: $appDeviceId, bindingOob: $bindingOob, codename: $codename, disconnected: $disconnected, deviceCapability: $deviceCapability, deviceCapabilityV2: $deviceCapabilityV2)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$MiWearStateCopyWith<$Res> implements $MiWearStateCopyWith<$Res> {
-  factory _$MiWearStateCopyWith(_MiWearState value, $Res Function(_MiWearState) _then) = __$MiWearStateCopyWithImpl;
+abstract mixin class _$DeviceRecordCopyWith<$Res> implements $DeviceRecordCopyWith<$Res> {
+  factory _$DeviceRecordCopyWith(_DeviceRecord value, $Res Function(_DeviceRecord) _then) = __$DeviceRecordCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String addr, String connectType, String? authkey, String? appDeviceId, String? bindingOob, String? codename, bool disconnected, int deviceCapability, int deviceCapabilityV2
+ String name, String addr, String connectType, DeviceKind? kind, String? authkey, String? appDeviceId, String? bindingOob, String? codename, bool disconnected, int deviceCapability, int deviceCapabilityV2
 });
 
 
@@ -560,21 +565,22 @@ $Res call({
 
 }
 /// @nodoc
-class __$MiWearStateCopyWithImpl<$Res>
-    implements _$MiWearStateCopyWith<$Res> {
-  __$MiWearStateCopyWithImpl(this._self, this._then);
+class __$DeviceRecordCopyWithImpl<$Res>
+    implements _$DeviceRecordCopyWith<$Res> {
+  __$DeviceRecordCopyWithImpl(this._self, this._then);
 
-  final _MiWearState _self;
-  final $Res Function(_MiWearState) _then;
+  final _DeviceRecord _self;
+  final $Res Function(_DeviceRecord) _then;
 
-/// Create a copy of MiWearState
+/// Create a copy of DeviceRecord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? addr = null,Object? connectType = null,Object? authkey = freezed,Object? appDeviceId = freezed,Object? bindingOob = freezed,Object? codename = freezed,Object? disconnected = null,Object? deviceCapability = null,Object? deviceCapabilityV2 = null,}) {
-  return _then(_MiWearState(
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? addr = null,Object? connectType = null,Object? kind = freezed,Object? authkey = freezed,Object? appDeviceId = freezed,Object? bindingOob = freezed,Object? codename = freezed,Object? disconnected = null,Object? deviceCapability = null,Object? deviceCapabilityV2 = null,}) {
+  return _then(_DeviceRecord(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,addr: null == addr ? _self.addr : addr // ignore: cast_nullable_to_non_nullable
 as String,connectType: null == connectType ? _self.connectType : connectType // ignore: cast_nullable_to_non_nullable
-as String,authkey: freezed == authkey ? _self.authkey : authkey // ignore: cast_nullable_to_non_nullable
+as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as DeviceKind?,authkey: freezed == authkey ? _self.authkey : authkey // ignore: cast_nullable_to_non_nullable
 as String?,appDeviceId: freezed == appDeviceId ? _self.appDeviceId : appDeviceId // ignore: cast_nullable_to_non_nullable
 as String?,bindingOob: freezed == bindingOob ? _self.bindingOob : bindingOob // ignore: cast_nullable_to_non_nullable
 as String?,codename: freezed == codename ? _self.codename : codename // ignore: cast_nullable_to_non_nullable

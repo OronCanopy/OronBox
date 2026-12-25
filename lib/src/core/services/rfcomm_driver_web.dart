@@ -290,7 +290,8 @@ class WebSerialRfcommDriver implements RfcommDriver {
   }
 }
 
-RfcommDriver createRfcommDriver() => WebSerialRfcommDriver();
+RfcommDriver createRfcommDriver({bool secondary = false}) =>
+    WebSerialRfcommDriver();
 RfcommConnection createRfcommConnection({
   required String deviceId,
   required String deviceName,

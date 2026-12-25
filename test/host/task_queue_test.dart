@@ -87,6 +87,14 @@ void main() {
     );
     bus.complete.complete();
     expect((await queue.wait(id))?.status, 'failed');
+    final next = queue.enqueue(
+      const OronBoxCommand(method: 'install.local'),
+      held: true,
+    );
+    expect(queue.startHeld(), 1);
+    await queue.wait(next);
+    expect(bus.commands, hasLength(2));
+    expect(queue.get(id)?.status, 'failed');
     expect(queue.retry(id), isTrue);
     await queue.wait(id);
     expect(bus.commands.last.params.containsKey('replaceWatchfaceId'), isFalse);

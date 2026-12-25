@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/storage/app_data_directory.dart';
+import 'package:oronbox/src/core/storage/credential_file.dart';
 
 import 'shared_prefs_service.dart';
 
@@ -23,7 +24,7 @@ class PrivateStateException implements CodedError {
 /// Small account and pairing records; bulk data belongs in application files.
 class PrivateAppState {
   PrivateAppState({FlutterSecureStorage? secureStorage, AppDataDirectory? lock})
-    : _secure =
+    : _legacyStorage =
           secureStorage ??
           const FlutterSecureStorage(
             aOptions: AndroidOptions(resetOnError: false),
@@ -42,23 +43,31 @@ class PrivateAppState {
   static const miToken = 'mi.account.token';
   static const huamiToken = 'huami.account.token';
   static const huamiUsername = 'huami.account.username';
+  static const oplusToken = 'oplus.account.token';
+  static const oplusBusinessToken = 'oplus.account.business';
+  static const oplusInstallationId = 'oplus.account.installation_id';
   static const pairedDevices = 'paired_devices';
+  static const _retiredNotificationKey = 'oplus.notification.records';
+  static const oplusDeviceRecords = 'oplus.device.records';
   static const _groups = {
     'xiaomi': [miToken],
     'huami': [huamiToken, huamiUsername],
-    'devices': [pairedDevices],
+    'oplus': [oplusToken, oplusBusinessToken, oplusInstallationId],
+    'devices': [pairedDevices, oplusDeviceRecords],
   };
   static const _miLegacy = 'mi_account.session';
 
-  // Single root vault key to minimize OS keychain prompts and aggregate storage.
+  static const _stateFile = 'state.json';
+
+  // Read-only sources retained for upgrades from system-backed storage.
   static const _vaultKey = 'oronbox.private.vault.v1';
   static const _vaultPresent = 'vault.present';
   static const _backupRecoveryKey = 'oronbox.private.backup-recovery.v1';
 
-  final FlutterSecureStorage _secure;
+  final FlutterSecureStorage _legacyStorage;
   Future<AppDataDirectory>? _lock;
   Future<AppDataDirectory> get _directory =>
-      _lock ??= openAppDataDirectory('private');
+      _lock ??= CredentialFile.openDirectory('private');
   final _prefs = SharedPrefsService.instance;
 
   Map<String, Map<String, Object?>> _vaultGroups = {};
@@ -96,85 +105,81 @@ class PrivateAppState {
   }
 
   Future<void> _loadVaultInsideLock() async {
-    String? rawVault;
-    try {
-      rawVault = await _secure.read(key: _vaultKey);
-    } catch (error, stackTrace) {
-      _log.warning('Secure storage vault read failed', error, stackTrace);
-      rawVault = null;
-    }
-
-    if (rawVault != null) {
-      _unpackVault(rawVault);
-      await _markVaultPresent();
+    final bytes = await (await _directory).read(_stateFile);
+    if (bytes != null) {
+      if (_unpackVault(utf8.decode(bytes))) await _commitVault();
       return;
     }
-
-    final recovered = await _recoverOrMigrateData();
+    String? rawVault;
+    try {
+      rawVault = await _legacyStorage.read(key: _vaultKey);
+    } catch (error, stackTrace) {
+      _log.warning('Legacy secure storage is unavailable', error, stackTrace);
+      if (_groups.keys.any((group) => _loadLegacyGroup(group).isNotEmpty)) {
+        throw const PrivateStateException('private_state_read_failed');
+      }
+    }
+    if (rawVault != null) {
+      _unpackVault(rawVault);
+      await _commitVault();
+      return;
+    }
+    (Map<String, Map<String, Object?>>, String?)? recovered;
+    var migrationFailed = false;
+    try {
+      recovered = await _recoverOrMigrateData();
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Legacy private state migration is unavailable',
+        error,
+        stackTrace,
+      );
+      migrationFailed = true;
+    }
+    if (migrationFailed &&
+        _groups.keys.any((group) => _loadLegacyGroup(group).isNotEmpty)) {
+      throw const PrivateStateException('private_state_read_failed');
+    }
     if (recovered != null) {
       _vaultGroups = recovered.$1;
       _backupRecoveryValue = recovered.$2;
       await _commitVault();
       for (final group in _groups.keys) {
-        try {
-          await _secure.delete(key: 'oronbox.private.$group.v1');
-        } catch (_) {}
         await _removeLegacy(group);
       }
-      try {
-        await _secure.delete(key: _backupRecoveryKey);
-      } catch (_) {}
       return;
     }
-
     if (await _isAnyPresent()) {
       throw const PrivateStateException('private_state_read_failed');
     }
-
     _vaultGroups = {for (final group in _groups.keys) group: {}};
     _backupRecoveryValue = null;
     await _commitVault();
   }
 
-  Future<(Map<String, Map<String, Object?>>, String?)?> _recoverOrMigrateData() async {
+  Future<(Map<String, Map<String, Object?>>, String?)?>
+  _recoverOrMigrateData() async {
     final groups = <String, Map<String, Object?>>{};
     var hasAnyData = false;
-
     for (final group in _groups.keys) {
-      Map<String, Object?> groupData = {};
-      String? raw;
-      try {
-        raw = await _secure.read(key: 'oronbox.private.$group.v1');
-      } catch (error, stackTrace) {
-        _log.warning('Failed to read legacy group $group', error, stackTrace);
-        raw = null;
-      }
-
-      if (raw != null) {
-        groupData = _decodeLegacyGroup(group, raw);
-        hasAnyData = true;
-      } else {
-        groupData = _loadLegacyGroup(group);
-        if (groupData.isNotEmpty) {
-          hasAnyData = true;
-        }
-      }
-      groups[group] = groupData;
+      final raw = await _legacyStorage.read(key: 'oronbox.private.$group.v1');
+      final values = raw == null
+          ? _loadLegacyGroup(group)
+          : _decodeLegacyGroup(group, raw);
+      if (raw != null || values.isNotEmpty) hasAnyData = true;
+      groups[group] = values;
     }
-
-    String? recovery;
-    try {
-      recovery = await _secure.read(key: _backupRecoveryKey);
-      if (recovery != null) hasAnyData = true;
-    } catch (_) {}
-
-    if (!hasAnyData) return null;
+    final recovery = await _legacyStorage.read(key: _backupRecoveryKey);
+    if (!hasAnyData && recovery == null) return null;
     return (groups, recovery);
   }
 
-  void _unpackVault(String raw) {
+  bool _unpackVault(String raw) {
+    var removed = false;
     final decoded = jsonDecode(raw);
-    if (decoded is! Map || decoded['version'] != 1 || decoded['groups'] is! Map) {
+    if (decoded is! Map ||
+        decoded['version'] != 1 ||
+        decoded['groups'] is! Map) {
       throw const PrivateStateException('private_state_read_failed');
     }
     final groupsMap = (decoded['groups'] as Map).cast<String, Object?>();
@@ -186,6 +191,9 @@ class PrivateAppState {
           throw const PrivateStateException('private_state_read_failed');
         }
         final groupValues = rawGroup.cast<String, Object?>();
+        if (groupKey == 'devices') {
+          removed = groupValues.remove(_retiredNotificationKey) != null;
+        }
         _validate(groupKey, groupValues);
         groups[groupKey] = {
           for (final entry in groupValues.entries)
@@ -200,6 +208,7 @@ class PrivateAppState {
     _vaultGroups = groups;
     final recovery = decoded['backup_recovery'];
     _backupRecoveryValue = recovery is String ? recovery : null;
+    return removed;
   }
 
   void _syncValues() {
@@ -252,6 +261,7 @@ class PrivateAppState {
       throw const PrivateStateException('private_state_read_failed');
     }
     final values = (decoded['values'] as Map).cast<String, Object?>();
+    if (group == 'devices') values.remove(_retiredNotificationKey);
     _validate(group, values);
     return {
       for (final entry in values.entries)
@@ -282,17 +292,11 @@ class PrivateAppState {
       'groups': _vaultGroups,
       'backup_recovery': _backupRecoveryValue,
     });
-    await _secure.write(key: _vaultKey, value: payload);
-    if (await _secure.read(key: _vaultKey) != payload) {
-      throw const PrivateStateException('private_state_write_failed');
-    }
-    await _markVaultPresent();
-  }
-
-  Future<void> _markVaultPresent() async {
     final directory = await _directory;
-    if (await directory.read(_vaultPresent) == null) {
-      await directory.write(_vaultPresent, Uint8List.fromList([1]));
+    await directory.write(_stateFile, Uint8List.fromList(utf8.encode(payload)));
+    final persisted = await directory.read(_stateFile);
+    if (persisted == null || utf8.decode(persisted) != payload) {
+      throw const PrivateStateException('private_state_write_failed');
     }
   }
 
@@ -320,18 +324,18 @@ class PrivateAppState {
 
   Future<void> writeBackupRecovery(String? value) async {
     await initialize();
+    final previous = _backupRecoveryValue;
     try {
       await (await _directory).exclusive(() async {
         await _loadVaultInsideLock();
         _backupRecoveryValue = value;
         await _commitVault();
-        try {
-          await _secure.delete(key: _backupRecoveryKey);
-        } catch (_) {}
       });
     } on PrivateStateException {
+      _backupRecoveryValue = previous;
       rethrow;
     } catch (_) {
+      _backupRecoveryValue = previous;
       throw const PrivateStateException('private_state_write_failed');
     }
   }
@@ -381,37 +385,20 @@ class PrivateAppState {
   }
 
   Future<void> resetCorruptedState() async {
+    final previousGroups = _vaultGroups;
+    final previousRecovery = _backupRecoveryValue;
     try {
       await (await _directory).exclusive(() async {
-        try {
-          await _secure.delete(key: _vaultKey);
-        } catch (_) {}
-        for (final group in _groups.keys) {
-          try {
-            await _secure.delete(key: 'oronbox.private.$group.v1');
-          } catch (_) {}
-        }
-        try {
-          await _secure.delete(key: _backupRecoveryKey);
-        } catch (_) {}
-
-        final directory = await _directory;
-        try {
-          await directory.remove(_vaultPresent);
-        } catch (_) {}
-        for (final group in _groups.keys) {
-          try {
-            await directory.remove('$group.present');
-          } catch (_) {}
-        }
-
         _vaultGroups = {for (final group in _groups.keys) group: {}};
         _backupRecoveryValue = null;
+        await _commitVault();
         _values = {};
         _ready = true;
       });
-    } catch (e, st) {
-      _log.severe('Failed to reset corrupted private state', e, st);
+    } catch (error, stack) {
+      _vaultGroups = previousGroups;
+      _backupRecoveryValue = previousRecovery;
+      _log.severe('Failed to reset private state', error, stack);
       throw const PrivateStateException('private_state_write_failed');
     }
   }
