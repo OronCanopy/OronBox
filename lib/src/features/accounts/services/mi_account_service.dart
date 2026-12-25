@@ -216,11 +216,11 @@ class MiAccountService {
     MiAccountRegion region = MiAccountRegion.cn,
   ]) => 'https://${region.hostPrefix}account.xiaomi.com/pass/serviceLoginAuth2';
   static String deviceListUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
-      'https://${region.hostPrefix}hlth.io.mi.com/app/v1/source/get_source_list';
+      'https://${region.dataHostPrefix}hlth.io.mi.com/app/v1/source/get_source_list';
   static String stsCallbackUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
-      'https://${region.hostPrefix}sts-hlth.io.mi.com/healthapp/sts';
+      'https://${region.dataHostPrefix}sts-hlth.io.mi.com/healthapp/sts';
   static String agpsUrl(MiAccountRegion region, {required bool online}) =>
-      'https://${region.hostPrefix}hlth.io.mi.com/healthapp/agps/${online ? 'get_online_file' : 'get_offline_file'}';
+      'https://${region.dataHostPrefix}hlth.io.mi.com/healthapp/agps/${online ? 'get_online_file' : 'get_offline_file'}';
 
   static const defaultUserAgent =
       'Mozilla/5.0 (Linux; Android 13; OronBox) AppleWebKit/537.36 '
@@ -630,7 +630,7 @@ class MiAccountService {
       throw ArgumentError.value(step, 'step');
     }
     final url = Uri.https(
-      '${token.region.hostPrefix}hlth.io.mi.com',
+      '${token.region.dataHostPrefix}hlth.io.mi.com',
       '/healthapp/bind/$step',
       locale == null ? null : {'locale': locale},
     );
