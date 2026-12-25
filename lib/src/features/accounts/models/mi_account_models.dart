@@ -4,36 +4,42 @@ enum MiAccountRegion {
   cn(
     tag: 'cn',
     hostPrefix: '',
+    accountHostPrefix: '',
     labelZh: '中国大陆 (CN)',
     labelEn: 'China Mainland (CN)',
   ),
   de(
     tag: 'de',
     hostPrefix: 'de.',
+    accountHostPrefix: 'eu.',
     labelZh: '欧洲 (DE)',
     labelEn: 'Europe (DE)',
   ),
   ru(
     tag: 'ru',
     hostPrefix: 'ru.',
+    accountHostPrefix: 'ru.',
     labelZh: '俄罗斯 (RU)',
     labelEn: 'Russia (RU)',
   ),
   sg(
     tag: 'sg',
     hostPrefix: 'sg.',
+    accountHostPrefix: 'global.',
     labelZh: '全球 / 新加坡 (SG)',
     labelEn: 'Global / Singapore (SG)',
   ),
   us(
     tag: 'us',
     hostPrefix: 'us.',
+    accountHostPrefix: 'global.',
     labelZh: '美洲 (US)',
     labelEn: 'United States (US)',
   ),
   inRegion(
     tag: 'in',
-    hostPrefix: 'in.',
+    hostPrefix: 'i2.',
+    accountHostPrefix: 'in.',
     labelZh: '印度 (IN)',
     labelEn: 'India (IN)',
   );
@@ -41,12 +47,25 @@ enum MiAccountRegion {
   const MiAccountRegion({
     required this.tag,
     required this.hostPrefix,
+    required this.accountHostPrefix,
     required this.labelZh,
     required this.labelEn,
   });
 
   final String tag;
+
+  /// Host prefix for the health data services (`*.hlth.io.mi.com`).
+  ///
+  /// Note: the India data center uses `i2.hlth.io.mi.com`, not `in.`.
   final String hostPrefix;
+
+  /// Host prefix for the Xiaomi account service (`*.account.xiaomi.com`).
+  ///
+  /// This is not the same as [hostPrefix]: the European data center uses
+  /// `de.` for health services but its account host is `eu.account.xiaomi.com`
+  /// (`de.account.xiaomi.com` does not resolve). The Singapore and US data
+  /// centers use `global.account.xiaomi.com`.
+  final String accountHostPrefix;
   final String labelZh;
   final String labelEn;
 

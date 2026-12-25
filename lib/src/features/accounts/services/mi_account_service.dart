@@ -211,10 +211,11 @@ class MiAccountService {
   static const _sdkVersion = 'accountsdk-18.8.15';
   static const _healthSid = 'miothealth';
   static String serviceLoginUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
-      'https://${region.hostPrefix}account.xiaomi.com/pass/serviceLogin?sid=$_healthSid&_json=true';
+      'https://${region.accountHostPrefix}account.xiaomi.com/pass/serviceLogin?sid=$_healthSid&_json=true';
   static String serviceLoginAuthUrl([
     MiAccountRegion region = MiAccountRegion.cn,
-  ]) => 'https://${region.hostPrefix}account.xiaomi.com/pass/serviceLoginAuth2';
+  ]) =>
+      'https://${region.accountHostPrefix}account.xiaomi.com/pass/serviceLoginAuth2';
   static String deviceListUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
       'https://${region.hostPrefix}hlth.io.mi.com/app/v1/source/get_source_list';
   static String stsCallbackUrl([MiAccountRegion region = MiAccountRegion.cn]) =>

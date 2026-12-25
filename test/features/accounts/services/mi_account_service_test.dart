@@ -163,7 +163,7 @@ void main() {
     );
     expect(
       MiAccountService.serviceLoginUrl(MiAccountRegion.de),
-      'https://de.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true',
+      'https://eu.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true',
     );
 
     expect(
@@ -182,6 +182,23 @@ void main() {
     expect(
       MiAccountService.stsCallbackUrl(MiAccountRegion.sg),
       'https://sg.sts-hlth.io.mi.com/healthapp/sts',
+    );
+
+    expect(
+      MiAccountService.serviceLoginUrl(MiAccountRegion.sg),
+      'https://global.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true',
+    );
+    expect(
+      MiAccountService.serviceLoginUrl(MiAccountRegion.us),
+      'https://global.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true',
+    );
+    expect(
+      MiAccountService.deviceListUrl(MiAccountRegion.inRegion),
+      'https://i2.hlth.io.mi.com/app/v1/source/get_source_list',
+    );
+    expect(
+      MiAccountService.serviceLoginUrl(MiAccountRegion.inRegion),
+      'https://in.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true',
     );
 
     expect(MiAccountRegion.fromTag('sgp'), MiAccountRegion.sg);
