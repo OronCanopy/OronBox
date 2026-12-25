@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/core/constants/oronbox_server.dart';
 import 'package:oronbox/src/core/network/dio_provider.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/core/services/build_info_service.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
@@ -124,6 +125,7 @@ class _ActivityReportHandlerState extends ConsumerState<ActivityReportHandler>
 
   void _report() {
     if (!mounted ||
+        !BuildCapabilities.current.oronBoxServer ||
         (WidgetsBinding.instance.lifecycleState != null &&
             WidgetsBinding.instance.lifecycleState !=
                 AppLifecycleState.resumed)) {

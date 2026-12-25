@@ -1,3 +1,6 @@
+import 'package:oronbox/src/app/utils/byte_size.dart';
+// import 'package:oronbox/src/features/devices/widgets/xiaomi_screenshot_handler.dart';
+
 import 'dart:async';
 
 import 'package:oronbox/src/features/devices/pages/switch/xiaomi_pairing_page.dart'
@@ -25,11 +28,10 @@ import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/core/models/device.dart';
 import 'package:oronbox/src/core/utils/layout.dart';
 import 'package:oronbox/src/device/core/device_kind.dart';
-import 'package:oronbox/src/device/zeppos/zeppos_device_catalog.dart';
 import 'package:oronbox/src/device/core/event_bus.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/devices/services/device_notification_preferences.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_automatic_sync_service.dart';
+import 'package:oronbox/src/features/devices/services/device_sync_service.dart';
 import 'package:oronbox/src/features/devices/widgets/device_connection_text.dart';
 import 'package:oronbox/src/features/devices/widgets/xiaomi_fitness_logo.dart';
 import 'package:oronbox/src/features/resources/services/install_queue_notifier.dart';
@@ -142,9 +144,8 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
       if (_syncingTime) return;
       setState(() => _syncingTime = true);
       try {
-        await XiaomiAutomaticSyncService(
-          ref.read(deviceManagerProvider.notifier),
-        ).run(automatic: false);
+        await DeviceSyncService(ref.read(deviceManagerProvider.notifier))
+            .run(automatic: false);
       } finally {
         if (mounted) setState(() => _syncingTime = false);
       }
@@ -168,10 +169,8 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = useWideLayout(constraints.maxWidth);
-          final isZeppOs =
-              (device?.codename?.startsWith('zepp:') ?? false) ||
-              (device != null &&
-                  zeppOsDeviceForBluetoothName(device.name) != null);
+          final profile = device?.profile;
+          final isZeppOs = profile?.kind == DeviceKind.zepp;
           final infoPanel = _DeviceInfoPanel(
             compact: !isWide,
             showMetrics: false,
@@ -216,7 +215,8 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
                     const SizedBox(height: StyleConstants.sectionSpacing),
                     _DeviceStatusGrid(
                       compact: !isWide,
-                      showStorage: !isZeppOs,
+                      showStorage: profile?.supportsStorage ?? true,
+                      showApps: profile?.supportsApps ?? true,
                       enabled: isReady,
                       battery: state.battery,
                       storage: state.systemInfo?.storageInfo,
@@ -228,7 +228,8 @@ class _DevicesPageState extends ConsumerState<DevicesPage> {
                           )
                           .length,
                       watchfaceCount: state.watchfaces.length,
-                      hasCanopus: state.hasCanopus,
+                      hasCanopus:
+                          state.hasCanopus && (profile?.supportsApps ?? true),
                       moduleCount: state.moduleCount,
                       onManageApps: () => context.push('/devices/apps'),
                       onManageWatchfaces: () =>
@@ -284,7 +285,7 @@ class _DeviceInfoPanel extends StatelessWidget {
 
   final bool compact;
   final bool showMetrics;
-  final MiWearState? device;
+  final DeviceRecord? device;
   final bool isZeppOs;
   final bool isReady;
   final DeviceManagerState connectionState;
@@ -310,7 +311,7 @@ class _DeviceInfoPanel extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final illustration =
-        device?.illustrationAsset() ?? 'assets/images/devices/xiaomi-watch.svg';
+        device?.illustrationAsset() ?? 'assets/images/devices/round-watch.svg';
     final isNarrow = compact;
 
     Widget infoContent;
@@ -559,15 +560,8 @@ class _DeviceInfoPanel extends StatelessWidget {
     );
   }
 
-  String _formatRate(double bytesPerSecond) {
-    if (bytesPerSecond >= 1024 * 1024) {
-      return '${(bytesPerSecond / (1024 * 1024)).toStringAsFixed(1)} MB/s';
-    }
-    if (bytesPerSecond >= 1024) {
-      return '${(bytesPerSecond / 1024).toStringAsFixed(1)} KB/s';
-    }
-    return '${bytesPerSecond.round()} B/s';
-  }
+  String _formatRate(double bytesPerSecond) =>
+      '${formatBytes(bytesPerSecond)}/s';
 }
 
 class _BatteryCard extends StatelessWidget {
@@ -616,36 +610,32 @@ class _BatteryCard extends StatelessWidget {
   }
 }
 
-class _StorageCard extends StatelessWidget {
+class _StorageCard extends ConsumerWidget {
   const _StorageCard({required this.storage, this.borderRadius});
 
   final StorageInfo? storage;
   final BorderRadiusGeometry? borderRadius;
 
   @override
-  Widget build(BuildContext context) {
-    final used = storage == null ? '--' : _formatBytes(storage!.used);
-    final total = storage == null ? '--' : _formatBytes(storage!.total);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final remaining = ref.watch(
+      deviceManagerProvider.select((state) => state.remainingStorageMb),
+    );
+    final used = storage == null ? '--' : formatBytes(storage!.used);
+    final total = storage == null ? '--' : formatBytes(storage!.total);
     final ratio = storage == null || storage!.total <= 0
         ? null
         : (storage!.used / storage!.total).clamp(0.0, 1.0);
     return _DeviceMetricCard(
       icon: Icons.storage_outlined,
       title: AppLocalizations.of(context)!.fieldStorage,
-      value: '$used / $total',
+      value: storage == null && remaining != null
+          ? AppLocalizations.of(context)!
+                .deviceStorageRemaining(formatBytes(remaining * 1024 * 1024))
+          : '$used / $total',
       progress: ratio,
       borderRadius: borderRadius,
     );
-  }
-
-  String _formatBytes(int value) {
-    if (value >= 1024 * 1024 * 1024) {
-      return '${(value / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
-    }
-    if (value >= 1024 * 1024) {
-      return '${(value / (1024 * 1024)).toStringAsFixed(0)} MB';
-    }
-    return '${(value / 1024).toStringAsFixed(0)} KB';
   }
 }
 
@@ -803,13 +793,51 @@ class _DeviceFeaturesPanel extends ConsumerStatefulWidget {
 class _DeviceFeaturesPanelState extends ConsumerState<_DeviceFeaturesPanel> {
   bool _findingBusy = false;
 
+  /* Restore with the OPlus tile once screenshot transfer works on Watch S.
+  bool _screenshotBusy = false;
+
+  Future<void> _captureScreenshot() async {
+    if (_screenshotBusy) return;
+    setState(() => _screenshotBusy = true);
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final save = ref.read(deviceScreenshotSaverProvider);
+      final bytes = await ref
+          .read(deviceManagerProvider.notifier)
+          .requestDeviceScreenshot();
+      final path = await save(bytes);
+      if (path == null || path.isEmpty) {
+        throw StateError('Screenshot was not saved');
+      }
+      if (!mounted) return;
+      appScaffoldMessengerOf(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            kIsWeb
+                ? l10n.xiaomiScreenshotDownloadStarted
+                : l10n.xiaomiScreenshotSaved(path),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        appScaffoldMessengerOf(context).showSnackBar(
+          SnackBar(content: Text(localizedErrorMessage(l10n, error))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _screenshotBusy = false);
+    }
+  }
+  */
+
   Future<void> _setFinding(bool finding) async {
     if (_findingBusy) return;
     setState(() => _findingBusy = true);
     try {
       await ref
           .read(deviceManagerProvider.notifier)
-          .setFindingXiaomiWearable(finding);
+          .setFindingWearable(finding);
     } catch (error) {
       if (mounted) {
         appScaffoldMessengerOf(context).showSnackBar(
@@ -829,10 +857,12 @@ class _DeviceFeaturesPanelState extends ConsumerState<_DeviceFeaturesPanel> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(deviceManagerProvider);
+    final kind = ref.read(deviceManagerProvider.notifier).currentDeviceKind;
+    final supportsHealthSync = ref
+        .read(deviceManagerProvider.notifier)
+        .supportsHealthSync;
     final hasSettings =
-        PhoneNotifications.isSupported ||
-        ref.read(deviceManagerProvider.notifier).currentDeviceKind ==
-            DeviceKind.xiaomi;
+        PhoneNotifications.isSupported || kind == DeviceKind.xiaomi;
     final appCount = state.apps
         .where((app) => !app.packageName.startsWith('com.xiaomi.miwear.'))
         .length;
@@ -889,13 +919,14 @@ class _DeviceFeaturesPanelState extends ConsumerState<_DeviceFeaturesPanel> {
                 description: Text(l10n.deviceRecordingsDescription),
               ),
             ] else ...[
-              SegmentedTile.navigation(
-                onPressed: (_) => context.push('/devices/velaos-health'),
-                enabled: widget.hasDevice,
-                leading: const XiaomiFitnessLogo(),
-                title: Text(l10n.deviceHealthTitle),
-                description: Text(l10n.deviceHealthFeatureDescription),
-              ),
+              if (supportsHealthSync)
+                SegmentedTile.navigation(
+                  onPressed: (_) => context.push('/devices/health'),
+                  enabled: widget.hasDevice,
+                  leading: const FitnessLogo(),
+                  title: Text(l10n.deviceHealthTitle),
+                  description: Text(l10n.deviceHealthFeatureDescription),
+                ),
               SegmentedTile.navigation(
                 onPressed: (_) => context.push('/devices/velaos-weather'),
                 enabled: widget.hasDevice,
@@ -903,27 +934,40 @@ class _DeviceFeaturesPanelState extends ConsumerState<_DeviceFeaturesPanel> {
                 title: Text(l10n.weatherSyncTitle),
                 description: Text(l10n.weatherSyncDescription),
               ),
-              SegmentedTile.navigation(
-                onPressed: (_) => context.push('/devices/velaos-music'),
-                enabled: widget.enabled,
-                leading: const Icon(Icons.music_note_outlined),
-                title: Text(l10n.deviceMusicSync),
-                description: Text(l10n.deviceMusicSyncDescription),
-              ),
-              SegmentedTile.navigation(
-                onPressed: (_) => context.push('/devices/velaos-recordings'),
-                enabled: widget.enabled,
-                leading: const Icon(Icons.mic_none),
-                title: Text(l10n.deviceRecordingsTitle),
-                description: Text(l10n.deviceRecordingsDescription),
-              ),
-              SegmentedTile.navigation(
-                onPressed: (_) => context.push('/devices/velaos-alarms'),
-                enabled: widget.enabled,
-                leading: const Icon(Icons.alarm_outlined),
-                title: Text(l10n.alarmManagementTitle),
-                description: Text(l10n.alarmManagementDescription),
-              ),
+              if (state.currentDevice?.profile.supportsMedia ?? true)
+                SegmentedTile.navigation(
+                  onPressed: (_) => context.push('/devices/velaos-music'),
+                  enabled: widget.enabled,
+                  leading: const Icon(Icons.music_note_outlined),
+                  title: Text(l10n.deviceMusicSync),
+                  description: Text(l10n.deviceMusicSyncDescription),
+                ),
+              if (state.currentDevice?.profile.supportsMedia ?? true)
+                SegmentedTile.navigation(
+                  onPressed: (_) => context.push('/devices/velaos-recordings'),
+                  enabled: widget.enabled,
+                  leading: const Icon(Icons.mic_none),
+                  title: Text(l10n.deviceRecordingsTitle),
+                  description: Text(l10n.deviceRecordingsDescription),
+                ),
+              /*
+              if (kind == DeviceKind.oplus)
+                SegmentedTile.navigation(
+                  onPressed: (_) => _captureScreenshot(),
+                  enabled: widget.enabled && !_screenshotBusy,
+                  leading: const Icon(Icons.screenshot_outlined),
+                  title: Text(l10n.xiaomiScreenshotTitle),
+                  description: Text(l10n.deviceScreenshotDescription),
+                ),
+              */
+              if (kind != DeviceKind.oplus)
+                SegmentedTile.navigation(
+                  onPressed: (_) => context.push('/devices/velaos-alarms'),
+                  enabled: widget.enabled,
+                  leading: const Icon(Icons.alarm_outlined),
+                  title: Text(l10n.alarmManagementTitle),
+                  description: Text(l10n.alarmManagementDescription),
+                ),
             ],
           ],
         ),
@@ -954,7 +998,7 @@ class _DeviceFeaturesPanelState extends ConsumerState<_DeviceFeaturesPanel> {
                 leading: const Icon(Icons.vibration),
                 title: Text(l10n.zeppOsFindDevice),
                 description: Text(l10n.findDeviceDescription),
-                initialValue: state.findingXiaomiWearable,
+                initialValue: state.findingWearable,
                 enabled: widget.enabled && !_findingBusy,
                 onToggle: (value) => _setFinding(value ?? false),
               ),
@@ -1013,6 +1057,7 @@ class _DeviceStatusGrid extends StatelessWidget {
   const _DeviceStatusGrid({
     required this.compact,
     required this.showStorage,
+    required this.showApps,
     required this.enabled,
     required this.battery,
     required this.storage,
@@ -1030,6 +1075,7 @@ class _DeviceStatusGrid extends StatelessWidget {
 
   final bool compact;
   final bool showStorage;
+  final bool showApps;
   final bool enabled;
   final BatteryStatus? battery;
   final StorageInfo? storage;
@@ -1052,17 +1098,18 @@ class _DeviceStatusGrid extends StatelessWidget {
       if (showStorage) _StorageCard(storage: storage),
     ];
     final installCards = <Widget>[
-      _InstallSummaryCard(
-        enabled: enabled,
-        icon: Icons.apps_outlined,
-        label: l10n.apps,
-        countLabel: l10n.deviceAppCount,
-        count: appCount,
-        installTooltip: l10n.deviceFeaturesInstallApp,
-        onOpen: onManageApps,
-        onInstall: onInstallApp,
-        borderRadius: BorderRadius.circular(cardRadiusFor(context)),
-      ),
+      if (showApps)
+        _InstallSummaryCard(
+          enabled: enabled,
+          icon: Icons.apps_outlined,
+          label: l10n.apps,
+          countLabel: l10n.deviceAppCount,
+          count: appCount,
+          installTooltip: l10n.deviceFeaturesInstallApp,
+          onOpen: onManageApps,
+          onInstall: onInstallApp,
+          borderRadius: BorderRadius.circular(cardRadiusFor(context)),
+        ),
       _InstallSummaryCard(
         enabled: enabled,
         icon: Icons.watch_outlined,
@@ -1097,7 +1144,7 @@ class _DeviceStatusGrid extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: compact
+      child: compact && statusCards.length + installCards.length > 2
           ? Column(
               children: [
                 row(statusCards),

@@ -6,13 +6,82 @@ import 'package:oronbox/src/device/core/event_bus.dart';
 import 'package:oronbox/src/device/core/transport.dart';
 import 'package:oronbox/src/device/xiaomi/systems/sync_system.dart';
 import 'package:oronbox/src/device/xiaomi/xiaomi_time.dart';
-import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart' as pb;
+import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart'
+    as pb;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_common.pb.dart'
     as pb_common;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_system.pb.dart'
     as pb_system;
 
 void main() {
+  testWidgets('wearable finder resets after the Mi Fitness 60-second window', (
+    tester,
+  ) async {
+    final bus = DeviceEventBus();
+    final entity = DeviceEntity(
+      id: 'device-a',
+      kind: 'xiaomi',
+      transport: _UnusedTransport(),
+      eventBus: bus,
+    );
+    final system = XiaomiSyncSystem();
+    entity.registerSystem(system);
+    final events = <bool>[];
+    final subscription = bus.stream
+        .where((e) => e is XiaomiFindWearableRequested)
+        .cast<XiaomiFindWearableRequested>()
+        .listen((e) => events.add(e.finding));
+    addTearDown(
+      () => tester.runAsync(() async {
+        await entity.dispose();
+        await subscription.cancel();
+        bus.dispose();
+      }),
+    );
+    system.onWearPacket(
+      pb.WearPacket(
+        type: pb.WearPacket_Type.SYSTEM,
+        id: pb_system.System_SystemID.FIND_WEAR.value,
+        system: pb_system.System(findMode: pb_system.FindMode.FIND_START),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 60));
+    expect(events, [true, false]);
+  });
+
+  testWidgets('disposing cancels the wearable finder reset timer', (
+    tester,
+  ) async {
+    final bus = DeviceEventBus();
+    final entity = DeviceEntity(
+      id: 'device-a',
+      kind: 'xiaomi',
+      transport: _UnusedTransport(),
+      eventBus: bus,
+    );
+    final system = XiaomiSyncSystem();
+    entity.registerSystem(system);
+    final events = <bool>[];
+    final subscription = bus.stream
+        .where((e) => e is XiaomiFindWearableRequested)
+        .cast<XiaomiFindWearableRequested>()
+        .listen((e) => events.add(e.finding));
+    system.onWearPacket(
+      pb.WearPacket(
+        type: pb.WearPacket_Type.SYSTEM,
+        id: pb_system.System_SystemID.FIND_WEAR.value,
+        system: pb_system.System(findMode: pb_system.FindMode.FIND_START),
+      ),
+    );
+    await tester.pump();
+    await tester.runAsync(entity.dispose);
+    await tester.pump(const Duration(seconds: 61));
+    expect(events, [true]);
+    await tester.runAsync(subscription.cancel);
+    bus.dispose();
+  });
+
   test('forwards an inbound wearable phone-finder request', () async {
     final eventBus = DeviceEventBus();
     final entity = DeviceEntity(

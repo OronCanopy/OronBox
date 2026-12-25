@@ -71,7 +71,7 @@ class HealthLineChart extends StatelessWidget {
   });
 
   final List<HealthSample> samples;
-  final XiaomiHealthMetric metric;
+  final HealthMetric metric;
   final Color color;
   final double height;
   final DateTime? start;
@@ -118,7 +118,7 @@ class HealthOfficialRangeChart extends StatelessWidget {
     super.key,
   });
 
-  final XiaomiHealthMetric metric;
+  final HealthMetric metric;
   final HealthChartPeriod period;
   final List<HealthSample> samples;
   final List<HealthDailySummary> days;
@@ -266,7 +266,7 @@ class _HealthHomeTimelineChart extends StatelessWidget {
     this.end,
   });
 
-  final XiaomiHealthMetric metric;
+  final HealthMetric metric;
   final List<HealthSample> samples;
   final Color color;
   final Color gridColor;
@@ -300,7 +300,7 @@ class _HealthHomeTimelineChart extends StatelessWidget {
 }
 
 BarChartData _healthHomeBarChartData({
-  required XiaomiHealthMetric metric,
+  required HealthMetric metric,
   required List<HealthSample> samples,
   required DateTime start,
   required DateTime end,
@@ -432,7 +432,7 @@ class _HealthExactLineChart extends StatelessWidget {
     required this.end,
   });
 
-  final XiaomiHealthMetric metric;
+  final HealthMetric metric;
   final List<HealthSample> samples;
   final Color color;
   final Color gridColor;
@@ -483,7 +483,7 @@ class _HealthRangeLineChart extends StatelessWidget {
     required this.axis,
   });
 
-  final XiaomiHealthMetric metric;
+  final HealthMetric metric;
   final HealthChartPeriod period;
   final List<_HealthRangeBar?> bars;
   final Color color;
@@ -511,7 +511,7 @@ class _HealthRangeLineChart extends StatelessWidget {
 }
 
 LineChartData _healthRangeChartData({
-  required XiaomiHealthMetric metric,
+  required HealthMetric metric,
   required HealthChartPeriod period,
   required List<_HealthRangeBar?> bars,
   required Color color,
@@ -651,7 +651,7 @@ LineChartData _healthRangeChartData({
 
 String _healthChartTooltipLabel(
   _HealthRangeBar bar,
-  XiaomiHealthMetric metric,
+  HealthMetric metric,
   HealthChartPeriod period,
   _HealthAxis axis,
 ) {
@@ -687,45 +687,49 @@ class HealthMetricDailyValues {
 
 HealthMetricDailyValues healthMetricDailyValues(
   HealthDailySummary day,
-  XiaomiHealthMetric metric,
+  HealthMetric metric,
 ) => switch (metric) {
-  XiaomiHealthMetric.heartRate => HealthMetricDailyValues(
+  HealthMetric.heartRate => HealthMetricDailyValues(
     average: day.averageHeartRate?.toDouble(),
     minimum: day.minHeartRate?.toDouble(),
     maximum: day.maxHeartRate?.toDouble(),
   ),
-  XiaomiHealthMetric.restingHeartRate => HealthMetricDailyValues(
+  HealthMetric.restingHeartRate => HealthMetricDailyValues(
     average: day.restingHeartRate?.toDouble(),
     minimum: day.restingHeartRate?.toDouble(),
     maximum: day.restingHeartRate?.toDouble(),
   ),
-  XiaomiHealthMetric.bloodOxygen => HealthMetricDailyValues(
+  HealthMetric.bloodOxygen => HealthMetricDailyValues(
     average: day.averageBloodOxygen?.toDouble(),
     minimum: day.minBloodOxygen?.toDouble(),
     maximum: day.maxBloodOxygen?.toDouble(),
   ),
-  XiaomiHealthMetric.stress => HealthMetricDailyValues(
+  HealthMetric.stress => HealthMetricDailyValues(
     average: day.averageStress?.toDouble(),
     minimum: day.minStress?.toDouble(),
     maximum: day.maxStress?.toDouble(),
   ),
-  XiaomiHealthMetric.vitality => HealthMetricDailyValues(
+  HealthMetric.vitality => HealthMetricDailyValues(
     average: (day.vitalityLast7Days ?? day.vitalityCurrent)?.toDouble(),
     minimum: (day.vitalityLast7Days ?? day.vitalityCurrent)?.toDouble(),
     maximum: (day.vitalityLast7Days ?? day.vitalityCurrent)?.toDouble(),
   ),
-  XiaomiHealthMetric.activity => HealthMetricDailyValues(
+  HealthMetric.activity => HealthMetricDailyValues(
     average: day.steps?.toDouble(),
     minimum: day.steps?.toDouble(),
     maximum: day.steps?.toDouble(),
   ),
-  XiaomiHealthMetric.activeCalories => HealthMetricDailyValues(
+  HealthMetric.activeCalories => HealthMetricDailyValues(
     average: day.activeCalories?.toDouble(),
     minimum: day.activeCalories?.toDouble(),
     maximum: day.activeCalories?.toDouble(),
   ),
-  XiaomiHealthMetric.sleep ||
-  XiaomiHealthMetric.workout => const HealthMetricDailyValues(),
+  HealthMetric.sleep ||
+  HealthMetric.hrv ||
+  HealthMetric.wristTemperature ||
+  HealthMetric.respiration ||
+  HealthMetric.sunlight ||
+  HealthMetric.workout => const HealthMetricDailyValues(),
 };
 
 /// Calendar-day addition on wall-clock fields. [DateTime.add] with a fixed
@@ -1127,38 +1131,54 @@ List<HealthRangeBucket?> aggregateHealthRanges(
       .toList(growable: false);
 }
 
-_HealthAxis _healthAxis(XiaomiHealthMetric metric) => switch (metric) {
-  XiaomiHealthMetric.heartRate || XiaomiHealthMetric.restingHeartRate =>
-    const _HealthAxis(minimum: 30, maximum: 220, unit: 'bpm'),
-  XiaomiHealthMetric.bloodOxygen => const _HealthAxis(
+_HealthAxis _healthAxis(HealthMetric metric) => switch (metric) {
+  HealthMetric.heartRate || HealthMetric.restingHeartRate => const _HealthAxis(
+    minimum: 30,
+    maximum: 220,
+    unit: 'bpm',
+  ),
+  HealthMetric.bloodOxygen => const _HealthAxis(
     minimum: 50,
     maximum: 100,
     unit: '%',
   ),
-  XiaomiHealthMetric.stress => const _HealthAxis(minimum: 0, maximum: 100),
-  XiaomiHealthMetric.vitality => const _HealthAxis(minimum: 0, maximum: 100),
-  XiaomiHealthMetric.activity => const _HealthAxis(
+  HealthMetric.stress => const _HealthAxis(minimum: 0, maximum: 100),
+  HealthMetric.hrv => const _HealthAxis(minimum: 0, maximum: 200, unit: 'ms'),
+  HealthMetric.sunlight => const _HealthAxis(
+    minimum: 0,
+    maximum: 1440,
+    unit: 'min',
+  ),
+  HealthMetric.respiration => const _HealthAxis(
+    minimum: 0,
+    maximum: 60,
+    unit: '/min',
+  ),
+  HealthMetric.wristTemperature => const _HealthAxis(
+    minimum: 20,
+    maximum: 45,
+    unit: '°C',
+  ),
+  HealthMetric.vitality => const _HealthAxis(minimum: 0, maximum: 100),
+  HealthMetric.activity => const _HealthAxis(
     minimum: 0,
     maximum: 1000,
     unit: 'steps',
   ),
-  XiaomiHealthMetric.activeCalories => const _HealthAxis(
+  HealthMetric.activeCalories => const _HealthAxis(
     minimum: 0,
     maximum: 100,
     unit: 'kcal',
   ),
-  XiaomiHealthMetric.sleep ||
-  XiaomiHealthMetric.workout => const _HealthAxis(minimum: 0, maximum: 100),
+  HealthMetric.sleep ||
+  HealthMetric.workout => const _HealthAxis(minimum: 0, maximum: 100),
 };
 
 /// Tightens the metric's natural axis to the visible data so a day with a
 /// single 91 bpm reading no longer stretches from 30 to 220 with an empty
 /// chart. Bounds are snapped to readable steps and kept inside the metric's
 /// physical limits.
-_HealthAxis _adaptiveHealthAxis(
-  XiaomiHealthMetric metric,
-  Iterable<double> values,
-) {
+_HealthAxis _adaptiveHealthAxis(HealthMetric metric, Iterable<double> values) {
   final base = _healthAxis(metric);
   final present = values
       .where((value) => value.isFinite)
@@ -1169,13 +1189,13 @@ _HealthAxis _adaptiveHealthAxis(
   final span = dataMaximum - dataMinimum;
 
   final (double floor, double ceiling, double step) = switch (metric) {
-    XiaomiHealthMetric.heartRate ||
-    XiaomiHealthMetric.restingHeartRate => (30.0, 220.0, 10.0),
-    XiaomiHealthMetric.bloodOxygen => (50.0, 100.0, 5.0),
-    XiaomiHealthMetric.stress => (0.0, 100.0, 10.0),
-    XiaomiHealthMetric.vitality => (0.0, 100.0, 10.0),
-    XiaomiHealthMetric.activity => (0.0, double.infinity, 500.0),
-    XiaomiHealthMetric.activeCalories => (0.0, double.infinity, 50.0),
+    HealthMetric.heartRate ||
+    HealthMetric.restingHeartRate => (30.0, 220.0, 10.0),
+    HealthMetric.bloodOxygen => (50.0, 100.0, 5.0),
+    HealthMetric.stress => (0.0, 100.0, 10.0),
+    HealthMetric.vitality => (0.0, 100.0, 10.0),
+    HealthMetric.activity => (0.0, double.infinity, 500.0),
+    HealthMetric.activeCalories => (0.0, double.infinity, 50.0),
     _ => (base.minimum, base.maximum, 0.0),
   };
 

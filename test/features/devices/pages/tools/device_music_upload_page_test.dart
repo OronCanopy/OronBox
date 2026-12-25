@@ -7,7 +7,7 @@ import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/device/core/device_state.dart' as proto;
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
-import 'package:oronbox/src/features/devices/pages/tools/zeppos_music_upload_page.dart';
+import 'package:oronbox/src/features/devices/pages/tools/device_music_upload_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestMusicDeviceManager extends LocalDeviceManager {
@@ -24,7 +24,7 @@ class _TestMusicDeviceManager extends LocalDeviceManager {
       DeviceManagerState(protocolState: initialProtocolState);
 
   @override
-  Future<DeviceMusicLibrary> loadXiaomiMusicLibrary() async {
+  Future<DeviceMusicLibrary> loadMusicLibrary() async {
     if (onLoadLibrary != null) return await onLoadLibrary!();
     throw UnsupportedError('music unsupported');
   }
@@ -57,7 +57,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        _wrapPage(const DeviceMusicUploadPage(xiaomi: true), manager),
+        _wrapPage(const DeviceMusicUploadPage(manageLibrary: true), manager),
       );
       await tester.pumpAndSettle();
 
@@ -89,7 +89,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      _wrapPage(const DeviceMusicUploadPage(xiaomi: true), manager),
+      _wrapPage(const DeviceMusicUploadPage(manageLibrary: true), manager),
     );
     await tester.pumpAndSettle();
 
@@ -130,7 +130,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        _wrapPage(const DeviceMusicUploadPage(xiaomi: true), manager),
+        _wrapPage(const DeviceMusicUploadPage(manageLibrary: true), manager),
       );
       await tester.pumpAndSettle();
 

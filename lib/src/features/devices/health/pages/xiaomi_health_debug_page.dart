@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,22 +16,25 @@ import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/devices/health/health_store.dart';
 
-class XiaomiHealthDebugPage extends ConsumerStatefulWidget {
-  const XiaomiHealthDebugPage({super.key});
+class HealthActivityFilesPage extends ConsumerStatefulWidget {
+  const HealthActivityFilesPage({super.key});
 
   @override
-  ConsumerState<XiaomiHealthDebugPage> createState() =>
-      _XiaomiHealthDebugPageState();
+  ConsumerState<HealthActivityFilesPage> createState() =>
+      _HealthActivityFilesPageState();
 }
 
-class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
+class _HealthActivityFilesPageState
+    extends ConsumerState<HealthActivityFilesPage> {
+  static const _filesPerPage = 30;
   final _log = getLogger('HealthDebugPage');
-  List<HealthActivityBatch> _snapshots = const [];
+  List<DeviceActivityFiles> _devices = const [];
   String? _error;
-  String? _exportingSnapshotId;
+  String? _exportingId;
   bool _loading = false;
   bool _filterCurrentDeviceOnly = true;
-  bool get _busy => _loading || _exportingSnapshotId != null;
+  int _page = 0;
+  bool get _busy => _loading || _exportingId != null;
 
   @override
   void initState() {
@@ -43,10 +47,10 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
   Future<void> _load() async {
     if (mounted) setState(() => _loading = true);
     try {
-      final snapshots = await HealthStore.listActivityBatches();
+      final devices = await HealthStore.listActivityFiles();
       if (!mounted) return;
       setState(() {
-        _snapshots = snapshots;
+        _devices = devices;
         _error = null;
       });
     } catch (error) {
@@ -61,26 +65,29 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
     }
   }
 
-  Future<void> _export(HealthActivityBatch snapshot) async {
+  Future<void> _export(
+    DeviceActivityFiles device,
+    HealthActivityFile file,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
     setState(() {
-      _exportingSnapshotId = snapshot.id;
+      _exportingId = file.path;
       _error = null;
     });
     try {
-      final bytes = await HealthStore.exportActivityBatch(snapshot.id);
+      final bytes = await HealthStore.exportActivityZip(
+        deviceId: device.deviceId,
+        fileId: file.id,
+      );
       final saved = await FilePicker.saveFile(
         dialogTitle: l10n.deviceHealthDebugExport,
-        fileName:
-            'activity-files-${snapshot.capturedAt.millisecondsSinceEpoch}.zip',
+        fileName: 'activity-files-${file.id}.zip',
         mimeType: 'application/zip',
         bytes: bytes,
       );
       if (!mounted) return;
       if (saved == null) return;
-      _log.info(
-        'Exported activity files ${snapshot.id} (${snapshot.files.length} files) to $saved',
-      );
+      _log.info('Exported ${device.kind} activity file');
       appScaffoldMessengerOf(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -98,11 +105,11 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
         });
       }
     } finally {
-      if (mounted) setState(() => _exportingSnapshotId = null);
+      if (mounted) setState(() => _exportingId = null);
     }
   }
 
-  Future<void> _importSnapshot() async {
+  Future<void> _importFiles() async {
     final l10n = AppLocalizations.of(context)!;
     setState(() {
       _loading = true;
@@ -120,20 +127,17 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
       if (bytes == null || bytes.isEmpty) {
         throw const FormatException('Selected file is empty');
       }
-      final snapshot = await HealthStore.importActivityBatch(bytes);
-      _log.info(
-        'Imported activity files ${snapshot.id} for device ${snapshot.deviceId} (${snapshot.files.length} files)',
-      );
+      final imported = await HealthStore.importActivityZip(bytes);
       if (!mounted) return;
       await _load();
       if (!mounted) return;
-      final code = snapshot.deviceCode?.trim();
+      final code = imported.deviceCode?.trim();
       appScaffoldMessengerOf(context).showSnackBar(
         SnackBar(
           content: Text(
             l10n.deviceHealthDebugImported(
               code == null || code.isEmpty ? '—' : code,
-              snapshot.files.length,
+              imported.count,
             ),
           ),
         ),
@@ -150,14 +154,38 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
     }
   }
 
-  Future<void> _delete(HealthActivityBatch snapshot) async {
-    _log.info(
-      'Deleting activity files ${snapshot.id} for device ${snapshot.deviceId}',
+  Future<void> _delete(
+    DeviceActivityFiles device,
+    HealthActivityFile file,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.delete),
+        content: Text(file.id),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
     );
-    await _changeSnapshots(() => HealthStore.deleteActivityBatch(snapshot.id));
+    if (confirmed == true && mounted)
+      await _changeFiles(
+        () => HealthStore.deleteActivityFiles(
+          deviceId: device.deviceId,
+          fileId: file.id,
+        ),
+      );
   }
 
-  Future<void> _changeSnapshots(Future<void> Function() action) async {
+  Future<void> _changeFiles(Future<void> Function() action) async {
     setState(() {
       _loading = true;
       _error = null;
@@ -166,7 +194,7 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
       await action();
       if (mounted) await _load();
     } catch (error) {
-      _log.warning('Health snapshot update failed', error);
+      _log.warning('Activity file update failed', error);
       if (mounted) {
         setState(
           () => _error = AppLocalizations.of(context)!.appDataUpdateFailed,
@@ -182,20 +210,41 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
     final l10n = AppLocalizations.of(context)!;
     final currentDevice = ref.watch(deviceManagerProvider).currentDevice;
     final currentDeviceId = currentDevice?.addr;
-    final visibleSnapshots = _filterCurrentDeviceOnly && currentDeviceId != null
-        ? _snapshots.where((s) => s.deviceId == currentDeviceId).toList()
-        : _snapshots;
+    final visibleDevices = _filterCurrentDeviceOnly && currentDeviceId != null
+        ? _devices.where((s) => s.deviceId == currentDeviceId).toList()
+        : _devices;
 
+    final files =
+        [
+          for (final device in visibleDevices)
+            for (final file in device.files) (device, file),
+        ]..sort(
+          (a, b) => (b.$2.timestamp?.millisecondsSinceEpoch ?? 0).compareTo(
+            a.$2.timestamp?.millisecondsSinceEpoch ?? 0,
+          ),
+        );
+    final pageCount = (files.length / _filesPerPage).ceil();
+    if (pageCount > 0 && _page >= pageCount) _page = pageCount - 1;
+    final pageFiles = files
+        .skip(_page * _filesPerPage)
+        .take(_filesPerPage)
+        .toList(growable: false);
+    final groups = <String, List<(DeviceActivityFiles, HealthActivityFile)>>{};
+    for (final item in pageFiles) {
+      final key = '${item.$1.deviceId}|${_activityDayKey(item.$1, item.$2)}';
+      (groups[key] ??= <(DeviceActivityFiles, HealthActivityFile)>[]).add(item);
+    }
     return Scaffold(
       appBar: SysAppBar(
         secondary: true,
         title: Text(l10n.deviceHealthDebugSnapshots),
         actions: [
-          if (currentDeviceId != null && _snapshots.isNotEmpty)
+          if (currentDeviceId != null && _devices.isNotEmpty)
             TextButton(
-              onPressed: () => setState(
-                () => _filterCurrentDeviceOnly = !_filterCurrentDeviceOnly,
-              ),
+              onPressed: () => setState(() {
+                _filterCurrentDeviceOnly = !_filterCurrentDeviceOnly;
+                _page = 0;
+              }),
               child: Text(
                 _filterCurrentDeviceOnly
                     ? l10n.all
@@ -220,7 +269,7 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
                 title: Text(l10n.deviceHealthDebugImport),
                 description: Text(l10n.deviceHealthDebugImportDescription),
                 enabled: !_busy,
-                onPressed: (_) => _importSnapshot(),
+                onPressed: (_) => _importFiles(),
               ),
             ],
           ),
@@ -235,71 +284,138 @@ class _XiaomiHealthDebugPageState extends ConsumerState<XiaomiHealthDebugPage> {
                 ),
               ],
             ),
-          SegmentedSection(
-            title: Text(l10n.deviceHealthDebugSnapshotList),
-            tiles: visibleSnapshots.isEmpty
-                ? [
-                    CustomSegmentedTile(
-                      child: (_) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24),
-                        child: EmptyStateView(
-                          compact: true,
-                          icon: Icons.inbox_outlined,
-                          title: l10n.deviceHealthDebugNoSnapshots,
-                          message: l10n.deviceHealthDebugSnapshotsDescription,
-                        ),
-                      ),
+          if (files.isEmpty)
+            SegmentedSection(
+              tiles: [
+                CustomSegmentedTile(
+                  child: (_) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: EmptyStateView(
+                      compact: true,
+                      icon: Icons.inbox_outlined,
+                      title: l10n.deviceHealthDebugNoSnapshots,
+                      message: l10n.deviceHealthDebugSnapshotsDescription,
                     ),
-                  ]
-                : visibleSnapshots.map(_snapshotTile).toList(growable: false),
-          ),
+                  ),
+                ),
+              ],
+            ),
+          if (files.isNotEmpty) ...[
+            for (final group in groups.entries)
+              SegmentedSection(
+                title: Text(
+                  _groupTitle(
+                    group.value.first.$1,
+                    group.value.first.$2,
+                    currentDeviceId == null || !_filterCurrentDeviceOnly,
+                  ),
+                ),
+                tiles: [
+                  for (final (device, file) in group.value)
+                    SegmentedTile(
+                      leading: const Icon(Icons.insert_drive_file_outlined),
+                      title: Text(file.id),
+                      description: Text(
+                        [
+                          if (file.timestamp != null)
+                            _fileDate(file, device.kind),
+                          formatBytes(file.bytes),
+                        ].join(' · '),
+                      ),
+                      trailing: _actions(device, file),
+                    ),
+                ],
+              ),
+            if (pageCount > 1)
+              SegmentedSection(
+                tiles: [
+                  CustomSegmentedTile(
+                    child: (_) => Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        TextButton(
+                          onPressed: _page == 0
+                              ? null
+                              : () => setState(() => _page--),
+                          child: Text(l10n.deviceHealthFilesPreviousPage),
+                        ),
+                        Text('${_page + 1} / $pageCount'),
+                        TextButton(
+                          onPressed: _page + 1 >= pageCount
+                              ? null
+                              : () => setState(() => _page++),
+                          child: Text(l10n.deviceHealthFilesNextPage),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+          ],
         ],
       ),
     );
   }
 
-  AbstractSegmentedTile _snapshotTile(HealthSnapshotSummary snapshot) {
+  Widget _actions(DeviceActivityFiles device, HealthActivityFile file) {
     final l10n = AppLocalizations.of(context)!;
-    final exporting = _exportingSnapshotId == snapshot.id;
+    final exporting = _exportingId == (file.path);
     final busy = _busy;
-    final storedDeviceCode = snapshot.deviceCode?.trim();
-    final deviceCode = storedDeviceCode?.isNotEmpty == true
-        ? storedDeviceCode
-        : null;
-    return SegmentedTile(
-      leading: const Icon(Icons.data_object_outlined),
-      title: Text(deviceCode == null || deviceCode.isEmpty ? '—' : deviceCode),
-      description: Text(
-        '${_formatDateTime(snapshot.capturedAt)} · '
-        '${l10n.deviceHealthDebugFiles(snapshot.files.length)}',
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            onPressed: snapshot.files.isEmpty || busy
-                ? null
-                : () => _export(snapshot),
-            icon: exporting
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.file_upload_outlined),
-            tooltip: l10n.deviceHealthDebugExportTooltip,
-          ),
-          IconButton(
-            onPressed: busy ? null : () => _delete(snapshot),
-            icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.delete,
-          ),
-        ],
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          onPressed: busy ? null : () => _export(device, file),
+          icon: exporting
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.file_upload_outlined),
+          tooltip: l10n.deviceHealthDebugExportTooltip,
+        ),
+        IconButton(
+          onPressed: busy ? null : () => _delete(device, file),
+          icon: const Icon(Icons.delete_outline),
+          tooltip: l10n.delete,
+        ),
+      ],
     );
   }
 }
 
-String _formatDateTime(DateTime value) {
+String _activityDayKey(DeviceActivityFiles device, HealthActivityFile file) {
+  if (file.timestamp == null) return 'unknown';
+  final value = file.timestamp!;
+  final date = device.kind == 'oplus'
+      ? value.add(
+          Duration(
+            minutes:
+                int.parse(file.id.substring(8, 10), radix: 16).toSigned(8) * 15,
+          ),
+        )
+      : value.toLocal();
+  return '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+}
+
+String _groupTitle(
+  DeviceActivityFiles device,
+  HealthActivityFile file,
+  bool includeDevice,
+) {
+  final day = _activityDayKey(device, file);
+  if (!includeDevice) return day;
+  return '${device.deviceCode?.isNotEmpty == true ? device.deviceCode : device.deviceId} · $day';
+}
+
+String _fileDate(HealthActivityFile file, String kind) {
+  final value = file.timestamp!;
+  if (kind == 'oplus') {
+    final zone =
+        int.parse(file.id.substring(8, 10), radix: 16).toSigned(8) * 15;
+    final date = value.add(Duration(minutes: zone));
+    return '${date.year}/${date.month}/${date.day}';
+  }
   final local = value.toLocal();
   return '${local.year}/${local.month}/${local.day} '
       '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';

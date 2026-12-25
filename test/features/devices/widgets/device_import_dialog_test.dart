@@ -8,7 +8,7 @@ import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/devices/widgets/device_import_dialog.dart';
 
-const device = MiWearState(
+const device = DeviceRecord(
   name: 'Xiaomi Watch S5',
   addr: 'AA:BB:CC:DD:EE:FF',
   connectType: 'spp',
@@ -74,11 +74,11 @@ void main() {
 }
 
 class _ImportManager extends LocalDeviceManager {
-  MiWearState? imported;
+  DeviceRecord? imported;
   @override
   DeviceManagerState build() => const DeviceManagerState();
   @override
-  Future<void> importSharedDevice(MiWearState device) async {
+  Future<void> importSharedDevice(DeviceRecord device) async {
     imported = device;
   }
 }

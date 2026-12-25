@@ -1,0 +1,72 @@
+syntax = "proto2";
+package oplus.recorder;
+
+message RecordListResponse {
+  optional int32 code = 1;
+  optional int64 time_stamp = 2;
+  optional int32 total_size = 3;
+  repeated RecordInfo record_info_list = 4;
+}
+
+message RecordCheckResponse {
+  optional int32 status = 1;
+}
+
+message RecordWatchSyncRequest {
+  optional RecordInfo info = 1;
+}
+
+message RecordSyncResponse {
+  optional int32 code = 1;
+  optional int64 file_id = 2;
+}
+
+message RecordTransferRequest {
+  optional string file_name = 1;
+  optional int64 file_id = 2;
+}
+
+message RecordCheckRequest {
+  optional string file_name = 1;
+  optional int64 file_id = 2;
+}
+
+message RecordListRequest {
+  optional int32 page_no = 1;
+  optional int32 page_size = 2;
+  optional int64 time_stamp = 3;
+}
+
+message RecordResponse {
+  optional int32 code = 1;
+  optional int32 process = 2;
+}
+
+message RecordSwitchAutoSyncResponse {
+  optional int32 switch = 1;
+}
+
+message RecordSwitchAutoSyncRequest {
+}
+
+message RecordInfo {
+  optional string file_name = 1;
+  optional string file_md5 = 2;
+  optional int64 time_stamp = 3;
+  optional int32 total_time = 4;
+  optional int32 file_size = 5;
+  optional int64 file_id = 6;
+}
+
+message RecordWatchSyncALLRequest {
+  optional int64 time_stamp = 1;
+}
+
+message RecordDeleteRequest {
+  optional string file_name = 1;
+  optional int64 file_id = 2;
+}
+
+message RecordExtraInfo {
+  optional int32 is_support_phone_record_sync = 1;
+}

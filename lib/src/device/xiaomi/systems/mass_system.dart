@@ -3,6 +3,8 @@ import 'dart:collection';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:oronbox/src/core/errors/coded_error.dart';
+import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/device/xiaomi/systems/xiaomi_system.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart'
@@ -149,7 +151,20 @@ class _MassSendJob {
   }
 }
 
+class XiaomiMassPrepareException extends ProtocolException
+    implements CodedError {
+  const XiaomiMassPrepareException(super.message);
+
+  @override
+  String get code => message;
+
+  @override
+  Object? get details => null;
+}
+
 class XiaomiMassSystem extends XiaomiSystem {
+  static final _log = getLogger('XiaomiMassSystem');
+
   late final XiaomiMassSendQueue _sendQueue = XiaomiMassSendQueue(
     execute:
         ({
@@ -203,8 +218,8 @@ class XiaomiMassSystem extends XiaomiSystem {
     int? expectedSliceLength,
     void Function(SendMassCallbackData data)? onProgress,
   }) async {
-    if (component.sppV1) {
-      return _sendSppV1File(
+    if (component.sppV1 || component.bleV1) {
+      return _sendV1File(
         fileData: fileData,
         dataType: dataType,
         expectedSliceLength: expectedSliceLength,
@@ -219,14 +234,14 @@ class XiaomiMassSystem extends XiaomiSystem {
     );
   }
 
-  Future<void> _sendSppV1File({
+  Future<void> _sendV1File({
     required Uint8List fileData,
     required MassDataType dataType,
     int? expectedSliceLength,
     void Function(SendMassCallbackData data)? onProgress,
   }) async {
     final md5 = Uint8List.fromList(crypto.md5.convert(fileData).bytes);
-    final response = await component.requestPool.request<PrepareResponse>(
+    final reply = await component.requestPool.request<pb.WearPacket>(
       packet: pb.WearPacket(
         type: pb.WearPacket_Type.MASS,
         id: Mass_MassID.PREPARE.value,
@@ -239,22 +254,28 @@ class XiaomiMassSystem extends XiaomiSystem {
         ),
       ),
       typeMatcher: (packet) =>
-          packet.whichPayload() == pb.WearPacket_Payload.mass &&
-          packet.id == Mass_MassID.PREPARE.value,
-      responseMapper: (packet) => packet.mass.prepareResponse,
+          packet.type == pb.WearPacket_Type.MASS &&
+          packet.id == Mass_MassID.PREPARE.value &&
+          (packet.hasMass() ||
+              packet.hasErrorCode() ||
+              packet.unknownFields.hasField(100)),
+      responseMapper: (packet) => packet,
       timeout: const Duration(seconds: 10),
     );
-    if (response.prepareStatus != pb_common.PrepareStatus.READY) {
-      throw ProtocolException('SPP v1 mass prepare not READY');
+    final response = _v1PrepareResponse(reply);
+    final resume = response?.remainedDataLength ?? 0;
+    if (resume < 0 || resume > fileData.length) {
+      throw const ProtocolException('Invalid Xiaomi v1 resume position');
     }
-    final resume = response.hasRemainedDataLength()
-        ? response.remainedDataLength.clamp(0, fileData.length)
-        : 0;
-    final chunkSize =
-        expectedSliceLength ??
-        (response.hasExpectedSliceLength()
-            ? response.expectedSliceLength
-            : 2048);
+    final negotiated = response != null && response.hasExpectedSliceLength()
+        ? response.expectedSliceLength
+        : null;
+    // BLE V1 uses the MASS reply on success and the original install
+    // segment length only when the prepare command is unsupported.
+    final segmentLength = response == null ? expectedSliceLength : negotiated;
+    final chunkSize = component.bleV1
+        ? (segmentLength != null && segmentLength > 0 ? segmentLength : 4096)
+        : expectedSliceLength ?? negotiated ?? 2048;
     final packet = MassPacket.build(fileData, dataType, md5: md5);
     final partSize = chunkSize - 4;
     final total = packet.fragmentCount(partSize, sentLength: resume);
@@ -262,6 +283,7 @@ class XiaomiMassSystem extends XiaomiSystem {
     for (final fragment in packet.fragments(
       fragmentSize: partSize,
       sentLength: resume,
+      preserveOriginalLength: component.bleV1,
     )) {
       current++;
       final chunk = BytesBuilder()
@@ -270,18 +292,72 @@ class XiaomiMassSystem extends XiaomiSystem {
         ..addByte(current & 0xff)
         ..addByte((current >> 8) & 0xff)
         ..add(fragment);
-      await component.sendSppV1MassChunk(chunk.toBytes());
+      if (component.bleV1) {
+        await component.bleV1Link.sendUpload(chunk.toBytes());
+      } else {
+        await component.sendSppV1MassChunk(chunk.toBytes());
+      }
       onProgress?.call(
         SendMassCallbackData(
-          progress:
-              (resume + (fileData.length - resume) * current / total) /
-              fileData.length,
+          progress: fileData.isEmpty
+              ? 1
+              : (resume + (fileData.length - resume) * current / total) /
+                    fileData.length,
           totalParts: total,
           currentPartNum: current,
           actualDataPayloadLen: fragment.length,
         ),
       );
     }
+  }
+
+  PrepareResponse? _v1PrepareResponse(pb.WearPacket reply) {
+    // MiFitness falls back only for an unsupported command. Status 1
+    // inside PrepareResponse means BUSY and must never start an upload.
+    if (reply.hasErrorCode() || reply.unknownFields.hasField(100)) {
+      final code =
+          reply.unknownFields.getField(100)?.varints.lastOrNull?.toInt() ??
+          reply.errorCode.value;
+      if (component.bleV1 && code == pb_common.ErrorCode.NOT_SUPPORT.value) {
+        return null;
+      }
+      final error = pb_common.ErrorCode.valueOf(code);
+      _log.warning('[${entity.id}] MASS prepare errorCode=$code ($error)');
+      throw XiaomiMassPrepareException(switch (error) {
+        pb_common.ErrorCode.BUSY_IN_OTA ||
+        pb_common.ErrorCode.BUSY_IN_UPLOAD_LOG ||
+        pb_common.ErrorCode.BUSY_IN_A2DP => 'device_busy',
+        pb_common.ErrorCode.NOT_SUPPORT => 'unsupported',
+        _ => 'file_transfer_failed',
+      });
+    }
+    if (!reply.mass.hasPrepareResponse()) {
+      _log.warning('[${entity.id}] MASS prepare missing response');
+      throw const XiaomiMassPrepareException('file_transfer_failed');
+    }
+    final response = reply.mass.prepareResponse;
+    // Newer device status codes (including 9 and 10) are not in wear_common.
+    final status =
+        response.unknownFields.getField(2)?.varints.lastOrNull?.toInt() ??
+        (response.hasPrepareStatus() ? response.prepareStatus.value : null);
+    if (status != pb_common.PrepareStatus.READY.value) {
+      final reason = status == null
+          ? null
+          : pb_common.PrepareStatus.valueOf(status);
+      _log.warning('[${entity.id}] MASS prepare status=$status ($reason)');
+      throw XiaomiMassPrepareException(switch (reason) {
+        pb_common.PrepareStatus.BUSY => 'device_busy',
+        pb_common.PrepareStatus.DUPLICATED => 'file_already_exists',
+        pb_common.PrepareStatus.LOW_STORAGE => 'install_low_storage',
+        pb_common.PrepareStatus.LOW_BATTERY => 'install_low_battery',
+        pb_common.PrepareStatus.OP_NOT_SUPPORT => 'unsupported',
+        pb_common.PrepareStatus.EXCEED_QUANTITY_LIMIT =>
+          'install_quantity_limit',
+        pb_common.PrepareStatus.NETWORK_ERROR => 'network_error',
+        _ => 'file_transfer_failed',
+      });
+    }
+    return response;
   }
 
   Future<ReverseMassReceiveResult> beginReverseMassReceive(

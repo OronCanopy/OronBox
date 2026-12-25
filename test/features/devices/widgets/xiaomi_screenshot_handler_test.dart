@@ -22,7 +22,10 @@ class _Host implements OronBoxCommandBus {
       const CommandResult.success();
 
   void screenshot(List<int> bytes) => controller.add(
-    CommandEvent('device.xiaomi.screenshot.received', data: {'bytes': bytes}),
+    CommandEvent(
+      'device.event.xiaomi.screenshot.received',
+      data: {'bytes': bytes},
+    ),
   );
 }
 
@@ -38,7 +41,7 @@ void main() {
     ProviderScope(
       overrides: [
         applicationHostProvider.overrideWithValue(host),
-        xiaomiScreenshotSaverProvider.overrideWithValue(save),
+        deviceScreenshotSaverProvider.overrideWithValue(save),
       ],
       child: MaterialApp(
         locale: const Locale('zh'),

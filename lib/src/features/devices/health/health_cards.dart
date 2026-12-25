@@ -25,7 +25,7 @@ class HealthMetricCard extends StatelessWidget {
     super.key,
   });
 
-  final XiaomiHealthMetric metric;
+  final HealthMetric metric;
   final String title;
   final IconData icon;
   final Color color;

@@ -1,3 +1,5 @@
+import '../../../support/test_credential_files.dart';
+
 import 'dart:io';
 
 import 'package:oronbox/src/core/services/private_app_state.dart';
@@ -18,6 +20,7 @@ import 'package:oronbox/src/host/application_host_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(useTestCredentialFiles);
   TestWidgetsFlutterBinding.ensureInitialized();
   test('extracts Xiaomi and Huami authkeys from wearable log zip', () {
     const log = '''

@@ -96,7 +96,9 @@ class XiaomiAuthSystem extends XiaomiPbSystem {
         if (_stage == _AuthStage.verifying &&
             packet.id == pb_account.Account_AccountID.AUTH_VERIFY.value &&
             account.errorCode == pb_account.Account_ErrorCode.NO_BOUND) {
-          failPending(XiaomiAuthRejected('device is not bound', notBound: true));
+          failPending(
+            XiaomiAuthRejected('device is not bound', notBound: true),
+          );
         }
 
       case pb_account.Account_Payload.authDeviceVerify:
@@ -166,9 +168,11 @@ class XiaomiAuthSystem extends XiaomiPbSystem {
   Future<void> _finishAuthentication(int generation) async {
     // Capability registration is best effort.  It must not turn an otherwise
     // usable device connection into an auth failure.
-    await entity
-        .system<XiaomiScreenshotSystem>()
-        ?.negotiateAfterAuthentication();
+    if (!component.bleV1) {
+      await entity
+          .system<XiaomiScreenshotSystem>()
+          ?.negotiateAfterAuthentication();
+    }
     if (generation != _generation || _completer == null) return;
     entity.emit(DeviceAuthenticated(deviceId: entity.id));
     final c = _completer;

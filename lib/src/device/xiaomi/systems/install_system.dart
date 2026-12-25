@@ -1,3 +1,5 @@
+import '../protocol/xiaomi_notification_icon.dart';
+
 import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
@@ -29,6 +31,10 @@ import 'package:oronbox/src/device/xiaomi/protocol/packet/mass_packet.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/transport/mass_transfer.dart';
 
 class XiaomiInstallSystem extends XiaomiPbSystem {
+  XiaomiInstallSystem({this.notificationIcon});
+  final Future<Uint8List?> Function(String)? notificationIcon;
+  final _pendingIcons = <String>{};
+  Future<void> _iconTail = Future.value();
   static final _log = getLogger('XiaomiInstallSystem');
   final _inProgress = <MassDataType>{};
   _ProtoWaiter? _resultWaiter;
@@ -107,6 +113,14 @@ class XiaomiInstallSystem extends XiaomiPbSystem {
     String? replaceWatchfaceId,
     void Function(double progress)? onProgress,
   }) async {
+    if (component.bleV1 &&
+        (watchfaceBytes.length < 0xa8 ||
+            watchfaceBytes[0] != 0x5a ||
+            watchfaceBytes[1] != 0xa5 ||
+            watchfaceBytes[2] != 0x34 ||
+            watchfaceBytes[3] != 0x12)) {
+      throw const FormatException('Invalid Xiaomi Band 8 watchface header');
+    }
     final restrictedId = restrictedWatchfaceIdFor(
       payload: watchfaceBytes,
       identifier: watchfaceId,
@@ -213,6 +227,12 @@ class XiaomiInstallSystem extends XiaomiPbSystem {
               : null,
         );
 
+        if (component.bleV1 &&
+            (result == null ||
+                !result.watchFace.hasInstallResult() ||
+                result.watchFace.installResult.id != effectiveWatchfaceId)) {
+          throw const ProtocolException('Watchface install result ID mismatch');
+        }
         final code = result!.watchFace.installResult.code;
         _log.info('[${entity.id}] watchface install result: $code');
         if (code != pb_watchface.InstallResult_Code.INSTALL_SUCCESS &&
@@ -286,6 +306,7 @@ class XiaomiInstallSystem extends XiaomiPbSystem {
   Future<void> installNotificationIcon(
     Uint8List iconBytes, {
     required String packageName,
+    bool encodeImage = false,
     void Function(double progress)? onProgress,
   }) async {
     return _runInstall(
@@ -328,8 +349,16 @@ class XiaomiInstallSystem extends XiaomiPbSystem {
             ? prepareRet.appIconResponse.expectedSliceLength
             : null;
 
+        final response = prepareRet.appIconResponse;
+        final bytes = encodeImage
+            ? XiaomiNotificationIcon.encode(
+                iconBytes,
+                response.supportImageFormat.value,
+                response.expectedMaxSize,
+              )
+            : iconBytes;
         await _massSystem.sendFile(
-          fileData: iconBytes,
+          fileData: bytes,
           dataType: MassDataType.notificationIcon,
           expectedSliceLength: expectedSliceLength,
           onProgress: (data) => _emitProgress(data, onProgress),
@@ -418,7 +447,34 @@ class XiaomiInstallSystem extends XiaomiPbSystem {
 
   @override
   void onWearPacket(pb.WearPacket packet) {
-    // Installation results use the temporary packet listener.
+    if (packet.type != pb.WearPacket_Type.NOTIFICATION ||
+        packet.id !=
+            pb_notification.Notification_NotificationID.APP_ICON_APPLY.value ||
+        !packet.notification.hasAppIconApply() ||
+        notificationIcon == null) {
+      return;
+    }
+    final package = packet.notification.appIconApply.packageName;
+    if (package.isEmpty || !_pendingIcons.add(package)) return;
+    final generation = _generation;
+    _iconTail = _iconTail.then((_) async {
+      try {
+        if (entity.isDisposed || generation != _generation) return;
+        final bytes = await notificationIcon!(package);
+        if (bytes == null || entity.isDisposed || generation != _generation) {
+          return;
+        }
+        await installNotificationIcon(
+          bytes,
+          packageName: package,
+          encodeImage: true,
+        );
+      } catch (error) {
+        _log.fine('Notification icon transfer failed: ${error.runtimeType}');
+      } finally {
+        _pendingIcons.remove(package);
+      }
+    });
   }
 
   void abortPending([Object? reason, StackTrace? stackTrace]) {

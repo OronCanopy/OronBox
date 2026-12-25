@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:oronbox/src/core/logging/logging_service.dart';
-import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/device/core/entity.dart';
 import 'package:oronbox/src/device/core/event_bus.dart';
 import 'package:oronbox/src/device/core/transport.dart';
@@ -69,10 +68,3 @@ abstract class DeviceEntityFactory {
     required DeviceEventBus eventBus,
   });
 }
-
-DeviceKind? parseDeviceKind(String value) => deviceKindFromString(value);
-
-String deviceKindString(DeviceKind kind) => switch (kind) {
-  DeviceKind.xiaomi => 'xiaomi',
-  DeviceKind.zepp => 'zepp',
-};

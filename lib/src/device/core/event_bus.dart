@@ -122,28 +122,37 @@ final class XiaomiHealthStateUpdated extends DeviceEvent {
   final XiaomiHealthState health;
 }
 
-/// The wearable started or stopped the phone finder through the Xiaomi
-/// private system channel. This is an inbound event: the phone reacts locally
-/// instead of sending the same command back to the wearable.
-final class XiaomiFindPhoneRequested extends DeviceEvent {
-  const XiaomiFindPhoneRequested({
+/// Inbound finder state; the host starts or stops its local alert.
+class FindPhoneRequested extends DeviceEvent {
+  const FindPhoneRequested({
     required super.deviceId,
     required this.finding,
+    this.oneShot = false,
   });
+
+  final bool finding;
+  final bool oneShot;
+}
+
+final class XiaomiFindPhoneRequested extends FindPhoneRequested {
+  const XiaomiFindPhoneRequested({
+    required super.deviceId,
+    required super.finding,
+  });
+}
+
+/// Finder state reported by the device or its protocol adapter.
+class FindWearableUpdated extends DeviceEvent {
+  const FindWearableUpdated({required super.deviceId, required this.finding});
 
   final bool finding;
 }
 
-/// The wearable started or stopped its own finder through the Xiaomi private
-/// system channel. This is an inbound state notification: the phone updates
-/// the device-page switch instead of sending a second command back.
-final class XiaomiFindWearableRequested extends DeviceEvent {
+final class XiaomiFindWearableRequested extends FindWearableUpdated {
   const XiaomiFindWearableRequested({
     required super.deviceId,
-    required this.finding,
+    required super.finding,
   });
-
-  final bool finding;
 }
 
 final class XiaomiScreenshotReceived extends DeviceEvent {
@@ -171,7 +180,7 @@ final class XiaomiAudioRecordReceived extends DeviceEvent {
 final class XiaomiGnssAccountRequired extends DeviceEvent {
   const XiaomiGnssAccountRequired({required super.deviceId});
 
-  static const commandEvent = 'device.xiaomi.gnss.account_required';
+  static const commandEvent = 'device.event.xiaomi.gnss.account_required';
 }
 
 final class XiaomiWifiPasswordRequested extends DeviceEvent {
@@ -182,7 +191,7 @@ final class XiaomiWifiPasswordRequested extends DeviceEvent {
     required this.frequency,
   });
 
-  static const commandEvent = 'device.xiaomi.wifi.password_requested';
+  static const commandEvent = 'device.event.xiaomi.wifi.password_requested';
 
   final String ssid;
   final int authMode;
@@ -204,6 +213,19 @@ final class DeviceInfoUpdated extends DeviceEvent {
   final SystemInfo info;
 }
 
+final class InstalledAppChanged extends DeviceEvent {
+  const InstalledAppChanged({
+    required super.deviceId,
+    required this.app,
+    required this.removed,
+    this.restartRequired = false,
+  });
+  static const restartEvent = 'device.app.restart_required';
+  final bool restartRequired;
+  final AppInfo app;
+  final bool removed;
+}
+
 final class AppListUpdated extends DeviceEvent {
   const AppListUpdated({required super.deviceId, required this.apps});
 
@@ -217,6 +239,14 @@ final class WatchfaceListUpdated extends DeviceEvent {
   });
 
   final List<WatchfaceInfo> watchfaces;
+}
+
+final class StorageRemainingUpdated extends DeviceEvent {
+  const StorageRemainingUpdated({
+    required super.deviceId,
+    required this.remainingMb,
+  });
+  final int remainingMb;
 }
 
 final class StorageInfoUpdated extends DeviceEvent {

@@ -1,0 +1,63 @@
+syntax = "proto2";
+package oplus.notification;
+
+message ParsedNotificationProto {
+  optional int32 id = 1;
+  optional string key = 2;
+  optional string group_key = 3;
+  optional bool is_group_summary = 4;
+  optional string tag = 5;
+  optional string title = 6;
+  optional int64 when_time_millis = 7;
+  optional int64 post_time_millis = 8;
+  optional string package_name = 9;
+  optional string app_name = 10;
+  optional int32 flags = 11;
+  optional int32 user_id = 12;
+  optional string group = 13;
+  optional bool is_work_profile = 14;
+  optional int32 color = 18;
+  optional bool is_interruptible = 19;
+  optional bool should_only_alert_once = 20;
+  optional int32 group_alert_behavior = 21;
+  optional string bridge_tag = 22;
+  optional string sub_text = 23;
+  optional string content_intent_id = 24;
+  optional bool is_emergency = 25;
+  optional NotificationStyleProto style = 26;
+}
+
+message SimpleNotificationProto {
+  optional int32 id = 1;
+  optional string key = 2;
+  optional string tag = 3;
+  optional string pkg_name = 4;
+  optional int64 post_time = 5;
+}
+
+message DismissNotificationProto {
+  repeated SimpleNotificationProto ntfs = 1;
+  optional bool is_remove_all = 2;
+}
+
+message NotificationStyleProto {
+  optional string style_type = 1;
+  optional VerifyCodeStyleProto verify_code = 8;
+  optional StandardStyleProto standard_style = 2;
+}
+
+message StandardStyleProto {
+  optional string body = 1;
+}
+
+message VerifyCodeStyleProto {
+  optional string body = 1;
+  optional string verify_code = 2;
+  optional string uuid_key = 3;
+  optional bytes verify_code_encode = 4;
+}
+message Negotiate {
+  optional string uuid = 1;
+  optional bytes pub_key = 2;
+  optional int32 mode = 3;
+}

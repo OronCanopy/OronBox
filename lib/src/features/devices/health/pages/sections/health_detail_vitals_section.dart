@@ -1,9 +1,9 @@
 part of '../xiaomi_health_detail_page.dart';
 
-extension _HealthDetailVitalsSection on _XiaomiHealthDetailPageState {
+extension _HealthDetailVitalsSection on _HealthDetailPageState {
   Widget _heartRate(BuildContext context) {
     final content = <Widget>[_series(context)];
-    final summary = _periodVitalsCard(context, XiaomiHealthMetric.heartRate);
+    final summary = _periodVitalsCard(context, HealthMetric.heartRate);
     if (summary != null) {
       content
         ..add(const SizedBox(height: 16))
@@ -79,7 +79,7 @@ extension _HealthDetailVitalsSection on _XiaomiHealthDetailPageState {
     );
   }
 
-  Widget? _periodVitalsCard(BuildContext context, XiaomiHealthMetric metric) {
+  Widget? _periodVitalsCard(BuildContext context, HealthMetric metric) {
     final range = _currentRange;
     final days = _dailyDaysInRange(range)
         .where((day) => _hasDailyVitals(day, metric))
@@ -102,13 +102,13 @@ extension _HealthDetailVitalsSection on _XiaomiHealthDetailPageState {
 
     final isDay = _period == HealthChartPeriod.day;
     final values = switch (metric) {
-      XiaomiHealthMetric.heartRate => _heartRateOverviewValues(
+      HealthMetric.heartRate => _heartRateOverviewValues(
         context,
         days,
         samples,
         isDay,
       ),
-      XiaomiHealthMetric.stress => _stressOverviewValues(
+      HealthMetric.stress => _stressOverviewValues(
         context,
         days,
         samples,
@@ -122,19 +122,19 @@ extension _HealthDetailVitalsSection on _XiaomiHealthDetailPageState {
     );
   }
 
-  bool _hasDailyVitals(HealthDailySummary day, XiaomiHealthMetric metric) =>
+  bool _hasDailyVitals(HealthDailySummary day, HealthMetric metric) =>
       switch (metric) {
-        XiaomiHealthMetric.heartRate =>
+        HealthMetric.heartRate =>
           day.restingHeartRate != null ||
               day.minHeartRate != null ||
               day.maxHeartRate != null ||
               day.averageHeartRate != null,
-        XiaomiHealthMetric.bloodOxygen =>
+        HealthMetric.bloodOxygen =>
           day.currentBloodOxygen != null ||
               day.averageBloodOxygen != null ||
               day.minBloodOxygen != null ||
               day.maxBloodOxygen != null,
-        XiaomiHealthMetric.stress =>
+        HealthMetric.stress =>
           day.averageStress != null ||
               day.minStress != null ||
               day.maxStress != null,
@@ -344,8 +344,8 @@ extension _HealthDetailVitalsSection on _XiaomiHealthDetailPageState {
   Widget _restingHeartRate(BuildContext context) {
     return _HealthTrendSection(
       data: args.data,
-      metric: XiaomiHealthMetric.restingHeartRate,
-      color: _color(context, XiaomiHealthMetric.restingHeartRate),
+      metric: HealthMetric.restingHeartRate,
+      color: _color(context, HealthMetric.restingHeartRate),
       period: _period,
       anchorDate: _anchorDate,
     );

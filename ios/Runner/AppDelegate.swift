@@ -5,6 +5,7 @@ import UIKit
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var backgroundTasks: [Int: UIBackgroundTaskIdentifier] = [:]
   private var nextBackgroundTaskId = 0
+  private var logDocument: UIDocumentInteractionController?
   private var systemNotifications: SystemNotificationChannel?
 
   /// Shared "open with" file channel; SceneDelegate pushes files through it.
@@ -55,6 +56,38 @@ import UIKit
         result(nil)
       default:
         result(FlutterMethodNotImplemented)
+      }
+    }
+
+    let logs = FlutterMethodChannel(
+      name: "org.oroncanopy.oronbox/logs",
+      binaryMessenger: registrar.messenger()
+    )
+    logs.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "openExport" || call.method == "shareExport" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      guard let self,
+            let path = (call.arguments as? [String: Any])?["path"] as? String,
+            FileManager.default.isReadableFile(atPath: path),
+            let scene = UIApplication.shared.connectedScenes
+              .compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
+            var presenter = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController
+      else { result(false); return }
+      while let presented = presenter.presentedViewController { presenter = presented }
+      let url = URL(fileURLWithPath: path)
+      let bounds = presenter.view.bounds
+      let anchor = CGRect(x: bounds.midX, y: bounds.midY, width: 1, height: 1)
+      if call.method == "openExport" {
+        let document = UIDocumentInteractionController(url: url)
+        self.logDocument = document
+        result(document.presentOpenInMenu(from: anchor, in: presenter.view, animated: true))
+      } else {
+        let share = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        share.popoverPresentationController?.sourceView = presenter.view
+        share.popoverPresentationController?.sourceRect = anchor
+        presenter.present(share, animated: true) { result(true) }
       }
     }
 

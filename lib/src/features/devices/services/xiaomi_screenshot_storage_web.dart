@@ -4,12 +4,15 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
-Future<String?> saveXiaomiScreenshot(Uint8List bytes) async {
+import 'screenshot_file_format.dart';
+
+Future<String?> saveDeviceScreenshot(Uint8List bytes) async {
   if (bytes.isEmpty) return null;
-  final fileName = 'IMG_${DateTime.now().microsecondsSinceEpoch}.png';
+  final extension = screenshotFileExtension(bytes);
+  final fileName = 'IMG_${DateTime.now().microsecondsSinceEpoch}.$extension';
   final blob = web.Blob(
     [bytes.toJS].toJS,
-    web.BlobPropertyBag(type: 'image/png'),
+    web.BlobPropertyBag(type: screenshotMimeType(bytes)),
   );
   final url = web.URL.createObjectURL(blob);
   final anchor = web.HTMLAnchorElement()

@@ -28,6 +28,7 @@ class MediaUploadResult {
 class MediaFileDescriptor {
   MediaFileDescriptor({
     this.identifier,
+    this.sourceId,
     required this.name,
     this.size,
     this.durationSecs,
@@ -36,6 +37,7 @@ class MediaFileDescriptor {
   });
 
   final pb_media.MediaFile_Identifier? identifier;
+  final String? sourceId;
   final String name;
   final int? size;
   final int? durationSecs;
@@ -43,7 +45,7 @@ class MediaFileDescriptor {
   final pb_media_enum.MediaFile_Type? mediaType;
 
   String get stableKey =>
-      identifier?.id.isNotEmpty == true ? identifier!.id : name;
+      sourceId ?? (identifier?.id.isNotEmpty == true ? identifier!.id : name);
 }
 
 class MediaUploadProgress {

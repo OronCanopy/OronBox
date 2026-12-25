@@ -5,6 +5,8 @@ import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_browser_authorization.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_oauth_callback.dart';
+import 'package:oronbox/src/features/accounts/models/oplus_account_login_request.dart';
+import 'package:oronbox/src/features/accounts/models/oplus_account_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 
@@ -80,6 +82,7 @@ class HostAccountsState {
   HostAccount get xiaomi => _account('xiaomi');
   HostAccount get amazfit => _account('amazfit');
   HostAccount get bandbbs => _account('bandbbs');
+  HostAccount get oplus => _account('oplus');
 
   HostAccount _account(String provider) {
     final account = accounts[provider] ?? HostAccount(provider: provider);
@@ -117,6 +120,7 @@ class HostAccountsNotifier extends Notifier<HostAccountsState> {
   StreamSubscription<CommandEvent>? _subscription;
   String? _lastNoticeCode;
   DateTime? _lastNoticeAt;
+  VoidCallback? _cancelOPlusLogin;
 
   @override
   HostAccountsState build() {
@@ -132,7 +136,10 @@ class HostAccountsNotifier extends Notifier<HostAccountsState> {
         unawaited(refresh());
       }
     });
-    ref.onDispose(() => unawaited(_subscription?.cancel()));
+    ref.onDispose(() {
+      _cancelOPlusLogin?.call();
+      unawaited(_subscription?.cancel());
+    });
     scheduleMicrotask(refresh);
     return const HostAccountsState();
   }
@@ -155,7 +162,9 @@ class HostAccountsNotifier extends Notifier<HostAccountsState> {
   }
 
   Future<void> refresh() async {
+    if (!ref.mounted) return;
     final value = await _execute(const OronBoxCommand(method: 'account.list'));
+    if (!ref.mounted) return;
     _replaceAccounts(value);
   }
 
@@ -187,6 +196,90 @@ class HostAccountsNotifier extends Notifier<HostAccountsState> {
         'username': username,
         'password': password,
       },
+    ),
+  );
+
+  Future<HostAccount> loginOPlus(
+    Future<OPlusAccountSession?> Function(OPlusAccountLoginRequest request)
+    authorize,
+  ) async {
+    state = state.copyWith(busyProvider: 'oplus', clearError: true);
+    final host = ref.read(applicationHostProvider);
+    Future<Object?> execute(OronBoxCommand command) async {
+      final result = await host.execute(command);
+      if (!result.ok) throw HostCommandException.fromCommand(result.error!);
+      return result.value;
+    }
+
+    String? pending;
+    Future<void> cancelPending() async {
+      if (pending == null) return;
+      try {
+        await execute(
+          OronBoxCommand(
+            method: 'account.oplus.cancel',
+            params: {'attemptId': pending},
+          ),
+        );
+      } catch (_) {}
+    }
+
+    void cancel() => unawaited(cancelPending());
+    _cancelOPlusLogin = cancel;
+    try {
+      var value = (await execute(
+        const OronBoxCommand(
+          method: 'account.login',
+          params: {'provider': 'oplus'},
+        ),
+      ) as Map).cast<String, Object?>();
+      if (value['authorizationRequired'] == true) {
+        final request = OPlusAccountLoginRequest.fromJson(value);
+        pending = request.attemptId;
+        if (!ref.mounted) return const HostAccount(provider: 'oplus');
+        final session = await authorize(request);
+        if (!ref.mounted) return const HostAccount(provider: 'oplus');
+        if (session == null) {
+          await execute(
+            OronBoxCommand(
+              method: 'account.oplus.cancel',
+              params: {'attemptId': pending},
+            ),
+          );
+          pending = null;
+          await refresh();
+          return state.oplus;
+        }
+        value = (await execute(
+          OronBoxCommand(
+            method: 'account.oplus.complete',
+            params: {'attemptId': pending, 'loginResponse': session.toJson()},
+          ),
+        ) as Map).cast<String, Object?>();
+        pending = null;
+      }
+      final account = HostAccount.fromJson(value);
+      if (ref.mounted) {
+        state = state.copyWith(accounts: {...state.accounts, 'oplus': account});
+      }
+      return account;
+    } catch (error) {
+      if (ref.mounted) state = state.copyWith(error: error.toString());
+      rethrow;
+    } finally {
+      await cancelPending();
+      if (identical(_cancelOPlusLogin, cancel)) _cancelOPlusLogin = null;
+      if (ref.mounted && state.busyProvider == 'oplus') {
+        state = state.copyWith(clearBusy: true);
+      }
+    }
+  }
+
+  Future<HostAccount> importDevices(String provider) => _mutate(
+    provider,
+    OronBoxCommand(
+      method: 'account.devices.import',
+      params: {'provider': provider},
     ),
   );
 

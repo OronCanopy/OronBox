@@ -7,6 +7,23 @@ import 'package:oronbox/src/device/core/bluetooth_platform.dart';
 import 'package:oronbox/src/device/core/connect_type.dart';
 
 void main() {
+  test('Band 8 protocol subscribes to 51 and sends through 52', () async {
+    final connection = _FakeBluetoothConnection();
+    final transport = BleTransport.xiaomiBluetooth(connection, bleV1: true);
+    addTearDown(transport.dispose);
+    await transport.start();
+    await transport.send(Uint8List.fromList([0, 0, 2, 2, 8, 1]));
+    expect(
+      connection.subscribed.single?.characteristicUuid,
+      xiaomiBleV1CommandRead.characteristicUuid,
+    );
+    expect(
+      connection.sent.single?.characteristicUuid,
+      xiaomiBleV1CommandWrite.characteristicUuid,
+    );
+    expect(connection.writeModes, [false]);
+  });
+
   test('explicit write mode overrides the Zepp transport default', () async {
     final connection = _FakeBluetoothConnection();
     final transport = BleTransport.zeppBluetooth(connection);
@@ -31,6 +48,8 @@ void main() {
 
 class _FakeBluetoothConnection implements BluetoothConnection {
   final writeModes = <bool>[];
+  final subscribed = <BleRequiredCharacteristic?>[];
+  final sent = <BleRequiredCharacteristic?>[];
 
   @override
   Stream<bool> get connectionState => const Stream.empty();
@@ -60,13 +79,16 @@ class _FakeBluetoothConnection implements BluetoothConnection {
     bool withResponse = false,
   }) async {
     writeModes.add(withResponse);
+    sent.add(characteristic);
   }
 
   @override
   Future<void> subscribe({
     BleRequiredCharacteristic? characteristic,
     void Function(Uint8List data)? onData,
-  }) async {}
+  }) async {
+    subscribed.add(characteristic);
+  }
 
   @override
   Future<void> unsubscribe({BleRequiredCharacteristic? characteristic}) async {}

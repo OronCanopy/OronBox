@@ -22,6 +22,7 @@ CommunityResourceDetail firmwareDownloadResource(
       format: ResourceContentFormat.plainText,
       value: '',
     ),
+    extensions: {if (package.md5 != null) 'firmwareMd5': package.md5},
     files: [
       CommunityResourceFile(
         id: package.fileName,

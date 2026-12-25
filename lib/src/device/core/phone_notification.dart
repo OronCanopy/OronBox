@@ -11,8 +11,10 @@ class PhoneNotification {
     required this.title,
     required this.body,
     required this.timestamp,
+    this.verificationCode,
   });
 
+  final String? verificationCode;
   final String key;
   final String package;
   final String appName;

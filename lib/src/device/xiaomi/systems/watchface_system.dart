@@ -10,7 +10,7 @@ import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_watch_face.pb.
 
 class XiaomiWatchfaceSystem extends XiaomiPbSystem {
   static final _log = getLogger('XiaomiWatchfaceSystem');
-  final _uninstallCancellation = StreamController<void>.broadcast(sync: true);
+  final _operationCancellation = StreamController<void>.broadcast(sync: true);
   bool _disposed = false;
 
   final _editWaiters = <Completer<pb_watchface.EditResponse>>[];
@@ -19,8 +19,23 @@ class XiaomiWatchfaceSystem extends XiaomiPbSystem {
   final _supportDataWaiters = <Completer<List<int>>>[];
 
   Future<void> setWatchface(String watchfaceId) async {
+    if (_disposed || entity.isDisposed) {
+      throw StateError('Watchface system has been disposed');
+    }
     _log.info('[${entity.id}] set watchface: $watchfaceId');
-    await component.sendPbPacket(_buildWatchfaceSet(watchfaceId));
+    // A transport ACK does not mean the watchface runtime has finished switching.
+    final success = await component.requestPool.request<bool>(
+      packet: _buildWatchfaceSet(watchfaceId),
+      typeMatcher: (packet) =>
+          packet.type == pb.WearPacket_Type.WATCH_FACE &&
+          packet.id ==
+              pb_watchface.WatchFace_WatchFaceID.SET_WATCH_FACE.value &&
+          packet.hasWatchFace() &&
+          packet.watchFace.hasSuccess(),
+      responseMapper: (packet) => packet.watchFace.success,
+      cancellation: _operationCancellation.stream,
+    );
+    if (!success) throw ProtocolException('Watch rejected watchface switch');
   }
 
   Future<void> uninstallWatchface(String watchfaceId) async {
@@ -36,7 +51,7 @@ class XiaomiWatchfaceSystem extends XiaomiPbSystem {
               pb_watchface.WatchFace_WatchFaceID.REMOVE_WATCH_FACE.value &&
           packet.watchFace.hasSuccess(),
       responseMapper: (packet) => packet.watchFace.success,
-      cancellation: _uninstallCancellation.stream,
+      cancellation: _operationCancellation.stream,
     );
     if (!success) throw ProtocolException('Watch rejected watchface removal');
   }
@@ -45,8 +60,8 @@ class XiaomiWatchfaceSystem extends XiaomiPbSystem {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
-    _uninstallCancellation.add(null);
-    await _uninstallCancellation.close();
+    _operationCancellation.add(null);
+    await _operationCancellation.close();
     await super.dispose();
   }
 

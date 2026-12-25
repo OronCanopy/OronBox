@@ -1,3 +1,19 @@
+import 'package:oronbox/src/features/devices/services/weather_sync_service.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_screenshot_system.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_settings_system.dart';
+import 'package:oronbox/src/device/oplus/oplus_credentials.dart';
+import 'package:oronbox/src/device/oplus/oplus_device_factory.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_weather_system.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_find_device_system.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_notification_system.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_recording_system.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_music_system.dart';
+import 'package:oronbox/src/device/oplus/oplus_pairing_link.dart';
+import 'package:oronbox/src/features/devices/services/oplus_device_connection.dart';
+import 'package:oronbox/src/features/accounts/services/oplus_account_service.dart';
+import 'package:oronbox/src/features/accounts/services/oplus_health_cloud_client.dart';
+import 'package:oronbox/src/device/oplus/models/oplus_cloud_device.dart';
+import 'package:oronbox/src/features/devices/services/passive_reconnect.dart';
 import 'package:oronbox/src/device/core/phone_notification.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/xiaomi_plugin_notification.dart';
 import 'package:oronbox/src/device/zeppos/systems/zeppos_notification_system.dart';
@@ -8,7 +24,6 @@ import 'package:oronbox/src/device/xiaomi/systems/factory_system.dart';
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
@@ -82,20 +97,24 @@ import 'package:oronbox/src/device/zeppos/systems/zeppos_watchface_system.dart';
 import 'package:oronbox/src/device/zeppos/systems/zeppos_voice_memos_system.dart';
 import 'package:oronbox/src/device/zeppos/zeppos_btbr_transport.dart';
 import 'package:oronbox/src/device/zeppos/zeppos_device_catalog.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_info_system.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_resource_system.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_network_system.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_setup_system.dart';
 import 'package:oronbox/src/device/zeppos/zeppos_device_factory.dart';
 import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
 import 'package:oronbox/src/features/devices/health/health_models.dart';
 import 'package:oronbox/src/features/devices/health/health_store.dart';
 import 'package:oronbox/src/features/devices/health/xiaomi_health_sync_service.dart';
+import 'package:oronbox/src/features/devices/health/oplus_health_sync_service.dart';
+import 'package:oronbox/src/device/oplus/systems/oplus_health_system.dart';
 import 'package:oronbox/src/features/devices/models/xiaomi_device_features.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_sync_preferences.dart';
+import 'package:oronbox/src/features/devices/services/device_sync_preferences.dart';
 import 'package:oronbox/src/features/devices/domain/device_scan_results.dart';
 import 'package:oronbox/src/features/devices/utils/device_address.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart'
     as pb;
-import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_watch_face.pb.dart'
-    as pb_watchface;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_media.pb.dart'
     as pb_media;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_media.pbenum.dart'
@@ -152,17 +171,33 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
   Stream<Uint8List> get rawProtocolOutgoingFrames =>
       _rawProtocolOutgoingFrames.stream;
 
-  DeviceKind? get currentDeviceKind {
-    final device = state.currentDevice;
-    if (device == null) return null;
-    return DeviceRegistry.resolveIdentity(
-      name: device.name,
-      codename: device.codename,
-    ).kind;
-  }
+  DeviceKind? get currentDeviceKind => state.currentDevice?.profile.kind;
 
+  bool get supportsHealthSync =>
+      currentDeviceKind == DeviceKind.xiaomi ||
+      currentDeviceKind == DeviceKind.oplus;
+  DeviceKind get connectedKind =>
+      currentDeviceKind ??
+      (throw const ProtocolException('Device platform unavailable'));
+
+  Future<DeviceWeatherData> fetchWeather(String city) =>
+      WeatherSyncService().fetch(
+        city,
+        kind: connectedKind,
+        model: systemInfo?.model,
+        firmwareVersion: systemInfo?.firmwareVersion,
+      );
+  String? get currentOPlusGuid => null;
+  String? get currentOPlusSoftwareVersion => null;
   int? get currentZeppOsDeviceSource => null;
   String? get currentDeviceId => state.currentDevice?.addr;
+
+  Future<Map<String, Object?>> oplusSettings(
+    String setting,
+    Map<String, Object?>? update,
+  ) => Future.error(UnsupportedError('OPlus settings unavailable'));
+
+  Future<void> preparePhoneNotifications(String deviceId) async {}
 
   Future<bool> forwardPhoneNotification(
     String deviceId,
@@ -257,7 +292,7 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
       _log.fine('device synchronization timestamp skipped: no device');
       return;
     }
-    await XiaomiSyncPreferences.setLastSuccessfulDeviceSyncAt(
+    await DeviceSyncPreferences.setLastSuccessfulDeviceSyncAt(
       resolvedDeviceId,
       DateTime.now(),
     );
@@ -272,7 +307,7 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
     String addr,
     String name,
     String authKey, {
-    DeviceKind kind = DeviceKind.xiaomi,
+    DeviceKind? kind,
     String connectType = 'ble',
   });
   Future<void> pairXiaomi(
@@ -296,8 +331,8 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
   Future<void> syncDevice();
   Future<void> refreshDeviceData();
   Future<void> setFindingZeppOsDevice(bool finding);
-  Future<void> setFindingXiaomiPhone(bool finding);
-  Future<void> setFindingXiaomiWearable(bool finding);
+  Future<void> setFindingPhone(bool finding);
+  Future<void> setFindingWearable(bool finding);
   void setVoiceLabEnabled(bool enabled) {}
   void updateVoiceSystemState() {}
   Future<void> sendXiaoAiReply(
@@ -326,6 +361,7 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
   Future<void> setXiaoAiContinuousCapture(bool enabled);
   Future<void> setXiaoAiEndpoint(int endpoint);
   Future<Uint8List> requestZeppOsScreenshot();
+  Future<Uint8List> requestDeviceScreenshot() => requestZeppOsScreenshot();
   Future<List<ZeppOsVoiceMemo>> downloadZeppOsVoiceMemos({
     void Function(int completed, int total)? onProgress,
   });
@@ -342,7 +378,7 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
     required String artist,
     void Function(double progress)? onProgress,
   });
-  Future<void> uploadXiaomiMusic(
+  Future<void> uploadMusic(
     Uint8List bytes, {
     required String title,
     required String artist,
@@ -350,19 +386,19 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
     int? durationSecs,
     void Function(double progress)? onProgress,
   });
-  Future<DeviceMusicLibrary> loadXiaomiMusicLibrary();
-  Future<void> createXiaomiMusicPlaylist(String name);
-  Future<void> renameXiaomiMusicPlaylist(int id, String name);
-  Future<void> removeXiaomiMusicPlaylist(int id);
-  Future<void> removeXiaomiMusicSong(List<int> id);
-  Future<void> setXiaomiMusicSongInPlaylist({
+  Future<DeviceMusicLibrary> loadMusicLibrary();
+  Future<void> createMusicPlaylist(String name);
+  Future<void> renameMusicPlaylist(int id, String name);
+  Future<void> removeMusicPlaylist(int id);
+  Future<void> removeMusicSong(List<int> id);
+  Future<void> setMusicSongInPlaylist({
     required int playlistId,
     required List<int> songId,
     required bool included,
   });
   XiaomiHealthData? get cachedXiaomiHealthData;
-  Future<XiaomiHealthData> loadXiaomiHealthData();
-  Future<XiaomiHealthSyncResult> syncXiaomiHealth();
+  Future<HealthData> loadHealthData();
+  Future<HealthSyncResult> syncHealth();
   Future<void> waitForHealthSync();
   Future<void> reloadSavedDevices();
   Future<void> sendXiaomiWifiConfig({
@@ -379,13 +415,13 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
   );
   Future<pb_system.AppLayout> loadXiaomiAppLayout();
   Future<void> setXiaomiAppLayout(pb_system.AppLayout_Layout layout);
-  Future<List<MediaFileDescriptor>> fetchXiaomiRecordingList();
-  Future<List<DeviceRecording>> downloadSelectedXiaomiRecordings({
+  Future<List<MediaFileDescriptor>> fetchRecordingList();
+  Future<List<DeviceRecording>> downloadSelectedRecordings({
     required List<MediaFileDescriptor> files,
     void Function(int completed, int total, String fileName)? onProgress,
     void Function(DeviceRecordingPullProgress progress)? onDetailedProgress,
   });
-  Future<List<DeviceRecording>> downloadXiaomiRecordings({
+  Future<List<DeviceRecording>> downloadRecordings({
     void Function(int completed, int total, String fileName)? onProgress,
     void Function(DeviceRecordingPullProgress progress)? onDetailedProgress,
   });
@@ -420,7 +456,7 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
   Future<void> updateXiaomiAlarm(XiaomiAlarm alarm);
   Future<void> removeXiaomiAlarm(int id);
   Future<void> setXiaomiAlarmEnabled(int id, bool enabled);
-  Future<void> syncXiaomiWeather(XiaomiWeatherData weather);
+  Future<void> syncWeather(DeviceWeatherData weather);
   Future<void> fetchWatchfaces();
   Future<void> fetchModules({bool probe = false});
   Future<void> setModuleEnabled(String moduleId, bool enabled);
@@ -446,7 +482,10 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
     Duration timeout = const Duration(seconds: 5),
   });
   Future<void> sendInterconnectMessage(String packageName, Uint8List payload);
-  Future<void> uninstallApp(AppInfo app);
+  Future<void> uninstallApp(
+    AppInfo app, {
+    void Function()? onWatchSelectionRequired,
+  });
   Future<void> uninstallWatchface(WatchfaceInfo watchface);
   Future<void> setWatchface(WatchfaceInfo watchface);
   Future<void> installApp(
@@ -479,12 +518,16 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
     Uint8List packageBytes, {
     void Function(double progress)? onProgress,
   });
-  Future<void> importSharedDevice(MiWearState device);
+  Future<void> importSharedDevice(DeviceRecord device);
   Future<void> downloadXiaomiEsimProfile(
     String activationCode, {
     String confirmationCode = '',
   });
   Future<int> importMiCloudDevices(List<MiCloudDevice> devices);
+  Future<int> importOPlusCloudDevices(
+    List<OPlusCloudDevice> devices, {
+    required bool Function() isCurrent,
+  });
   Iterable<DeviceEntity> get connectedEntities;
 
   Set<String> get connectedAddresses => {
@@ -503,12 +546,62 @@ abstract class DeviceManager extends Notifier<DeviceManagerState> {
 
 class LocalDeviceManager extends DeviceManager {
   @override
+  String? get currentOPlusSoftwareVersion =>
+      _currentEntity?.system<OPlusInfoSystem>()?.softwareVersion;
+  @override
+  String? get currentOPlusGuid =>
+      _currentEntity?.system<OPlusInfoSystem>()?.guid;
+
+  @override
   int? get currentZeppOsDeviceSource =>
       _currentEntity?.system<ZeppOsDeviceInfoSystem>()?.deviceSource;
 
   @override
   bool get isDeviceOperationRunning =>
       super.isDeviceOperationRunning || _activeTransfers > 0;
+
+  @override
+  Future<Map<String, Object?>> oplusSettings(
+    String setting,
+    Map<String, Object?>? update,
+  ) async {
+    final system = _currentEntity?.system<OPlusSettingsSystem>();
+    if (system == null || state.protocolState != ProtocolState.ready) {
+      throw StateError('OPlus device is not connected');
+    }
+    if (setting == 'musicControl') {
+      return {
+        'enabled': await system.musicControl(update?['enabled'] as bool?),
+      };
+    }
+    if (setting != 'controlCenter' && setting != 'quickCenter') {
+      throw ArgumentError('Unknown OPlus setting');
+    }
+    final quick = setting == 'quickCenter';
+    final result = update == null
+        ? await system.readCenter(quick: quick)
+        : await system.setCenter(
+            quick: quick,
+            items: [
+              for (final item in update['items'] as List)
+                (id: (item as Map)['id'] as int, state: item['state'] as int),
+            ],
+          );
+    return {
+      'items': [
+        for (final item in result.data)
+          {'id': item.id, 'name': item.name, 'state': item.state},
+      ],
+    };
+  }
+
+  @override
+  Future<void> preparePhoneNotifications(String deviceId) async {
+    final entity = _currentEntity;
+    if (entity == null || entity.id != deviceId || entity.isDisposed) return;
+    final system = entity.system<OPlusNotificationSystem>();
+    if (system != null) await system.prepareVerification();
+  }
 
   @override
   Future<bool> forwardPhoneNotification(
@@ -523,6 +616,8 @@ class LocalDeviceManager extends DeviceManager {
         state.protocolState != ProtocolState.ready) {
       return false;
     }
+    final oplus = entity.system<OPlusNotificationSystem>();
+    if (oplus != null) return oplus.send(item, removed: removed);
     final zepp = entity.system<ZeppOsNotificationSystem>();
     if (zepp != null) {
       return zepp.send(item, removed: removed);
@@ -554,7 +649,7 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<XiaomiHealthData> loadXiaomiHealthData() async {
+  Future<HealthData> loadHealthData() async {
     final deviceId = _currentEntity?.id ?? state.currentDevice?.addr;
     if (deviceId == null || deviceId.isEmpty) {
       return const XiaomiHealthData();
@@ -569,11 +664,13 @@ class LocalDeviceManager extends DeviceManager {
     final current = state.currentDevice;
     final restored = current == null
         ? null
-        : saved.where((d) => d.addr == current.addr).firstOrNull;
+        : saved
+              .where((d) => deviceAddressEquals(d.addr, current.addr))
+              .firstOrNull;
     state = state.copyWith(
       pairedDevices: saved
           .map(
-            (d) => d.addr == current?.addr
+            (d) => deviceAddressEquals(d.addr, current?.addr)
                 ? d.copyWith(disconnected: current!.disconnected)
                 : d,
           )
@@ -585,51 +682,63 @@ class LocalDeviceManager extends DeviceManager {
 
   @override
   Future<void> waitForHealthSync() async {
-    await _xiaomiHealthSyncFuture?.then<void>(
+    await _healthSyncFuture?.then<void>(
       (_) {},
       onError: (Object _, StackTrace _) {},
     );
   }
 
   @override
-  Future<XiaomiHealthSyncResult> syncXiaomiHealth() {
+  Future<HealthSyncResult> syncHealth() {
     if (HealthStore.maintenanceRequested) {
       return Future.error(StateError('Health data maintenance is active'));
     }
-    final active = _xiaomiHealthSyncFuture;
+    final active = _healthSyncFuture;
     if (active != null) {
-      _log.fine('joining active Xiaomi health synchronization');
+      _log.fine('joining active Health synchronization');
       return active;
     }
 
-    final system = _requireXiaomiHealthSystem();
-    final deviceId = _currentEntity!.id;
-    _log.info('Xiaomi health synchronization requested for $deviceId');
-    final sync = XiaomiHealthSyncService(
-      system: system,
-      deviceId: deviceId,
-      deviceCode: state.currentDevice?.codename,
-    ).sync();
-    _xiaomiHealthSyncFuture = sync;
+    final entity = _currentEntity;
+    if (entity == null || state.protocolState != ProtocolState.ready)
+      throw const ProtocolException('Device not ready');
+    final deviceId = entity.id;
+    _log.info('Health synchronization requested for $deviceId');
+    final sync = switch (currentDeviceKind) {
+      DeviceKind.oplus => OPlusHealthSyncService(
+        system: entity.system<OPlusHealthSystem>()!,
+        deviceId: deviceId,
+        deviceCode: state.currentDevice?.codename,
+      ).sync(),
+      DeviceKind.xiaomi => XiaomiHealthSyncService(
+        system: _requireXiaomiHealthSystem(),
+        deviceId: deviceId,
+        deviceCode: state.currentDevice?.codename,
+      ).sync(),
+      _ => Future<HealthSyncResult>.error(
+        UnsupportedError('Health synchronization is unavailable'),
+      ),
+    };
+    _healthSyncFuture = sync;
     sync.then<void>(
       (result) {
         _log.info(
-          'Xiaomi health synchronization completed for $deviceId: '
+          'Health synchronization completed for $deviceId: '
           'daily=${result.updatedDaily}, samples=${result.updatedSamples}, '
           'sleep=${result.updatedSleep}, workouts=${result.updatedWorkouts}',
         );
-        if (identical(_xiaomiHealthSyncFuture, sync)) {
-          _xiaomiHealthSyncFuture = null;
+        if (identical(_healthSyncFuture, sync)) {
+          _healthSyncFuture = null;
         }
       },
       onError: (Object error, StackTrace stackTrace) {
         _log.warning(
-          'Xiaomi health synchronization failed for $deviceId',
+          'Health synchronization failed for $deviceId',
           error,
           stackTrace,
         );
-        if (identical(_xiaomiHealthSyncFuture, sync)) {
-          _xiaomiHealthSyncFuture = null;
+        if (identical(_healthSyncFuture, sync)) {
+          _healthSyncFuture = null;
         }
       },
     );
@@ -782,6 +891,15 @@ class LocalDeviceManager extends DeviceManager {
     });
 
     ref.onDispose(() {
+      _passiveReconnect.cancel();
+      ++_connectGeneration;
+      if (_pendingConnectType == ConnectType.spp) {
+        unawaited(
+          _bluetooth.cancelPendingSppConnection().catchError((Object error) {
+            _log.fine('Pending SPP cancellation during disposal failed', error);
+          }),
+        );
+      }
       _log.info('DeviceManager disposed');
       unawaited(_xiaoAiOpusFrames.close());
       unawaited(_interconnectMessages.close());
@@ -807,7 +925,8 @@ class LocalDeviceManager extends DeviceManager {
         !kIsWeb) {
       final last = initialState.pairedDevices.first;
       final authKey = last.authkey;
-      if (authKey != null && authKey.isNotEmpty) {
+      if ((authKey != null && authKey.isNotEmpty) ||
+          last.kind == DeviceKind.oplus) {
         _log.info(
           'auto reconnect enabled, attempting reconnect to ${last.addr}',
         );
@@ -815,7 +934,7 @@ class LocalDeviceManager extends DeviceManager {
           connect(
             last.addr,
             last.name,
-            authKey,
+            authKey ?? '',
             connectType: last.connectType,
           ).catchError((Object e, StackTrace st) {
             _log.warning('auto reconnect to ${last.addr} failed', e, st);
@@ -860,18 +979,9 @@ class LocalDeviceManager extends DeviceManager {
   static const _defaultConnectMaxAttempts = 2;
   static const _macOsSppConnectMaxAttempts = 2;
 
-  /// Truncated exponential backoff reconnect budget for passive disconnects.
-  static const _passiveReconnectBudget = Duration(minutes: 10);
-  static const _bleReconnectInitialStep = Duration(seconds: 2);
-  static const _bleReconnectMaxStep = Duration(seconds: 256);
-  static const _sppFastRetryLimit = 3;
-  static const _sppPeriodicStep = Duration(seconds: 60);
-  static const _sppPeriodicLimit = 12;
-  static const _sppDormantStep = Duration(seconds: 300);
   static const _defaultConnectRetryDelay = Duration(milliseconds: 300);
   static const _macOsSppConnectRetryDelay = Duration(seconds: 4);
   static const _sppFailedConnectSettleDelay = Duration(milliseconds: 500);
-  static const _zeppOsBleServiceUuid = '00001530-0000-3512-2118-0009af100700';
 
   late BluetoothPlatform _bluetooth;
   late DeviceRuntime _runtime;
@@ -883,20 +993,21 @@ class LocalDeviceManager extends DeviceManager {
   Timer? _batteryRefreshTimer;
   bool _batteryRefreshInProgress = false;
   bool _batteryRefreshPaused = false;
-  Future<XiaomiHealthSyncResult>? _xiaomiHealthSyncFuture;
+  Future<HealthSyncResult>? _healthSyncFuture;
   int _activeTransfers = 0;
   Completer<void>? _recordingSyncCancellation;
   BluetoothConnection? _bluetoothConnection;
   DeviceEntity? _currentEntity;
   final _pooledConnections = <String, BluetoothConnection>{};
   final _pooledEntities = <String, DeviceEntity>{};
-  final _scannedProfiles = <String, DeviceProfile>{};
   var _connectGeneration = 0;
   Future<void>? _activeConnectFuture;
   String? _activeConnectAddress;
   String? _activeConnectType;
+  DeviceKind? _activeConnectKind;
   ConnectType? _pendingConnectType;
-  var _passiveReconnectInProgress = false;
+  final _passiveReconnect = PassiveReconnect();
+  bool get _passiveReconnectInProgress => _passiveReconnect.isActive;
 
   static const String _keyPairedDevices = PrivateAppState.pairedDevices;
   static const String _keyAutoReconnect = 'auto_reconnect';
@@ -910,14 +1021,14 @@ class LocalDeviceManager extends DeviceManager {
         .map((e) {
           try {
             return _normalizeDeviceIdentity(
-              MiWearState.fromJson(jsonDecode(e) as Map<String, dynamic>),
+              DeviceRecord.fromJson(jsonDecode(e) as Map<String, dynamic>),
             ).copyWith(disconnected: true);
           } catch (e, st) {
             _log.warning('Invalid saved device record', null, st);
             return null;
           }
         })
-        .whereType<MiWearState>()
+        .whereType<DeviceRecord>()
         .toList();
 
     final initialCurrent = paired.isEmpty ? null : paired.first;
@@ -949,7 +1060,7 @@ class LocalDeviceManager extends DeviceManager {
     }
   }
 
-  Future<void> _savePairedDevices([List<MiWearState>? devices]) async {
+  Future<void> _savePairedDevices([List<DeviceRecord>? devices]) async {
     final jsonList = (devices ?? state.pairedDevices)
         // Connection state belongs to the current process. Persist paired
         // device identity and credentials, never a stale online marker.
@@ -969,7 +1080,6 @@ class LocalDeviceManager extends DeviceManager {
       scannedDevices: const [],
       clearError: true,
     );
-    _scannedProfiles.clear();
 
     if (!kIsWeb) {
       final available = await _bluetooth.isAvailable();
@@ -1031,8 +1141,8 @@ class LocalDeviceManager extends DeviceManager {
     if (defaultTargetPlatform == TargetPlatform.macOS &&
         endpoint.connectType == ConnectType.ble &&
         resolvedProfile.kind == DeviceKind.xiaomi &&
-        resolvedProfile.preferredConnectType == ConnectType.spp &&
-        resolvedProfile.id != DeviceRegistry.unknown.id) {
+        resolvedProfile.transportFor(endpoint.connectType.name) ==
+            ConnectType.spp.name) {
       _log.fine(
         'scan ignore macOS Xiaomi BLE UUID ${endpoint.address}; '
         'waiting for Classic SPP address',
@@ -1055,13 +1165,9 @@ class LocalDeviceManager extends DeviceManager {
       );
       return;
     }
-    _scannedProfiles[_endpointTransportKey(
-          endpoint.address,
-          endpoint.connectType,
-        )] =
-        resolvedProfile;
-    final rawDisplayName = xiaomiDisplayNameForIdentity(name: endpointName);
-    final displayName = _scanDisplayName(endpoint, rawDisplayName);
+    final displayName = resolvedProfile.kind == DeviceKind.xiaomi
+        ? xiaomiDisplayNameForIdentity(name: endpointName)
+        : endpointName;
     _log.fine(
       'scan merge ${endpoint.address} "$displayName" '
       'via ${endpoint.connectType.name}',
@@ -1079,65 +1185,56 @@ class LocalDeviceManager extends DeviceManager {
   List<BTDeviceInfo> _sortScannedDevices(List<BTDeviceInfo> devices) {
     final sorted = List<BTDeviceInfo>.from(devices);
     sorted.sort((left, right) {
-      final leftKnown =
-          DeviceRegistry.resolveIdentity(name: left.name).id !=
-          DeviceRegistry.unknown.id;
-      final rightKnown =
-          DeviceRegistry.resolveIdentity(name: right.name).id !=
-          DeviceRegistry.unknown.id;
+      final leftKnown = left.kind != null;
+      final rightKnown = right.kind != null;
       if (leftKnown != rightKnown) return leftKnown ? -1 : 1;
       return left.name.toLowerCase().compareTo(right.name.toLowerCase());
     });
     return sorted;
   }
 
-  String _endpointTransportKey(String address, ConnectType connectType) =>
-      '${connectType.name}:${formatDeviceAddress(address).toLowerCase()}';
+  BTDeviceInfo? _scannedEndpoint(String address, String transport) => state
+      .scannedDevices
+      .where(
+        (item) =>
+            item.connectType == transport &&
+            deviceAddressEquals(item.addr, address),
+      )
+      .firstOrNull;
 
   DeviceProfile _resolveEndpointProfile(BluetoothEndpoint endpoint) {
-    final profile = DeviceRegistry.resolveIdentity(name: endpoint.name);
-    if (profile.kind == DeviceKind.zepp) return profile;
-
-    final hasZeppService = endpoint.serviceUuids.any(_isZeppOsServiceUuid);
-    if (!hasZeppService) return profile;
-
-    return DeviceRegistry.profiles.firstWhere(
-      (candidate) => candidate.id == 'zeppos',
-      orElse: () => profile,
+    if (OPlusPairingLink.advertisesPairing(endpoint)) {
+      return DeviceRegistry.oplus;
+    }
+    return DeviceRegistry.resolveAdvertisement(
+      endpoint.name,
+      endpoint.serviceUuids,
+      previous: _scannedEndpoint(
+        endpoint.address,
+        endpoint.connectType.name,
+      )?.kind,
     );
   }
 
-  bool _isZeppOsServiceUuid(String uuid) {
-    final compact = uuid.toLowerCase().replaceAll('-', '');
-    final target = _zeppOsBleServiceUuid.replaceAll('-', '');
-    return compact == target || compact == '1530' || compact == '00001530';
-  }
-
-  String _scanDisplayName(BluetoothEndpoint endpoint, String rawDisplayName) {
-    final profile = _resolveEndpointProfile(endpoint);
-    if (profile.kind != DeviceKind.zepp ||
-        DeviceRegistry.resolveIdentity(name: endpoint.name).kind ==
-            DeviceKind.zepp) {
-      return rawDisplayName;
+  DeviceRecord _normalizeDeviceIdentity(DeviceRecord device) {
+    final legacy = DeviceRegistry.decodeCode(device.codename);
+    final kind = device.profile.kind;
+    final code = legacy.code;
+    if (kind == DeviceKind.xiaomi) {
+      final identity =
+          xiaomiWearableIdentityForCodename(code) ??
+          normalizeXiaomiWearableIdentity(device.name);
+      return device.copyWith(
+        kind: kind,
+        name: identity?.displayName ?? device.name,
+        codename: identity?.codename ?? code,
+      );
     }
-    final name = rawDisplayName.trim().isEmpty ? 'Device' : rawDisplayName;
-    return 'ZeppOS $name';
-  }
-
-  MiWearState _normalizeDeviceIdentity(MiWearState device) {
-    final zeppDevice = zeppOsDeviceForBluetoothName(device.name);
-    if (zeppDevice != null) {
-      return device.copyWith(codename: 'zepp:${zeppDevice.id}');
-    }
-    final identity =
-        xiaomiWearableIdentityForCodename(device.codename) ??
-        normalizeXiaomiWearableIdentity(device.name);
     return device.copyWith(
-      name: xiaomiDisplayNameForIdentity(
-        name: device.name,
-        codename: identity?.codename ?? device.codename,
-      ),
-      codename: identity?.codename ?? device.codename,
+      kind: kind,
+      codename: kind == DeviceKind.zepp
+          ? DeviceRegistry.zeppEntry(device.name, code)?.id ?? code
+          : code,
     );
   }
 
@@ -1285,12 +1382,32 @@ class LocalDeviceManager extends DeviceManager {
     String addr,
     String name,
     String authKey, {
-    DeviceKind kind = DeviceKind.xiaomi,
+    DeviceKind? kind,
     String connectType = 'ble',
   }) {
+    _passiveReconnect.cancel();
     final connectionAddress = formatDeviceAddress(addr).toLowerCase();
     final connectionType = connectType.toLowerCase();
+    final saved = state.pairedDevices
+        .where((device) => deviceAddressEquals(device.addr, addr))
+        .firstOrNull;
+    if (saved?.kind != null && kind != null && saved!.kind != kind) {
+      return Future.error(const ProtocolException('Device platform mismatch'));
+    }
+    final requestedKind =
+        saved?.kind ??
+        kind ??
+        _scannedEndpoint(addr, connectionType)?.kind ??
+        DeviceRegistry.resolveIdentity(
+          name: name,
+          codename: saved?.codename,
+        ).kind;
     final active = _activeConnectFuture;
+    if (active != null && _activeConnectKind != requestedKind) {
+      return Future.error(
+        const ProtocolException('Another device connection is active'),
+      );
+    }
     if (active != null &&
         _activeConnectAddress == connectionAddress &&
         _activeConnectType == connectionType) {
@@ -1312,15 +1429,16 @@ class LocalDeviceManager extends DeviceManager {
     }
 
     final connection = _connect(
-      addr,
+      saved?.addr ?? addr,
       name,
       authKey,
-      kind: kind,
+      kind: requestedKind,
       connectType: connectType,
     );
     _activeConnectFuture = connection;
     _activeConnectAddress = connectionAddress;
     _activeConnectType = connectionType;
+    _activeConnectKind = requestedKind;
     connection.then<void>(
       (_) => _clearActiveConnect(connection),
       onError: (Object error, StackTrace stackTrace) {
@@ -1335,6 +1453,7 @@ class LocalDeviceManager extends DeviceManager {
     _activeConnectFuture = null;
     _activeConnectAddress = null;
     _activeConnectType = null;
+    _activeConnectKind = null;
   }
 
   @override
@@ -1347,17 +1466,20 @@ class LocalDeviceManager extends DeviceManager {
     XiaomiBindingCredential? recoveryCredential,
     bool? removeBondBeforeConnect,
     bool allowBinding = true,
-  }) => _connect(
-    address,
-    name,
-    authKey,
-    kind: DeviceKind.xiaomi,
-    connectType: connectType,
-    binding: interaction,
-    recoveryCredential: recoveryCredential,
-    removeBondBeforeConnect: removeBondBeforeConnect,
-    allowBinding: allowBinding,
-  );
+  }) {
+    _passiveReconnect.cancel();
+    return _connect(
+      address,
+      name,
+      authKey,
+      kind: DeviceKind.xiaomi,
+      connectType: connectType,
+      binding: interaction,
+      recoveryCredential: recoveryCredential,
+      removeBondBeforeConnect: removeBondBeforeConnect,
+      allowBinding: allowBinding,
+    );
+  }
 
   @override
   Future<void> cancelXiaomiPairing(String address) async {
@@ -1375,11 +1497,18 @@ class LocalDeviceManager extends DeviceManager {
     }
   }
 
+  List<DeviceRecord> _pairedWithCurrent(DeviceRecord current) => [
+    current,
+    ...state.pairedDevices.where(
+      (d) => !deviceAddressEquals(d.addr, current.addr),
+    ),
+  ];
+
   Future<void> _connect(
     String addr,
     String name,
     String authKey, {
-    required DeviceKind kind,
+    required DeviceKind? kind,
     required String connectType,
     XiaomiBindingCredential? recoveryCredential,
     bool? removeBondBeforeConnect,
@@ -1401,56 +1530,54 @@ class LocalDeviceManager extends DeviceManager {
               ? existingDevice?.bindingOob
               : null,
         );
-    final identity =
-        xiaomiWearableIdentityForCodename(existingDevice?.codename) ??
-        normalizeXiaomiWearableIdentity(name);
-    var effectiveCodename = identity?.codename ?? existingDevice?.codename;
-    final zeppCatalogDevice = zeppOsDeviceForBluetoothName(name);
-    if (zeppCatalogDevice != null) {
-      effectiveCodename = 'zepp:${zeppCatalogDevice.id}';
-    }
-    final displayName = xiaomiDisplayNameForIdentity(
+    final profile = DeviceRegistry.resolveIdentity(
       name: name,
-      codename: effectiveCodename,
+      kind: kind,
+      codename: existingDevice?.codename,
     );
-    final profile =
-        _scannedProfiles[_endpointTransportKey(
-          addr,
-          connectType.toLowerCase() == ConnectType.spp.name
-              ? ConnectType.spp
-              : ConnectType.ble,
-        )] ??
-        DeviceRegistry.resolveIdentity(
-          name: displayName,
-          codename: effectiveCodename,
-        );
-    final profileSource = identity != null
-        ? 'codename:${identity.codename}'
-        : 'name';
-    var effectiveKind = kind == DeviceKind.xiaomi ? profile.kind : kind;
+    var effectiveKind = profile.kind;
+    final identity = effectiveKind == DeviceKind.xiaomi
+        ? xiaomiWearableIdentityForCodename(existingDevice?.codename) ??
+              normalizeXiaomiWearableIdentity(name)
+        : null;
+    var effectiveCodename = effectiveKind == DeviceKind.zepp
+        ? existingDevice?.codename ?? zeppOsDeviceForBluetoothName(name)?.id
+        : identity?.codename ?? existingDevice?.codename;
+    final displayName = effectiveKind == DeviceKind.xiaomi
+        ? xiaomiDisplayNameForIdentity(name: name, codename: effectiveCodename)
+        : name;
+    bool shouldRemoveBond(ConnectType type) =>
+        type == ConnectType.spp &&
+        (removeBondBeforeConnect ?? _removeBondBeforeSpp());
+
+    if (effectiveKind == DeviceKind.oplus) {
+      final bearer = connectType.toLowerCase() == 'ble'
+          ? ConnectType.ble
+          : ConnectType.spp;
+      await _connectOPlus(
+        addr,
+        displayName,
+        generation,
+        existingDevice,
+        bearer,
+        authKey,
+        removeBond: shouldRemoveBond(bearer),
+      );
+      return;
+    }
     final normalizedConnectType = connectType.toLowerCase();
-    final effectiveConnectType =
-        effectiveKind == DeviceKind.zepp && normalizedConnectType.isNotEmpty
-        ? normalizedConnectType
-        : normalizedConnectType.isEmpty ||
-              (profile.id != DeviceRegistry.unknown.id &&
-                  profile.preferredConnectType.name.isNotEmpty &&
-                  profile.preferredConnectType.name != normalizedConnectType)
-        ? profile.preferredConnectType.name
-        : normalizedConnectType;
+    final effectiveConnectType = profile.transportFor(normalizedConnectType);
     _log.info(
       'connect request $addr rawName="$name" displayName="$displayName" '
       'codename="$effectiveCodename" via=$effectiveConnectType '
-      'profile=${profile.id} source=$profileSource '
+      'profile=${profile.id} kind=$effectiveKind '
       'authkeyPresent=${authKey.trim().isNotEmpty}',
     );
     _log.info('connecting to $displayName @ $addr via $effectiveConnectType');
     final transportType = effectiveConnectType == ConnectType.spp.name
         ? ConnectType.spp
         : ConnectType.ble;
-    final removeBond =
-        transportType == ConnectType.spp &&
-        (removeBondBeforeConnect ?? _removeBondBeforeSpp());
+    final removeBond = shouldRemoveBond(transportType);
     _pendingConnectType = transportType;
     state = state.copyWith(
       connecting: true,
@@ -1496,7 +1623,9 @@ class LocalDeviceManager extends DeviceManager {
       var existingConnection = _pooledConnections[addr];
       var existingEntity = _pooledEntities[addr];
       final pooledTransportMatches =
-          existingConnection?.connectType == transportType;
+          existingConnection?.connectType == transportType &&
+          existingEntity != null &&
+          deviceKindFromString(existingEntity.kind) == effectiveKind;
       if ((existingConnection != null || existingEntity != null) &&
           !pooledTransportMatches) {
         _log.info(
@@ -1530,7 +1659,8 @@ class LocalDeviceManager extends DeviceManager {
           );
           _rawProtocolOutgoingSubscription = existingEntity.rawOutgoingData
               .listen(_rawProtocolOutgoingFrames.add);
-          final connected = MiWearState(
+          final connected = DeviceRecord(
+            kind: effectiveKind,
             name: displayName,
             addr: addr,
             connectType: effectiveConnectType,
@@ -1540,12 +1670,7 @@ class LocalDeviceManager extends DeviceManager {
             codename: effectiveCodename,
             disconnected: false,
           );
-          final existingIndex = state.pairedDevices.indexWhere(
-            (device) => device.addr == addr,
-          );
-          final updatedPaired = List<MiWearState>.from(state.pairedDevices);
-          if (existingIndex >= 0) updatedPaired.removeAt(existingIndex);
-          updatedPaired.insert(0, connected);
+          final updatedPaired = _pairedWithCurrent(connected);
           state = state.copyWith(
             currentDevice: connected,
             pairedDevices: updatedPaired,
@@ -1603,15 +1728,27 @@ class LocalDeviceManager extends DeviceManager {
         protocolState: ProtocolState.connected,
       );
 
-      if (transportType == ConnectType.ble &&
-          _supportsZeppOsGatt(_bluetoothConnection!)) {
+      final supports = _bluetoothConnection!.supportsCharacteristic;
+      final ble = transportType == ConnectType.ble;
+      final v1 =
+          ble &&
+          supports(xiaomiBleV1CommandRead) &&
+          supports(xiaomiBleV1CommandWrite);
+      if (ble &&
+          effectiveKind == null &&
+          DeviceRegistry.supportsZeppGatt(supports)) {
         effectiveKind = DeviceKind.zepp;
-        _log.info(
-          'identified $addr as ZeppOS from discovered GATT characteristics',
-        );
+        effectiveCodename = zeppOsDeviceForBluetoothName(name)?.id;
+      } else if (ble &&
+          effectiveKind == null &&
+          (v1 || xiaomiRequiredBleCharacteristics.every(supports))) {
+        effectiveKind = DeviceKind.xiaomi;
       }
-
+      if (effectiveKind == null) {
+        throw const ProtocolException('Unknown device protocol');
+      }
       final Transport transport;
+      final xiaomiBleV1 = effectiveKind == DeviceKind.xiaomi && v1;
       if (transportType == ConnectType.spp) {
         if (effectiveKind == DeviceKind.zepp) {
           final btbrTransport = ZeppOsBtbrTransport(_bluetoothConnection!);
@@ -1629,7 +1766,10 @@ class LocalDeviceManager extends DeviceManager {
       } else {
         final bleTransport = effectiveKind == DeviceKind.zepp
             ? BleTransport.zeppBluetooth(_bluetoothConnection!)
-            : BleTransport.xiaomiBluetooth(_bluetoothConnection!);
+            : BleTransport.xiaomiBluetooth(
+                _bluetoothConnection!,
+                bleV1: xiaomiBleV1,
+              );
         await bleTransport.start();
         _throwIfConnectCancelled(generation);
         transport = bleTransport;
@@ -1637,12 +1777,13 @@ class LocalDeviceManager extends DeviceManager {
 
       final entity = _runtime.spawnDevice(
         id: addr,
-        kind:
-            effectiveKind == DeviceKind.xiaomi &&
-                transportType == ConnectType.spp &&
-                identity?.protocol == XiaomiWearableProtocol.sppV1
+        kind: xiaomiBleV1
+            ? 'xiaomi-ble-v1'
+            : effectiveKind == DeviceKind.xiaomi &&
+                  transportType == ConnectType.spp &&
+                  identity?.protocol == XiaomiWearableProtocol.sppV1
             ? 'xiaomi-spp-v1'
-            : deviceKindString(effectiveKind),
+            : effectiveKind.name,
         transport: transport,
         factory: effectiveKind == DeviceKind.zepp
             ? ZeppOsDeviceFactory()
@@ -1735,7 +1876,8 @@ class LocalDeviceManager extends DeviceManager {
         _throwIfConnectCancelled(generation);
       }
 
-      final connected = MiWearState(
+      final connected = DeviceRecord(
+        kind: effectiveKind,
         name: displayName,
         addr: addr,
         connectType: effectiveConnectType,
@@ -1745,14 +1887,7 @@ class LocalDeviceManager extends DeviceManager {
         codename: effectiveCodename,
         disconnected: false,
       );
-      final existingIndex = state.pairedDevices.indexWhere(
-        (d) => d.addr == addr,
-      );
-      final updatedPaired = List<MiWearState>.from(state.pairedDevices);
-      if (existingIndex >= 0) {
-        updatedPaired.removeAt(existingIndex);
-      }
-      updatedPaired.insert(0, connected);
+      final updatedPaired = _pairedWithCurrent(connected);
       if (binding != null) {
         await _savePairedDevices(updatedPaired);
         _throwIfConnectCancelled(generation);
@@ -1813,20 +1948,124 @@ class LocalDeviceManager extends DeviceManager {
     }
   }
 
-  bool _supportsZeppOsGatt(BluetoothConnection connection) {
-    const service = '00001530-0000-3512-2118-0009af100700';
-    return connection.supportsCharacteristic(
-          BleRequiredCharacteristic(
-            serviceUuid: service,
-            characteristicUuid: '00000016-0000-3512-2118-0009af100700',
-          ),
-        ) &&
-        connection.supportsCharacteristic(
-          BleRequiredCharacteristic(
-            serviceUuid: service,
-            characteristicUuid: '00000017-0000-3512-2118-0009af100700',
-          ),
+  Future<void> _connectOPlus(
+    String address,
+    String name,
+    int generation,
+    DeviceRecord? existing,
+    ConnectType bearer,
+    String credential, {
+    required bool removeBond,
+  }) async {
+    _pendingConnectType = bearer;
+    state = state.copyWith(
+      connecting: true,
+      connectionTargetAddr: address,
+      connectionTargetName: name,
+      connectStatus: 1,
+      protocolState: ProtocolState.connecting,
+      connectionPhase: DeviceConnectionPhase.authenticating,
+      clearError: true,
+    );
+    try {
+      await _cleanupConnection();
+      _throwIfConnectCancelled(generation);
+      final session = await connectOPlusDevice(
+        bluetooth: _bluetooth,
+        accounts: ref.read(oplusAccountServiceProvider),
+        cloud: ref.read(oplusHealthCloudClientProvider),
+        address: address,
+        name: name,
+        connectType: bearer,
+        removeBond: removeBond,
+        onConnection: (connection) => _bluetoothConnection = connection,
+        checkActive: () => _throwIfConnectCancelled(generation),
+        credential: credential.trim().isEmpty ? null : credential,
+      );
+      try {
+        _throwIfConnectCancelled(generation);
+        if (!session.isReady) {
+          throw const ProtocolException('OAF session closed');
+        }
+        _currentEntity = _runtime.spawnDevice(
+          id: address,
+          kind: DeviceKind.oplus.name,
+          transport: session,
+          factory: const OPlusDeviceFactory(),
         );
+      } catch (_) {
+        await session.dispose();
+        rethrow;
+      }
+      final connected =
+          (existing ??
+                  DeviceRecord(
+                    name: name,
+                    addr: address,
+                    connectType: ConnectType.spp.name,
+                  ))
+              .copyWith(
+                kind: DeviceKind.oplus,
+                disconnected: false,
+                connectType: bearer.name,
+                authkey: credential.trim().isEmpty
+                    ? existing?.authkey
+                    : OPlusCredentials.normalize(credential),
+              );
+      final paired = _pairedWithCurrent(connected);
+      await _savePairedDevices(paired);
+      _throwIfConnectCancelled(generation);
+      state = state.copyWith(
+        currentDevice: connected,
+        pairedDevices: paired,
+        connecting: false,
+        protocolState: ProtocolState.ready,
+        connectStatus: 2,
+        clearConnectionPhase: true,
+        clearBattery: true,
+        clearSystemInfo: true,
+        clearHealth: true,
+        apps: const [],
+        watchfaces: const [],
+        appsLoaded: false,
+        watchfacesLoaded: false,
+        hasCanopus: false,
+        modules: const [],
+        moduleCount: 0,
+      );
+      _runtime.emit(DeviceAuthenticated(deviceId: address));
+      if (removeBond || existing == null) {
+        unawaited(
+          _configureOPlus(_currentEntity!, initial: true).catchError((
+            Object error,
+          ) {
+            _log.fine('OPlus setup unavailable: ${error.runtimeType}');
+          }),
+        );
+      }
+      unawaited(_currentEntity!.system<OPlusNetworkSystem>()?.start());
+      _startBatteryRefreshLoop();
+      unawaited(_loadInitialDeviceData(_currentEntity!));
+    } on _DeviceConnectCancelled {
+      await _finishCancelledConnect(address, generation);
+    } catch (error, stack) {
+      if (generation != _connectGeneration) {
+        await _finishCancelledConnect(address, generation);
+        return;
+      }
+      _log.warning('OPlus connection failed', error, stack);
+      state = state.copyWith(
+        connecting: false,
+        connectStatus: 3,
+        protocolState: ProtocolState.error,
+        error: _passiveReconnectInProgress ? null : error.toString(),
+        clearError: _passiveReconnectInProgress,
+        clearConnectionPhase: true,
+      );
+      await _cleanupConnection();
+    } finally {
+      if (generation == _connectGeneration) _pendingConnectType = null;
+    }
   }
 
   Future<void> _loadInitialDeviceData(DeviceEntity entity) async {
@@ -1925,8 +2164,10 @@ class LocalDeviceManager extends DeviceManager {
     }
   }
 
-  bool _shouldFetchEuiccImei(MiWearState? device, SystemInfo info) {
-    if (info.imei.trim().isNotEmpty) return false;
+  bool _shouldFetchEuiccImei(DeviceRecord? device, SystemInfo info) {
+    if (device?.kind != DeviceKind.xiaomi || info.imei.trim().isNotEmpty) {
+      return false;
+    }
 
     final registered = XiaomiDeviceCatalog.instance.find(
       model: info.model,
@@ -1972,7 +2213,9 @@ class LocalDeviceManager extends DeviceManager {
             deviceCapabilityV2: deviceCapabilityV2,
           );
           final updatedPaired = state.pairedDevices.map((device) {
-            return device.addr == current.addr ? updatedCurrent : device;
+            return deviceAddressEquals(device.addr, current.addr)
+                ? updatedCurrent
+                : device;
           }).toList();
           state = state.copyWith(
             currentDevice: updatedCurrent,
@@ -2024,13 +2267,13 @@ class LocalDeviceManager extends DeviceManager {
         );
       case XiaomiHealthStateUpdated(:final health):
         state = state.copyWith(health: health);
-      case XiaomiFindPhoneRequested(:final finding):
+      case FindPhoneRequested(:final finding):
         _log.info(
           'event: wearable phone finder ${finding ? 'started' : 'stopped'}',
         );
-      case XiaomiFindWearableRequested(:final finding):
+      case FindWearableUpdated(:final finding):
         _log.info('event: wearable finder ${finding ? 'started' : 'stopped'}');
-        state = state.copyWith(findingXiaomiWearable: finding);
+        state = state.copyWith(findingWearable: finding);
       case XiaomiScreenshotReceived(:final bytes):
         _log.info('event: Xiaomi screenshot received (${bytes.length} bytes)');
       case XiaomiAudioRecordReceived(:final id, :final bytes):
@@ -2038,6 +2281,11 @@ class LocalDeviceManager extends DeviceManager {
           'event: Xiaomi audio record received ($id, ${bytes.length} bytes)',
         );
       case DeviceInfoUpdated(:final info):
+        final current = state.currentDevice;
+        if (current == null ||
+            !deviceAddressEquals(current.addr, event.deviceId)) {
+          return;
+        }
         _log.info(
           'device info ${event.deviceId}: model=${info.model}, '
           'fw=${info.firmwareVersion}',
@@ -2053,34 +2301,60 @@ class LocalDeviceManager extends DeviceManager {
             storageInfo: previousInfo?.storageInfo,
           ),
         );
-        final current = state.currentDevice;
-        final identity =
-            XiaomiDeviceCatalog.instance.find(
-              product: info.productDevice,
-              model: info.model,
-            ) ??
-            normalizeXiaomiWearableIdentity(info.model);
-        if (current != null && identity != null) {
-          final normalized = current.copyWith(
-            name: identity.displayName,
-            codename: identity.codename,
-          );
+        final normalized = switch (current.kind) {
+          DeviceKind.xiaomi => _normalizeDeviceIdentity(
+            current.copyWith(
+              codename:
+                  (XiaomiDeviceCatalog.instance.find(
+                            product: info.productDevice,
+                            model: info.model,
+                          ) ??
+                          normalizeXiaomiWearableIdentity(info.model))
+                      ?.codename ??
+                  current.codename,
+            ),
+          ),
+          DeviceKind.oplus when info.model.trim().isNotEmpty =>
+            current.copyWith(codename: info.model.trim()),
+          _ => current,
+        };
+        if (normalized != current) {
           final updatedPaired = state.pairedDevices.map((device) {
-            return device.addr == current.addr ? normalized : device;
+            return deviceAddressEquals(device.addr, current.addr)
+                ? normalized
+                : device;
           }).toList();
           state = state.copyWith(
             currentDevice: normalized,
             pairedDevices: updatedPaired,
           );
-          _log.info(
-            'normalized ${current.addr}: ${info.productDevice}/${info.model} -> '
-            '${identity.codename} (${identity.displayName})',
-          );
           unawaited(_savePairedDevices());
         }
+      case InstalledAppChanged(:final app, :final removed):
+        final updated = [...state.apps];
+        final index = updated.indexWhere(
+          (entry) => entry.packageName == app.packageName,
+        );
+        if (removed) {
+          if (index < 0) return;
+          updated.removeAt(index);
+          final entity = _currentEntity;
+          if (entity != null && entity.system<OPlusResourceSystem>() != null) {
+            unawaited(
+              _refreshOPlusResources(entity, [fetchApps, fetchStorageInfo]),
+            );
+          }
+        } else if (index < 0) {
+          updated.add(app);
+        } else {
+          updated[index] = app;
+        }
+        state = state.copyWith(apps: updated);
       case AppListUpdated(:final apps):
         _log.info('event: app list ${apps.length}');
         state = state.copyWith(apps: apps);
+      case StorageRemainingUpdated(:final remainingMb):
+        state = state.copyWith(remainingStorageMb: remainingMb);
       case StorageInfoUpdated(:final info):
         _log.info(
           'storage info ${event.deviceId}: used=${info.used}, total=${info.total}',
@@ -2142,7 +2416,7 @@ class LocalDeviceManager extends DeviceManager {
         clearBattery: true,
         clearHealth: true,
         clearSystemInfo: true,
-        findingXiaomiWearable: false,
+        findingWearable: false,
         clearError: true,
       );
       await _cleanupConnection();
@@ -2153,15 +2427,16 @@ class LocalDeviceManager extends DeviceManager {
         !current.disconnected &&
         !_passiveReconnectInProgress &&
         _shouldAutoReconnectOnDisconnect() &&
-        current.authkey?.isNotEmpty == true;
+        (current.authkey?.isNotEmpty == true ||
+            current.kind == DeviceKind.oplus);
     final disconnected = current.copyWith(disconnected: true);
     final alreadyPersistedOffline =
         current.disconnected &&
         state.pairedDevices
-            .where((device) => device.addr == current.addr)
+            .where((device) => deviceAddressEquals(device.addr, current.addr))
             .every((device) => device.disconnected);
     final updatedPaired = state.pairedDevices.map((d) {
-      return d.addr == current.addr ? disconnected : d;
+      return deviceAddressEquals(d.addr, current.addr) ? disconnected : d;
     }).toList();
     state = state.copyWith(
       currentDevice: disconnected,
@@ -2172,7 +2447,7 @@ class LocalDeviceManager extends DeviceManager {
       clearBattery: true,
       clearHealth: true,
       clearSystemInfo: true,
-      findingXiaomiWearable: false,
+      findingWearable: false,
       clearError: true,
     );
     if (!alreadyPersistedOffline) _savePairedDevices();
@@ -2182,122 +2457,48 @@ class LocalDeviceManager extends DeviceManager {
     }
   }
 
-  Duration _calculatePassiveReconnectBackoff({
-    required bool isSpp,
-    required int attempt,
-  }) {
-    if (isSpp) {
-      if (attempt <= _sppFastRetryLimit) {
-        return Duration(seconds: 2 * (1 << (attempt - 1)));
-      }
-      if (attempt <= _sppPeriodicLimit) {
-        return _sppPeriodicStep;
-      }
-      return _sppDormantStep;
-    }
-    final seconds = math.min(
-      _bleReconnectInitialStep.inSeconds * (1 << (attempt - 1)),
-      _bleReconnectMaxStep.inSeconds,
-    );
-    return Duration(seconds: seconds);
-  }
-
-  bool _isPassiveReconnectOverBudget({
-    required bool isSpp,
-    required int attempt,
-    required DateTime startTime,
-  }) {
-    if (isSpp && attempt > _sppPeriodicLimit + 1) return true;
-    return DateTime.now().difference(startTime) >= _passiveReconnectBudget;
-  }
-
-  Future<void> _attemptPassiveReconnect(MiWearState device) async {
-    if (_passiveReconnectInProgress) return;
+  Future<void> _attemptPassiveReconnect(DeviceRecord device) async {
     final authKey = device.authkey;
-    if (authKey == null || authKey.isEmpty) return;
-
-    final generation = _connectGeneration;
-    _passiveReconnectInProgress = true;
-    final isSpp = device.connectType.toLowerCase() == 'spp';
-    final startTime = DateTime.now();
-    var attempt = 1;
-
-    try {
-      while (!_isPassiveReconnectOverBudget(
-        isSpp: isSpp,
-        attempt: attempt,
-        startTime: startTime,
-      )) {
-        final delay = _calculatePassiveReconnectBackoff(
-          isSpp: isSpp,
-          attempt: attempt,
-        );
-
-        await Future.delayed(delay);
-        if (_connectGeneration != generation) return;
-        if (state.protocolState == ProtocolState.ready &&
-            state.currentDevice?.addr == device.addr &&
-            state.currentDevice?.disconnected == false) {
-          return;
+    final oplus = device.kind == DeviceKind.oplus;
+    if (!oplus && (authKey == null || authKey.isEmpty)) return;
+    await _passiveReconnect.run(
+      isSpp: device.connectType.toLowerCase() == 'spp',
+      connect: () async {
+        if (!state.pairedDevices.any(
+          (item) => deviceAddressEquals(item.addr, device.addr),
+        )) {
+          return false;
         }
-
+        await _connect(
+          device.addr,
+          device.name,
+          authKey ?? '',
+          kind: device.kind,
+          connectType: device.connectType,
+        );
+        return state.protocolState == ProtocolState.ready &&
+            deviceAddressEquals(state.currentDevice?.addr, device.addr) &&
+            state.currentDevice?.disconnected == false;
+      },
+      onStatus: (phase, attempt, delay) {
         _log.info(
-          'passive reconnect attempt $attempt to ${device.addr} '
-          '(backoff: ${delay.inSeconds}s, isSpp: $isSpp)',
+          'passive reconnect ${phase.name} to ${device.addr} '
+          'attempt=$attempt backoff=${delay.inSeconds}s',
         );
         _runtime.emit(
           PassiveReconnectStatus(
             deviceId: device.addr,
-            phase: PassiveReconnectPhase.attempt,
+            phase: phase,
             attempt: attempt,
           ),
         );
-
-        try {
-          await connect(
-            device.addr,
-            device.name,
-            authKey,
-            connectType: device.connectType,
-          );
-        } catch (error, stackTrace) {
-          _log.warning(
-            'passive reconnect attempt $attempt failed for ${device.addr}',
-            error,
-            stackTrace,
-          );
-        }
-
-        if (_connectGeneration != generation) return;
-        if (state.protocolState == ProtocolState.ready &&
-            state.currentDevice?.addr == device.addr &&
-            state.currentDevice?.disconnected == false) {
-          _log.info('passive reconnect succeeded for ${device.addr}');
-          _runtime.emit(
-            PassiveReconnectStatus(
-              deviceId: device.addr,
-              phase: PassiveReconnectPhase.success,
-              attempt: attempt,
-            ),
-          );
-          return;
-        }
-        attempt++;
-      }
-
-      _log.info(
-        'passive reconnect reached budget limit for ${device.addr} after ${attempt - 1} attempts',
-      );
-      _runtime.emit(
-        PassiveReconnectStatus(
-          deviceId: device.addr,
-          phase: PassiveReconnectPhase.failed,
-          attempt: attempt - 1,
-        ),
-      );
-    } finally {
-      _passiveReconnectInProgress = false;
-    }
+      },
+      onError: (error, stack, attempt) => _log.warning(
+        'passive reconnect attempt $attempt failed for ${device.addr}',
+        error,
+        stack,
+      ),
+    );
   }
 
   @override
@@ -2323,13 +2524,17 @@ class LocalDeviceManager extends DeviceManager {
 
   @override
   Future<void> disconnect([String? address]) async {
+    _passiveReconnect.cancel();
     _activeConnectFuture = null;
     _activeConnectAddress = null;
     _activeConnectType = null;
+    _activeConnectKind = null;
     _connectGeneration += 1;
     _pendingConnectType = null;
     final current = state.currentDevice;
-    final targetAddress = address ?? current?.addr;
+    final targetAddress = address == null
+        ? current?.addr
+        : _sessionAddress(address);
     final targetIsPooled =
         targetAddress != null &&
         (_pooledConnections.containsKey(targetAddress) ||
@@ -2339,7 +2544,7 @@ class LocalDeviceManager extends DeviceManager {
             (targetIsPooled && _currentEntity?.id != targetAddress))) {
       await _disconnectPooledDevice(targetAddress);
       final updatedPaired = state.pairedDevices.map((device) {
-        return device.addr == targetAddress
+        return deviceAddressEquals(device.addr, targetAddress)
             ? device.copyWith(disconnected: true)
             : device;
       }).toList();
@@ -2364,7 +2569,7 @@ class LocalDeviceManager extends DeviceManager {
     }
     final disconnected = current.copyWith(disconnected: true);
     final updatedPaired = state.pairedDevices.map((d) {
-      return d.addr == current.addr ? disconnected : d;
+      return deviceAddressEquals(d.addr, current.addr) ? disconnected : d;
     }).toList();
     state = state.copyWith(
       currentDevice: disconnected,
@@ -2375,7 +2580,7 @@ class LocalDeviceManager extends DeviceManager {
       clearBattery: true,
       clearHealth: true,
       clearSystemInfo: true,
-      findingXiaomiWearable: false,
+      findingWearable: false,
       clearError: true,
       clearConnectionTarget: true,
       clearConnectionPhase: true,
@@ -2386,10 +2591,17 @@ class LocalDeviceManager extends DeviceManager {
 
   @override
   Future<void> cancelConnect() async {
+    _passiveReconnect.cancel();
     if (!state.connecting) return;
+    final cancelOPlus =
+        _activeConnectKind == DeviceKind.oplus ||
+        _currentEntity?.kind == DeviceKind.oplus.name ||
+        state.currentDevice?.kind == DeviceKind.oplus;
+    final target = state.connectionTargetAddr;
     _activeConnectFuture = null;
     _activeConnectAddress = null;
     _activeConnectType = null;
+    _activeConnectKind = null;
     _connectGeneration += 1;
     final pendingConnectType = _pendingConnectType;
     _pendingConnectType = null;
@@ -2401,6 +2613,11 @@ class LocalDeviceManager extends DeviceManager {
       } catch (e, st) {
         _log.warning('cancelling pending SPP connection failed', e, st);
       }
+    }
+    if (cancelOPlus && target != null) {
+      await _bluetooth.disconnect(target).catchError((Object error) {
+        _log.fine('OPlus cancellation disconnect failed: $error');
+      });
     }
     state = state.copyWith(
       connecting: false,
@@ -2449,7 +2666,7 @@ class LocalDeviceManager extends DeviceManager {
       clearBattery: true,
       clearHealth: true,
       clearSystemInfo: true,
-      findingXiaomiWearable: false,
+      findingWearable: false,
       clearConnectionTarget: true,
       clearConnectionPhase: true,
       clearError: true,
@@ -2479,9 +2696,11 @@ class LocalDeviceManager extends DeviceManager {
       final canPool =
           keepAlive &&
           connection != null &&
+          entity.kind != DeviceKind.oplus.name &&
           !replacingSppWithSpp &&
           (state.protocolState == ProtocolState.ready ||
-              (state.connecting && state.currentDevice?.addr == entity.id)) &&
+              (state.connecting &&
+                  deviceAddressEquals(state.currentDevice?.addr, entity.id))) &&
           !entity.isDisposed;
       if (canPool) {
         _pooledConnections[entity.id] = connection;
@@ -2528,12 +2747,14 @@ class LocalDeviceManager extends DeviceManager {
   Future<void> _markDeviceDisconnected(String address) async {
     var changed = false;
     final paired = state.pairedDevices.map((device) {
-      if (device.addr != address || device.disconnected) return device;
+      if (!deviceAddressEquals(device.addr, address) || device.disconnected) {
+        return device;
+      }
       changed = true;
       return device.copyWith(disconnected: true);
     }).toList();
     final current = state.currentDevice;
-    final disconnectedCurrent = current?.addr == address
+    final disconnectedCurrent = deviceAddressEquals(current?.addr, address)
         ? current!.copyWith(disconnected: true)
         : current;
     if (disconnectedCurrent != current) changed = true;
@@ -2560,6 +2781,17 @@ class LocalDeviceManager extends DeviceManager {
     }
   }
 
+  String _sessionAddress(String address) {
+    final current = state.currentDevice;
+    if (current != null && deviceAddressEquals(current.addr, address)) {
+      return current.addr;
+    }
+    return _pooledEntities.keys.firstWhere(
+      (key) => deviceAddressEquals(key, address),
+      orElse: () => address,
+    );
+  }
+
   Future<void> _disconnectPooledDevice(String address) async {
     final connection = _pooledConnections.remove(address);
     final entity = _pooledEntities.remove(address);
@@ -2581,7 +2813,7 @@ class LocalDeviceManager extends DeviceManager {
     _log.warning('pooled transport disconnected: $address');
     await _disconnectPooledDevice(address);
     final updatedPaired = state.pairedDevices.map((device) {
-      return device.addr == address
+      return deviceAddressEquals(device.addr, address)
           ? device.copyWith(disconnected: true)
           : device;
     }).toList();
@@ -2591,18 +2823,20 @@ class LocalDeviceManager extends DeviceManager {
 
   @override
   Future<void> removeDevice(String addr) async {
+    _passiveReconnect.cancel();
+    ++_connectGeneration;
     final updatedPaired = state.pairedDevices
-        .where((d) => d.addr != addr)
+        .where((d) => !deviceAddressEquals(d.addr, addr))
         .toList();
-    final removedCurrent = state.currentDevice?.addr == addr;
+    final removedCurrent = deviceAddressEquals(state.currentDevice?.addr, addr);
     if (removedCurrent) {
       await _cleanupConnection();
     } else {
-      await _disconnectPooledDevice(addr);
+      await _disconnectPooledDevice(_sessionAddress(addr));
     }
     state = state.copyWith(
       pairedDevices: updatedPaired,
-      currentDevice: removedCurrent ? null : state.currentDevice,
+      clearCurrentDevice: removedCurrent,
       connecting: removedCurrent ? false : state.connecting,
       connectStatus: removedCurrent ? 0 : state.connectStatus,
       protocolState: removedCurrent
@@ -2622,6 +2856,8 @@ class LocalDeviceManager extends DeviceManager {
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    final oplus = entity.system<OPlusInfoSystem>();
+    if (oplus != null) return oplus.requestBattery();
     final zeppBatterySystem = entity.system<ZeppOsBatterySystem>();
     if (zeppBatterySystem != null) {
       final servicesSystem = entity.system<ZeppOsServicesSystem>();
@@ -2644,11 +2880,30 @@ class LocalDeviceManager extends DeviceManager {
     state = state.copyWith(battery: battery);
   }
 
+  Future<void> _configureOPlus(
+    DeviceEntity entity, {
+    bool initial = false,
+  }) async {
+    final system = entity.system<OPlusSetupSystem>();
+    if (system == null) return;
+    final zone = await _platformTimeZoneId();
+    if (_currentEntity != entity || entity.isDisposed) return;
+    final use24Hour = PlatformDispatcher.instance.alwaysUse24HourFormat;
+    if (initial) {
+      await system.querySetup(zone: zone ?? '', use24Hour: use24Hour);
+    } else {
+      await system.syncTime(zone: zone ?? '', use24Hour: use24Hour);
+    }
+  }
+
   @override
   Future<void> syncTime() async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    if (entity.system<OPlusSetupSystem>() != null) {
+      return _configureOPlus(entity);
     }
     final zeppOsSystem = entity.system<ZeppOsTimeSystem>();
     if (zeppOsSystem != null) {
@@ -2666,7 +2921,9 @@ class LocalDeviceManager extends DeviceManager {
     // when only an ambiguous abbreviation such as "CST" is sent) fall back to
     // UTC, which is why the wearable displayed UTC. Dart only exposes the
     // abbreviation, so resolve the IANA identifier through the platform.
-    final timeZoneId = await _xiaomiTimeZoneId(now, offset);
+    final timeZoneId =
+        await _platformTimeZoneId() ??
+        xiaomiTimeZoneId(now.timeZoneName, offset);
     await system.syncTime(
       TimeSyncProps(
         date: SyncDate(year: now.year, month: now.month, day: now.day),
@@ -2687,7 +2944,7 @@ class LocalDeviceManager extends DeviceManager {
     );
   }
 
-  Future<String> _xiaomiTimeZoneId(DateTime now, Duration offset) async {
+  Future<String?> _platformTimeZoneId() async {
     try {
       final info = await FlutterTimezone.getLocalTimezone();
       final id = info.identifier.trim();
@@ -2699,7 +2956,7 @@ class LocalDeviceManager extends DeviceManager {
         stackTrace,
       );
     }
-    return xiaomiTimeZoneId(now.timeZoneName, offset);
+    return null;
   }
 
   @override
@@ -2728,6 +2985,10 @@ class LocalDeviceManager extends DeviceManager {
       throw ProtocolException('Device not ready');
     }
 
+    if (entity.system<OPlusInfoSystem>() != null) {
+      await refreshDeviceData();
+      return;
+    }
     Object? firstError;
     StackTrace? firstStackTrace;
     final operations = <(String, Future<void> Function())>[
@@ -2736,8 +2997,10 @@ class LocalDeviceManager extends DeviceManager {
         ('time', syncTime),
       ('device data', refreshDeviceData),
       ('watchfaces', fetchWatchfaces),
-      ('apps', fetchApps),
-      if (entity.system<XiaomiCanopusSystem>() != null)
+      if (entity.get<XiaomiDeviceComponent>()?.bleV1 != true)
+        ('apps', fetchApps),
+      if (entity.get<XiaomiDeviceComponent>()?.bleV1 != true &&
+          entity.system<XiaomiCanopusSystem>() != null)
         ('modules', () => fetchModules(probe: !state.hasCanopus)),
     ];
     for (final operation in operations) {
@@ -2771,9 +3034,20 @@ class LocalDeviceManager extends DeviceManager {
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    if (entity.system<OPlusInfoSystem>() != null) {
+      await fetchSystemInfo();
+      await refreshBattery();
+      await _refreshOPlusResources(entity, [
+        fetchStorageInfo,
+        () => _fetchOPlusApps(entity, background: true),
+        fetchWatchfaces,
+      ]);
+      return;
+    }
     await refreshBattery();
     await fetchSystemInfo();
     if (entity.system<ZeppOsBatterySystem>() != null) return;
+    if (entity.get<XiaomiDeviceComponent>()?.bleV1 == true) return;
     await fetchStorageInfo();
   }
 
@@ -2791,34 +3065,43 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<void> setFindingXiaomiPhone(bool finding) async {
+  Future<void> setFindingPhone(bool finding) async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    final oplus = entity.system<OPlusFindDeviceSystem>();
+    if (oplus != null) return oplus.setFindingPhone(finding);
     final system = entity.system<XiaomiSyncSystem>();
     if (system == null) {
-      throw UnsupportedError(
-        'Phone finder is only available for Xiaomi VelaOS',
-      );
+      throw UnsupportedError('Phone finder is unavailable');
     }
     await system.setFindingPhone(finding);
   }
 
   @override
-  Future<void> setFindingXiaomiWearable(bool finding) async {
+  Future<void> setFindingWearable(bool finding) async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    final oplus = entity.system<OPlusFindDeviceSystem>();
+    if (oplus != null) return oplus.setFinding(finding);
     final system = entity.system<XiaomiSyncSystem>();
     if (system == null) {
       throw UnsupportedError(
         'Wearable finder is only available for Xiaomi VelaOS',
       );
     }
-    await system.setFindingWearable(finding);
-    state = state.copyWith(findingXiaomiWearable: finding);
+    state = state.copyWith(findingWearable: finding);
+    try {
+      await system.setFindingWearable(finding);
+    } catch (_) {
+      if (_currentEntity == entity && state.findingWearable == finding) {
+        state = state.copyWith(findingWearable: false);
+      }
+      rethrow;
+    }
   }
 
   @override
@@ -3036,6 +3319,21 @@ class LocalDeviceManager extends DeviceManager {
   ) => _appSideSystem().invokeZml(appId, method, arguments);
 
   @override
+  Future<Uint8List> requestDeviceScreenshot() async {
+    final system = _currentEntity?.system<OPlusScreenshotSystem>();
+    if (system == null) return requestZeppOsScreenshot();
+    if (state.protocolState != ProtocolState.ready) {
+      throw ProtocolException('Device not ready');
+    }
+    _activeTransfers++;
+    try {
+      return await system.capture();
+    } finally {
+      _activeTransfers--;
+    }
+  }
+
+  @override
   Future<Uint8List> requestZeppOsScreenshot() async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
@@ -3080,6 +3378,7 @@ class LocalDeviceManager extends DeviceManager {
       cancellation.complete();
     }
     final entity = _currentEntity;
+    await entity?.system<OPlusRecordingSystem>()?.cancel();
     entity?.system<ZeppOsVoiceMemosSystem>()?.cancelDownload();
     final mass = entity?.system<XiaomiMassSystem>();
     for (final channel in const [
@@ -3163,7 +3462,7 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<void> uploadXiaomiMusic(
+  Future<void> uploadMusic(
     Uint8List bytes, {
     required String title,
     required String artist,
@@ -3174,6 +3473,21 @@ class LocalDeviceManager extends DeviceManager {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    final oplus = entity.system<OPlusMusicSystem>();
+    if (oplus != null) {
+      _activeTransfers++;
+      try {
+        return await oplus.upload(
+          bytes,
+          title: title,
+          artist: artist,
+          album: album,
+          onProgress: onProgress,
+        );
+      } finally {
+        _activeTransfers--;
+      }
     }
     final connectType = _bluetoothConnection?.connectType;
     if (connectType != ConnectType.ble && connectType != ConnectType.spp) {
@@ -3217,7 +3531,9 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<DeviceMusicLibrary> loadXiaomiMusicLibrary() async {
+  Future<DeviceMusicLibrary> loadMusicLibrary() async {
+    final oplus = _currentEntity?.system<OPlusMusicSystem>();
+    if (oplus != null) return oplus.load();
     final system = _requireXiaomiMediaSystem();
     final pb_media.SongSummary summary;
     try {
@@ -3308,7 +3624,7 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<void> createXiaomiMusicPlaylist(String name) async {
+  Future<void> createMusicPlaylist(String name) async {
     final summary = await _requireXiaomiMediaSystem().requestSongSummary();
     final usedIds = summary.list.map((playlist) => playlist.id).toSet();
     var id = 1;
@@ -3324,23 +3640,28 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<void> renameXiaomiMusicPlaylist(int id, String name) =>
-      _xiaomiPlaylistOperation(
-        mediaId: pb_media_enum.Media_MediaID.RENAME_SONGLIST,
-        command: pb_media_enum.Songlist_Request_Cmd.RENAME,
-        id: id,
-        name: name,
-      );
+  Future<void> renameMusicPlaylist(int id, String name) async {
+    await _xiaomiPlaylistOperation(
+      mediaId: pb_media_enum.Media_MediaID.RENAME_SONGLIST,
+      command: pb_media_enum.Songlist_Request_Cmd.RENAME,
+      id: id,
+      name: name,
+    );
+  }
 
   @override
-  Future<void> removeXiaomiMusicPlaylist(int id) => _xiaomiPlaylistOperation(
-    mediaId: pb_media_enum.Media_MediaID.REMOVE_SONGLIST,
-    command: pb_media_enum.Songlist_Request_Cmd.REMOVE,
-    id: id,
-  );
+  Future<void> removeMusicPlaylist(int id) async {
+    await _xiaomiPlaylistOperation(
+      mediaId: pb_media_enum.Media_MediaID.REMOVE_SONGLIST,
+      command: pb_media_enum.Songlist_Request_Cmd.REMOVE,
+      id: id,
+    );
+  }
 
   @override
-  Future<void> removeXiaomiMusicSong(List<int> id) async {
+  Future<void> removeMusicSong(List<int> id) async {
+    final oplus = _currentEntity?.system<OPlusMusicSystem>();
+    if (oplus != null) return oplus.remove(id);
     final response = await _requireXiaomiMediaSystem().requestRemoveSong(
       Uint8List.fromList(id),
     );
@@ -3350,7 +3671,7 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<void> setXiaomiMusicSongInPlaylist({
+  Future<void> setMusicSongInPlaylist({
     required int playlistId,
     required List<int> songId,
     required bool included,
@@ -3390,10 +3711,23 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<List<MediaFileDescriptor>> fetchXiaomiRecordingList() async {
+  Future<List<MediaFileDescriptor>> fetchRecordingList() async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    final oplus = entity.system<OPlusRecordingSystem>();
+    if (oplus != null) {
+      return (await oplus.list())
+          .map(
+            (r) => MediaFileDescriptor(
+              sourceId: r.fileId.toString(),
+              name: r.fileName,
+              size: r.fileSize,
+              createdAtMs: r.hasTimeStamp() ? r.timeStamp.toInt() * 1000 : null,
+            ),
+          )
+          .toList(growable: false);
     }
     final media = entity.system<XiaomiMediaSystem>();
     if (media == null) {
@@ -3427,7 +3761,7 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<List<DeviceRecording>> downloadSelectedXiaomiRecordings({
+  Future<List<DeviceRecording>> downloadSelectedRecordings({
     required List<MediaFileDescriptor> files,
     void Function(int completed, int total, String fileName)? onProgress,
     void Function(DeviceRecordingPullProgress progress)? onDetailedProgress,
@@ -3449,6 +3783,53 @@ class LocalDeviceManager extends DeviceManager {
       final entity = _currentEntity;
       if (entity == null || state.protocolState != ProtocolState.ready) {
         throw ProtocolException('Device not ready');
+      }
+      final oplus = entity.system<OPlusRecordingSystem>();
+      if (oplus != null) {
+        final results = <DeviceRecording>[];
+        for (var index = 0; index < files.length; index++) {
+          if (cancellation.isCompleted) {
+            throw StateError('Recording download cancelled');
+          }
+          final file = files[index];
+          final id = file.sourceId;
+          if (id == null) {
+            throw const FormatException('Invalid OPlus recording identifier');
+          }
+          onProgress?.call(index, files.length, file.name);
+          final data = await cancellable(
+            oplus.download(
+              id,
+              onProgress: (progress) {
+                onDetailedProgress?.call(
+                  DeviceRecordingPullProgress(
+                    progress: (index + progress) / files.length,
+                    currentIndex: index + 1,
+                    totalFiles: files.length,
+                    fileName: file.name,
+                    currentPart: 1,
+                    totalParts: 1,
+                    bytesDone: file.size == null
+                        ? null
+                        : (file.size! * progress).round(),
+                    bytesTotal: file.size,
+                  ),
+                );
+              },
+            ),
+          );
+          results.add(
+            DeviceRecording(
+              fileName: file.name,
+              data: data,
+              createdAt: file.createdAtMs == null
+                  ? null
+                  : DateTime.fromMillisecondsSinceEpoch(file.createdAtMs!),
+            ),
+          );
+          onProgress?.call(index + 1, files.length, file.name);
+        }
+        return results;
       }
       final media = entity.system<XiaomiMediaSystem>();
       if (media == null) {
@@ -3508,12 +3889,12 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<List<DeviceRecording>> downloadXiaomiRecordings({
+  Future<List<DeviceRecording>> downloadRecordings({
     void Function(int completed, int total, String fileName)? onProgress,
     void Function(DeviceRecordingPullProgress progress)? onDetailedProgress,
   }) async {
-    final files = await fetchXiaomiRecordingList();
-    return downloadSelectedXiaomiRecordings(
+    final files = await fetchRecordingList();
+    return downloadSelectedRecordings(
       files: files,
       onProgress: onProgress,
       onDetailedProgress: onDetailedProgress,
@@ -3665,6 +4046,8 @@ class LocalDeviceManager extends DeviceManager {
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    final oplus = entity.system<OPlusInfoSystem>();
+    if (oplus != null) return oplus.requestInfo();
     final zeppInfoSystem = entity.system<ZeppOsDeviceInfoSystem>();
     if (zeppInfoSystem != null) {
       final servicesSystem = entity.system<ZeppOsServicesSystem>();
@@ -3693,11 +4076,30 @@ class LocalDeviceManager extends DeviceManager {
     state = state.copyWith(systemInfo: info);
   }
 
+  Future<void> _refreshOPlusResources(
+    DeviceEntity entity,
+    List<Future<void> Function()> queries,
+  ) async {
+    for (final load in queries) {
+      if (_currentEntity != entity || entity.isDisposed) return;
+      try {
+        await load();
+      } catch (error) {
+        _log.fine('OPlus resource refresh failed: ${error.runtimeType}');
+      }
+    }
+  }
+
   @override
   Future<void> fetchStorageInfo() async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    final oplus = entity.system<OPlusInfoSystem>();
+    if (oplus != null) {
+      await oplus.requestAbout();
+      return oplus.requestSpace();
     }
     final infoSystem = entity.system<XiaomiInfoSystem>();
     if (infoSystem == null) {
@@ -3718,36 +4120,47 @@ class LocalDeviceManager extends DeviceManager {
     );
   }
 
+  Future<void> _fetchOPlusApps(
+    DeviceEntity entity, {
+    bool background = false,
+    String? installedPackage,
+  }) async {
+    final resources = entity.system<OPlusResourceSystem>();
+    if (resources == null) return;
+    final apps = await resources.apps(
+      background: background,
+      installedPackage: installedPackage,
+    );
+    if (_currentEntity == entity && !entity.isDisposed) {
+      state = state.copyWith(apps: apps, appsLoaded: true);
+    }
+  }
+
   @override
   Future<void> fetchApps() async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    if (entity.system<OPlusResourceSystem>() != null) {
+      return _fetchOPlusApps(entity);
+    }
     final zeppAppsSystem = entity.system<ZeppOsAppsSystem>();
     if (zeppAppsSystem != null) {
       await _refreshZeppOsApps(entity, zeppAppsSystem);
       return;
     }
-    final resourceSystem = entity.system<XiaomiResourceSystem>();
-    if (resourceSystem == null) {
+    if (entity.get<XiaomiDeviceComponent>()?.bleV1 == true) {
+      throw UnsupportedError('Band 8 does not support app packages');
+    }
+    final infoSystem = entity.system<XiaomiInfoSystem>();
+    if (infoSystem == null) {
       throw StateError(
         'Zepp OS app management was added after this device session started. '
         'Reconnect the device once to load it.',
       );
     }
-    final items = await resourceSystem.fetchInstalledQuickApps();
-    final apps = items
-        .map(
-          (item) => AppInfo(
-            packageName: item.packageName,
-            fingerprint: item.fingerprint,
-            versionCode: item.versionCode,
-            canRemove: item.canRemove,
-            appName: item.appName,
-          ),
-        )
-        .toList();
+    final apps = await infoSystem.fetchInstalledApps();
     if (_currentEntity != entity) return;
     _log.info('event: quick app list ${apps.length}');
     state = state.copyWith(apps: apps, appsLoaded: true);
@@ -3763,7 +4176,7 @@ class LocalDeviceManager extends DeviceManager {
     if (infoSystem == null) {
       throw UnsupportedError('Xiaomi app ordering is unavailable');
     }
-    return infoSystem.fetchInstalledApps();
+    return infoSystem.fetchOrderedApps();
   }
 
   @override
@@ -3813,14 +4226,19 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<void> syncXiaomiWeather(XiaomiWeatherData weather) async {
+  Future<void> syncWeather(DeviceWeatherData weather) async {
     _log.info(
-      'Xiaomi weather synchronization requested for ${_currentEntity?.id}: '
+      'Weather synchronization requested for ${_currentEntity?.id}: '
       'city=${weather.cityName}, source=${weather.source.name}',
     );
-    await _requireXiaomiInfoSystem().sendWeather(weather);
+    final oplus = _currentEntity?.system<OPlusWeatherSystem>();
+    if (oplus != null) {
+      await oplus.sync(weather);
+    } else {
+      await _requireXiaomiInfoSystem().sendWeather(weather);
+    }
     _log.info(
-      'Xiaomi weather synchronization completed for ${_currentEntity?.id}: '
+      'Weather synchronization completed for ${_currentEntity?.id}: '
       'city=${weather.cityName}',
     );
   }
@@ -3841,6 +4259,14 @@ class LocalDeviceManager extends DeviceManager {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    final oplus = entity.system<OPlusResourceSystem>();
+    if (oplus != null) {
+      final faces = await oplus.faces();
+      if (_currentEntity == entity) {
+        state = state.copyWith(watchfaces: faces, watchfacesLoaded: true);
+      }
+      return;
     }
     final zeppWatchfaceSystem = entity.system<ZeppOsWatchfaceSystem>();
     if (zeppWatchfaceSystem != null) {
@@ -3939,6 +4365,9 @@ class LocalDeviceManager extends DeviceManager {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    if (entity.system<OPlusResourceSystem>() case final resources?) {
+      return resources.launchApp(app.packageName);
     }
     final zeppAppsSystem = entity.system<ZeppOsAppsSystem>();
     if (zeppAppsSystem != null) {
@@ -4085,10 +4514,21 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
-  Future<void> uninstallApp(AppInfo app) async {
+  Future<void> uninstallApp(
+    AppInfo app, {
+    void Function()? onWatchSelectionRequired,
+  }) async {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    if (entity.system<OPlusResourceSystem>() case final resources?) {
+      await resources.uninstallApp(
+        app.packageName,
+        onWatchSelectionRequired: onWatchSelectionRequired,
+      );
+      await _refreshOPlusResources(entity, [fetchStorageInfo]);
+      return;
     }
     final zeppAppsSystem = entity.system<ZeppOsAppsSystem>();
     if (zeppAppsSystem != null) {
@@ -4228,6 +4668,15 @@ class LocalDeviceManager extends DeviceManager {
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    final oplus = entity.system<OPlusResourceSystem>();
+    if (oplus != null) {
+      if (!watchface.canRemove || watchface.isCurrent) {
+        throw StateError('Watchface cannot be removed');
+      }
+      await oplus.changeFace(watchface.id, delete: true);
+      await _refreshOPlusResources(entity, [fetchWatchfaces, fetchStorageInfo]);
+      return;
+    }
     final zeppAppsSystem = entity.system<ZeppOsAppsSystem>();
     if (zeppAppsSystem != null) {
       await _configureZeppOsAppsSystem(entity, zeppAppsSystem);
@@ -4255,6 +4704,12 @@ class LocalDeviceManager extends DeviceManager {
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    final oplus = entity.system<OPlusResourceSystem>();
+    if (oplus != null) {
+      await oplus.changeFace(watchface.id);
+      if (_currentEntity == entity) await fetchWatchfaces();
+      return;
+    }
     final zeppWatchfaceSystem = entity.system<ZeppOsWatchfaceSystem>();
     if (zeppWatchfaceSystem != null) {
       await _configureZeppOsWatchfaceSystem(entity, zeppWatchfaceSystem);
@@ -4268,12 +4723,10 @@ class LocalDeviceManager extends DeviceManager {
       return;
     }
     _log.info('setting watchface ${watchface.id}');
-    final packet = pb.WearPacket(
-      type: pb.WearPacket_Type.WATCH_FACE,
-      id: pb_watchface.WatchFace_WatchFaceID.SET_WATCH_FACE.value,
-      watchFace: pb_watchface.WatchFace(id: watchface.id),
-    );
-    await entity.get<XiaomiDeviceComponent>()!.sendPbPacket(packet);
+    await entity.system<XiaomiWatchfaceSystem>()!.setWatchface(watchface.id);
+    if (_currentEntity != entity) {
+      throw ProtocolException('Device session changed during watchface switch');
+    }
     state = state.copyWith(
       watchfaces: state.watchfaces.map((w) {
         return w.id == watchface.id
@@ -4316,6 +4769,22 @@ class LocalDeviceManager extends DeviceManager {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    final oplus = entity.system<OPlusResourceSystem>();
+    if (oplus != null) {
+      final apps = await oplus.installApp(
+        packageName,
+        packageBytes,
+        onProgress,
+      );
+      if (_currentEntity != entity || entity.isDisposed) return;
+      if (apps != null) state = state.copyWith(apps: apps, appsLoaded: true);
+      await _refreshOPlusResources(entity, [
+        if (apps == null)
+          () => _fetchOPlusApps(entity, installedPackage: packageName),
+        fetchStorageInfo,
+      ]);
+      return;
     }
     if (entity.system<ZeppOsAppsSystem>() != null) {
       final installer = entity.system<ZeppOsAppInstallSystem>();
@@ -4408,6 +4877,16 @@ class LocalDeviceManager extends DeviceManager {
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
+    final oplus = entity.system<OPlusResourceSystem>();
+    if (oplus != null) {
+      final id = await oplus.installFace(
+        watchfaceId,
+        watchfaceBytes,
+        onProgress,
+      );
+      await _refreshOPlusResources(entity, [fetchWatchfaces, fetchStorageInfo]);
+      return id;
+    }
     if (entity.system<ZeppOsAppsSystem>() != null) {
       final installer = entity.system<ZeppOsAppInstallSystem>();
       if (installer == null) {
@@ -4457,6 +4936,14 @@ class LocalDeviceManager extends DeviceManager {
     final entity = _currentEntity;
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
+    }
+    final oplus = entity.system<OPlusResourceSystem>();
+    if (oplus != null) {
+      return oplus.installFirmware(
+        firmwareBytes,
+        state.systemInfo?.firmwareVersion.trim() ?? '',
+        onProgress,
+      );
     }
     if (entity.system<ZeppOsAppsSystem>() != null) {
       final installer = entity.system<ZeppOsAppInstallSystem>();
@@ -4530,25 +5017,39 @@ class LocalDeviceManager extends DeviceManager {
     if (entity == null || state.protocolState != ProtocolState.ready) {
       throw ProtocolException('Device not ready');
     }
-    if (entity.kind != 'xiaomi') {
-      throw UnsupportedError('Canopus requires a Xiaomi wearable');
-    }
     final system = entity.system<XiaomiCanopusSystem>();
     if (system == null) {
-      throw StateError('Canopus system was not loaded for this session');
+      throw UnsupportedError('Canopus is unavailable on this device');
     }
     return system;
   }
 
+  void _storeImportedDevice(
+    List<DeviceRecord> devices,
+    int index,
+    DeviceRecord imported,
+  ) {
+    if (index < 0) {
+      devices.add(imported);
+      return;
+    }
+    devices[index] = imported;
+    for (var i = devices.length - 1; i > index; i--) {
+      if (deviceAddressEquals(devices[i].addr, imported.addr)) {
+        devices.removeAt(i);
+      }
+    }
+  }
+
   @override
-  Future<void> importSharedDevice(MiWearState device) async {
+  Future<void> importSharedDevice(DeviceRecord device) async {
     final normalized = _normalizeDeviceIdentity(device).copyWith(
-      connectType: device.connectType.toLowerCase().isEmpty
-          ? ConnectType.spp.name
+      connectType: device.connectType.isEmpty
+          ? device.profile.preferredConnectType.name
           : device.connectType.toLowerCase(),
       disconnected: true,
     );
-    final updatedPaired = List<MiWearState>.from(state.pairedDevices);
+    final updatedPaired = List<DeviceRecord>.from(state.pairedDevices);
     final existingIndex = updatedPaired.indexWhere(
       (d) => deviceAddressEquals(d.addr, normalized.addr),
     );
@@ -4558,13 +5059,26 @@ class LocalDeviceManager extends DeviceManager {
     final existing = isCurrent
         ? current
         : (existingIndex >= 0 ? updatedPaired[existingIndex] : null);
+    final isOPlus = (normalized.kind ?? existing?.kind) == DeviceKind.oplus;
+    if (isOPlus && normalized.authkey?.isNotEmpty == true) {
+      OPlusCredentials.parse(normalized.authkey!);
+    }
+    if (existing?.kind != null &&
+        normalized.kind != null &&
+        normalized.kind != existing?.kind) {
+      throw const FormatException('Device platform mismatch');
+    }
     final importedKey = normalized.authkey?.trim().isNotEmpty == true
         ? normalized.authkey!.trim()
         : existing?.authkey;
     final retainsCredential =
         importedKey != null &&
-        importedKey.toLowerCase() == existing?.authkey?.trim().toLowerCase();
+        (isOPlus
+            ? importedKey == existing?.authkey?.trim()
+            : importedKey.toLowerCase() ==
+                  existing?.authkey?.trim().toLowerCase());
     final imported = normalized.copyWith(
+      kind: normalized.kind ?? existing?.kind,
       addr: existing?.addr ?? normalized.addr,
       connectType: existing?.connectType ?? normalized.connectType,
       codename: normalized.codename ?? existing?.codename,
@@ -4579,17 +5093,7 @@ class LocalDeviceManager extends DeviceManager {
           ? false
           : (existing?.disconnected ?? true),
     );
-    if (existingIndex >= 0) {
-      updatedPaired[existingIndex] = imported;
-      for (var index = updatedPaired.length - 1; index >= 0; index--) {
-        if (index != existingIndex &&
-            deviceAddressEquals(updatedPaired[index].addr, imported.addr)) {
-          updatedPaired.removeAt(index);
-        }
-      }
-    } else {
-      updatedPaired.add(imported);
-    }
+    _storeImportedDevice(updatedPaired, existingIndex, imported);
     state = state.copyWith(
       currentDevice: current == null || isCurrent ? imported : current,
       pairedDevices: updatedPaired,
@@ -4618,6 +5122,70 @@ class LocalDeviceManager extends DeviceManager {
   }
 
   @override
+  Future<int> importOPlusCloudDevices(
+    List<OPlusCloudDevice> devices, {
+    required bool Function() isCurrent,
+  }) async {
+    final before = state;
+    final updated = List<DeviceRecord>.from(before.pairedDevices);
+    final importedAddresses = <String>{};
+    for (final device in devices) {
+      final address = device.address;
+      if (!RegExp(r'^(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$')
+          .hasMatch(address)) {
+        continue;
+      }
+      final index = updated.indexWhere(
+        (item) => deviceAddressEquals(item.addr, address),
+      );
+      final existing = index < 0 ? null : updated[index];
+      // A cloud refresh must never take ownership of another brand's record.
+      if (existing != null && existing.kind != DeviceKind.oplus) {
+        continue;
+      }
+      final imported =
+          (existing ??
+                  DeviceRecord(
+                    name: device.name,
+                    addr: formatDeviceAddress(address),
+                    connectType: '',
+                    disconnected: true,
+                  ))
+              .copyWith(
+                name: device.name,
+                kind: DeviceKind.oplus,
+                codename: existing?.codename ?? device.model.trim(),
+                authkey: device.linkMetadata.isEmpty
+                    ? existing?.authkey
+                    : OPlusCredentials.normalize(device.linkMetadata),
+                appDeviceId: device.id,
+              );
+      _storeImportedDevice(updated, index, imported);
+      importedAddresses.add(formatDeviceAddress(imported.addr));
+    }
+    if (importedAddresses.isEmpty || !isCurrent()) return 0;
+    final committed = await PrivateAppState.instance.update({
+      _keyPairedDevices: updated
+          .map((item) => jsonEncode(item.copyWith(disconnected: true).toJson()))
+          .toList(),
+    }, when: (_) => isCurrent() && identical(state, before));
+    if (!committed || !isCurrent()) return 0;
+    final current = state.currentDevice;
+    state = state.copyWith(
+      pairedDevices: updated,
+      currentDevice: current == null
+          ? updated.firstWhere(
+              (d) => deviceAddressEquals(d.addr, importedAddresses.first),
+            )
+          : updated.firstWhere(
+              (item) => deviceAddressEquals(item.addr, current.addr),
+              orElse: () => current,
+            ),
+    );
+    return importedAddresses.length;
+  }
+
+  @override
   Future<int> importMiCloudDevices(List<MiCloudDevice> devices) async {
     final importable = [
       for (final device in devices)
@@ -4640,16 +5208,22 @@ class LocalDeviceManager extends DeviceManager {
     );
     if (importable.isEmpty) return 0;
 
-    final updatedPaired = List<MiWearState>.from(state.pairedDevices);
+    final updatedPaired = List<DeviceRecord>.from(state.pairedDevices);
+    final importedAddresses = <String>{};
     for (final device in importable) {
       final identity = normalizeXiaomiWearableIdentity(device.model);
+      final profile = DeviceRegistry.resolveIdentity(
+        name: device.name,
+        codename: identity?.codename,
+      );
       final importedRaw = _normalizeDeviceIdentity(
-        MiWearState(
+        DeviceRecord(
+          kind: profile.kind,
           name: device.name.trim().isNotEmpty
               ? device.name.trim()
               : (identity?.displayName ?? device.model),
           addr: device.mac.trim(),
-          connectType: ConnectType.spp.name,
+          connectType: profile.preferredConnectType.name,
           authkey: device.authKey.trim(),
           codename: identity?.codename,
           disconnected: true,
@@ -4665,6 +5239,9 @@ class LocalDeviceManager extends DeviceManager {
       final existing = isCurrent
           ? current
           : (existingIndex >= 0 ? updatedPaired[existingIndex] : null);
+      if (existing?.kind != null && existing?.kind != importedRaw.kind) {
+        continue;
+      }
       final isCurrentReady =
           isCurrent && state.protocolState == ProtocolState.ready;
       final retainsCredential =
@@ -4678,24 +5255,16 @@ class LocalDeviceManager extends DeviceManager {
         bindingOob: retainsCredential ? existing?.bindingOob : null,
         disconnected: isCurrentReady ? false : (existing?.disconnected ?? true),
       );
-      if (existingIndex >= 0) {
-        updatedPaired[existingIndex] = imported;
-        for (var index = updatedPaired.length - 1; index >= 0; index--) {
-          if (index != existingIndex &&
-              deviceAddressEquals(updatedPaired[index].addr, imported.addr)) {
-            updatedPaired.removeAt(index);
-          }
-        }
-      } else {
-        updatedPaired.add(imported);
-      }
+      importedAddresses.add(formatDeviceAddress(imported.addr));
+      _storeImportedDevice(updatedPaired, existingIndex, imported);
     }
 
+    if (importedAddresses.isEmpty) return 0;
     final current = state.currentDevice;
     state = state.copyWith(
       currentDevice: current == null
           ? updatedPaired.firstWhere(
-              (d) => deviceAddressEquals(d.addr, importable.first.mac.trim()),
+              (d) => deviceAddressEquals(d.addr, importedAddresses.first),
             )
           : updatedPaired.firstWhere(
               (d) => deviceAddressEquals(d.addr, current.addr),
@@ -4705,7 +5274,7 @@ class LocalDeviceManager extends DeviceManager {
       clearError: true,
     );
     await _savePairedDevices();
-    return importable.length;
+    return importedAddresses.length;
   }
 }
 

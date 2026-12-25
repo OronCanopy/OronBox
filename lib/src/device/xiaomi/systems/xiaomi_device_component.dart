@@ -11,6 +11,7 @@ import 'package:oronbox/src/device/xiaomi/protocol/packet/l1cmd_packet.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/packet/l2_packet.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/packet/spp_v1_packet.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/transport/xiaomi_sar_controller.dart';
+import 'package:oronbox/src/device/xiaomi/protocol/transport/xiaomi_ble_v1_session.dart';
 import 'package:oronbox/src/device/xiaomi/utils/auth_utils.dart';
 import 'package:oronbox/src/device/xiaomi/systems/xiaomi_protocol_trace.dart';
 
@@ -35,11 +36,15 @@ class _Mutex {
 }
 
 class XiaomiDeviceComponent {
-  XiaomiDeviceComponent({required this.transport, required this.sppV1})
-    : _log = getLogger('XiaomiDeviceComponent');
+  XiaomiDeviceComponent({
+    required this.transport,
+    required this.sppV1,
+    this.bleV1 = false,
+  }) : _log = getLogger('XiaomiDeviceComponent');
 
   final Transport transport;
   final bool sppV1;
+  final bool bleV1;
   final Logger _log;
 
   XiaomiAuthKeys? authKeys;
@@ -57,6 +62,24 @@ class XiaomiDeviceComponent {
   Completer<void>? _sppHelloCompleter;
   final XiaomiSppV1Codec _sppV1Codec = XiaomiSppV1Codec();
   final _massSendLock = _Mutex();
+
+  late final bleV1Link = XiaomiBleV1Session(
+    transport: transport as CharacteristicTransport,
+    keys: () => authKeys,
+    onCommand: (bytes) => onL2Payload?.call(
+      L2Packet(
+        channel: L2Channel.pb,
+        opcode: L2OpCode.write,
+        payload: bytes,
+      ).toBytes(),
+    ),
+    onActivity: (bytes) => onActivityPayload?.call(bytes),
+    onFailure: (error, stack) {
+      requestPool.clear();
+      onTransportFailure?.call(error, stack);
+    },
+    onOutgoing: (bytes) => onRawOutgoing?.call(bytes),
+  );
 
   static final Uint8List _sppHelloPacket = Uint8List.fromList([
     0xba,
@@ -101,6 +124,11 @@ class XiaomiDeviceComponent {
   }
 
   Future<void> startSession({required bool spp}) async {
+    if (bleV1) {
+      if (spp) throw StateError('BLE V1 requires a BLE transport');
+      await bleV1Link.start();
+      return;
+    }
     if (spp) {
       _log.info('starting SPP hello');
       _sppHelloCompleter = Completer<void>();
@@ -143,6 +171,10 @@ class XiaomiDeviceComponent {
       'sending PB packet type=${packet.type} id=${packet.id} encrypted=$encrypted',
     );
     _traceOutgoingWearPacket(packet, encrypted: encrypted);
+    if (bleV1) {
+      await bleV1Link.sendCommand(packet.writeToBuffer(), encrypt: encrypted);
+      return;
+    }
     if (sppV1) {
       _sppV1Codec.authKeys = authKeys;
       final data = _sppV1Codec.encodeProtobuf(
@@ -177,6 +209,10 @@ class XiaomiDeviceComponent {
       bytes: bytes,
       encrypted: encrypted,
     );
+    if (bleV1) {
+      await bleV1Link.sendCommand(bytes, encrypt: encrypted);
+      return;
+    }
     if (sppV1) {
       _sppV1Codec.authKeys = authKeys;
       final data = _sppV1Codec.encodeProtobuf(bytes, authenticate: false);
@@ -199,6 +235,10 @@ class XiaomiDeviceComponent {
       'sending unencrypted PB packet type=${packet.type} id=${packet.id}',
     );
     _traceOutgoingWearPacket(packet, encrypted: false);
+    if (bleV1) {
+      await bleV1Link.sendCommand(packet.writeToBuffer(), encrypt: false);
+      return;
+    }
     if (sppV1) {
       _sppV1Codec.authKeys = authKeys;
       final data = _sppV1Codec.encodeProtobuf(
@@ -292,6 +332,7 @@ class XiaomiDeviceComponent {
     _log.info('disposing component');
     sar.stop();
     requestPool.clear();
+    if (bleV1) await bleV1Link.dispose();
   }
 
   void _traceOutgoingL1(Uint8List data) {

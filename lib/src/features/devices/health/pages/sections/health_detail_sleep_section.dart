@@ -1,6 +1,6 @@
 part of '../xiaomi_health_detail_page.dart';
 
-extension _HealthDetailSleepSection on _XiaomiHealthDetailPageState {
+extension _HealthDetailSleepSection on _HealthDetailPageState {
   Widget _sleep(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final sleeps = (_queried ?? args.data).sleep

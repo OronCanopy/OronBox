@@ -38,7 +38,10 @@ enum _Stage {
   failed,
 }
 
-Future<void> offerXiaomiRebind(BuildContext context, MiWearState device) async {
+Future<void> offerXiaomiRebind(
+  BuildContext context,
+  DeviceRecord device,
+) async {
   final strategy = await showXiaomiBindingChoice(
     context,
     title: AppLocalizations.of(context)!.pairingRebind,
@@ -60,7 +63,7 @@ enum XiaomiDeviceAction { online, engineering }
 Future<XiaomiDeviceAction?> showXiaomiBindingChoice(
   BuildContext context, {
   required String title,
-  required MiWearState device,
+  required DeviceRecord device,
   String? content,
 }) => OronBoxDialog.show<XiaomiDeviceAction>(
   context: context,
@@ -79,7 +82,7 @@ class _XiaomiBindingChoiceDialog extends ConsumerStatefulWidget {
   });
   final String title;
   final String? content;
-  final MiWearState device;
+  final DeviceRecord device;
 
   @override
   ConsumerState<_XiaomiBindingChoiceDialog> createState() =>
@@ -179,10 +182,11 @@ class _XiaomiBindingChoiceDialogState
       ),
       actions: [
         TextButton(onPressed: _cancel, child: Text(l10n.cancel)),
-        TextButton(
-          onPressed: _running ? null : _restart,
-          child: Text(l10n.engineeringRestartUnbound),
-        ),
+        if (widget.device.showEngineeringRestart)
+          TextButton(
+            onPressed: _running ? null : _restart,
+            child: Text(l10n.engineeringRestartUnbound),
+          ),
         FilledButton(
           onPressed: _running
               ? null
@@ -196,7 +200,7 @@ class _XiaomiBindingChoiceDialogState
 
 class XiaomiPairingPage extends ConsumerStatefulWidget {
   const XiaomiPairingPage({super.key, required this.device});
-  final MiWearState device;
+  final DeviceRecord device;
 
   @override
   ConsumerState<XiaomiPairingPage> createState() => _XiaomiPairingPageState();

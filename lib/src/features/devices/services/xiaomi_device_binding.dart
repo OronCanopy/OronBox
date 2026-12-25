@@ -46,6 +46,9 @@ Future<XiaomiBindingCredential> bindXiaomiDevice({
   required String address,
   required void Function() checkActive,
 }) async {
+  if (info.verifyMode != VerifyMode.SERVER_PSK) {
+    throw UnsupportedError('Device requires local Xiaomi binding');
+  }
   final companion = CompanionDevice(
     deviceType: defaultTargetPlatform == TargetPlatform.iOS
         ? CompanionDevice_DeviceType.IOS

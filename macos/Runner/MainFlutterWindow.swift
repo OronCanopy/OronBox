@@ -5,6 +5,7 @@ import desktop_multi_window
 class MainFlutterWindow: NSWindow {
   private var systemNotifications: SystemNotificationChannel?
   private var rfcommChannel: MacOSRfcommChannel?
+  private var secondaryRfcommChannel: MacOSRfcommChannel?
 
   override func awakeFromNib() {
     let noGui = ProcessInfo.processInfo.arguments.contains("--nogui")
@@ -22,8 +23,30 @@ class MainFlutterWindow: NSWindow {
     rfcommChannel = MacOSRfcommChannel(
       messenger: flutterViewController.engine.binaryMessenger
     )
+    secondaryRfcommChannel = MacOSRfcommChannel(
+      messenger: flutterViewController.engine.binaryMessenger,
+      secondary: true
+    )
     if !noGui {
       systemNotifications = SystemNotificationChannel(messenger: flutterViewController.engine.binaryMessenger)
+    }
+    let logs = FlutterMethodChannel(
+      name: "org.oroncanopy.oronbox/logs",
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    )
+    logs.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "shareExport" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      guard let view = self?.contentView,
+            let path = (call.arguments as? [String: Any])?["path"] as? String,
+            FileManager.default.isReadableFile(atPath: path)
+      else { result(false); return }
+      let picker = NSSharingServicePicker(items: [URL(fileURLWithPath: path)])
+      let anchor = NSRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+      picker.show(relativeTo: anchor, of: view, preferredEdge: .minY)
+      result(true)
     }
     let fileChannel = FlutterMethodChannel(
       name: "org.oroncanopy.oronbox/file_open",

@@ -7,13 +7,14 @@ import 'package:oronbox/src/app/webview/app_webview_session.dart';
 Future<String?> openAccountAuthorizationWebView(
   BuildContext context, {
   required String title,
+  required String account,
   required String url,
   required List<String> callbacks,
 }) async {
   final session = AppWebViewSession({
     'title': title,
     'url': url,
-    'ephemeral': true,
+    'storage-scope': 'account:$account',
     'intercept-prefixes': callbacks,
   });
   try {

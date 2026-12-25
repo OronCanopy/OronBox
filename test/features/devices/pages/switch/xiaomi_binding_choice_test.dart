@@ -28,9 +28,22 @@ class _Host implements OronBoxCommandBus {
 }
 
 void main() {
-  testWidgets(
-    'engineering option sits between cancel and online binding and sends only restart',
-    (tester) async {
+  for (final device in const [
+    DeviceRecord(
+      name: 'Renamed',
+      addr: 'device',
+      connectType: 'ble',
+      codename: 'n67',
+    ),
+    DeviceRecord(
+      name: 'Xiaomi Smart Band 9 Pro A1B2',
+      addr: 'device',
+      connectType: 'ble',
+    ),
+  ]) {
+    testWidgets('N67 binding offers engineering restart for ${device.name}', (
+      tester,
+    ) async {
       final host = _Host();
       XiaomiDeviceAction? result;
       await tester.pumpWidget(
@@ -46,11 +59,7 @@ void main() {
                   result = await showXiaomiBindingChoice(
                     context,
                     title: '绑定设备',
-                    device: const MiWearState(
-                      name: 'Vela device',
-                      addr: 'device',
-                      connectType: 'ble',
-                    ),
+                    device: device,
                   );
                 },
                 child: const Text('open'),
@@ -78,8 +87,8 @@ void main() {
       host.response.complete(const CommandResult.success());
       await tester.pumpAndSettle();
       expect(result, XiaomiDeviceAction.engineering);
-    },
-  );
+    });
+  }
   for (final online in [false, true]) {
     testWidgets(
       online
@@ -103,8 +112,8 @@ void main() {
                     result = await showXiaomiBindingChoice(
                       context,
                       title: '绑定设备',
-                      device: const MiWearState(
-                        name: 'Vela device',
+                      device: DeviceRecord(
+                        name: online ? 'Xiaomi Smart Band 10 A1B2' : 'Unknown',
                         addr: 'device',
                         connectType: 'ble',
                       ),
@@ -121,6 +130,7 @@ void main() {
         final l10n = AppLocalizations.of(
           tester.element(find.byType(AlertDialog)),
         )!;
+        expect(find.text(l10n.engineeringRestartUnbound), findsNothing);
         await tester.tap(find.text(online ? l10n.pairingOnline : l10n.cancel));
         await tester.pumpAndSettle();
         expect(completed, isTrue);

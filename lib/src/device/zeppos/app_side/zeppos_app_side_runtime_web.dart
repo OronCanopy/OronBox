@@ -10,7 +10,7 @@ class _WebZeppOsAppSideRuntime implements ZeppOsAppSideRuntime {
 
   @override
   Map<String, Object?> get diagnostics => const {
-    'engine': 'quickjs-emscripten',
+    'engine': 'unavailable',
     'running': false,
   };
 

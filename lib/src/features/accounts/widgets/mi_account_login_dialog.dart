@@ -11,24 +11,62 @@ import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/accounts/models/mi_account_models.dart';
 import 'package:oronbox/src/features/accounts/services/mi_account_two_factor_resolver.dart';
 
-Future<void> showMiAccountLoginDialog(BuildContext context) async {
+Future<void> showMiAccountLoginDialog(
+  BuildContext context, {
+  bool importDevices = false,
+}) async {
+  final accounts = ProviderScope.containerOf(context)
+      .read(hostAccountsProvider.notifier);
+  final signedIn = ProviderScope.containerOf(context)
+      .read(hostAccountsProvider)
+      .xiaomi
+      .isSignedIn;
+  if (importDevices && signedIn) {
+    try {
+      final account = await accounts.importDevices('xiaomi');
+      if (context.mounted) {
+        appScaffoldMessengerOf(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!
+                  .settingsMiAccountSyncedDevices(account.syncedDevices),
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        appScaffoldMessengerOf(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              localizedErrorMessage(AppLocalizations.of(context)!, error),
+            ),
+          ),
+        );
+      }
+    }
+    return;
+  }
   final syncedDevices = await showDialog<int>(
     context: context,
-    builder: (_) => const MiAccountLoginDialog(),
+    builder: (_) => MiAccountLoginDialog(importDevices: importDevices),
   );
   if (!context.mounted || syncedDevices == null) return;
   appScaffoldMessengerOf(context).showSnackBar(
     SnackBar(
       content: Text(
-        AppLocalizations.of(context)!
-            .settingsMiAccountSyncedDevices(syncedDevices),
+        importDevices
+            ? AppLocalizations.of(context)!
+                  .settingsMiAccountSyncedDevices(syncedDevices)
+            : AppLocalizations.of(context)!.settingsConnected,
       ),
     ),
   );
 }
 
 class MiAccountLoginDialog extends ConsumerStatefulWidget {
-  const MiAccountLoginDialog({super.key});
+  const MiAccountLoginDialog({super.key, this.importDevices = false});
+  final bool importDevices;
 
   @override
   ConsumerState<MiAccountLoginDialog> createState() =>
@@ -111,6 +149,9 @@ class _MiAccountLoginDialogState extends ConsumerState<MiAccountLoginDialog> {
         password: password,
         userId: account.userId ?? '',
       );
+      if (widget.importDevices) {
+        account = await _accounts.importDevices('xiaomi');
+      }
       if (mounted) _close(account.syncedDevices);
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -268,7 +309,11 @@ class _MiAccountLoginDialogState extends ConsumerState<MiAccountLoginDialog> {
         ),
         FilledButton(
           onPressed: !_ready || _running ? null : _submit,
-          child: Text(l10n.settingsMiAccountLoginAndSync),
+          child: Text(
+            widget.importDevices
+                ? l10n.settingsMiAccountLoginAndSync
+                : l10n.settingsHuamiAccountLoginAndSave,
+          ),
         ),
       ],
     );

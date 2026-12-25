@@ -1,3 +1,4 @@
+import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/device/core/connect_type.dart';
 import 'package:oronbox/src/device/core/device_profile.dart';
@@ -20,76 +21,65 @@ bool _isClassicAddress(String value) =>
 /// consulted when a device needs a different transport or when a BLE-only
 /// identifier must be paired with its classic SPP endpoint.
 DeviceConnectionEndpoint? resolveDeviceConnectionEndpoint({
-  required MiWearState device,
+  required DeviceRecord device,
   required bool saved,
   required String connectType,
   required List<BTDeviceInfo> scannedDevices,
 }) {
   final normalizedType = connectType.toLowerCase();
-  final hasClassicAddress = _isClassicAddress(device.addr);
-  if (device.connectType.toLowerCase() == normalizedType &&
-      !(normalizedType == ConnectType.spp.name && !hasClassicAddress)) {
-    return (addr: device.addr, name: device.name);
-  }
+  final profile = device.profile;
+  final stored = device.connectType.toLowerCase();
+  final classic = normalizedType == ConnectType.spp.name;
+  final mac = _isClassicAddress(device.addr);
+  final direct = (addr: device.addr, name: device.name);
+  final transport = saved ? profile.transportFor(stored) : stored;
+  if (transport == normalizedType && (!classic || mac)) return direct;
+  if (profile.kind == null) return null;
 
-  final sourceIdentity = zeppOsDeviceForBluetoothName(device.name);
-  if (sourceIdentity == null) {
-    final profile = DeviceRegistry.resolveIdentity(
-      name: device.name,
-      codename: device.codename,
-    );
-    if (profile.id == DeviceRegistry.unknown.id) return null;
-
-    // A BLE scan on Apple platforms exposes a CoreBluetooth UUID, while the
-    // VelaOS transport must use the classic SPP address. When the user opens
-    // a scanned Xiaomi BLE card and switches to SPP, resolve the matching
-    // classic endpoint by the catalog identity instead of forwarding the BLE
-    // UUID to the RFCOMM driver.
-    if (normalizedType == ConnectType.spp.name) {
-      final xiaomiIdentity =
-          xiaomiWearableIdentityForCodename(device.codename) ??
-          normalizeXiaomiWearableIdentity(device.name);
-      if (xiaomiIdentity != null) {
-        for (final endpoint in scannedDevices) {
-          if (endpoint.connectType.toLowerCase() != ConnectType.spp.name) {
-            continue;
-          }
-          final endpointIdentity = normalizeXiaomiWearableIdentity(
-            endpoint.name,
-          );
-          if (endpointIdentity?.codename == xiaomiIdentity.codename) {
-            return (
-              addr: formatDeviceAddress(endpoint.addr),
-              name: endpoint.name,
-            );
-          }
-        }
-      }
+  final candidates = scannedDevices.where(
+    (endpoint) =>
+        endpoint.connectType.toLowerCase() == normalizedType &&
+        (endpoint.kind == null || endpoint.kind == profile.kind) &&
+        (!classic || _isClassicAddress(endpoint.addr)),
+  );
+  for (final endpoint in candidates) {
+    if (deviceAddressEquals(endpoint.addr, device.addr)) {
+      return (addr: formatDeviceAddress(endpoint.addr), name: endpoint.name);
     }
-
-    for (final endpoint in scannedDevices) {
-      if (deviceAddressEquals(endpoint.addr, device.addr)) {
-        if (normalizedType == ConnectType.spp.name &&
-            !_isClassicAddress(endpoint.addr)) {
-          continue;
-        }
-        return (addr: formatDeviceAddress(endpoint.addr), name: endpoint.name);
+  }
+  if (mac && classic) {
+    if (profile.kind == DeviceKind.xiaomi) return direct;
+    if (saved && profile.kind == DeviceKind.zepp) {
+      final entry = DeviceRegistry.zeppEntry(device.name, device.codename);
+      if (entry != null &&
+          entry.connectionCapability != ZeppOsConnectionCapability.ble) {
+        return direct;
       }
     }
     return null;
   }
-  for (final endpoint in scannedDevices) {
-    if (endpoint.connectType.toLowerCase() != normalizedType) continue;
-    final candidateIdentity = zeppOsDeviceForBluetoothName(endpoint.name);
-    if (candidateIdentity?.id == sourceIdentity.id) {
-      return (addr: endpoint.addr, name: endpoint.name);
-    }
-  }
 
-  if (saved &&
-      normalizedType == ConnectType.spp.name &&
-      sourceIdentity.connectionCapability != ZeppOsConnectionCapability.ble) {
-    return (addr: device.addr, name: device.name);
-  }
-  return null;
+  // Only bridge a CoreBluetooth UUID to an unambiguous Classic endpoint.
+  if (mac || !classic) return null;
+  final code =
+      device.codename ??
+      (profile.kind == DeviceKind.zepp
+          ? zeppOsDeviceForBluetoothName(device.name)?.id
+          : profile.kind == DeviceKind.xiaomi
+          ? normalizeXiaomiWearableIdentity(device.name)?.codename
+          : null);
+  if (code == null) return null;
+  final match = candidates
+      .where(
+        (e) => switch (profile.kind) {
+          DeviceKind.xiaomi =>
+            normalizeXiaomiWearableIdentity(e.name)?.codename == code,
+          DeviceKind.zepp => zeppOsDeviceForBluetoothName(e.name)?.id == code,
+          _ => false,
+        },
+      )
+      .singleOrNull;
+  return match == null
+      ? null
+      : (addr: formatDeviceAddress(match.addr), name: match.name);
 }

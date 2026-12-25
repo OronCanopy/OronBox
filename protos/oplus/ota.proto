@@ -1,0 +1,90 @@
+syntax = "proto3";
+package oplus.ota;
+
+message RequestInfo {
+  string model = 1;
+  string hw_id = 2;
+  string pkg_version = 3;
+  uint32 cmd_timeout = 4;
+  bool is_auto = 5;
+}
+
+message FileInfo {
+  uint32 status = 1;
+  uint32 fd = 2;
+  uint32 data_verify_cnt = 3;
+  uint32 data_upd_interval = 4;
+  uint32 upd_offset = 5;
+  string cur_version = 6;
+  string upd_version = 7;
+  uint32 verify_method = 8;
+  uint32 data_verify_timeout = 9;
+  uint32 data_verify_retry_count = 10;
+}
+
+message ResponseInfo {
+  bool permitted = 1;
+  uint32 proto_version = 2;
+  uint32 frame_buffer_size = 3;
+  string pkg_version = 4;
+  repeated FileInfo file_infos = 5;
+  uint32 device_cmd_timeout = 6;
+  uint32 status_type = 7;
+}
+
+message Negotiate {
+  uint32 fd = 1;
+  string upd_version = 2;
+  uint32 upd_offset = 3;
+  uint32 upd_total_size = 4;
+}
+
+message Negotiated {
+  uint32 fd = 1;
+  uint32 status = 2;
+  uint32 file_verify_timeout = 3;
+  uint32 file_verify_retry_count = 4;
+  uint32 status_type = 5;
+}
+
+message FileData {
+  uint32 fd = 1;
+  uint32 file_offset = 2;
+  bytes file_data = 3;
+}
+
+message VerifyData {
+  uint32 fd = 1;
+  uint32 verify_offset = 2;
+  uint32 verify_size = 3;
+  uint32 verify_crc = 4;
+  uint32 verify_seed = 5;
+}
+
+message DataResult {
+  uint32 fd = 1;
+  bool status = 2;
+  uint32 percent = 3;
+  uint32 next_file_offset = 4;
+  uint32 verify_seed = 5;
+  uint32 status_type = 6;
+}
+
+message VerifyFile {
+  uint32 fd = 1;
+  oneof data {
+    uint32 file_crc = 2;
+    bytes file_md5 = 3;
+  }
+  uint32 verify_seed = 4;
+}
+
+message FileResult {
+  uint32 fd = 1;
+  bool status = 2;
+  uint32 verify_seed = 3;
+  uint32 status_type = 4;
+}
+
+message Finish { string pkg_version = 1; }
+message Finished { uint32 status_type = 1; }

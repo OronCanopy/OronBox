@@ -8,12 +8,16 @@ import 'package:oronbox/src/device/core/transport.dart';
 
 class BleTransport
     implements CharacteristicTransport, TrafficReportingTransport {
-  BleTransport.xiaomi(BleConnection connection)
+  BleTransport.xiaomi(BleConnection connection, {bool bleV1 = false})
     : _bleConnection = connection,
       _bluetoothConnection = null,
       _serviceUuid = _xiaomiServiceUuid,
-      _recvCharUuid = _xiaomiRecvCharUuid,
-      _sentCharUuid = _xiaomiSentCharUuid,
+      _recvCharUuid = bleV1
+          ? xiaomiBleV1CommandRead.characteristicUuid
+          : _xiaomiRecvCharUuid,
+      _sentCharUuid = bleV1
+          ? xiaomiBleV1CommandWrite.characteristicUuid
+          : _xiaomiSentCharUuid,
       _defaultWithResponse = false;
 
   BleTransport.zepp(BleConnection connection)
@@ -24,13 +28,19 @@ class BleTransport
       _sentCharUuid = _zeppSentCharUuid,
       _defaultWithResponse = true;
 
-  BleTransport.xiaomiBluetooth(BluetoothConnection connection)
-    : _bleConnection = null,
-      _bluetoothConnection = connection,
-      _serviceUuid = _xiaomiServiceUuid,
-      _recvCharUuid = _xiaomiRecvCharUuid,
-      _sentCharUuid = _xiaomiSentCharUuid,
-      _defaultWithResponse = false;
+  BleTransport.xiaomiBluetooth(
+    BluetoothConnection connection, {
+    bool bleV1 = false,
+  }) : _bleConnection = null,
+       _bluetoothConnection = connection,
+       _serviceUuid = _xiaomiServiceUuid,
+       _recvCharUuid = bleV1
+           ? xiaomiBleV1CommandRead.characteristicUuid
+           : _xiaomiRecvCharUuid,
+       _sentCharUuid = bleV1
+           ? xiaomiBleV1CommandWrite.characteristicUuid
+           : _xiaomiSentCharUuid,
+       _defaultWithResponse = false;
 
   BleTransport.zeppBluetooth(BluetoothConnection connection)
     : _bleConnection = null,

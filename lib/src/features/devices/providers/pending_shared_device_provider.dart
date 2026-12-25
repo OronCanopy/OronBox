@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 
-class PendingSharedDeviceNotifier extends Notifier<MiWearState?> {
+class PendingSharedDeviceNotifier extends Notifier<DeviceRecord?> {
   @override
-  MiWearState? build() => null;
+  DeviceRecord? build() => null;
 
-  void set(MiWearState? device) => state = device;
+  void set(DeviceRecord? device) => state = device;
 }
 
 final pendingSharedDeviceProvider =
-    NotifierProvider<PendingSharedDeviceNotifier, MiWearState?>(
+    NotifierProvider<PendingSharedDeviceNotifier, DeviceRecord?>(
       PendingSharedDeviceNotifier.new,
     );

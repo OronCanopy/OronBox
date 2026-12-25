@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:oronbox/src/device/core/health_raw_file.dart';
 
 /// A single activity file that could not be completely synchronized.
 ///
@@ -21,11 +21,8 @@ class XiaomiActivityFileFailure {
 ///
 /// Keeping the file id together with the bytes makes diagnostics useful even
 /// when the current parser does not recognize the file type yet.
-class XiaomiActivityRawFile {
-  const XiaomiActivityRawFile({required this.id, required this.data});
-
-  final String id;
-  final Uint8List data;
+class XiaomiActivityRawFile extends HealthRawFile {
+  const XiaomiActivityRawFile({required super.id, required super.data});
 }
 
 class XiaomiActivityFileSyncResult {

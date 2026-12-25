@@ -1,3 +1,4 @@
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -202,7 +203,7 @@ class _ZeppOsVoiceMemosPageState extends ConsumerState<ZeppOsVoiceMemosPage> {
                         subtitle: Text(
                           '${_formatDate(memo.timestamp)}  ·  '
                           '${_formatDuration(memo.durationMs)}  ·  '
-                          '${_formatBytes(memo.size)}',
+                          '${formatBytes(memo.size)}',
                         ),
                         trailing: IconButton(
                           tooltip: l10n.deviceRecordingsSave,
@@ -237,13 +238,6 @@ String _formatDuration(int milliseconds) {
   final minutes = duration.inMinutes;
   final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
   return '$minutes:$seconds';
-}
-
-String _formatBytes(int bytes) {
-  if (bytes >= 1024 * 1024) {
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-  }
-  return '${(bytes / 1024).toStringAsFixed(1)} KB';
 }
 
 String _formatDate(DateTime value) {

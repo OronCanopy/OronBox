@@ -1,0 +1,135 @@
+syntax = "proto3";
+package oplus.accessory;
+
+message Header {
+  string anchor = 1;
+  int32 command = 2;
+  bool ack = 3;
+  int32 version = 4;
+  int32 error = 6;
+}
+message Face {
+  string id = 1;
+  string version = 2;
+  string name = 3;
+  string english_name = 4;
+  bool current = 18;
+  bool hidden = 22;
+  string package_name = 23;
+}
+message Faces {
+  string current = 1;
+  int32 limit = 2;
+  repeated Face items = 5;
+}
+message FaceAction {
+  int32 type = 1;
+  repeated Face items = 2;
+}
+message FaceCheck {
+  int32 size = 1;
+  string id = 3;
+}
+message FaceResult {
+  string id = 1;
+  int32 status = 2;
+}
+message SyncMode {
+  bool force = 1;
+}
+message FaceBody {
+  FaceAction action = 2;
+  Faces list = 5;
+  FaceCheck check = 7;
+  FaceResult checked = 8;
+  FaceResult installed = 9;
+  SyncMode sync = 12;
+}
+message FaceMessage {
+  Header header = 1;
+  FaceBody body = 3;
+}
+message App {
+  string package_name = 1;
+  string version = 2;
+  int32 type = 3;
+}
+message Apps {
+  int32 total = 1;
+  int32 count = 2;
+  int32 page = 3;
+  repeated App items = 4;
+}
+message AppChange {
+  int32 type = 1;
+  App app = 2;
+}
+message AppStatus {
+  App app = 1;
+  int32 state = 2;
+  int32 reason = 3;
+}
+message AppCheck {
+  int32 size = 1;
+}
+message AppCheckResult {
+  int32 code = 1;
+}
+message AppBody {
+  Apps list = 3;
+  AppStatus status = 5;
+  AppChange change = 6;
+  AppCheck check = 16;
+  AppCheckResult checked = 17;
+}
+message AppHeader {
+  string anchor = 1;
+  int32 command = 2;
+  bool ack = 3;
+  int32 version = 4;
+  string body_md5 = 6;
+}
+message AppMessage {
+  AppHeader header = 1;
+  AppBody body = 2;
+}
+message NetworkState {
+  bool enabled = 1;
+  int32 type = 2;
+  string name = 5;
+}
+message HttpChunk {
+  int64 id = 1;
+  int32 total = 2;
+  int32 number = 3;
+  bytes data = 4;
+}
+message HttpRequest {
+  string url = 1;
+  int32 method = 2;
+  map<string,string> headers = 3;
+  int32 timeout = 4;
+  bytes body = 5;
+}
+message HttpResponse {
+  int32 code = 1;
+  map<string,string> headers = 2;
+  bytes body = 3;
+}
+
+message SetupState {
+  int32 result = 1;
+}
+message StartSetting {
+  int32 start = 1;
+  int32 result = 2;
+}
+
+message CapabilitySync {
+  int32 end_result = 2;
+  int32 end_accept = 3;
+  int32 start_result = 4;
+  int32 start_accept = 5;
+  int32 more_data = 6;
+  bool has_more = 9;
+}

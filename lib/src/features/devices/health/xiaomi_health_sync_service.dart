@@ -1,4 +1,5 @@
 import 'package:oronbox/src/core/logging/logging_service.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/device/xiaomi/systems/health_system.dart';
 import 'package:oronbox/src/features/devices/health/health_models.dart';
 import 'package:oronbox/src/features/devices/health/health_store.dart';
@@ -52,6 +53,7 @@ class XiaomiHealthSyncService {
     if (files.rawFiles.isNotEmpty) {
       try {
         await _store.saveActivityFiles(
+          kind: DeviceKind.xiaomi,
           deviceId: _deviceId,
           deviceCode: _deviceCode,
           files: files.rawFiles,

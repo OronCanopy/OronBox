@@ -124,13 +124,11 @@ extension PluginDeviceOperations on DeviceManager {
   }
 
   Future<void> setPluginWatchface(String addr, String id) async {
-    await _pluginXiaomi(addr).sendPbPacket(
-      pb.WearPacket(
-        type: pb.WearPacket_Type.WATCH_FACE,
-        id: pb_watchface.WatchFace_WatchFaceID.SET_WATCH_FACE.value,
-        watchFace: pb_watchface.WatchFace(id: id),
-      ),
-    );
+    final system = _pluginEntity(addr).system<XiaomiWatchfaceSystem>();
+    if (system == null) {
+      throw UnsupportedError('Watchfaces require a Xiaomi device');
+    }
+    await system.setWatchface(id);
   }
 
   DeviceEntity _pluginEntity(String addr) {

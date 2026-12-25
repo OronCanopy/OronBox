@@ -6,8 +6,21 @@ class PhoneFinder {
 
   static const _channel = MethodChannel('org.oroncanopy.oronbox/find_phone');
 
-  static Future<void> setFinding(bool finding) async {
+  static Future<void> setFinding(
+    bool finding, {
+    bool oneShot = false,
+    Future<void> Function()? onComplete,
+  }) async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
-    await _channel.invokeMethod<void>(finding ? 'start' : 'stop');
+    _channel.setMethodCallHandler(
+      finding && oneShot
+          ? (call) async {
+              if (call.method == 'completed') await onComplete?.call();
+            }
+          : null,
+    );
+    await _channel.invokeMethod<void>(finding ? 'start' : 'stop', {
+      'oneShot': oneShot,
+    });
   }
 }

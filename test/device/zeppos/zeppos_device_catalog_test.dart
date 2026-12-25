@@ -50,14 +50,14 @@ void main() {
         name: 'Xiaomi Smart Band 7',
         codename: 'zepp:mi-band-7',
       ).illustrationAsset,
-      'assets/images/devices/xiaomi-band.svg',
+      'assets/images/devices/capsule-band.svg',
     );
     expect(
       DeviceRegistry.resolveIdentity(
         name: 'Amazfit Band 7',
         codename: 'zepp:band-7',
       ).illustrationAsset,
-      'assets/images/devices/xiaomi-band-pro.svg',
+      'assets/images/devices/wide-square-band.svg',
     );
   });
 }

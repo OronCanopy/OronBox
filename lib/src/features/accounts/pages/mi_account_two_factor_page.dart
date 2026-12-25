@@ -32,7 +32,7 @@ class _MiAccountTwoFactorPageState extends State<MiAccountTwoFactorPage> {
     _session = AppWebViewSession({
       'url': widget.initialUrl.toString(),
       'title': AppLocalizations.of(context)!.settingsMiAccountTwoFactorTitle,
-      'ephemeral': true,
+      'storage-scope': 'account:xiaomi',
     });
     _events = _session.events.listen((event) {
       if (event['type'] == 'loaded') unawaited(_checkCookies());

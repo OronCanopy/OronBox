@@ -1,3 +1,5 @@
+import 'oplus_firmware_catalog.dart';
+
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -6,6 +8,7 @@ import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/network/dio_provider.dart';
 import 'package:oronbox/src/core/network/github_release.dart';
 import 'package:oronbox/src/core/network/oronbox_metadata_client.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
 
@@ -16,6 +19,9 @@ class FirmwareCatalogQuery {
     required this.model,
     required this.currentVersion,
     this.productDevice,
+    this.deviceIdentifier,
+    this.currentSoftwareVersion,
+    this.language = 'zh-CN',
   });
 
   final DeviceKind kind;
@@ -23,6 +29,9 @@ class FirmwareCatalogQuery {
   final String model;
   final String currentVersion;
   final String? productDevice;
+  final String? deviceIdentifier;
+  final String? currentSoftwareVersion;
+  final String language;
 }
 
 class FirmwareRelease {
@@ -64,6 +73,7 @@ class FirmwarePackage {
     required this.fileName,
     this.size,
     this.sha256,
+    this.md5,
     this.fromVersion,
   });
 
@@ -71,6 +81,7 @@ class FirmwarePackage {
   final String fileName;
   final int? size;
   final String? sha256;
+  final String? md5;
 
   /// The source firmware version for an incremental package. A full package
   /// has no source version.
@@ -88,14 +99,20 @@ class FirmwareCatalogUnavailable implements Exception {
 }
 
 class DeviceFirmwareCatalog implements FirmwareCatalog {
-  DeviceFirmwareCatalog(Dio dio) : _metadata = OronBoxMetadataClient(dio);
+  DeviceFirmwareCatalog(Dio dio)
+    : _dio = dio,
+      _metadata = OronBoxMetadataClient(dio);
 
   static final _log = getLogger('DeviceFirmwareCatalog');
 
+  final Dio _dio;
   final OronBoxMetadataClient _metadata;
 
   @override
   Future<List<FirmwareRelease>> findUpdates(FirmwareCatalogQuery query) async {
+    if (query.kind == DeviceKind.oplus) {
+      return OPlusFirmwareCatalog(dio: _dio).findUpdates(query);
+    }
     if (query.kind == DeviceKind.zepp) {
       // TODO(collaborator): Provide a ZeppOS firmware catalog implementation.
       throw const FirmwareCatalogUnavailable();
@@ -107,6 +124,9 @@ class DeviceFirmwareCatalog implements FirmwareCatalog {
       'codename="${query.codename ?? ''}" products=${products.join(',')}',
     );
     if (products.isEmpty) return const [];
+    if (!BuildCapabilities.current.oronBoxServer) {
+      throw const UnofficialBuildException();
+    }
     for (var page = 1; ; page++) {
       final payload = jsonDecode(
         await _metadata.get('firmware/xiaomi/catalog?page=$page'),
@@ -232,7 +252,17 @@ class DeviceFirmwareCatalog implements FirmwareCatalog {
   }
 }
 
+final _otaVersion = RegExp(r'^([^_]+)_\d+\.[^_]+_(\d+)_(\d+)$');
+
 int compareFirmwareVersions(String left, String right) {
+  final l = _otaVersion.firstMatch(left), r = _otaVersion.firstMatch(right);
+  if (l != null && r != null && l[1] == r[1]) {
+    for (final i in [2, 3]) {
+      final order = BigInt.parse(l[i]!).compareTo(BigInt.parse(r[i]!));
+      if (order != 0) return order;
+    }
+    return 0;
+  }
   final a = normalizeFirmwareVersion(left)
       .split('.')
       .map((part) => int.tryParse(part) ?? 0)
@@ -251,12 +281,15 @@ int compareFirmwareVersions(String left, String right) {
   return 0;
 }
 
-String normalizeFirmwareVersion(String value) => value
-    .trim()
-    .toLowerCase()
-    .replaceFirst(RegExp(r'^v'), '')
-    .split(RegExp(r'[^0-9.]'))
-    .first;
+String normalizeFirmwareVersion(String value) {
+  final version = value.trim();
+  if (_otaVersion.hasMatch(version)) return version;
+  return version
+      .toLowerCase()
+      .replaceFirst(RegExp(r'^v'), '')
+      .split(RegExp(r'[^0-9.]'))
+      .first;
+}
 
 final firmwareCatalogProvider = Provider<FirmwareCatalog>(
   (ref) => DeviceFirmwareCatalog(ref.watch(appDioProvider)),

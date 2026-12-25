@@ -16,6 +16,7 @@ import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/core/constants/oronbox_server.dart';
 import 'package:oronbox/src/core/network/app_http_transport.dart';
 import 'package:oronbox/src/core/network/http_observability_interceptor.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/core/services/build_info_service.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
@@ -295,6 +296,8 @@ class BandBbsAuthNotifier extends Notifier<BandBbsAuthState>
 
   @override
   BandBbsAuthState build() {
+    // Saved credentials stay on disk for the next official build.
+    if (!BuildCapabilities.current.oronBoxServer) return BandBbsAuthState.empty;
     final prefs = SharedPrefsService.instance;
     final initial = BandBbsAuthState.empty.copyWith(
       userId: prefs.getString(_keyUserId),
@@ -370,6 +373,7 @@ class BandBbsAuthNotifier extends Notifier<BandBbsAuthState>
 
   /// Reload credentials written by the daemon process after an OAuth flow.
   Future<void> reloadCredentials({bool clearWhenMissing = false}) async {
+    if (!BuildCapabilities.current.oronBoxServer) return;
     await _credentialRestore;
     final revision = _credentialRevision;
     final prefs = SharedPrefsService.instance;
@@ -427,6 +431,9 @@ class BandBbsAuthNotifier extends Notifier<BandBbsAuthState>
   Future<void> authorizePublishing() => _startAuthorization(purpose: 'publish');
 
   Future<void> _startAuthorization({String? purpose}) async {
+    if (!BuildCapabilities.current.oronBoxServer) {
+      throw const UnofficialBuildException();
+    }
     state = state.copyWith(isBusy: true, clearLastError: true);
     try {
       if (kIsWeb && bandBbsBrowserReturnUri == null) {

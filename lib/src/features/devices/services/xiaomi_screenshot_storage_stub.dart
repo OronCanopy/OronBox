@@ -1,3 +1,3 @@
 import 'dart:typed_data';
 
-Future<String?> saveXiaomiScreenshot(Uint8List bytes) async => null;
+Future<String?> saveDeviceScreenshot(Uint8List bytes) async => null;

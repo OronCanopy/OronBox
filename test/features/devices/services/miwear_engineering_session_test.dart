@@ -119,7 +119,7 @@ class _Bluetooth implements BluetoothPlatform {
     BluetoothConnectOptions options,
   ) async => connection;
   @override
-  Future<void> cancelPendingSppConnection() async {}
+  Future<void> cancelPendingSppConnection({bool secondaryOnly = false}) async {}
   @override
   Future<void> disconnect(String address) => connection.dispose();
   @override

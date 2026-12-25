@@ -125,7 +125,10 @@ class _DeviceAppsPageState extends ConsumerState<DeviceAppsPage> {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(deviceManagerProvider);
     final ready = state.protocolState == proto.ProtocolState.ready;
-    final displayedApps = _filterApps(state.apps);
+    final oplus =
+        ref.read(deviceManagerProvider.notifier).currentDeviceKind ==
+        DeviceKind.oplus;
+    final displayedApps = oplus ? state.apps : _filterApps(state.apps);
 
     return Scaffold(
       appBar: SysAppBar(
@@ -195,25 +198,30 @@ class _DeviceAppsPageState extends ConsumerState<DeviceAppsPage> {
                     padding: EdgeInsets.zero,
                     child: ListTile(
                       title: Text(app.appName),
-                      subtitle: Text(app.packageName),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (state.currentDevice case final device?)
-                            UpdateActionButton(
-                              checkKey: (
-                                UpdateReminderKind.resources,
-                                device.addr,
-                              ),
-                              itemId:
-                                  '${ref.read(deviceManagerProvider.notifier).currentDeviceKind == DeviceKind.zepp ? 'zepp_app' : 'quickapp'}:${app.packageName}',
+                      subtitle: oplus && app.appName == app.packageName
+                          ? null
+                          : Text(app.packageName),
+                      trailing: oplus && !app.canRemove
+                          ? null
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (!oplus)
+                                  if (state.currentDevice case final device?)
+                                    UpdateActionButton(
+                                      checkKey: (
+                                        UpdateReminderKind.resources,
+                                        device.addr,
+                                      ),
+                                      itemId:
+                                          '${ref.read(deviceManagerProvider.notifier).currentDeviceKind == DeviceKind.zepp ? 'zepp_app' : 'quickapp'}:${app.packageName}',
+                                    ),
+                                _AppActions(
+                                  app: app,
+                                  onRefresh: () => _refresh(forceUpdates: true),
+                                ),
+                              ],
                             ),
-                          _AppActions(
-                            app: app,
-                            onRefresh: () => _refresh(forceUpdates: true),
-                          ),
-                        ],
-                      ),
                     ),
                   );
                 },
@@ -259,7 +267,17 @@ class _AppActions extends StatelessWidget {
                   case 'open':
                     await manager.openApp(app);
                   case 'uninstall':
-                    await manager.uninstallApp(app);
+                    await manager.uninstallApp(
+                      app,
+                      onWatchSelectionRequired: () {
+                        if (!context.mounted) return;
+                        appScaffoldMessengerOf(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.selectAppToUninstallOnWatch),
+                          ),
+                        );
+                      },
+                    );
                     onRefresh();
                   case 'settings':
                     await showZeppOsAppSettings(

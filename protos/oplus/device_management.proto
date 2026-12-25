@@ -1,0 +1,126 @@
+syntax = "proto2";
+package oplus.dm;
+
+// Observed subset of the phone-side DM payloads. Keep presence for zero values.
+message DeviceInfoRequest {
+  optional string device_bt_mac = 1;
+  optional string device_phone_number = 4;
+  optional int32 linkage_phone = 12;
+  optional int32 color_os_version = 14;
+}
+message ConnectDeviceInfo {
+  optional int32 device_type = 2;
+  optional string device_bt_mac = 5;
+  optional string imei = 6;
+  optional string software_version = 7;
+  optional string serial = 9;
+  optional string model = 10;
+  optional string name = 11;
+  optional string hardware_version = 13;
+  optional string manufacturer = 14;
+  optional string ble_mac = 15;
+  optional string bluetooth_name = 17;
+  optional string project_id = 18;
+  optional string sku = 16;
+  optional string board_id = 19;
+  optional string os_version = 20;
+  optional string ota_version = 21;
+  optional string guid = 23;
+  optional string ssoid = 24;
+  optional string oaf_model_id = 22;
+}
+message BatteryRequest {
+  optional string device_bt_mac = 1;
+}
+message BatteryInfo {
+  optional int32 percent = 1;
+  optional string device_mac = 2;
+  optional int32 charging = 3;
+}
+message AboutWatch {
+  optional string storage_size = 8;
+}
+// DM service 1, command 99, same schema in both directions.
+message BindKey {
+  optional string bind_key = 1;
+  optional string secret_bind_key = 2;
+}
+message WatchModeInfo {
+  optional int32 work_mode = 1;
+  optional int32 request_seq = 2;
+  optional int32 replay_seq = 3;
+  optional int32 phone_type = 4;
+  optional int32 paring_sequence = 5;
+  optional bytes phone_mac = 6;
+}
+message PhoneDisplay {
+  optional int32 width = 1;
+  optional int32 height = 2;
+}
+message BatteryNotification {
+  optional uint32 timestamp = 2;
+  optional int32 type = 3;
+}
+message StorageCapacity {
+  optional int32 remaining_mb = 1;
+}
+
+message TimeDisplay {
+  optional uint32 clock = 1;
+  optional uint32 date = 2;
+}
+message TimePreference {
+  optional uint32 command = 1;
+  optional TimeProfile profile = 5;
+}
+message TimeProfile {
+  optional GmtRequest gmt = 1;
+  optional SystemTime system = 2;
+}
+message GmtRequest {
+  optional uint32 time = 1;
+  optional uint32 old_time = 2;
+}
+message GmtResponse {
+  optional uint32 type = 1;
+  optional uint32 time = 2;
+  optional uint32 old_time = 3;
+}
+message SystemTime {
+  optional uint32 time = 1;
+  optional uint32 old_time = 2;
+  optional sint32 offset_minutes = 3;
+  optional sint32 previous_minutes = 4;
+  optional uint32 type = 5;
+  optional string zone = 6;
+}
+message ZoneOffsets {
+  repeated ZoneOffset city = 1;
+}
+message ZoneOffset {
+  optional string zone = 1;
+  optional int32 offset_seconds = 2;
+  optional uint32 transition = 3;
+  optional int32 transition_offset = 4;
+  optional uint32 transition_end = 5;
+}
+
+message PullAppRequest {
+  required string app_name = 1;
+  required string win_name = 2;
+}
+message PullAppResponse {
+  optional int32 result = 1;
+}
+
+message FindDevice {
+  optional int32 status = 1;
+}
+
+message SettingsItem {
+  optional int32 id = 1;
+  optional string name = 2;
+  optional int32 state = 3;
+}
+message SettingsCenter { repeated SettingsItem data = 1; }
+message CommonError { optional int32 error_code = 1; }

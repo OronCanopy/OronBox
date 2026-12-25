@@ -1,19 +1,24 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
+
 import 'package:oronbox/src/device/xiaomi/engineering/miwear_engineering_system.dart';
 
 class MiWearEngineeringTransferFiles {
   final _files = <String, File>{};
-  Future<Directory>? _temporaryDirectory;
   int _fileSequence = 0;
 
   Future<Map<String, Object?>> create() async {
-    final directory = await (_temporaryDirectory ??= Directory.systemTemp
-        .createTemp('miwear-engineering-'));
     final id = '${++_fileSequence}';
-    final file = File('${directory.path}/$id');
-    await file.create();
+    final path = await ManagedTemporaryFiles.create(
+      TemporaryFilePurpose.downloads,
+      'engineering-$id.bin',
+      (path) async {
+        await File(path).create();
+      },
+    );
+    final file = File(path);
     _files[id] = file;
     return {'id': id};
   }
@@ -49,15 +54,12 @@ class MiWearEngineeringTransferFiles {
 
   Future<void> release(String id) async {
     final file = _files.remove(id);
-    if (file != null && await file.exists()) await file.delete();
+    if (file != null) await ManagedTemporaryFiles.release(file.path);
   }
 
   Future<void> dispose() async {
-    final pending = _temporaryDirectory;
-    final directory = pending == null ? null : await pending;
-    _temporaryDirectory = null;
-    if (directory != null && await directory.exists()) {
-      await directory.delete(recursive: true);
+    for (final file in _files.values) {
+      await ManagedTemporaryFiles.release(file.path);
     }
     _files.clear();
   }

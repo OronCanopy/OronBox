@@ -4,7 +4,8 @@ import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/models/sync_models.dart';
 import 'package:oronbox/src/device/core/event_bus.dart';
 import 'package:oronbox/src/device/xiaomi/systems/xiaomi_system.dart';
-import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart' as pb;
+import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart'
+    as pb;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_common.pb.dart'
     as pb_common;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_system.pb.dart'
@@ -12,6 +13,8 @@ import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_system.pb.dart
 
 class XiaomiSyncSystem extends XiaomiPbSystem {
   static final _log = getLogger('XiaomiSyncSystem');
+  Timer? _wearableFinderTimer;
+  bool _disposed = false;
 
   Future<void> syncTime(TimeSyncProps props) async {
     _log.fine('[${entity.id}] syncing time: ${props.toJson()}');
@@ -42,13 +45,42 @@ class XiaomiSyncSystem extends XiaomiPbSystem {
   }
 
   Future<void> setFindingWearable(bool finding) async {
+    if (_disposed) throw StateError('Xiaomi sync system disposed');
     _log.info(
       '[${entity.id}] ${finding ? 'starting' : 'stopping'} wearable finder',
     );
-    await component.sendPbPacket(
-      _buildFindPacket(pb_system.System_SystemID.FIND_WEAR, finding),
-      waitForAck: true,
-    );
+    _resetWearableFinderTimer(finding);
+    try {
+      await component.sendPbPacket(
+        _buildFindPacket(pb_system.System_SystemID.FIND_WEAR, finding),
+        waitForAck: true,
+      );
+    } catch (_) {
+      _resetWearableFinderTimer(false);
+      rethrow;
+    }
+  }
+
+  void _resetWearableFinderTimer(bool finding) {
+    _wearableFinderTimer?.cancel();
+    _wearableFinderTimer = null;
+    if (!finding || _disposed) return;
+    // Mi Fitness also clears the finder UI after 60 seconds without a report.
+    _wearableFinderTimer = Timer(const Duration(seconds: 60), () {
+      _wearableFinderTimer = null;
+      if (!_disposed) {
+        entity.emit(
+          XiaomiFindWearableRequested(deviceId: entity.id, finding: false),
+        );
+      }
+    });
+  }
+
+  @override
+  Future<void> dispose() async {
+    _disposed = true;
+    _resetWearableFinderTimer(false);
+    await super.dispose();
   }
 
   pb.WearPacket _buildSetLanguagePacket(String lang) {
@@ -107,14 +139,21 @@ class XiaomiSyncSystem extends XiaomiPbSystem {
 
   @override
   void onWearPacket(pb.WearPacket packet) {
-    if (packet.type != pb.WearPacket_Type.SYSTEM ||
+    if (_disposed ||
+        packet.type != pb.WearPacket_Type.SYSTEM ||
         (packet.id != pb_system.System_SystemID.FIND_PHONE.value &&
             packet.id != pb_system.System_SystemID.FIND_WEAR.value) ||
-        !packet.hasSystem() ||
-        !packet.system.hasFindMode()) {
+        !packet.hasSystem()) {
       return;
     }
-    final finding = packet.system.findMode == pb_system.FindMode.FIND_START;
+    // Mi Fitness reads this as an integer: zero starts finding, any nonzero
+    // report stops it. Preserve values the public enum does not describe.
+    final unknown = packet.system.unknownFields.getField(5)?.varints;
+    final mode = packet.system.hasFindMode()
+        ? packet.system.findMode.value
+        : unknown?.lastOrNull?.toInt();
+    if (mode == null) return;
+    final finding = mode == 0;
     if (packet.id == pb_system.System_SystemID.FIND_PHONE.value) {
       _log.info(
         '[${entity.id}] wearable phone finder '
@@ -124,6 +163,7 @@ class XiaomiSyncSystem extends XiaomiPbSystem {
         XiaomiFindPhoneRequested(deviceId: entity.id, finding: finding),
       );
     } else {
+      _resetWearableFinderTimer(finding);
       _log.info(
         '[${entity.id}] wearable finder '
         '${finding ? 'started' : 'stopped'}',

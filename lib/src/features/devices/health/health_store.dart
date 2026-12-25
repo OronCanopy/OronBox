@@ -1,104 +1,23 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:archive/archive.dart';
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/core/storage/app_data_directory.dart';
-import 'package:oronbox/src/core/storage/data_archive.dart';
-import 'package:oronbox/src/device/xiaomi/systems/health_system.dart';
+
+import 'package:oronbox/src/device/core/device_kind.dart';
+import 'package:oronbox/src/device/core/health_raw_file.dart';
+import 'package:oronbox/src/features/accounts/services/oplus_account_session_store.dart';
+import 'package:oronbox/src/features/devices/health/health_activity_decoder.dart';
 import 'package:oronbox/src/features/devices/health/health_models.dart';
-import 'package:oronbox/src/features/devices/health/xiaomi_health_sync_service.dart';
-import 'package:uuid/uuid.dart';
+import 'package:oronbox/src/device/oplus/protocol/generated/activity_file.pb.dart';
+import 'package:oronbox/src/device/oplus/protocol/oplus_activity_file.dart';
 
-/// Single activity file entry recorded in the health store.
-class HealthActivityFile {
-  const HealthActivityFile({
-    required this.id,
-    required this.path,
-    required this.bytes,
-  });
-
-  final String id;
-  final String path;
-  final int bytes;
-
-  /// Extracts the capture timestamp from the 14-hex-character activity file ID.
-  /// Xiaomi file IDs store a 32-bit little-endian Unix timestamp in bytes 0..3.
-  DateTime? get timestamp {
-    if (id.length < 8) return null;
-    try {
-      final data = Uint8List(4);
-      for (var i = 0; i < 4; i++) {
-        data[i] = int.parse(id.substring(i * 2, i * 2 + 2), radix: 16);
-      }
-      final seconds = ByteData.sublistView(data).getInt32(0, Endian.little);
-      return DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Map<String, Object?> toJson() => {'id': id, 'path': path, 'bytes': bytes};
-
-  factory HealthActivityFile.fromJson(Map<String, Object?> json) =>
-      HealthActivityFile(
-        id: json['id'] as String,
-        path: json['path'] as String,
-        bytes: json['bytes'] as int,
-      );
-}
-
-/// Metadata batch for a set of synchronized activity files.
-class HealthActivityBatch {
-  const HealthActivityBatch({
-    required this.id,
-    required this.deviceId,
-    this.deviceCode,
-    required this.capturedAt,
-    required this.files,
-  });
-
-  final String id;
-  final String deviceId;
-  final String? deviceCode;
-  final DateTime capturedAt;
-  final List<HealthActivityFile> files;
-
-  int get totalBytes => files.fold(0, (total, file) => total + file.bytes);
-
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'deviceId': deviceId,
-    'deviceCode': deviceCode,
-    'capturedAt': capturedAt.toIso8601String(),
-    'files': files.map((file) => file.toJson()).toList(),
-  };
-
-  factory HealthActivityBatch.fromJson(Map<String, Object?> json) =>
-      HealthActivityBatch(
-        id: json['id'] as String,
-        deviceId: json['deviceId'] as String,
-        deviceCode: json['deviceCode'] as String?,
-        capturedAt: DateTime.parse(json['capturedAt'] as String),
-        files: (json['files'] as List)
-            .map(
-              (file) => HealthActivityFile.fromJson(
-                (file as Map).cast<String, Object?>(),
-              ),
-            )
-            .toList(growable: false),
-      );
-}
-
-/// Backward compatibility aliases.
-typedef HealthSnapshotFile = HealthActivityFile;
-typedef HealthSnapshotSummary = HealthActivityBatch;
-
-class SnapshotArchiveTooLarge implements Exception {
-  const SnapshotArchiveTooLarge();
-}
+import 'oplus_activity_decoder.dart';
+import 'health_activity_index.dart';
+import 'health_activity_archive.dart';
+export 'health_activity_index.dart'
+    show DeviceActivityFiles, HealthActivityFile;
 
 /// Incremental persistence for health summaries and activity files.
 class HealthStore {
@@ -159,14 +78,15 @@ class HealthStore {
   static const _maxWorkoutRecords = 90;
   static const _maxAbnormalHealthRecords = 90;
 
-  static final _memoryCache = <String, XiaomiHealthData>{};
+  static final _memoryCache = <String, HealthData>{};
   static final _decodedThrough = <String, DateTime>{};
   static final _decoding = <String, Future<void>>{};
   static final _latestWorkouts = <String, Future<HealthWorkoutSummary?>>{};
 
-  static XiaomiHealthData? getCached(String deviceId) => _memoryCache[deviceId];
+  static HealthData? getCached(String deviceId) => _memoryCache[deviceId];
 
   static void clearCache() {
+    _validated.clear();
     _memoryCache.clear();
     _decodedThrough.clear();
     _decoding.clear();
@@ -219,14 +139,14 @@ class HealthStore {
     await _prefs.setBool(_migrationKey, true);
   }
 
-  Future<XiaomiHealthData> query(
+  Future<HealthData> query(
     String deviceId, {
     required DateTime start,
     required DateTime end,
     List<String>? kinds,
     int? limit,
     int offset = 0,
-    XiaomiHealthData? seed,
+    HealthData? seed,
   }) async {
     if (seed != null) {
       return _filterCached(
@@ -241,7 +161,7 @@ class HealthStore {
 
     await _ensureDecoded(deviceId, start);
     return _filterCached(
-      _memoryCache[deviceId] ?? const XiaomiHealthData(),
+      _memoryCache[deviceId] ?? const HealthData(),
       start: start,
       end: end,
       kinds: kinds,
@@ -266,13 +186,17 @@ class HealthStore {
 
       late final Future<void> decoding;
       decoding = () async {
-        final decoded = await _decodeRecentActivities(deviceId, since: start);
+        final (decoded, synced) = await _decodeRecentActivities(
+          deviceId,
+          since: start,
+        );
         if (!identical(_decoding[deviceId], decoding)) return;
         // A synchronization may have updated the cache while files were read.
         final current = _memoryCache[deviceId];
         _cacheData(
           deviceId,
           current == null ? decoded : _mergeHealthData(current, decoded),
+          synced: synced,
         );
         _decodedThrough[deviceId] = start;
       }();
@@ -287,8 +211,8 @@ class HealthStore {
     }
   }
 
-  XiaomiHealthData _filterCached(
-    XiaomiHealthData data, {
+  HealthData _filterCached(
+    HealthData data, {
     required DateTime start,
     required DateTime end,
     List<String>? kinds,
@@ -309,7 +233,7 @@ class HealthStore {
     if (limit != null) {
       workouts = workouts.skip(offset).take(limit).toList(growable: false);
     }
-    return XiaomiHealthData(
+    return HealthData(
       daily: selected('daily')
           ? data.daily.where((item) => point(item.date)).toList(growable: false)
           : const [],
@@ -339,7 +263,7 @@ class HealthStore {
     );
   }
 
-  Future<XiaomiHealthData> overview(String deviceId) async {
+  Future<HealthData> overview(String deviceId) async {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day - 7);
     final end = DateTime(now.year, now.month, now.day + 1);
@@ -375,9 +299,9 @@ class HealthStore {
     if (latest == null || current.workouts.isNotEmpty) return current;
     return _mergeHealthData(
       current,
-      XiaomiHealthData(
+      HealthData(
         workouts: [latest],
-        capabilities: const XiaomiHealthCapabilities(workouts: true),
+        capabilities: const HealthCapabilities(workouts: true),
       ),
     );
   }
@@ -417,30 +341,29 @@ class HealthStore {
     return const HealthWorkoutTotals();
   }
 
-  static XiaomiHealthData _mergeHealthData(
-    XiaomiHealthData left,
-    XiaomiHealthData right,
-  ) => XiaomiHealthData(
-    daily: [...left.daily, ...right.daily],
-    samples: [...left.samples, ...right.samples],
-    activitySamples: [...left.activitySamples, ...right.activitySamples],
-    sleep: [...left.sleep, ...right.sleep],
-    workouts: [...left.workouts, ...right.workouts],
-    abnormalHealthRecords: [
-      ...left.abnormalHealthRecords,
-      ...right.abnormalHealthRecords,
-    ],
-    capabilities: XiaomiHealthCapabilities(
-      heartRate: left.capabilities.heartRate || right.capabilities.heartRate,
-      bloodOxygen:
-          left.capabilities.bloodOxygen || right.capabilities.bloodOxygen,
-      stress: left.capabilities.stress || right.capabilities.stress,
-      vitality: left.capabilities.vitality || right.capabilities.vitality,
-      sleep: left.capabilities.sleep || right.capabilities.sleep,
-      workouts: left.capabilities.workouts || right.capabilities.workouts,
-    ),
-    lastSyncedAt: left.lastSyncedAt ?? right.lastSyncedAt,
-  );
+  static HealthData _mergeHealthData(HealthData left, HealthData right) =>
+      HealthData(
+        daily: [...left.daily, ...right.daily],
+        samples: [...left.samples, ...right.samples],
+        activitySamples: [...left.activitySamples, ...right.activitySamples],
+        sleep: [...left.sleep, ...right.sleep],
+        workouts: [...left.workouts, ...right.workouts],
+        abnormalHealthRecords: [
+          ...left.abnormalHealthRecords,
+          ...right.abnormalHealthRecords,
+        ],
+        capabilities: HealthCapabilities(
+          heartRate:
+              left.capabilities.heartRate || right.capabilities.heartRate,
+          bloodOxygen:
+              left.capabilities.bloodOxygen || right.capabilities.bloodOxygen,
+          stress: left.capabilities.stress || right.capabilities.stress,
+          vitality: left.capabilities.vitality || right.capabilities.vitality,
+          sleep: left.capabilities.sleep || right.capabilities.sleep,
+          workouts: left.capabilities.workouts || right.capabilities.workouts,
+        ),
+        lastSyncedAt: left.lastSyncedAt ?? right.lastSyncedAt,
+      );
 
   Future<HealthWorkoutSummary?> workout(String deviceId, String routeId) async {
     var cached = _memoryCache[deviceId];
@@ -466,7 +389,7 @@ class HealthStore {
     return null;
   }
 
-  Future<XiaomiHealthData> read(String deviceId) async {
+  Future<HealthData> read(String deviceId) async {
     final cached = _memoryCache[deviceId];
     if (cached != null) return cached;
     final now = DateTime.now();
@@ -478,16 +401,17 @@ class HealthStore {
     return _memoryCache[deviceId] ?? decoded;
   }
 
-  Future<XiaomiHealthData> write(
+  Future<HealthData> write(
     String deviceId,
-    XiaomiHealthData data, {
+    HealthData data, {
     bool flushImmediately = false,
   }) async => _cacheData(deviceId, data, notify: true);
 
-  XiaomiHealthData _cacheData(
+  HealthData _cacheData(
     String deviceId,
-    XiaomiHealthData data, {
+    HealthData data, {
     bool notify = false,
+    DateTime? synced,
   }) {
     if (_maintenance || _externallyPaused) {
       throw StateError('Health data maintenance is active');
@@ -516,7 +440,7 @@ class HealthStore {
         workoutsUnchanged &&
         abnormalUnchanged &&
         cached.capabilities == data.capabilities &&
-        cached.lastSyncedAt == data.lastSyncedAt) {
+        cached.lastSyncedAt == (synced ?? data.lastSyncedAt)) {
       return cached;
     }
 
@@ -581,7 +505,7 @@ class HealthStore {
               .take(_maxAbnormalHealthRecords)
               .toList(growable: false);
 
-    final normalized = XiaomiHealthData(
+    final normalized = HealthData(
       daily: daily,
       samples: samples,
       activitySamples: activitySamples,
@@ -589,7 +513,7 @@ class HealthStore {
       workouts: workouts,
       abnormalHealthRecords: abnormalHealthRecords,
       capabilities: data.capabilities,
-      lastSyncedAt: data.lastSyncedAt,
+      lastSyncedAt: synced ?? data.lastSyncedAt,
     );
     _memoryCache[deviceId] = normalized;
     if (notify) healthDataRevision.value++;
@@ -597,441 +521,410 @@ class HealthStore {
     return normalized;
   }
 
-  // --- Activity File Storage & Flat Path Management ---
-
-  static String _normalizeDeviceId(String deviceId) {
-    final clean = deviceId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '');
-    return clean.isEmpty ? 'default' : clean.toLowerCase();
-  }
-
-  static String _activityFilePath(String deviceId, String fileId) =>
-      '${_normalizeDeviceId(deviceId)}/$fileId.bin';
-
   @visibleForTesting
   static AppDataDirectory? activityStorageForTesting;
+  static final _validated = <String>{};
+  static bool _checkedLegacyProgress = false;
 
-  static Future<AppDataDirectory> _openActivityStorage() async =>
-      activityStorageForTesting ?? await openAppDataDirectory('health/raw');
-
-  static Future<List<HealthActivityBatch>> _loadActivityIndex(
-    AppDataDirectory storage,
-  ) async {
-    final bytes = await storage.read('index.json');
-    if (bytes == null) return [];
-    final decoded = jsonDecode(utf8.decode(bytes)) as Map;
-    if (decoded['version'] != 1) {
-      throw const FormatException('Unknown activity index format');
-    }
-    final rawBatches =
-        decoded['snapshots'] as List? ?? decoded['batches'] as List? ?? [];
-    final result = rawBatches
-        .map(
-          (item) => HealthActivityBatch.fromJson(
-            (item as Map).cast<String, Object?>(),
-          ),
-        )
-        .toList();
-
-    var migrated = false;
-    final batches = <HealthActivityBatch>[];
-    for (final batch in result) {
-      final updatedFiles = <HealthActivityFile>[];
-      for (final file in batch.files) {
-        final flatPath = _activityFilePath(batch.deviceId, file.id);
-        if (file.path != flatPath) {
-          final oldData = await storage.read(file.path);
-          if (oldData != null) {
-            await storage.write(flatPath, oldData);
-            await storage.remove(file.path);
-            updatedFiles.add(
-              HealthActivityFile(
-                id: file.id,
-                path: flatPath,
-                bytes: file.bytes,
-              ),
-            );
-            migrated = true;
-            continue;
-          }
-        }
-        updatedFiles.add(file);
-      }
-      batches.add(
-        HealthActivityBatch(
-          id: batch.id,
-          deviceId: batch.deviceId,
-          deviceCode: batch.deviceCode,
-          capturedAt: batch.capturedAt,
-          files: updatedFiles,
-        ),
-      );
-    }
-
-    if (migrated) {
-      await _commitActivityIndex(storage, batches);
-    }
-    return batches..sort((a, b) => b.capturedAt.compareTo(a.capturedAt));
-  }
-
-  static Future<void> _commitActivityIndex(
-    AppDataDirectory storage,
-    List<HealthActivityBatch> batches,
-  ) async {
-    await storage.write(
-      'index.json',
-      Uint8List.fromList(
-        utf8.encode(
-          jsonEncode({
-            'version': 1,
-            'snapshots': batches.map((item) => item.toJson()).toList(),
-          }),
-        ),
-      ),
-    );
-    final keep = {
-      'index.json',
-      for (final b in batches)
-        for (final f in b.files) f.path,
-    };
-    for (final file in await storage.files()) {
-      if (!keep.contains(file.path)) await storage.remove(file.path);
-    }
-  }
-
-  /// Persists synchronized activity files to flat storage without truncation.
-  Future<void> saveActivityFiles({
-    required String deviceId,
-    String? deviceCode,
-    required List<XiaomiActivityRawFile> files,
+  static Future<AppDataDirectory> _openActivityStorage({
+    bool migrate = true,
   }) async {
-    if (files.isEmpty) return;
-    final storage = await _openActivityStorage();
-    await storage.exclusive(() async {
-      final fileEntries = <HealthActivityFile>[];
-      for (final file in files) {
-        final digest = sha256.convert(file.data).toString();
-        final path = _activityFilePath(deviceId, file.id);
-        final existing = await storage.read(path);
-        if (existing == null || sha256.convert(existing).toString() != digest) {
-          await storage.write(path, file.data);
-        }
-        fileEntries.add(
-          HealthActivityFile(id: file.id, path: path, bytes: file.data.length),
-        );
+    final storage =
+        activityStorageForTesting ?? await openAppDataDirectory('health/raw');
+    final prefs = SharedPrefsService.instance;
+    if (migrate && !_checkedLegacyProgress && prefs.isInitialized) {
+      if (prefs.keys.any((key) => key.startsWith('health.oplus.'))) {
+        await storage.exclusive(() => _migrateProgress(storage, prefs));
       }
-      final previous = await _loadActivityIndex(storage);
-      final batch = HealthActivityBatch(
-        id: const Uuid().v4(),
-        deviceId: deviceId,
-        deviceCode: deviceCode,
-        capturedAt: DateTime.now(),
-        files: fileEntries,
-      );
-      final next = [batch, ...previous.where((item) => item.id != batch.id)];
-      await _commitActivityIndex(storage, next);
-      _decodedThrough.remove(deviceId);
-      _decoding.remove(deviceId);
-      _latestWorkouts.remove(deviceId);
+      _checkedLegacyProgress = true;
+    }
+    return storage;
+  }
+
+  static Future<String> _oplusUserId() async {
+    try {
+      return (await const OPlusAccountSessionStore().load())?.userId ?? '';
+    } on FormatException {
+      return '';
+    }
+  }
+
+  static Future<void> _migrateProgress(
+    AppDataDirectory storage,
+    SharedPrefsService prefs,
+  ) async {
+    final index = await HealthActivityIndex.load(storage);
+    final obsolete = <String>[];
+    for (final entry in index.devices.entries) {
+      final device = entry.value;
+      if (device.kind != 'oplus') continue;
+      final prefix = 'health.oplus.${entry.key}.';
+      final keys = prefs.keys
+          .where((k) => k.startsWith('${prefix}cursor.'))
+          .toList();
+      if (device.cursor.isEmpty && keys.isNotEmpty) {
+        final key = keys.length == 1
+            ? keys.single
+            : '${prefix}cursor.${await _oplusUserId()}';
+        final raw = prefs.getString(key);
+        if (raw != null) {
+          device.cursor.addAll((jsonDecode(raw) as Map).cast<String, int>());
+          index.dirty = true;
+        }
+      }
+      final synced = prefs.getInt('${prefix}synced');
+      if (device.synced == null && synced != null) {
+        device.synced = DateTime.fromMillisecondsSinceEpoch(synced);
+        index.dirty = true;
+      }
+      if (device.cursor.isNotEmpty) obsolete.addAll(keys);
+      if (synced != null) obsolete.add('${prefix}synced');
+    }
+    await index.commit(storage);
+    for (final key in obsolete) {
+      await prefs.remove(key);
+    }
+  }
+
+  Future<Map<String, int>> activityCursor(String deviceId) async {
+    final storage = await _openActivityStorage();
+    return storage.exclusive(() async {
+      final index = await HealthActivityIndex.load(storage);
+      return index.devices[deviceId]?.cursor ?? <String, int>{};
     });
   }
 
-  /// Streams and lazily parses activity files backwards until [since] is met.
-  Future<XiaomiHealthData> _decodeRecentActivities(
+  Future<void> saveActivityFiles({
+    required String deviceId,
+    required DeviceKind kind,
+    String? deviceCode,
+    List<HealthRawFile> files = const [],
+    List<ActivityRecord> records = const [],
+    Map<String, int>? cursor,
+    DateTime? synced,
+  }) async {
+    final days = <String, ActivitySegment>{};
+    switch (kind) {
+      case DeviceKind.xiaomi:
+        if (records.isNotEmpty || cursor != null || synced != null) {
+          throw ArgumentError('Unexpected OWS data');
+        }
+      case DeviceKind.oplus:
+        if (files.isNotEmpty) {
+          throw ArgumentError('Unexpected raw activity files');
+        }
+        for (final record in records) {
+          final id = OPlusActivityFile.idFor(record);
+          days.putIfAbsent(id, () => ActivitySegment()).records.add(record);
+        }
+      case DeviceKind.zepp:
+        throw UnsupportedError('Health synchronization is unavailable');
+    }
+    if (files.isEmpty && days.isEmpty && synced == null) return;
+    final storage = await _openActivityStorage();
+    await storage.exclusive(() async {
+      final index = await HealthActivityIndex.load(storage);
+      final device = index.device(deviceId, kind.name, deviceCode);
+      for (final file in files) {
+        final path = activityPath(deviceId, file.id);
+        final existing = await storage.read(path);
+        if (existing == null || !listEquals(existing, file.data)) {
+          await storage.write(path, file.data);
+        }
+        if (device.ids.add(file.id)) index.dirty = true;
+      }
+      for (final day in days.entries) {
+        final path = activityPath(deviceId, day.key);
+        await _appendDay(
+          storage,
+          path,
+          day.key,
+          day.value,
+          !device.ids.contains(day.key),
+        );
+        if (device.ids.add(day.key)) index.dirty = true;
+      }
+      if (days.isNotEmpty && cursor != null) {
+        device.cursor.addAll(cursor);
+        index.dirty = true;
+      }
+      if (synced != null) {
+        device.synced = synced;
+        index.dirty = true;
+      }
+      await index.commit(storage);
+      _validated.addAll(days.keys.map((id) => activityPath(deviceId, id)));
+      _decodedThrough.remove(deviceId);
+      _decoding.remove(deviceId);
+      _latestWorkouts.remove(deviceId);
+      if (kind == DeviceKind.oplus) _memoryCache.remove(deviceId);
+    });
+    if (kind == DeviceKind.oplus) healthDataRevision.value++;
+  }
+
+  Future<void> _appendDay(
+    AppDataDirectory storage,
+    String path,
+    String id,
+    ActivitySegment segment,
+    bool first,
+  ) async {
+    if (!_validated.remove(path)) {
+      final data = await storage.read(path);
+      if (data != null) {
+        final end = OPlusActivityFile.scan(id, data, allowShortTail: true);
+        first = end == 7;
+        if (!first && end != data.length) {
+          await storage.write(path, Uint8List.sublistView(data, 0, end));
+        }
+      } else if (!first) {
+        throw const FormatException('Missing OWS activity file');
+      }
+    }
+    final bytes = OPlusActivityFile.encode(id, segment, first: first);
+    if (first) {
+      await storage.write(path, bytes);
+    } else {
+      await storage.writeStream(path, Stream.value(bytes), append: true);
+    }
+  }
+
+  static List<String> _sorted(DeviceActivityIndex device) {
+    final decoder = _decoder(device.kind);
+    final times = {
+      for (final id in device.ids)
+        id: decoder.timestamp(id)?.millisecondsSinceEpoch ?? 0,
+    };
+    return device.ids.toList()..sort((a, b) => times[b]!.compareTo(times[a]!));
+  }
+
+  static HealthActivityDecoder _decoder(String kind) => switch (kind) {
+    'xiaomi' => const XiaomiHealthActivityDecoder(),
+    'oplus' => const OPlusActivityDecoder(),
+    _ => throw UnsupportedError('Unknown activity source'),
+  };
+
+  Future<(HealthData, DateTime?)> _decodeRecentActivities(
     String deviceId, {
     required DateTime since,
   }) async {
-    final rawFiles = await _readActivityFiles(deviceId, since: since);
-    if (rawFiles.isEmpty) return const XiaomiHealthData();
-    return _parseRawFilesToHealthData(rawFiles);
+    final storage = await _openActivityStorage();
+    final raw = <HealthRawFile>[];
+    DateTime? synced;
+    final decoder = await storage.exclusive(() async {
+      final device = (await HealthActivityIndex.load(storage))
+          .devices[deviceId];
+      if (device == null) return null;
+      final decoder = _decoder(device.kind);
+      final boundary = since.subtract(const Duration(days: 1));
+      for (final id in _sorted(device)) {
+        if (decoder.timestamp(id)?.isBefore(boundary) ?? false) break;
+        final data = await storage.read(activityPath(deviceId, id));
+        if (data != null) raw.add(HealthRawFile(id: id, data: data));
+      }
+      synced = device.synced;
+      return decoder;
+    });
+    final data = decoder == null || raw.isEmpty
+        ? const HealthData()
+        : decoder.decode(raw);
+    return (data, synced);
   }
 
   Future<HealthWorkoutSummary?> _decodeLatestWorkout(String deviceId) async {
     final storage = await _openActivityStorage();
     return storage.exclusive(() async {
-      final files = await _indexedActivityFiles(storage, deviceId);
-      for (final file in files) {
-        if (file.id.length != 14 || int.tryParse(file.id, radix: 16) == null) {
-          continue;
-        }
-        final flags = int.parse(file.id.substring(12), radix: 16);
-        if (!isXiaomiWorkoutSummaryFlags(flags)) continue;
-        final bytes = await storage.read(file.path);
-        if (bytes == null || bytes.length != file.bytes) continue;
-        final decoded = _parseRawFilesToHealthData([
-          XiaomiActivityRawFile(id: file.id, data: bytes),
-        ]);
-        if (decoded.workouts.isNotEmpty) {
-          return decoded.workouts.reduce(
-            (left, right) =>
-                left.startedAt.isAfter(right.startedAt) ? left : right,
+      final device = (await HealthActivityIndex.load(storage))
+          .devices[deviceId];
+      if (device == null) return null;
+      final decoder = _decoder(device.kind);
+      for (final id in _sorted(device)) {
+        if (!decoder.isWorkoutSummary(id)) continue;
+        final bytes = await storage.read(activityPath(deviceId, id));
+        if (bytes == null) continue;
+        final records = decoder.decode([
+          HealthRawFile(id: id, data: bytes),
+        ]).workouts;
+        if (records.isNotEmpty)
+          return records.reduce(
+            (a, b) => a.startedAt.isAfter(b.startedAt) ? a : b,
           );
-        }
       }
       return null;
     });
   }
 
-  Future<List<HealthActivityFile>> _indexedActivityFiles(
-    AppDataDirectory storage,
-    String deviceId,
-  ) async {
-    final batches = await _loadActivityIndex(storage);
-    final uniqueFiles = <String, HealthActivityFile>{};
-    for (final batch in batches.where((b) => b.deviceId == deviceId)) {
-      for (final file in batch.files) {
-        uniqueFiles.putIfAbsent(file.id, () => file);
-      }
-    }
-    return uniqueFiles.values.toList()..sort((a, b) {
-      final left = a.timestamp?.millisecondsSinceEpoch ?? 0;
-      final right = b.timestamp?.millisecondsSinceEpoch ?? 0;
-      return right.compareTo(left);
-    });
-  }
-
-  Future<List<XiaomiActivityRawFile>> _readActivityFiles(
-    String deviceId, {
-    DateTime? since,
-  }) async {
+  static Future<List<DeviceActivityFiles>> listActivityFiles() async {
     final storage = await _openActivityStorage();
     return storage.exclusive(() async {
-      final sorted = await _indexedActivityFiles(storage, deviceId);
-      final safeBoundary = since?.subtract(const Duration(days: 1));
-      final rawFiles = <XiaomiActivityRawFile>[];
-      for (final entry in sorted) {
-        final timestamp = entry.timestamp;
-        if (safeBoundary != null &&
-            timestamp != null &&
-            timestamp.isBefore(safeBoundary)) {
-          break;
-        }
-        final bytes = await storage.read(entry.path);
-        if (bytes != null && bytes.length == entry.bytes) {
-          rawFiles.add(XiaomiActivityRawFile(id: entry.id, data: bytes));
-        }
-      }
-      return rawFiles;
+      final index = await HealthActivityIndex.load(storage);
+      final sizes = {for (final f in await storage.files()) f.path: f.bytes};
+      return [
+        for (final entry in index.devices.entries)
+          DeviceActivityFiles(
+            entry.key,
+            entry.value.kind,
+            entry.value.deviceCode,
+            [
+              for (final id in _sorted(entry.value))
+                HealthActivityFile(
+                  id,
+                  activityPath(entry.key, id),
+                  sizes[activityPath(entry.key, id)] ?? 0,
+                ),
+            ],
+          ),
+      ];
     });
-  }
-
-  /// Pure in-memory activity file parsing and model construction.
-  static XiaomiHealthData _parseRawFilesToHealthData(
-    Iterable<XiaomiActivityRawFile> files,
-  ) {
-    final parsedResult = XiaomiHealthSystem().parseActivityFilesForDebug(files);
-    return XiaomiHealthSyncService.mapActivityFiles(parsedResult);
-  }
-
-  // --- External Activity Export & Maintenance API ---
-
-  static Future<List<HealthActivityBatch>> listActivityBatches() async {
-    final storage = await _openActivityStorage();
-    return storage.exclusive(() => _loadActivityIndex(storage));
   }
 
   static Future<int> activityStoredBytes() async {
     final storage = await _openActivityStorage();
-    return storage.exclusive(() async {
-      final files = await storage.files();
-      return files.fold<int>(0, (sum, f) => sum + f.bytes);
-    });
+    return storage.exclusive(
+      () async =>
+          (await storage.files()).fold<int>(0, (sum, f) => sum + f.bytes),
+    );
   }
 
+  /// Works without the index so users can always recover from a damaged one.
   static Future<void> clearActivityFiles() async {
+    final storage = await _openActivityStorage(migrate: false);
+    await storage.exclusive(() async {
+      for (final file in await storage.files()) {
+        await storage.remove(file.path);
+      }
+      // Unmigrated progress would make the next sync skip the cleared days.
+      final prefs = SharedPrefsService.instance;
+      if (prefs.isInitialized) {
+        for (final key in prefs.keys.where(_isLegacyProgress).toList()) {
+          await prefs.remove(key);
+        }
+      }
+    });
+    clearCache();
+    healthDataRevision.value++;
+  }
+
+  static bool _isLegacyProgress(String key) =>
+      key.startsWith('health.oplus.') &&
+      (key.contains('.cursor.') || key.endsWith('.synced'));
+
+  static Future<void> deleteActivityFiles({
+    String? deviceId,
+    String? fileId,
+  }) async {
     final storage = await _openActivityStorage();
     await storage.exclusive(() async {
-      await _commitActivityIndex(storage, const []);
+      final index = await HealthActivityIndex.load(storage);
+      final paths = <String>[];
+      for (final key in index.devices.keys.toList()) {
+        if (deviceId != null && key != deviceId) continue;
+        final device = index.devices[key]!;
+        if (fileId != null && !device.ids.contains(fileId)) continue;
+        for (final id in device.ids.toList()) {
+          if (fileId != null && id != fileId) continue;
+          paths.add(activityPath(key, id));
+          device.ids.remove(id);
+          index.dirty = true;
+        }
+        if (device.ids.isEmpty) {
+          index.devices.remove(key);
+          index.dirty = true;
+        }
+      }
+      await index.commit(storage);
+      for (final path in paths) {
+        await storage.remove(path);
+      }
       clearCache();
       healthDataRevision.value++;
     });
   }
 
-  static Future<void> deleteActivityBatch(String id) async {
+  static Future<Uint8List> exportActivityZip({
+    String? deviceId,
+    String? fileId,
+  }) async {
     final storage = await _openActivityStorage();
-    await storage.exclusive(() async {
-      final current = await _loadActivityIndex(storage);
-      final next = current.where((item) => item.id != id).toList();
-      await _commitActivityIndex(storage, next);
-      clearCache();
-      healthDataRevision.value++;
-    });
-  }
-
-  static Future<HealthActivityBatch> importActivityBatch(
-    Uint8List bytes,
-  ) async {
-    final archive = readDataArchive(
-      bytes,
-      maxBytes: 128 * 1024 * 1024,
-      maxFiles: 4096,
+    return storage.exclusive(
+      () async => (await HealthActivityArchive.export(
+        storage,
+        deviceId: deviceId,
+        fileId: fileId,
+      )).zip(),
     );
-    final filesByDevice = <String, List<XiaomiActivityRawFile>>{};
-    String? deviceId;
-    String? deviceCode;
-    for (final entry in archive.entries) {
-      if (entry.key == 'manifest.json') {
-        try {
-          final decoded = jsonDecode(utf8.decode(entry.value)) as Map;
-          deviceId = decoded['deviceId']?.toString();
-          deviceCode = decoded['deviceCode']?.toString();
-        } catch (_) {}
-        continue;
-      }
-      if (entry.key.endsWith('.bin')) {
-        final parts = entry.key.split('/');
-        final id = parts.last.substring(0, parts.last.length - 4);
-        final target =
-            deviceId ??
-            (parts.length >= 2 ? parts[parts.length - 2] : 'imported');
-        filesByDevice
-            .putIfAbsent(target, () => [])
-            .add(XiaomiActivityRawFile(id: id, data: entry.value));
-      }
-    }
-    for (final entry in filesByDevice.entries) {
-      await HealthStore().saveActivityFiles(
-        deviceId: entry.key,
-        deviceCode: deviceCode,
-        files: entry.value,
-      );
-    }
-    final targetDevice =
-        deviceId ?? filesByDevice.keys.firstOrNull ?? 'imported';
-    final batches = await listActivityBatches();
-    return batches.firstWhere(
-      (b) => b.deviceId == targetDevice,
-      orElse: () => HealthActivityBatch(
-        id: const Uuid().v4(),
-        deviceId: targetDevice,
-        deviceCode: deviceCode,
-        capturedAt: DateTime.now(),
-        files: const [],
-      ),
-    );
-  }
-
-  static Future<Uint8List> exportActivityBatch(String id) async {
-    final storage = await _openActivityStorage();
-    return storage.exclusive(() async {
-      final current = await _loadActivityIndex(storage);
-      final batch = current.where((item) => item.id == id).firstOrNull;
-      if (batch == null) throw StateError('Activity batch no longer exists');
-      final archive = Archive();
-      archive.addFile(
-        ArchiveFile.string(
-          'manifest.json',
-          jsonEncode({
-            'version': 1,
-            'deviceId': batch.deviceId,
-            'deviceCode': batch.deviceCode,
-          }),
-        ),
-      );
-      for (final file in batch.files) {
-        final data = await storage.read(file.path);
-        if (data != null) {
-          archive.addFile(ArchiveFile('${file.id}.bin', data.length, data));
-        }
-      }
-      return Uint8List.fromList(ZipEncoder().encode(archive));
-    });
-  }
-
-  static Future<Uint8List> exportAllActivityBatches() async {
-    final storage = await _openActivityStorage();
-    return storage.exclusive(() async {
-      final batches = await _loadActivityIndex(storage);
-      final archive = Archive();
-      final seen = <String>{};
-      for (final batch in batches) {
-        for (final file in batch.files) {
-          if (!seen.add(file.path)) continue;
-          final data = await storage.read(file.path);
-          if (data != null) {
-            archive.addFile(ArchiveFile(file.path, data.length, data));
-          }
-        }
-      }
-      return Uint8List.fromList(ZipEncoder().encode(archive));
-    });
   }
 
   static Future<Map<String, Uint8List>> exportActivityFiles() async {
     final storage = await _openActivityStorage();
-    return storage.exclusive(() async {
-      final batches = await _loadActivityIndex(storage);
-      final files = <String, Uint8List>{};
-      final seen = <String>{};
-      for (final batch in batches) {
-        for (final file in batch.files) {
-          if (!seen.add(file.path)) continue;
-          final data = await storage.read(file.path);
-          if (data != null) {
-            files[file.path] = data;
-          }
-        }
-      }
-      return files;
-    });
+    return storage.exclusive(
+      () async => (await HealthActivityArchive.export(storage)).files,
+    );
   }
 
   static Future<Uint8List> exportActivityIndex() async {
     final storage = await _openActivityStorage();
-    return storage.exclusive(() async {
-      return await storage.read('index.json') ??
-          Uint8List.fromList(
-            utf8.encode(jsonEncode({'version': 1, 'snapshots': const []})),
-          );
+    return storage.exclusive(
+      () async => (await HealthActivityIndex.load(storage)).encode(),
+    );
+  }
+
+  static Future<({String? deviceCode, int count})> importActivityZip(
+    Uint8List bytes,
+  ) async {
+    final archive = await HealthActivityArchive.unzip(bytes);
+    if (archive.files.isEmpty)
+      throw const FormatException('Empty activity archive');
+    final count = archive.files.length;
+    await _mergeArchive(archive);
+    return (
+      deviceCode: archive.index.devices.values.first.deviceCode,
+      count: count,
+    );
+  }
+
+  static Future<void> _mergeArchive(HealthActivityArchive archive) async {
+    final storage = await _openActivityStorage();
+    await storage.exclusive(() async {
+      final index = await HealthActivityIndex.load(storage);
+      for (final e in archive.index.devices.entries) {
+        final target = index.device(e.key, e.value.kind, e.value.deviceCode);
+        if (e.value.kind == 'oplus') {
+          for (final id in e.value.ids.intersection(target.ids)) {
+            final path = activityPath(e.key, id);
+            final old = await storage.read(path);
+            final data = archive.files[path]!;
+            if (old == null) continue;
+            final common = old.length < data.length ? old.length : data.length;
+            if (!listEquals(
+              Uint8List.sublistView(old, 0, common),
+              Uint8List.sublistView(data, 0, common),
+            ))
+              throw const FormatException('Conflicting OWS activity files');
+            if (old.length >= data.length) archive.files.remove(path);
+          }
+        }
+        target.ids.addAll(e.value.ids);
+      }
+      for (final e in archive.files.entries) {
+        await storage.write(e.key, e.value);
+      }
+      index.dirty = true;
+      await index.commit(storage);
+      clearCache();
+      healthDataRevision.value++;
     });
   }
 
   static Future<void> restoreActivityFiles(Map<String, Uint8List> files) async {
     if (files.isEmpty) return;
-    final indexEntry = files.entries.where(
-      (entry) => entry.key == 'index.json' || entry.key.endsWith('/index.json'),
-    );
-    if (indexEntry.isNotEmpty) {
-      await _restoreActivityArchive(indexEntry.first.value, files);
-      clearCache();
-      healthDataRevision.value++;
-      return;
-    }
-    final byDevice = <String, List<XiaomiActivityRawFile>>{};
-    for (final entry in files.entries) {
-      final parts = entry.key.split('/');
-      final fileName = parts.last;
-      if (!fileName.endsWith('.bin')) continue;
-      final fileId = fileName.substring(0, fileName.length - 4);
-      final device = parts.length >= 2 ? parts[parts.length - 2] : 'imported';
-      byDevice
-          .putIfAbsent(device, () => [])
-          .add(XiaomiActivityRawFile(id: fileId, data: entry.value));
-    }
-    for (final entry in byDevice.entries) {
-      await HealthStore().saveActivityFiles(
-        deviceId: entry.key,
-        files: entry.value,
-      );
-    }
-    clearCache();
-    healthDataRevision.value++;
-  }
-
-  static Future<void> _restoreActivityArchive(
-    Uint8List indexBytes,
-    Map<String, Uint8List> files,
-  ) async {
-    final decoded = jsonDecode(utf8.decode(indexBytes)) as Map;
-    if (decoded['version'] != 1) {
-      throw const FormatException('Unknown activity index format');
-    }
-    final rawFiles = <String, Uint8List>{};
-    for (final entry in files.entries) {
-      final path = entry.key.replaceFirst(RegExp(r'^(health/raw/|raw/)'), '');
-      if (path == 'index.json' || !path.endsWith('.bin')) continue;
-      rawFiles[path] = entry.value;
-    }
-
+    final archive = await HealthActivityArchive.decode(files);
+    if (!files.keys.any(
+      (key) => key == 'index.json' || key.endsWith('/index.json'),
+    ))
+      return _mergeArchive(archive);
+    final indexBytes = archive.index.encode();
+    final rawFiles = archive.files;
     final storage = await _openActivityStorage();
     await storage.exclusive(() async {
       final previousIndex = await storage.read('index.json');
@@ -1063,6 +956,8 @@ class HealthStore {
         rethrow;
       }
     });
+    clearCache();
+    healthDataRevision.value++;
   }
 
   List<HealthDailySummary> _deduplicateDaily(List<HealthDailySummary> values) {
@@ -1207,8 +1102,8 @@ final healthDataRevision = ValueNotifier<int>(0);
 
 List<HealthSample> _capSamplesPerMetric(List<HealthSample> sortedDesc) {
   final newest = sortedDesc.isEmpty ? null : sortedDesc.first.timestamp;
-  final remaining = <XiaomiHealthMetric, int>{};
-  final buckets = <(XiaomiHealthMetric, int)>{};
+  final remaining = <HealthMetric, int>{};
+  final buckets = <(HealthMetric, int)>{};
   final result = <HealthSample>[];
   for (final sample in sortedDesc) {
     if (newest != null &&

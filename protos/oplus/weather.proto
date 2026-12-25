@@ -1,0 +1,142 @@
+syntax = "proto2";
+package oplus.weather;
+
+message WeatherInfo {
+  optional string city_code = 1;
+  optional string city_name = 2;
+  optional string time_zone = 3;
+  optional int32 weather_id = 4;
+  optional int32 temp = 5;
+  optional string real_feel_temp = 6;
+  optional string wind_power = 7;
+  optional int32 wind_degrees = 8;
+  optional string wind_direction = 9;
+  optional int32 uv_index = 10;
+  optional string uv_desc = 11;
+  optional string humidity = 12;
+  optional string visibility = 13;
+  optional string pressure = 14;
+  optional string rain_probability = 15;
+  optional int64 sunrise_time = 16;
+  optional int64 sunset_time = 17;
+  optional int64 date_time_in_mills = 18;
+  optional string avg_pm25 = 19;
+  optional string avg_aqi = 20;
+  optional string aqi_level = 21;
+  optional string aqi_c_o = 22;
+  optional string aqi_n_o = 23;
+  optional string aqi_n_o2 = 24;
+  optional string aqi_o3 = 25;
+  optional string aqi_s_o = 26;
+  optional string aqi_pm10 = 27;
+  repeated Alert alert_info = 28;
+  repeated LifeIndex life_index = 29;
+  repeated HourlyWeather hourly_weather = 30;
+  repeated DailyWeather daily_weather = 31;
+}
+
+message DailyWeather {
+  optional int32 day_weather_id = 1;
+  optional int32 night_weather_id = 2;
+  optional int32 day_temp = 3;
+  optional int32 night_temp = 4;
+  optional int64 date_time_in_mills = 5;
+  optional int64 sunrise_time = 6;
+  optional int64 sunset_time = 7;
+}
+
+message HourlyWeather {
+  optional int64 hour = 1;
+  optional int32 temp = 2;
+  optional int32 weather_id = 3;
+  optional string rain_probability = 4;
+}
+
+message AttendCity {
+  optional string city_code = 1;
+  optional string city_name = 2;
+  optional string city_name_en = 3;
+  optional string country_en = 4;
+  optional string province_cn = 5;
+  optional string province_en = 6;
+  optional string parent_city_code = 7;
+  optional string time_zone = 8;
+  optional string unit = 9;
+  optional string weather_id = 10;
+  optional string temp = 11;
+  optional int32 is_local_city = 12;
+  optional string aqi_level_str = 13;
+}
+
+message CityListResponse {
+  optional int32 error_code = 1;
+  repeated AttendCity data = 2;
+  optional int32 sync_type = 3;
+  optional string language = 4;
+  optional bool enable = 5;
+  optional int64 modify_data_time = 6;
+  optional bool edit_enable = 7;
+  optional int32 is_linked = 8;
+}
+
+message WeatherDetailResponse {
+  optional int32 error_code = 1;
+  optional string location_key = 2;
+  optional WeatherInfo data = 3;
+  optional string language = 4;
+}
+
+message Alert {
+  optional string alerts_home_description = 1;
+  optional string alerts_description = 2;
+  optional string alerts_content = 3;
+  optional string alerts_source = 4;
+  optional int32 alerts_level = 5;
+  optional int64 expired_time = 6;
+}
+
+message LifeIndex {
+  optional string name = 1;
+  optional int32 pos = 2;
+  optional int32 type = 3;
+  optional string level = 4;
+}
+
+message BandWeather {
+  optional int32 error_code = 1;
+  repeated BandCityWeather data = 2;
+  optional int32 sync_type = 3;
+  optional string language = 4;
+}
+
+message BandCityWeather {
+  optional string city_code = 1;
+  optional string city_name = 2;
+  optional string city_name_en = 3;
+  optional string country_en = 4;
+  optional string province_cn = 5;
+  optional string province_en = 6;
+  optional string parent_city_code = 7;
+  optional string time_zone = 8;
+  optional string unit = 9;
+  optional string weather_id = 10;
+  optional string temp = 11;
+  optional int32 is_local_city = 12;
+  optional string aqi_level_str = 13;
+  optional string real_feel_temp = 14;
+  optional string wind_power = 15;
+  optional int32 wind_degrees = 16;
+  optional string wind_direction = 17;
+  optional int32 uv_index = 18;
+  repeated DailyWeather weathers = 20;
+}
+
+message CityListRequest { optional int32 sync_type = 1; optional string language = 2; }
+message WeatherDetailRequest { optional string location_key = 1; optional string language = 3; }
+
+message SyncAttendCity {
+  repeated AttendCity data = 1;
+  optional string language = 2;
+  optional int64 modify_data_time = 3;
+  optional int32 is_linked = 4;
+}

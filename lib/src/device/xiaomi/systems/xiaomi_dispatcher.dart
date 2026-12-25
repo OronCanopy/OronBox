@@ -32,6 +32,10 @@ class XiaomiDispatcher extends Dispatcher {
 
   @override
   void dispatch(Uint8List data) {
+    if (_component.bleV1) {
+      _component.bleV1Link.onData(data);
+      return;
+    }
     if (_component.sppV1) {
       for (final packet in _component.decodeSppV1(data)) {
         if (packet.dataType == XiaomiSppV1Packet.encrypted &&

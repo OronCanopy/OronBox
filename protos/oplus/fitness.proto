@@ -1,0 +1,179 @@
+syntax = "proto2";
+package oplus.fitness;
+
+message TimeRangeRequest {
+  optional uint32 start_timestamp = 1;
+  optional uint32 end_timestamp = 2;
+  optional uint32 support_tlv = 3;
+}
+message TimeItem {
+  optional uint32 data_type = 1;
+  optional uint32 timestamp = 2;
+}
+message TimeList { repeated TimeItem items = 1; }
+message FitnessPage {
+  optional bool more = 1;
+  optional uint32 start_time = 2;
+  optional uint32 end_time = 3;
+  repeated bytes data = 4;
+}
+
+message ActivityItem {
+  optional uint32 time_offset = 1;
+  optional uint32 minute_calorie = 2;
+  optional uint32 minute_distance = 3;
+  optional uint32 minute_height = 4;
+  optional uint32 minute_sport_type = 5;
+  optional uint32 minute_exercise = 6;
+  optional uint32 minute_step = 7;
+  optional uint32 sedentary_state = 8;
+  optional uint32 exercise_amount = 9;
+}
+
+message HeartRateItem {
+  optional uint32 time_offset = 1;
+  optional uint32 heart_rate = 2;
+  optional uint32 reliability = 3;
+  optional uint32 type = 4;
+}
+
+message SleepDataItemV2 {
+  optional uint32 time_offset = 1;
+  optional uint32 state = 2;
+}
+
+message Spo2ItemDataV2 {
+  optional uint32 minute_offset = 1;
+  optional bytes type_second_offset = 2;
+  optional bytes spo2_rd = 3;
+}
+
+message SportStatDataV2 {
+  optional uint32 timestamp = 1;
+  optional uint32 total_calorie = 2;
+  optional uint32 total_step = 3;
+  optional uint32 total_distance = 4;
+  optional uint32 total_floor = 5;
+  optional uint32 total_exercise = 6;
+  optional uint32 activity_count = 7;
+  optional uint32 static_calorie = 8;
+  optional uint32 sedentary_count = 9;
+  optional uint32 sedentary_time = 10;
+  optional uint32 total_amount_of_exercise = 11;
+  optional uint32 total_fragmented_workout_count = 17;
+}
+
+message HeartRateStat {
+  optional uint32 timestamp = 1;
+  optional uint32 avg_walk_heart_rate = 2;
+  optional uint32 rest_heart_rate = 3;
+  optional uint32 sleep_heart_rate = 4;
+}
+
+message PhysicalMentalHealthDataItem {
+  optional uint32 minute_offset = 1;
+  optional uint32 type = 2;
+  optional uint32 hrv = 3;
+  optional uint32 stress_value = 4;
+  optional uint32 stress_state = 5;
+}
+
+message PhysicalMentalHealthIndexDataItme {
+  optional uint32 day_start_time = 1;
+  optional uint32 avg_hrv = 2;
+  optional uint32 avg_stress_value = 3;
+  optional uint32 avg_stress_state = 4;
+  optional bytes achievement_data = 5;
+}
+
+message BreatheRateDetailData {
+  optional uint32 minute_offset = 1;
+  optional uint32 breathe_data = 2;
+}
+
+message SleepStatisticsItemDataV2 {
+  optional uint32 date_time = 1;
+  optional uint32 sleep_score = 2;
+  optional int32 snore_risk = 3;
+  optional uint32 avg_sleep_spo2 = 4;
+  optional uint32 sleep_bed_time = 5;
+  optional uint32 sleep_outbed_time = 6;
+  optional uint32 sleep_duration = 7;
+  optional uint32 sleep_burden = 8;
+  optional uint32 sleep_recovery_rate = 9;
+  optional int32 sleep_recovery_diff_value = 10;
+  optional bytes hrv_data = 11;
+  optional bytes heart_data = 12;
+  optional bytes breathe_data = 13;
+  repeated bytes sleep_bed = 14;
+  optional string heart_rate_warning_label = 15;
+}
+
+message SensorOsaItemDataV2 {
+  optional uint32 time_offset = 1;
+  optional uint32 state = 2;
+}
+
+message SleepRRIntervalItem {
+  optional uint32 time_stamp = 1;
+  optional bytes data = 2;
+}
+
+message WristTemperatureRecord {
+  optional uint32 minute_offset = 1;
+  optional uint32 value = 2;
+  optional uint32 baseline_minute_value = 3;
+}
+
+message WristTemperatureIndex {
+  optional uint32 time_stamp = 1;
+  optional uint32 typical_value = 2;
+  optional uint32 confidence = 3;
+  optional uint32 baseline_day = 4;
+  optional uint32 symptoms = 5;
+  optional uint32 behaviors = 6;
+}
+
+message SunlightItem {
+  optional uint32 timestamp = 1;
+  optional uint32 sunlight_exposed = 2;
+  optional uint32 max_light_intensity = 3;
+}
+
+message SunlightStat {
+  optional uint32 timestamp = 1;
+  optional uint32 total_sunlight_duration = 2;
+  optional uint32 sunlight_duration_goal = 3;
+  optional uint32 vitamin_d_percentage = 4;
+  optional uint32 is_valid_sunshine = 5;
+}
+
+message HeartRateContent {
+  optional uint32 heart_rate_alarm_type = 1;
+  optional uint32 heart_rate_type = 2;
+  optional uint32 heart_rate_value_min = 3;
+  optional uint32 heart_rate_value_max = 4;
+  optional uint32 start_time = 5;
+  optional uint32 end_time = 6;
+  optional uint32 heart_rate_lowest = 7;
+  optional uint32 heart_rate_highest = 8;
+}
+
+message Spo2Content {
+  optional uint32 start_time = 1;
+  optional uint32 end_time = 2;
+  optional uint32 spo2_value_lowest = 3;
+  optional uint32 spo2_value_highest = 4;
+}
+
+message RelaxItemV2 {
+  optional uint32 type = 1;
+  optional uint32 sub_type = 2;
+  optional uint32 start_time = 3;
+  optional uint32 duration = 4;
+  optional uint32 heart_rate_min = 5;
+  optional uint32 heart_rate_max = 6;
+  optional uint32 stress_avg = 7;
+  optional uint32 physical_mental = 8;
+  optional uint32 physical_mental_state = 9;
+}

@@ -17,20 +17,22 @@ import 'package:oronbox/src/features/devices/health/health_cards.dart';
 import 'package:oronbox/src/features/devices/health/health_models.dart';
 import 'package:oronbox/src/features/devices/health/health_store.dart';
 import 'package:oronbox/src/features/devices/health/pages/xiaomi_health_detail_page.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_automatic_sync_service.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_sync_preferences.dart';
+import 'package:oronbox/src/features/devices/services/device_sync_service.dart';
+import 'package:oronbox/src/features/devices/services/device_sync_preferences.dart';
 import 'package:oronbox/src/features/devices/widgets/xiaomi_fitness_logo.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
 
-class XiaomiHealthPage extends ConsumerStatefulWidget {
-  const XiaomiHealthPage({super.key});
+typedef XiaomiHealthPage = HealthPage;
+
+class HealthPage extends ConsumerStatefulWidget {
+  const HealthPage({super.key});
 
   @override
-  ConsumerState<XiaomiHealthPage> createState() => _XiaomiHealthPageState();
+  ConsumerState<HealthPage> createState() => _HealthPageState();
 }
 
-class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
-  XiaomiHealthData? _data;
+class _HealthPageState extends ConsumerState<HealthPage> {
+  HealthData? _data;
   String? _error;
   bool _loading = true;
   bool _syncing = false;
@@ -43,7 +45,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
   @override
   void initState() {
     super.initState();
-    _autoSync = XiaomiSyncPreferences.healthAutoSync;
+    _autoSync = DeviceSyncPreferences.healthAutoSync;
     healthDataRevision.addListener(_onHealthDataPersisted);
     ref.listenManual(
       deviceManagerProvider.select((state) => state.currentDevice?.addr),
@@ -101,7 +103,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
       final deviceId = ref.read(deviceManagerProvider).currentDevice?.addr;
       try {
         final data = deviceId == null
-            ? const XiaomiHealthData()
+            ? const HealthData()
             : await HealthStore().overview(deviceId);
         if (!mounted || generation != _loadGeneration) continue;
         _showData(data);
@@ -127,13 +129,18 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
       _error = null;
     });
     try {
-      await XiaomiAutomaticSyncService(ref.read(deviceManagerProvider.notifier))
-          .runHealthSync();
+      final result = await DeviceSyncService(
+        ref.read(deviceManagerProvider.notifier),
+      ).runHealthSync();
       if (!mounted ||
           ref.read(deviceManagerProvider).currentDevice?.addr != deviceId) {
         return;
       }
       await _load(silent: true);
+      if (mounted && result.warning != null)
+        setState(
+          () => _error = AppLocalizations.of(context)!.deviceHealthPartialSync,
+        );
     } catch (error) {
       if (!mounted ||
           ref.read(deviceManagerProvider).currentDevice?.addr != deviceId) {
@@ -145,7 +152,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
     }
   }
 
-  void _showData(XiaomiHealthData data) {
+  void _showData(HealthData data) {
     setState(() {
       _data = data;
       _cardBuildersForRender = _cardBuilders(data);
@@ -154,11 +161,11 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
     });
   }
 
-  void _openDetail(XiaomiHealthMetric metric) {
+  void _openDetail(HealthMetric metric) {
     final data = _data;
     if (data == null) return;
     context.push(
-      '/devices/velaos-health/detail',
+      '/devices/health/detail',
       extra: XiaomiHealthDetailArgs(
         metric: metric,
         data: data,
@@ -183,7 +190,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
         title: Text(l10n.deviceHealthTitle),
         actions: [
           IconButton(
-            onPressed: () => context.push('/devices/velaos-health/debug'),
+            onPressed: () => context.push('/devices/health/files'),
             icon: const Icon(Icons.data_object_outlined),
             tooltip: l10n.deviceHealthDebugSnapshots,
           ),
@@ -206,7 +213,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const XiaomiFitnessLogo(),
+                            : const FitnessLogo(),
                         title: Text(
                           _syncing
                               ? l10n.deviceHealthSyncing
@@ -237,7 +244,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
                           final enabled = value ?? false;
                           setState(() => _autoSync = enabled);
                           unawaited(
-                            XiaomiSyncPreferences.setHealthAutoSync(enabled),
+                            DeviceSyncPreferences.setHealthAutoSync(enabled),
                           );
                         },
                       ),
@@ -309,13 +316,13 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
     );
   }
 
-  List<Widget Function()> _cardBuilders(XiaomiHealthData? data) {
+  List<Widget Function()> _cardBuilders(HealthData? data) {
     final l10n = AppLocalizations.of(context)!;
-    final value = data ?? const XiaomiHealthData();
+    final value = data ?? const HealthData();
     final cards = <Widget Function()>[
       () => ActivityOverviewCard(
         summary: value.activitySummary,
-        onPressed: () => _openDetail(XiaomiHealthMetric.activity),
+        onPressed: () => _openDetail(HealthMetric.activity),
       ),
     ];
     final capabilities = value.capabilities;
@@ -327,7 +334,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
       cards.add(
         () => HealthWorkoutCard(
           workouts: value.workouts,
-          onPressed: () => _openDetail(XiaomiHealthMetric.workout),
+          onPressed: () => _openDetail(HealthMetric.workout),
         ),
       );
     }
@@ -336,7 +343,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
       cards.add(
         () => _metricCard(
           data: value,
-          metric: XiaomiHealthMetric.heartRate,
+          metric: HealthMetric.heartRate,
           title: l10n.deviceHealthHeartRate,
           icon: Icons.favorite_outline,
           color: context.appColors.healthHeartRate,
@@ -358,7 +365,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
       cards.add(
         () => _metricCard(
           data: value,
-          metric: XiaomiHealthMetric.bloodOxygen,
+          metric: HealthMetric.bloodOxygen,
           title: l10n.deviceHealthBloodOxygen,
           icon: Icons.bloodtype_outlined,
           color: context.appColors.healthBloodOxygen,
@@ -376,7 +383,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
       cards.add(
         () => _metricCard(
           data: value,
-          metric: XiaomiHealthMetric.stress,
+          metric: HealthMetric.stress,
           title: l10n.deviceHealthStress,
           icon: Icons.spa_outlined,
           color: context.appColors.healthStress,
@@ -401,7 +408,7 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
               ? null
               : value.vitalitySevenDayTotal(vitalityDay),
           noDataLabel: l10n.deviceHealthNoData,
-          onPressed: () => _openDetail(XiaomiHealthMetric.vitality),
+          onPressed: () => _openDetail(HealthMetric.vitality),
         ),
       );
     }
@@ -415,7 +422,47 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
           summary: sleep,
           totalDurationSeconds: value.latestSleepDayDurationSeconds,
           noDataLabel: l10n.deviceHealthNoData,
-          onPressed: () => _openDetail(XiaomiHealthMetric.sleep),
+          onPressed: () => _openDetail(HealthMetric.sleep),
+        ),
+      );
+    }
+    for (final (metric, title, icon, unit) in [
+      (
+        HealthMetric.hrv,
+        l10n.deviceHealthHrv,
+        Icons.monitor_heart_outlined,
+        'ms',
+      ),
+      (
+        HealthMetric.wristTemperature,
+        l10n.deviceHealthWristTemperature,
+        Icons.thermostat_outlined,
+        '°C',
+      ),
+      (
+        HealthMetric.sunlight,
+        l10n.deviceHealthSunlight,
+        Icons.wb_sunny_outlined,
+        'min',
+      ),
+      (
+        HealthMetric.respiration,
+        l10n.deviceHealthRespiration,
+        Icons.air,
+        '/min',
+      ),
+    ]) {
+      if (value.latestSample(metric) == null) continue;
+      cards.add(
+        () => _metricCard(
+          data: value,
+          metric: metric,
+          title: title,
+          icon: icon,
+          color: context.appColors.info,
+          summaryValue: null,
+          unit: unit,
+          detail: '',
         ),
       );
     }
@@ -423,8 +470,8 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
   }
 
   HealthMetricCard _metricCard({
-    required XiaomiHealthData data,
-    required XiaomiHealthMetric metric,
+    required HealthData data,
+    required HealthMetric metric,
     required String title,
     required IconData icon,
     required Color color,
@@ -448,7 +495,9 @@ class _XiaomiHealthPageState extends ConsumerState<XiaomiHealthPage> {
             )
             .toList()
           ..sort((left, right) => left.timestamp.compareTo(right.timestamp));
-    final displayedValue = latest?.value.round() ?? summaryValue;
+    final displayedValue = metric == HealthMetric.wristTemperature
+        ? latest?.value.toStringAsFixed(2)
+        : latest?.value.round() ?? summaryValue;
     return HealthMetricCard(
       metric: metric,
       title: title,

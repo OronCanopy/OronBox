@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-class XiaomiFitnessLogo extends StatelessWidget {
-  const XiaomiFitnessLogo({super.key});
+typedef XiaomiFitnessLogo = FitnessLogo;
+
+class FitnessLogo extends StatelessWidget {
+  const FitnessLogo({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -9,13 +11,13 @@ class XiaomiFitnessLogo extends StatelessWidget {
         IconTheme.of(context).color ?? Theme.of(context).colorScheme.onSurface;
     return SizedBox.square(
       dimension: 24,
-      child: CustomPaint(painter: _XiaomiFitnessLogoPainter(color: color)),
+      child: CustomPaint(painter: _FitnessLogoPainter(color: color)),
     );
   }
 }
 
-class _XiaomiFitnessLogoPainter extends CustomPainter {
-  const _XiaomiFitnessLogoPainter({required this.color});
+class _FitnessLogoPainter extends CustomPainter {
+  const _FitnessLogoPainter({required this.color});
 
   final Color color;
 
@@ -32,6 +34,6 @@ class _XiaomiFitnessLogoPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _XiaomiFitnessLogoPainter oldDelegate) =>
+  bool shouldRepaint(covariant _FitnessLogoPainter oldDelegate) =>
       oldDelegate.color != color;
 }

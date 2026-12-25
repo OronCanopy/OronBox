@@ -1,18 +1,81 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oronbox/src/device/zeppos/app_side/zeppos_app_side_runtime.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() async {
+    final directory = await Directory.systemTemp.createTemp(
+      'oronbox-qjs-test-',
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (_) async => directory.path,
+        );
+    addTearDown(() async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'),
+            null,
+          );
+      await directory.delete(recursive: true);
+    });
+  });
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'standard QuickJS timers and async host responses remain isolated',
+    () async {
+      final first = createZeppOsAppSideRuntime();
+      final second = createZeppOsAppSideRuntime();
+      addTearDown(first.close);
+      addTearDown(second.close);
+      const bootstrap = r"""
+globalThis.__obSetRuntimeGlobals = () => {};
+globalThis.__obDispatchEvent = async () => {
+  await new Promise(resolve => setTimeout(resolve, 20));
+  return await sendMessage('OronBoxHost', JSON.stringify({method:'echo', args:[globalThis.owner]}));
+};
+globalThis.__obInvokeRegistered = name => globalThis[name];
+""";
+      Future<void> start(dynamic runtime, String name) => runtime.start(
+        pluginId: name,
+        pluginName: name,
+        pluginVersion: '1',
+        runtimeVersion: '1',
+        entryBytes: Uint8List.fromList(
+          utf8.encode('globalThis.owner = "$name";'),
+        ),
+        bootstrap: bootstrap,
+        hostCall: (String method, List<Object?> args) async {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+          return args.first;
+        },
+      );
+      await start(first, 'first');
+      await start(second, 'second');
+      await Future.wait([
+        first.dispatchEvent('test', ''),
+        second.dispatchEvent('test', ''),
+      ]);
+      expect(await first.invokeRegistered('owner'), 'first');
+      expect(await second.invokeRegistered('owner'), 'second');
+      await first.close();
+      expect(second.diagnostics['running'], isTrue);
+    },
+  );
 
   test(
     'WasmQuickJsZeppOsAppSideRuntime executes JS and dispatches host calls',
     () async {
       final runtime = createZeppOsAppSideRuntime();
-      expect(runtime.diagnostics['engine'], equals('quickjs-wasm'));
+      expect(runtime.diagnostics['engine'], equals('quickjs-ng-wasi'));
       expect(runtime.diagnostics['running'], isFalse);
 
       final hostCalls = <({String method, List<Object?> args})>[];

@@ -20,25 +20,24 @@ Future<void> showWearableLogSyncDialog(BuildContext context, WidgetRef ref) =>
 Future<void> showSharedDeviceImportDialog(
   BuildContext context,
   WidgetRef ref,
-  MiWearState device,
+  DeviceRecord device,
 ) => _showDeviceImportDialog(context, ref, sharedDevice: device);
 
 Future<void> _showDeviceImportDialog(
   BuildContext context,
   WidgetRef ref, {
-  MiWearState? sharedDevice,
+  DeviceRecord? sharedDevice,
 }) async {
   final l10n = AppLocalizations.of(context)!;
-  List<MiCloudDevice>? devices = sharedDevice == null
+  List<MiCloudDevice> cloudDevices = [];
+  List<({String name, String model, String mac})>? devices =
+      sharedDevice == null
       ? null
       : [
-          MiCloudDevice(
+          (
             name: sharedDevice.name,
             model: sharedDevice.codename ?? '',
             mac: sharedDevice.addr,
-            authKey: sharedDevice.authkey ?? '',
-            firmwareVersion: '',
-            serialNumber: '',
           ),
         ];
   var scanning = false;
@@ -76,7 +75,11 @@ Future<void> _showDeviceImportDialog(
             if (!dialogContext.mounted) return;
             setDialogState(() {
               scanning = false;
-              devices = found;
+              cloudDevices = found;
+              devices = [
+                for (final item in found)
+                  (name: item.name, model: item.model, mac: item.mac),
+              ];
               error = found.isEmpty ? l10n.settingsMiAccountLogNoDevices : null;
             });
           } on PlatformException catch (exception) {
@@ -96,7 +99,8 @@ Future<void> _showDeviceImportDialog(
           }
         }
 
-        Future<void> importDevice(MiCloudDevice device) async {
+        Future<void> importDevice(int index) async {
+          final device = devices![index];
           if (importing) return;
           setDialogState(() {
             importing = true;
@@ -107,7 +111,9 @@ Future<void> _showDeviceImportDialog(
             if (sharedDevice != null) {
               await manager.importSharedDevice(sharedDevice);
             } else {
-              final count = await manager.importMiCloudDevices([device]);
+              final count = await manager.importMiCloudDevices([
+                cloudDevices[index],
+              ]);
               if (count == 0) return;
             }
             if (!dialogContext.mounted) return;
@@ -186,7 +192,7 @@ Future<void> _showDeviceImportDialog(
                               return InkWell(
                                 onTap: importing
                                     ? null
-                                    : () => importDevice(device),
+                                    : () => importDevice(index),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 10,

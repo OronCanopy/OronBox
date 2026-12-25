@@ -27,7 +27,7 @@ Future<String> resolveMiAccountTwoFactor(
     }
     final session = AppWebViewSession({
       'url': key,
-      'ephemeral': true,
+      'storage-scope': 'account:xiaomi',
       'title': AppLocalizations.of(context)!.settingsMiAccountTwoFactorTitle,
     });
     final result = _verifyInWindow(

@@ -58,6 +58,7 @@ class _PhoneNotificationForwarderState
         ? previous!
         : PhoneNotification(
             key: key,
+            verificationCode: raw['verificationCode'] as String?,
             package: package,
             appName: raw['appName']?.toString() ?? package,
             title: raw['title']?.toString() ?? '',
@@ -69,7 +70,8 @@ class _PhoneNotificationForwarderState
           );
     if (!removed &&
         previous?.title == item.title &&
-        previous?.body == item.body) {
+        previous?.body == item.body &&
+        previous?.verificationCode == item.verificationCode) {
       return;
     }
     try {
@@ -97,12 +99,29 @@ class _PhoneNotificationForwarderState
   @override
   Widget build(BuildContext context) {
     if (!PhoneNotifications.isSupported) return widget.child;
-    final active = ref.watch(
+    final link = ref.watch(
       deviceManagerProvider.select(
-        (state) => state.protocolState == ProtocolState.ready
-            ? state.currentDevice?.addr
-            : null,
+        (state) => (state.currentDevice?.addr, state.protocolState),
       ),
+    );
+    final active = link.$2 == ProtocolState.ready ? link.$1 : null;
+    ref.listen(
+      deviceManagerProvider.select((s) => (s.protocolState, s.systemInfo)),
+      (_, state) {
+        if (state.$1 == ProtocolState.ready &&
+            active != null &&
+            ref.read(deviceNotificationPreferencesProvider(active)).enabled) {
+          unawaited(
+            ref
+                .read(deviceManagerProvider.notifier)
+                .preparePhoneNotifications(active)
+                .catchError(
+                  (Object e) =>
+                      _log.warning('Notification setup failed', e.runtimeType),
+                ),
+          );
+        }
+      },
     );
     final enabled =
         active != null &&
@@ -127,6 +146,16 @@ class _PhoneNotificationForwarderState
               onError: (Object error) =>
                   _log.warning('Notification stream failed', error.runtimeType),
             );
+        if (ref.read(deviceManagerProvider).protocolState ==
+            ProtocolState.ready) {
+          try {
+            await ref
+                .read(deviceManagerProvider.notifier)
+                .preparePhoneNotifications(address);
+          } catch (e) {
+            _log.warning('Notification setup failed', e.runtimeType);
+          }
+        }
       }());
     }
     return widget.child;

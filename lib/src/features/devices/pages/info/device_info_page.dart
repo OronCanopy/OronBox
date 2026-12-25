@@ -37,12 +37,8 @@ class _DeviceInfoPageState extends ConsumerState<DeviceInfoPage> {
     final device = state.currentDevice;
     final unavailable = l10n.deviceValueUnavailable;
     String shown(String value) => value.trim().isEmpty ? unavailable : value;
-    String shownCodename(String? value) {
-      if (value == null || value.trim().isEmpty) return '-';
-      return value.startsWith('zepp:')
-          ? value.substring('zepp:'.length)
-          : value;
-    }
+    final code = device?.codename?.trim();
+    final model = state.systemInfo?.model.trim();
 
     final items = <Widget>[
       if (device != null)
@@ -59,10 +55,10 @@ class _DeviceInfoPageState extends ConsumerState<DeviceInfoPage> {
               label: l10n.fieldConnectionType,
               value: device.connectType,
             ),
-            _InfoRow(
-              label: l10n.fieldCodename,
-              value: shownCodename(device.codename),
-            ),
+            if (code != null &&
+                code.isNotEmpty &&
+                code.toLowerCase() != model?.toLowerCase())
+              _InfoRow(label: l10n.fieldCodename, value: code),
           ],
         ),
       if (state.systemInfo != null)

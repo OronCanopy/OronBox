@@ -1,3 +1,5 @@
+import 'package:image/image.dart' as image;
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -47,6 +49,126 @@ void main() {
     component.requestPool.clear();
     bus.dispose();
   });
+
+  test('watch icon requests negotiate size and format without changing raw uploads', () async {
+    final mass = _Mass();
+    final png = image.encodePng(
+      image.Image(width: 1, height: 1)..setPixelRgba(0, 0, 255, 0, 0, 255),
+    );
+    final installer = XiaomiInstallSystem(
+      notificationIcon: (package) async =>
+          package == 'com.tencent.mobileqq' ? png : null,
+    );
+    entity.registerSystem(mass);
+    entity.registerSystem(installer);
+    component.send = (packet) async {
+      expect(
+        packet.notification.appIconRequest.packageName,
+        'com.tencent.mobileqq',
+      );
+      component.requestPool.onPacket(
+        pb.WearPacket(
+          type: packet.type,
+          id: packet.id,
+          notification: notification.Notification(
+            appIconResponse: notification.PrepareAppIcon_Response(
+              prepareStatus: common.PrepareStatus.READY,
+              supportImageFormat: common.ImageFormat.ARGB_8565_LE,
+              expectedMaxSize: 2,
+              expectedSliceLength: 120,
+            ),
+          ),
+        ),
+      );
+    };
+    final request = pb.WearPacket(
+      type: pb.WearPacket_Type.NOTIFICATION,
+      id: notification.Notification_NotificationID.APP_ICON_APPLY.value,
+      notification: notification.Notification(
+        appIconApply: notification.AppIconApply(
+          packageName: 'com.tencent.mobileqq',
+        ),
+      ),
+    );
+    installer.onWearPacket(request);
+    installer.onWearPacket(request);
+    await pumpEventQueue();
+    expect(mass.payloads.single, [
+      for (var i = 0; i < 4; i++) ...[0, 248, 255],
+    ]);
+    expect(mass.sliceLengths.single, 120);
+    final raw = Uint8List.fromList([9, 8, 7]);
+    await installer.installNotificationIcon(
+      raw,
+      packageName: 'com.tencent.mobileqq',
+    );
+    expect(mass.payloads.last, raw);
+  });
+
+  test('watchface switching waits for a matching business result', () async {
+    final faces = XiaomiWatchfaceSystem();
+    entity.registerSystem(faces);
+    var completed = false;
+    final switching = faces.setWatchface('123456789');
+    unawaited(switching.then((_) => completed = true));
+    await Future<void>.delayed(Duration.zero);
+    expect(component.sent.single.watchFace.id, '123456789');
+    expect(completed, isFalse);
+    for (final packet in [
+      pb.WearPacket(type: pb.WearPacket_Type.WATCH_FACE, id: 1),
+      pb.WearPacket(
+        type: pb.WearPacket_Type.SYSTEM,
+        id: 1,
+        watchFace: watch.WatchFace(success: true),
+      ),
+      pb.WearPacket(
+        type: pb.WearPacket_Type.WATCH_FACE,
+        id: 2,
+        watchFace: watch.WatchFace(success: true),
+      ),
+    ]) {
+      component.requestPool.onPacket(packet);
+    }
+    await Future<void>.delayed(Duration.zero);
+    expect(completed, isFalse);
+    component.requestPool.onPacket(
+      pb.WearPacket(
+        type: pb.WearPacket_Type.WATCH_FACE,
+        id: 1,
+        watchFace: watch.WatchFace(success: true),
+      ),
+    );
+    await switching;
+    expect(completed, isTrue);
+  });
+
+  for (final outcome in ['rejected', 'dispose', 'send failure']) {
+    test('watchface switching fails on $outcome', () async {
+      final faces = XiaomiWatchfaceSystem();
+      entity.registerSystem(faces);
+      if (outcome == 'send failure') {
+        component.send = (_) async => throw StateError('write failed');
+      }
+      final switching = faces.setWatchface('123456789');
+      final result = expectLater(
+        switching,
+        throwsA(anyOf(isA<Exception>(), isA<StateError>())),
+      );
+      await Future<void>.delayed(Duration.zero);
+      if (outcome == 'dispose') {
+        await faces.dispose();
+      } else if (outcome == 'rejected') {
+        component.requestPool.onPacket(
+          pb.WearPacket(
+            type: pb.WearPacket_Type.WATCH_FACE,
+            id: 1,
+            watchFace: watch.WatchFace(success: false),
+          ),
+        );
+      }
+      await result;
+    });
+  }
 
   for (final (type, status, errorCode) in [
     ('watchface', common.PrepareStatus.LOW_STORAGE, 'install_low_storage'),

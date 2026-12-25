@@ -1,5 +1,8 @@
 package org.oroncanopy.oronbox
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import java.io.ByteArrayOutputStream
 import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -32,6 +35,34 @@ class NotificationChannels(
                 "openPhoneAccess" -> {
                     activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     result.success(null)
+                }
+                "isPackageInstalled" -> {
+                    val name = call.arguments as String
+                    val installed = try {
+                        activity.packageManager.getPackageInfo(name, 0)
+                        true
+                    } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+                        false
+                    }
+                    result.success(installed)
+                }
+                "getAppIcon" -> {
+                    try {
+                        val drawable = activity.packageManager.getApplicationIcon(call.arguments as String)
+                        val bitmap = Bitmap.createBitmap(drawable.intrinsicWidth.coerceAtLeast(1),
+                            drawable.intrinsicHeight.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+                        try {
+                            drawable.setBounds(0, 0, bitmap.width, bitmap.height)
+                            drawable.draw(Canvas(bitmap))
+                            val output = ByteArrayOutputStream()
+                            bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)
+                            result.success(output.toByteArray())
+                        } finally {
+                            bitmap.recycle()
+                        }
+                    } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+                        result.success(null)
+                    }
                 }
                 "listApps" -> {
                     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)

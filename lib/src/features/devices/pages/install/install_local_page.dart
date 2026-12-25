@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
 import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
@@ -160,7 +161,7 @@ class _InstallLocalPageState extends ConsumerState<InstallLocalPage> {
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
                               child: Text(
-                                '${(_fileSize! / 1024).toStringAsFixed(1)} KB',
+                                formatBytes(_fileSize!),
                                 style: TextStyle(
                                   color: Theme.of(context)
                                       .colorScheme

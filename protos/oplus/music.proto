@@ -1,0 +1,40 @@
+syntax = "proto2";
+package oplus.music;
+
+message MusicFileInfo {
+  optional string music_name = 1;
+  optional string music_title = 2;
+  optional string music_artist = 3;
+  optional string music_album = 4;
+}
+
+message SyncMusicFiles {
+  optional int32 pack_total = 1;
+  optional int32 data_index = 2;
+  repeated MusicFileInfo music_files = 3;
+}
+
+message RspMusicFiles {
+  optional int32 pack_total = 1;
+  optional int32 data_index = 2;
+  repeated MusicFileInfo music_files = 3;
+}
+
+message DelMusicFiles {
+  optional int32 pack_total = 1;
+  optional int32 data_index = 2;
+  repeated MusicFileInfo music_files = 3;
+}
+
+message MusicSyncHeapInfo {
+  optional int32 file_total = 1;
+}
+
+message MusicTransErrorCode {
+  optional int32 error_code = 1;
+}
+
+message DeviceMusicControlConfig {
+  optional int32 type = 1;
+  optional bool show_control_view = 2;
+}

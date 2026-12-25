@@ -1,3 +1,5 @@
+import 'package:oronbox/src/features/devices/services/oplus_firmware_catalog.dart';
+
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -107,6 +109,132 @@ void main() {
 
     expect(releases.single.version, '1.2.34');
     expect(releases.single.fileName, contains('p62lte'));
+  });
+  test('OPlus queries official full OTA with device identity and handles no update', () async {
+    var noUpdate = false;
+    var offerDelta = false;
+    var available = true;
+    var notesOnline = true;
+    final requestedTypes = <String>[];
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          if (options.uri.path == '/notes') {
+            if (!notesOnline) {
+              handler.reject(DioException(requestOptions: options));
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                data: '<body><style>hidden</style>&lt;p&gt;Full notes\\nSecond line&lt;/p&gt;</body>',
+              ),
+            );
+            return;
+          }
+          expect(
+            options.uri.toString(),
+            'https://iota.coloros.com/post/Query_Update',
+          );
+          final request = OPlusFirmwareCatalog.decode(
+            (options.data as Map)['params'] as String,
+          );
+          expect(request['imei'], 'fixture-serial');
+          expect(request['otaPrefix'], 'OWWTEST');
+          final baseline =
+              request['otaVersion'] == 'OWWTEST_11.A.01_0001_197001010000';
+          expect(
+            request['romVersion'],
+            baseline ? 'OWWTEST_11_A.01' : 'fixture-software-version',
+          );
+          expect(request['modules'].single['version'], request['otaVersion']);
+          if (baseline) expect(request['type'], '1');
+          requestedTypes.add(request['type'] as String);
+          final encoded = OPlusFirmwareCatalog.encode({
+            'resultCode': 1,
+            'modules': [
+              if (noUpdate && (!baseline || !available))
+                {'checkFailReason': 'no new version', 'otaPkgType': 1}
+              else
+                {
+                  'new_version': 'OWWTEST_11.A.241_2410_202611162331',
+                  'type': offerDelta && request['type'] == '0' ? '0' : '1',
+                  'down_url': offerDelta && request['type'] == '0'
+                      ? 'https://firmware.test/patch.zip'
+                      : 'https://firmware.test/full.zip',
+                  'patch_name': 'full.zip',
+                  'patch_size': '541505224',
+                  'patch_md5': 'fixture-md5',
+                  'share': 'Changes',
+                  if (baseline) 'descNew': 'https://firmware.test/notes',
+                },
+            ],
+          });
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              data: {'resps': encoded['params']},
+            ),
+          );
+        },
+      ),
+    );
+    const query = FirmwareCatalogQuery(
+      kind: DeviceKind.oplus,
+      codename: null,
+      model: 'Fixture watch',
+      currentVersion: 'OWWTEST_11.A.211_2110_202608111151',
+      deviceIdentifier: 'fixture-serial',
+      currentSoftwareVersion: 'fixture-software-version',
+    );
+    final catalog = DeviceFirmwareCatalog(dio);
+    final release = (await catalog.findUpdates(query)).single;
+    expect(release.fullPackage.md5, 'fixture-md5');
+    expect(release.fullPackage.size, 541505224);
+    expect(release.releaseNotes, 'Changes');
+    offerDelta = true;
+    final full = (await catalog.findUpdates(query)).single;
+    expect(full.fullPackage.downloadUrl.path, '/full.zip');
+    expect(
+      full.packageFor(query.currentVersion).downloadUrl.path,
+      '/patch.zip',
+    );
+    expect(full.packageFor(full.version), full.fullPackage);
+    expect(requestedTypes, ['0', '0', '1']);
+    noUpdate = true;
+    final current = FirmwareCatalogQuery(
+      kind: query.kind,
+      codename: null,
+      model: query.model,
+      currentVersion: release.version,
+      deviceIdentifier: query.deviceIdentifier,
+      currentSoftwareVersion: query.currentSoftwareVersion,
+    );
+    final latest = (await catalog.findUpdates(current)).single;
+    expect(latest.releaseNotes, 'Full notes  \nSecond line');
+    expect(latest.version, current.currentVersion);
+    expect(latest.fullPackage.size, 541505224);
+    expect(
+      compareFirmwareVersions(latest.version, query.currentVersion),
+      greaterThan(0),
+    );
+    expect(compareFirmwareVersions(latest.version, current.currentVersion), 0);
+    notesOnline = false;
+    expect((await catalog.findUpdates(current)).single.releaseNotes, 'Changes');
+    available = false;
+    expect(await catalog.findUpdates(query), isEmpty);
+    await expectLater(
+      catalog.findUpdates(
+        const FirmwareCatalogQuery(
+          kind: DeviceKind.oplus,
+          codename: null,
+          model: 'Fixture',
+          currentVersion: '1.0',
+        ),
+      ),
+      throwsA(isA<FirmwareCatalogUnavailable>()),
+    );
   });
 }
 

@@ -7,6 +7,15 @@ import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
 
 void main() {
   group('XiaomiDeviceCatalogEntry protocol & chip', () {
+    test('Band 8 variants use Apollo4 and BLE V1', () {
+      final catalog = XiaomiDeviceCatalog.instance;
+      for (final pdId in [11814, 11816, 14215]) {
+        final device = catalog.find(pdId: pdId)!;
+        expect(device.protocol, XiaomiWearableProtocol.bleV1);
+        expect(device.chip, XiaomiWearableChip.apollo4);
+      }
+      expect(catalog.findByCodename('m66'), isNotNull);
+    });
     test('s1p, h1, h1e, rw4, band8p are sppv1, others are sppv2', () {
       final catalog = XiaomiDeviceCatalog.instance;
 
@@ -87,35 +96,32 @@ void main() {
   });
 
   group('Deleted deprecated devices check', () {
-    test('ensures S1 standard, S2, Band 7, Band 8 standard, and Redmi Band are completely removed', () {
-      final catalog = XiaomiDeviceCatalog.instance;
+    test(
+      'ensures S1 standard, S2, Band 7, and Redmi Band are completely removed',
+      () {
+        final catalog = XiaomiDeviceCatalog.instance;
 
-      // S1 standard (k62) & S2 (m62s, m62a)
-      expect(catalog.find(pdId: 5306), isNull);
-      expect(catalog.findByCodename('k62'), isNull);
-      expect(catalog.find(pdId: 9255), isNull);
-      expect(catalog.find(pdId: 9257), isNull);
-      expect(catalog.findByCodename('m62s'), isNull);
-      expect(catalog.findByCodename('m62a'), isNull);
+        // S1 standard (k62) & S2 (m62s, m62a)
+        expect(catalog.find(pdId: 5306), isNull);
+        expect(catalog.findByCodename('k62'), isNull);
+        expect(catalog.find(pdId: 9255), isNull);
+        expect(catalog.find(pdId: 9257), isNull);
+        expect(catalog.findByCodename('m62s'), isNull);
+        expect(catalog.findByCodename('m62a'), isNull);
 
-      // Band 7 (v7, v7nfc, l67)
-      expect(catalog.find(pdId: 7800), isNull);
-      expect(catalog.find(pdId: 7801), isNull);
-      expect(catalog.find(pdId: 6885), isNull);
-      expect(catalog.findByCodename('v7'), isNull);
-      expect(catalog.findByCodename('v7nfc'), isNull);
-      expect(catalog.findByCodename('l67'), isNull);
+        // Band 7 (v7, v7nfc, l67)
+        expect(catalog.find(pdId: 7800), isNull);
+        expect(catalog.find(pdId: 7801), isNull);
+        expect(catalog.find(pdId: 6885), isNull);
+        expect(catalog.findByCodename('v7'), isNull);
+        expect(catalog.findByCodename('v7nfc'), isNull);
+        expect(catalog.findByCodename('l67'), isNull);
 
-      // Band 8 standard / NFC / Disney (m66)
-      expect(catalog.find(pdId: 11814), isNull);
-      expect(catalog.find(pdId: 11816), isNull);
-      expect(catalog.find(pdId: 14215), isNull);
-      expect(catalog.findByCodename('m66'), isNull);
-
-      // Redmi Band (n69)
-      expect(catalog.find(pdId: 20478), isNull);
-      expect(catalog.findByCodename('n69'), isNull);
-    });
+        // Redmi Band (n69)
+        expect(catalog.find(pdId: 20478), isNull);
+        expect(catalog.findByCodename('n69'), isNull);
+      },
+    );
   });
 
   group('XiaomiDeviceCatalog resolution & i18n', () {
@@ -149,7 +155,7 @@ void main() {
       );
     });
 
-    test('displayNameForIdentity and MiWearState.localizedName respect active locale and explicit locale', () {
+    test('displayNameForIdentity and DeviceRecord.localizedName respect active locale and explicit locale', () {
       expect(
         xiaomiDisplayNameForIdentity(
           name: '小米手环9',
@@ -167,7 +173,7 @@ void main() {
         '小米手环9',
       );
 
-      const pairedZhDevice = MiWearState(
+      const pairedZhDevice = DeviceRecord(
         name: '小米手环9',
         addr: '11:22:33:44:55:66',
         connectType: 'ble',

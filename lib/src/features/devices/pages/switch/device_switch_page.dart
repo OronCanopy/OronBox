@@ -1,3 +1,10 @@
+import 'package:oronbox/src/device/oplus/oplus_credentials.dart';
+import 'package:oronbox/src/device/oplus/oplus_device_store.dart';
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:oronbox/src/features/accounts/widgets/oplus_account_login.dart';
 import 'package:oronbox/src/features/devices/pages/switch/xiaomi_pairing_page.dart'
     show XiaomiDeviceAction, showXiaomiBindingChoice, offerXiaomiRebind;
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
@@ -24,7 +31,6 @@ import 'package:oronbox/src/device/core/connect_type.dart';
 import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/device/core/device_profile.dart';
 import 'package:oronbox/src/device/xiaomi/esim/esim_activation_code.dart';
-import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
 import 'package:oronbox/src/device/zeppos/zeppos_device_catalog.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/devices/domain/device_connection_endpoint.dart';
@@ -40,47 +46,17 @@ import 'package:oronbox/src/device/core/device_state.dart' as proto;
 
 List<BTDeviceInfo> _visibleScannedDevices(DeviceManagerState state) {
   final visible = <BTDeviceInfo>[];
-  final seenZeppDevices = <String>{};
-  final scans = [...state.scannedDevices]
-    ..sort((a, b) {
-      final aBle = a.connectType.toLowerCase() == ConnectType.ble.name ? 0 : 1;
-      final bBle = b.connectType.toLowerCase() == ConnectType.ble.name ? 0 : 1;
-      return aBle.compareTo(bBle);
-    });
-
-  // CoreBluetooth exposes a macOS UUID, while VelaOS SPP requires the
-  // classic address returned by the native inquiry. Once that classic result
-  // exists, hide the UUID duplicate so the user cannot select the wrong
-  // transport. Keep this platform-specific because Android can expose a
-  // usable BLE address directly.
-  final macClassicXiaomi = defaultTargetPlatform == TargetPlatform.macOS
-      ? scans
-            .where(
-              (scan) => scan.connectType.toLowerCase() == ConnectType.spp.name,
-            )
-            .map((scan) => normalizeXiaomiWearableIdentity(scan.name))
-            .whereType<XiaomiWearableIdentity>()
-            .map((identity) => identity.codename)
-            .toSet()
-      : const <String>{};
-
-  for (final scan in scans) {
-    if (defaultTargetPlatform == TargetPlatform.macOS &&
-        scan.connectType.toLowerCase() == ConnectType.ble.name) {
-      final identity = normalizeXiaomiWearableIdentity(scan.name);
-      if (identity != null && macClassicXiaomi.contains(identity.codename)) {
-        continue;
+  final seen = <String>{
+    for (final paired in state.pairedDevices)
+      formatDeviceAddress(paired.addr).toUpperCase(),
+  };
+  for (final type in [ConnectType.ble, ConnectType.spp]) {
+    for (final scan in state.scannedDevices) {
+      if (scan.connectType.toLowerCase() != type.name) continue;
+      if (seen.add(formatDeviceAddress(scan.addr).toUpperCase())) {
+        visible.add(scan);
       }
     }
-    final scanIdentity = zeppOsDeviceForBluetoothName(scan.name);
-    final alreadyPaired = state.pairedDevices.any((paired) {
-      if (deviceAddressEquals(scan.addr, paired.addr)) return true;
-      final pairedIdentity = zeppOsDeviceForBluetoothName(paired.name);
-      return scanIdentity != null && pairedIdentity?.id == scanIdentity.id;
-    });
-    if (alreadyPaired) continue;
-    if (scanIdentity != null && !seenZeppDevices.add(scanIdentity.id)) continue;
-    visible.add(scan);
   }
   return visible;
 }
@@ -116,7 +92,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
     }
   }
 
-  Future<void> _showPendingDeviceDialog(MiWearState device) =>
+  Future<void> _showPendingDeviceDialog(DeviceRecord device) =>
       showSharedDeviceImportDialog(context, ref, device);
 
   Future<void> _scanQrCode() async {
@@ -147,12 +123,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.read(deviceManagerProvider);
     final current = state.currentDevice;
-    final profile = current == null
-        ? DeviceRegistry.unknown
-        : DeviceRegistry.resolveIdentity(
-            name: current.name,
-            codename: current.codename,
-          );
+    final profile = current == null ? DeviceRegistry.unknown : current.profile;
     if (current == null ||
         state.protocolState != proto.ProtocolState.ready ||
         profile.kind != DeviceKind.xiaomi) {
@@ -211,9 +182,6 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(deviceManagerProvider);
-    final currentAddr = state.protocolState == proto.ProtocolState.ready
-        ? state.currentDevice?.addr
-        : null;
 
     ref.listen<DeviceManagerState>(deviceManagerProvider, (previous, next) {
       if (ModalRoute.of(context)?.isCurrent != true ||
@@ -228,8 +196,11 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
           wasConnecting &&
           !next.connecting &&
           connectedTarget != null &&
-          previous?.connectionTargetAddr == connectedTarget &&
-          next.currentDevice?.addr == connectedTarget;
+          deviceAddressEquals(
+            previous?.connectionTargetAddr,
+            connectedTarget,
+          ) &&
+          deviceAddressEquals(next.currentDevice?.addr, connectedTarget);
       if (wasConnecting && justBecameReady) {
         appScaffoldMessengerOf(context)
             .showSnackBar(SnackBar(content: Text(l10n.deviceConnected)));
@@ -250,8 +221,8 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
     return Scaffold(
       appBar: SysAppBar(secondary: true, title: Text(l10n.switchDeviceTitle)),
       body: !kIsWeb
-          ? _buildLayout(context, ref, state, currentAddr)
-          : _buildWebLayout(context, ref, state, currentAddr),
+          ? _buildLayout(context, ref, state)
+          : _buildWebLayout(context, ref, state),
     );
   }
 
@@ -259,17 +230,16 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
     BuildContext context,
     WidgetRef ref,
     DeviceManagerState state,
-    String? currentAddr,
   ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = useWideLayout(constraints.maxWidth);
         final savedList = _SavedDeviceList(
-          selectedAddr: currentAddr,
           onComplete: () {
             if (mounted) setState(() {});
           },
-          onMiAccountLogin: () => showMiAccountLoginDialog(context),
+          onMiAccountLogin: () =>
+              showMiAccountLoginDialog(context, importDevices: true),
           onWearableLogImport: () => showWearableLogSyncDialog(context, ref),
           onQrScan: _supportsQrScanner ? _scanQrCode : null,
         );
@@ -349,8 +319,10 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                     trailing: state.pairedDevices.isEmpty
                         ? null
                         : _DeviceImportButton(
-                            onMiAccountLogin: () =>
-                                showMiAccountLoginDialog(context),
+                            onMiAccountLogin: () => showMiAccountLoginDialog(
+                              context,
+                              importDevices: true,
+                            ),
                             onWearableLogImport: () =>
                                 showWearableLogSyncDialog(context, ref),
                             onQrScan: _supportsQrScanner ? _scanQrCode : null,
@@ -359,11 +331,11 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                 ),
               ),
               _SliverSavedDeviceList(
-                selectedAddr: currentAddr,
                 onComplete: () {
                   if (mounted) setState(() {});
                 },
-                onMiAccountLogin: () => showMiAccountLoginDialog(context),
+                onMiAccountLogin: () =>
+                    showMiAccountLoginDialog(context, importDevices: true),
                 onWearableLogImport: () =>
                     showWearableLogSyncDialog(context, ref),
                 onQrScan: _supportsQrScanner ? _scanQrCode : null,
@@ -407,17 +379,16 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
     BuildContext context,
     WidgetRef ref,
     DeviceManagerState state,
-    String? currentAddr,
   ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = useWideLayout(constraints.maxWidth);
         final savedList = _SavedDeviceList(
-          selectedAddr: currentAddr,
           onComplete: () {
             if (mounted) setState(() {});
           },
-          onMiAccountLogin: () => showMiAccountLoginDialog(context),
+          onMiAccountLogin: () =>
+              showMiAccountLoginDialog(context, importDevices: true),
           onWearableLogImport: () => showWearableLogSyncDialog(context, ref),
           onQrScan: null,
         );
@@ -466,8 +437,10 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                     trailing: state.pairedDevices.isEmpty
                         ? null
                         : _DeviceImportButton(
-                            onMiAccountLogin: () =>
-                                showMiAccountLoginDialog(context),
+                            onMiAccountLogin: () => showMiAccountLoginDialog(
+                              context,
+                              importDevices: true,
+                            ),
                             onWearableLogImport: () =>
                                 showWearableLogSyncDialog(context, ref),
                           ),
@@ -484,8 +457,10 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                     child: Column(
                       children: [
                         _DeviceImportActions(
-                          onMiAccountLogin: () =>
-                              showMiAccountLoginDialog(context),
+                          onMiAccountLogin: () => showMiAccountLoginDialog(
+                            context,
+                            importDevices: true,
+                          ),
                           onWearableLogImport: () =>
                               showWearableLogSyncDialog(context, ref),
                         ),
@@ -648,6 +623,7 @@ class _WebSerialHint extends StatelessWidget {
                   saved.addr,
                   saved.name,
                   authKey,
+                  kind: saved.kind,
                   connectType: saved.connectType,
                 );
               },
@@ -660,9 +636,10 @@ class _WebSerialHint extends StatelessWidget {
     authController.dispose();
   }
 
-  MiWearState _buildWebSerialSavedDevice({required String authKey}) {
+  DeviceRecord _buildWebSerialSavedDevice({required String authKey}) {
     final addr = _webSerialStorageId(authKey);
-    return MiWearState(
+    return DeviceRecord(
+      kind: DeviceKind.xiaomi,
       name: 'Web Serial',
       addr: addr,
       connectType: ConnectType.spp.name,
@@ -685,11 +662,13 @@ class _DeviceImportActions extends StatelessWidget {
     required this.onMiAccountLogin,
     required this.onWearableLogImport,
     this.onQrScan,
+    this.onOPlusAccountLogin,
   });
 
   final VoidCallback onMiAccountLogin;
   final VoidCallback onWearableLogImport;
   final VoidCallback? onQrScan;
+  final VoidCallback? onOPlusAccountLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -716,6 +695,22 @@ class _DeviceImportActions extends StatelessWidget {
               leading: const XiaomiFitnessLogo(),
               title: l10n.deviceSwitchWearableLogImport,
               onTap: onWearableLogImport,
+            ),
+          if (_supportsMiAccountDeviceImport)
+            _DeviceImportActionCard(
+              leading: SvgPicture.asset(
+                'assets/images/brands/oplus.svg',
+                width: 24,
+                height: 24,
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).colorScheme.onSurface,
+                  BlendMode.srcIn,
+                ),
+              ),
+              title: l10n.deviceSwitchOPlusAccountImport,
+              onTap:
+                  onOPlusAccountLogin ??
+                  () => showOPlusAccountLogin(context, importDevices: true),
             ),
         ],
       ),
@@ -802,9 +797,10 @@ Future<void> _showDeviceImportSheetWithResult(
   final result = await showModalBottomSheet<String>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (sheetContext) {
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -816,14 +812,12 @@ Future<void> _showDeviceImportSheetWithResult(
               ),
               const SizedBox(height: 16),
               _DeviceImportActions(
-                onMiAccountLogin: () {
-                  Navigator.of(sheetContext).pop();
-                  onMiAccountLogin();
-                },
-                onWearableLogImport: () {
-                  Navigator.of(sheetContext).pop();
-                  onWearableLogImport();
-                },
+                onOPlusAccountLogin: () =>
+                    Navigator.of(sheetContext).pop('oplus'),
+                onMiAccountLogin: () =>
+                    Navigator.of(sheetContext).pop('xiaomi'),
+                onWearableLogImport: () =>
+                    Navigator.of(sheetContext).pop('log'),
                 onQrScan: onQrScan == null
                     ? null
                     : () => Navigator.of(sheetContext).pop('qr'),
@@ -834,6 +828,19 @@ Future<void> _showDeviceImportSheetWithResult(
       );
     },
   );
+  if (!context.mounted) return;
+  if (result == 'xiaomi') {
+    onMiAccountLogin();
+    return;
+  }
+  if (result == 'log') {
+    onWearableLogImport();
+    return;
+  }
+  if (result == 'oplus' && context.mounted) {
+    await showOPlusAccountLogin(context, importDevices: true);
+    return;
+  }
   if (result != 'qr' || onQrScan == null || !context.mounted) return;
   await Future<void>.delayed(const Duration(milliseconds: 200));
   if (context.mounted) onQrScan();
@@ -871,16 +878,22 @@ class _DeviceImportActionCard extends StatelessWidget {
   }
 }
 
+List<DeviceRecord> _currentFirst(DeviceManagerState state) {
+  final current = state.currentDevice?.addr;
+  final devices = [...state.pairedDevices];
+  final index = devices.indexWhere((d) => deviceAddressEquals(d.addr, current));
+  if (index > 0) devices.insert(0, devices.removeAt(index));
+  return devices;
+}
+
 class _SavedDeviceList extends ConsumerWidget {
   const _SavedDeviceList({
-    required this.selectedAddr,
     required this.onComplete,
     required this.onMiAccountLogin,
     required this.onWearableLogImport,
     this.onQrScan,
   });
 
-  final String? selectedAddr;
   final VoidCallback onComplete;
   final VoidCallback onMiAccountLogin;
   final VoidCallback onWearableLogImport;
@@ -890,13 +903,7 @@ class _SavedDeviceList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(deviceManagerProvider);
-    final currentAddr = state.currentDevice?.addr;
-    final sorted = [...state.pairedDevices]
-      ..sort((a, b) {
-        final aCurrent = a.addr == currentAddr ? 0 : 1;
-        final bCurrent = b.addr == currentAddr ? 0 : 1;
-        return aCurrent.compareTo(bCurrent);
-      });
+    final sorted = _currentFirst(state);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1010,7 +1017,8 @@ class _ScanDeviceListState extends ConsumerState<_ScanDeviceList> {
                 return _DeviceCard(
                   key: ValueKey('scan-${device.addr}'),
                   xiaomiRegistered: device.xiaomiRegistered,
-                  device: MiWearState(
+                  device: DeviceRecord(
+                    kind: device.kind,
                     name: device.name,
                     addr: device.addr,
                     connectType: device.connectType,
@@ -1031,14 +1039,12 @@ class _ScanDeviceListState extends ConsumerState<_ScanDeviceList> {
 
 class _SliverSavedDeviceList extends ConsumerWidget {
   const _SliverSavedDeviceList({
-    required this.selectedAddr,
     required this.onComplete,
     required this.onMiAccountLogin,
     required this.onWearableLogImport,
     this.onQrScan,
   });
 
-  final String? selectedAddr;
   final VoidCallback onComplete;
   final VoidCallback onMiAccountLogin;
   final VoidCallback onWearableLogImport;
@@ -1047,13 +1053,7 @@ class _SliverSavedDeviceList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(deviceManagerProvider);
-    final currentAddr = state.currentDevice?.addr;
-    final sorted = [...state.pairedDevices]
-      ..sort((a, b) {
-        final aCurrent = a.addr == currentAddr ? 0 : 1;
-        final bCurrent = b.addr == currentAddr ? 0 : 1;
-        return aCurrent.compareTo(bCurrent);
-      });
+    final sorted = _currentFirst(state);
 
     if (sorted.isEmpty) {
       return SliverToBoxAdapter(
@@ -1192,7 +1192,8 @@ class _SliverScanDeviceListState extends ConsumerState<_SliverScanDeviceList> {
           child: _DeviceCard(
             key: ValueKey('scan-${device.addr}'),
             xiaomiRegistered: device.xiaomiRegistered,
-            device: MiWearState(
+            device: DeviceRecord(
+              kind: device.kind,
               name: device.name,
               addr: device.addr,
               connectType: device.connectType,
@@ -1258,7 +1259,7 @@ class _DeviceCard extends ConsumerStatefulWidget {
     this.onComplete,
   });
 
-  final MiWearState device;
+  final DeviceRecord device;
   final bool saved;
   final bool? xiaomiRegistered;
   final VoidCallback? onComplete;
@@ -1278,26 +1279,43 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
   void initState() {
     super.initState();
     _authController = TextEditingController(text: widget.device.authkey ?? '');
-    final profile = DeviceRegistry.resolveIdentity(
-      name: widget.device.name,
-      codename: widget.device.codename,
-    );
+    _initializeConnection();
+  }
+
+  void _initializeConnection() {
+    final profile = widget.device.profile;
     _connectType = _initialConnectType(profile);
+    if (profile.kind == DeviceKind.oplus) unawaited(_loadOPlusAuthKey());
+  }
+
+  Future<void> _loadOPlusAuthKey() async {
+    if (_authController.text.isNotEmpty) return;
+    final address = widget.device.addr;
+    try {
+      final record = await const OPlusDeviceStore().loadLink(address);
+      if (mounted &&
+          deviceAddressEquals(widget.device.addr, address) &&
+          widget.device.profile.kind == DeviceKind.oplus &&
+          _authController.text.isEmpty &&
+          record != null) {
+        _authController.text = base64Encode(record.writeToBuffer());
+      }
+    } catch (_) {
+      // Invalid persisted credentials are reported when connecting or sharing.
+    }
   }
 
   @override
   void didUpdateWidget(covariant _DeviceCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.device.addr != widget.device.addr ||
+    if (!deviceAddressEquals(oldWidget.device.addr, widget.device.addr) ||
+        oldWidget.device.profile.kind != widget.device.profile.kind ||
+        oldWidget.device.connectType != widget.device.connectType ||
         oldWidget.saved != widget.saved) {
       _showInput = false;
       _showConnectionError = false;
       _authController.text = widget.device.authkey ?? '';
-      final profile = DeviceRegistry.resolveIdentity(
-        name: widget.device.name,
-        codename: widget.device.codename,
-      );
-      _connectType = _initialConnectType(profile);
+      _initializeConnection();
     } else if (oldWidget.device.authkey != widget.device.authkey &&
         !_showInput) {
       _authController.text = widget.device.authkey ?? '';
@@ -1383,6 +1401,7 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
             endpoint.addr,
             endpoint.name,
             authKey,
+            kind: widget.device.profile.kind,
             connectType: _connectType,
           );
       if (await _offerRebind(endpoint.addr, endpoint.name, _connectType)) {
@@ -1409,12 +1428,9 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
   }
 
   String _initialConnectType(DeviceProfile profile) {
-    if (!widget.saved && profile.id != DeviceRegistry.unknown.id) {
-      return profile.preferredConnectType.name;
-    }
     final stored = widget.device.connectType.toLowerCase();
     if (stored == ConnectType.ble.name || stored == ConnectType.spp.name) {
-      return stored;
+      return profile.transportFor(stored);
     }
     return profile.preferredConnectType.name;
   }
@@ -1452,19 +1468,23 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
     );
     final state = ref.watch(deviceManagerProvider);
     final manager = ref.read(deviceManagerProvider.notifier);
-    final connected = manager.connectedAddresses.contains(widget.device.addr);
-    final isCurrent = state.currentDevice?.addr == widget.device.addr;
+    final connected = manager.connectedAddresses.any(
+      (addr) => deviceAddressEquals(addr, widget.device.addr),
+    );
+    final isCurrent = deviceAddressEquals(
+      state.currentDevice?.addr,
+      widget.device.addr,
+    );
     final isActive =
         isCurrent &&
         state.protocolState == proto.ProtocolState.ready &&
         !widget.device.disconnected;
-    final profile = DeviceRegistry.resolveIdentity(
-      name: widget.device.name,
-      codename: widget.device.codename,
-    );
+    final profile = widget.device.profile;
     final isUnrecognized =
         !widget.saved && profile.id == DeviceRegistry.unknown.id;
-    final zeppDevice = zeppOsDeviceForBluetoothName(widget.device.name);
+    final zeppDevice = profile.kind == DeviceKind.zepp
+        ? DeviceRegistry.zeppEntry(widget.device.name, widget.device.codename)
+        : null;
     final supportsBtbr =
         zeppDevice != null &&
         zeppDevice.connectionCapability != ZeppOsConnectionCapability.ble;
@@ -1522,6 +1542,7 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
                     widget.device.addr,
                     widget.device.name,
                     widget.device.authkey ?? '',
+                    kind: profile.kind,
                     connectType: _connectType,
                   )
                 : connected || isConnectingThisDevice
@@ -1624,7 +1645,14 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
                             const Duration(milliseconds: 50),
                           );
                           if (context.mounted) {
-                            await _showQrDialog(context, widget.device);
+                            await _showQrDialog(
+                              context,
+                              profile.kind == DeviceKind.oplus
+                                  ? widget.device.copyWith(
+                                      authkey: _authController.text,
+                                    )
+                                  : widget.device,
+                            );
                           }
                         } else if (value == 'connect_ble' ||
                             value == 'connect_btbr') {
@@ -1680,7 +1708,9 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
                         ),
                         PopupMenuItem(
                           value: 'share',
-                          enabled: widget.device.authkey?.isNotEmpty ?? false,
+                          enabled:
+                              profile.kind == DeviceKind.oplus ||
+                              (widget.device.authkey?.isNotEmpty ?? false),
                           child: Row(
                             children: [
                               const Icon(Icons.qr_code_2),
@@ -1768,7 +1798,10 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
                               labelText: l10n.authkeyPrompt,
                               hintText: l10n.authkeyPlaceholder,
                               errorText: _showConnectionError
-                                  ? l10n.connectFailed
+                                  ? localizedErrorMessage(
+                                      l10n,
+                                      state.error ?? l10n.connectFailed,
+                                    )
                                   : null,
                               errorBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(20),
@@ -1812,8 +1845,34 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
     );
   }
 
-  Future<void> _showQrDialog(BuildContext context, MiWearState device) async {
+  Future<void> _showQrDialog(BuildContext context, DeviceRecord device) async {
     final l10n = AppLocalizations.of(context)!;
+    final isOPlus = device.profile.kind == DeviceKind.oplus;
+    if (isOPlus && device.authkey?.isNotEmpty != true) {
+      final record = await const OPlusDeviceStore().loadLink(device.addr);
+      if (!context.mounted) return;
+      if (record == null) {
+        appScaffoldMessengerOf(context).showSnackBar(
+          SnackBar(content: Text(l10n.errorOPlusCredentialsMissing)),
+        );
+        return;
+      }
+      device = device.copyWith(authkey: base64Encode(record.writeToBuffer()));
+    }
+    if (isOPlus) {
+      try {
+        device = device.copyWith(
+          authkey: OPlusCredentials.normalize(device.authkey ?? ''),
+        );
+      } on OPlusConnectionException catch (error) {
+        if (context.mounted) {
+          appScaffoldMessengerOf(context).showSnackBar(
+            SnackBar(content: Text(localizedErrorMessage(l10n, error))),
+          );
+        }
+        return;
+      }
+    }
     var compatibleMode = false;
     await showDialog<void>(
       context: context,
@@ -1828,42 +1887,46 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
             title: Text(l10n.deviceActionsShareQR),
             content: SizedBox(
               width: 260,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  QrImageView(
-                    data: link,
-                    version: QrVersions.auto,
-                    size: 220,
-                    backgroundColor: Colors.white,
-                    eyeStyle: const QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: Colors.black,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    QrImageView(
+                      data: link,
+                      version: QrVersions.auto,
+                      size: 220,
+                      backgroundColor: Colors.white,
+                      eyeStyle: const QrEyeStyle(
+                        eyeShape: QrEyeShape.square,
+                        color: Colors.black,
+                      ),
+                      dataModuleStyle: const QrDataModuleStyle(
+                        dataModuleShape: QrDataModuleShape.square,
+                        color: Colors.black,
+                      ),
                     ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: Colors.black,
+                    const SizedBox(height: 12),
+                    SelectableText(
+                      link,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  SelectableText(
-                    link,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      setDialogState(() => compatibleMode = !compatibleMode);
-                    },
-                    icon: Icon(compatibleMode ? Icons.link : Icons.swap_horiz),
-                    label: Text(
-                      compatibleMode
-                          ? l10n.deviceShareOronBoxCode
-                          : l10n.deviceShareAstroBoxCompatibleCode,
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        setDialogState(() => compatibleMode = !compatibleMode);
+                      },
+                      icon: Icon(
+                        compatibleMode ? Icons.link : Icons.swap_horiz,
+                      ),
+                      label: Text(
+                        compatibleMode
+                            ? l10n.deviceShareOronBoxCode
+                            : l10n.deviceShareAstroBoxCompatibleCode,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             actions: [

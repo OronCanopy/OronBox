@@ -1,5 +1,6 @@
 package org.zxor.oronbox
 
+import org.oroncanopy.oronbox.AppStorage
 import org.oroncanopy.oronbox.PlatformChannelNames
 import org.oroncanopy.oronbox.QueueActivityNotification
 import org.oroncanopy.oronbox.NotificationChannels
@@ -32,6 +33,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Handler
+import android.os.SystemClock
 import android.os.Looper
 import android.os.Process
 import android.os.VibrationEffect
@@ -62,23 +64,13 @@ import kotlin.system.exitProcess
 class MainActivity : FlutterActivity() {
     private class BondRemovalException(message: String) : IOException(message)
 
-    @Volatile
-    private var sppSocket: BluetoothSocket? = null
-    @Volatile
-    private var readThread: Thread? = null
-    private var eventSink: EventChannel.EventSink? = null
     private var scanEventSink: EventChannel.EventSink? = null
     private val scanResults = linkedMapOf<String, Map<String, Any?>>()
     private var scanReceiver: BroadcastReceiver? = null
     private var scanStopRunnable: Runnable? = null
     private var scanGeneration: Long = 0
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val sppUuid: UUID = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")
-    private val sendLock = Object()
-    private val sppStateLock = Any()
-    private val activeConnectingSockets = mutableSetOf<BluetoothSocket>()
-    private val sendExecutor: ExecutorService = Executors.newSingleThreadExecutor()
-    private val connectGeneration = AtomicLong(0)
+    private val sppTransports = listOf(SppTransport(), SppTransport())
     private val backgroundTaskIds = mutableSetOf<Int>()
     private val pluginBackgroundTaskIds = mutableSetOf<Int>()
     private var nextBackgroundTaskId = 0
@@ -249,7 +241,7 @@ class MainActivity : FlutterActivity() {
             )
             if (fields.isNotEmpty()) event["fields"] = fields
             if (error != null) event["error"] = error.toString()
-            eventSink?.success(event)
+            sppTransports.first().eventSink?.success(event)
         }
     }
 
@@ -304,6 +296,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        AppStorage.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         notificationChannels = NotificationChannels(
             this, flutterEngine.dartExecutor.binaryMessenger,
         )
@@ -335,14 +328,17 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
-        MethodChannel(
+        val finderChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             PlatformChannelNames.FIND_PHONE,
-        ).setMethodCallHandler { call, result ->
+        )
+        finderChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "start" -> {
                     try {
-                        startPhoneFinder()
+                        startPhoneFinder(call.argument<Boolean>("oneShot") == true) {
+                            finderChannel.invokeMethod("completed", null)
+                        }
                         result.success(null)
                     } catch (error: Exception) {
                         result.error("PHONE_FINDER_START_FAILED", error.message, null)
@@ -604,6 +600,37 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                 }
+                "shareExport", "openExport" -> {
+                    val path = call.argument<String>("path").orEmpty()
+                    val suppliedUri = call.argument<String>("uri").orEmpty()
+                    val transientRoot = File(filesDir, "apk/log-share").canonicalFile
+                    val target = File(path).canonicalFile
+                    val uri = if (suppliedUri.isEmpty() && call.method == "shareExport" &&
+                        target.path.startsWith(transientRoot.path + File.separator) && target.isFile) {
+                        FileProvider.getUriForFile(this, "$packageName.apk", target)
+                    } else Uri.parse(suppliedUri)
+                    if (uri.scheme != "content" || uri.authority !in setOf(MediaStore.AUTHORITY, "$packageName.apk")) {
+                        result.success(false)
+                        return@setMethodCallHandler
+                    }
+                    val mime = if (path.endsWith(".zip")) "application/zip" else "application/gzip"
+                    val intent = if (call.method == "shareExport") {
+                        Intent(Intent.ACTION_SEND).apply {
+                            type = mime
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                        }
+                    } else {
+                        Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
+                    }
+                    intent.clipData = ClipData.newRawUri(File(path).name, uri)
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    try {
+                        startActivity(if (call.method == "shareExport") Intent.createChooser(intent, File(path).name) else intent)
+                        result.success(true)
+                    } catch (_: Exception) {
+                        result.success(false)
+                    }
+                }
                 "export" -> {
                     val name = call.argument<String>("name")
                     val source = name?.takeIf {
@@ -624,7 +651,8 @@ class MainActivity : FlutterActivity() {
                             val target = java.io.File(dir, source.name)
                             source.copyTo(target, overwrite = true)
                             MediaScannerConnection.scanFile(this, arrayOf(target.absolutePath), null, null)
-                            result.success(target.absolutePath)
+                            val uri = FileProvider.getUriForFile(this, "$packageName.apk", target)
+                            result.success(mapOf("path" to target.absolutePath, "uri" to uri.toString()))
                         }
                     } else {
                         val mimeType = when {
@@ -651,7 +679,11 @@ class MainActivity : FlutterActivity() {
                             values.clear()
                             values.put(MediaStore.MediaColumns.IS_PENDING, 0)
                             contentResolver.update(uri, values, null, null)
-                            result.success("${Environment.getExternalStorageDirectory().path}/${Environment.DIRECTORY_DOCUMENTS}/OronBox/Logs/${source.name}")
+                            val displayName = contentResolver.query(
+                                uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null,
+                            )?.use { if (it.moveToFirst()) it.getString(0) else null } ?: source.name
+                            val path = "${Environment.getExternalStorageDirectory().path}/${Environment.DIRECTORY_DOCUMENTS}/OronBox/Logs/$displayName"
+                            result.success(mapOf("path" to path, "uri" to uri.toString()))
                         } catch (error: Exception) {
                             if (uri != null) contentResolver.delete(uri, null, null)
                             result.error("LOG_EXPORT_FAILED", error.message, null)
@@ -705,6 +737,10 @@ class MainActivity : FlutterActivity() {
             PlatformChannelNames.SYSTEM_INFO,
         ).setMethodCallHandler { call, result ->
             when (call.method) {
+                "deviceIdentity" -> result.success(
+                    mapOf("model" to Build.MODEL, "manufacturer" to Build.MANUFACTURER),
+                )
+                "elapsedRealtime" -> result.success(SystemClock.elapsedRealtime())
                 "getAndroidKernelInfo" -> {
                     try {
                         result.success(
@@ -720,9 +756,11 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        sppTransports.forEachIndexed { index, transport ->
+            val suffix = if (index == 0) "" else "/secondary"
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            PlatformChannelNames.CLASSIC_SPP,
+            PlatformChannelNames.CLASSIC_SPP + suffix,
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "requestPermissions" -> {
@@ -733,10 +771,10 @@ class MainActivity : FlutterActivity() {
                     val results = stopSppScan()
                     result.success(results)
                 }
-                "connect" -> connect(call, result)
-                "send" -> send(call, result)
+                "connect" -> transport.connect(call, result)
+                "send" -> transport.send(call, result)
                 "disconnect" -> {
-                    disconnect()
+                    transport.disconnect(reason = "method_disconnect")
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -745,16 +783,18 @@ class MainActivity : FlutterActivity() {
 
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            PlatformChannelNames.CLASSIC_SPP_EVENTS,
+            PlatformChannelNames.CLASSIC_SPP_EVENTS + suffix,
         ).setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
-                eventSink = events
+                transport.eventSink = events
             }
 
             override fun onCancel(arguments: Any?) {
-                eventSink = null
+                transport.eventSink = null
             }
         })
+
+        }
 
         EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -781,7 +821,16 @@ class MainActivity : FlutterActivity() {
         val fileName = requestedName
             .substringAfterLast('/')
             .substringAfterLast('\\')
-            .let { if (it.endsWith(".png", ignoreCase = true)) it else "$it.png" }
+            .let {
+                if (it.endsWith(".png", ignoreCase = true) ||
+                    it.endsWith(".jpg", ignoreCase = true) ||
+                    it.endsWith(".jpeg", ignoreCase = true)
+                ) {
+                    it
+                } else {
+                    "$it.png"
+                }
+            }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
             Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
@@ -817,7 +866,15 @@ class MainActivity : FlutterActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(
+                        MediaStore.Images.Media.MIME_TYPE,
+                        if (fileName.endsWith(".jpeg", ignoreCase = true) ||
+                            fileName.endsWith(".jpg", ignoreCase = true)) {
+                            "image/jpeg"
+                        } else {
+                            "image/png"
+                        },
+                    )
                     put(
                         MediaStore.Images.Media.RELATIVE_PATH,
                         Environment.DIRECTORY_PICTURES + "/WatchScreenshots",
@@ -858,7 +915,14 @@ class MainActivity : FlutterActivity() {
                 MediaScannerConnection.scanFile(
                     this,
                     arrayOf(file.absolutePath),
-                    arrayOf("image/png"),
+                    arrayOf(
+                        if (fileName.endsWith(".jpeg", ignoreCase = true) ||
+                            fileName.endsWith(".jpg", ignoreCase = true)) {
+                            "image/jpeg"
+                        } else {
+                            "image/png"
+                        },
+                    ),
                     null,
                 )
                 result.success(file.absolutePath)
@@ -1643,658 +1707,703 @@ class MainActivity : FlutterActivity() {
     }
 
 
-    @SuppressLint("MissingPermission")
-    private fun connect(call: MethodCall, result: MethodChannel.Result) {
-        val addr = call.argument<String>("addr")
-        if (addr.isNullOrBlank()) {
-            result.error("INVALID_ARGUMENT", "addr is required", null)
-            return
+    private inner class SppTransport {
+        @Volatile
+        private var sppSocket: BluetoothSocket? = null
+        @Volatile
+        private var readThread: Thread? = null
+        private val sppUuid: UUID = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")
+        private val sendLock = Object()
+        private val sppStateLock = Any()
+        private val activeConnectingSockets = mutableSetOf<BluetoothSocket>()
+        private val sendExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+        private val connectGeneration = AtomicLong(0)
+        private var sppSocketGeneration: Long = 0
+        private var sppConnectedAt: Long = 0
+        var eventSink: EventChannel.EventSink? = null
+        private fun diagnostic(level: String, message: String, fields: Map<String, Any?> = emptyMap(), error: Throwable? = null) {
+            emitSppDiagnostic(level, message, fields, error)
         }
-        val serviceUuid = call.argument<String>("serviceUuid")
-            ?.takeIf { it.isNotBlank() }
-            ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-        val fallbackChannels = call.argument<List<Int>>("fallbackChannels")
-            ?.mapNotNull { it.takeIf { channel -> channel in 1..30 } }
-            ?.distinct()
-            ?: listOf(5, 1)
-        val removeBond = call.argument<Boolean>("removeBond") ?: false
-        if (!hasBluetoothConnectPermission()) {
-            withBluetoothPermissions(result) { connect(call, result) }
-            return
+        fun close() {
+            disconnect(reason = "activity_destroyed")
+            sendExecutor.shutdownNow()
         }
+        @SuppressLint("MissingPermission")
+        fun connect(call: MethodCall, result: MethodChannel.Result) {
+            val addr = call.argument<String>("addr")
+            if (addr.isNullOrBlank()) {
+                result.error("INVALID_ARGUMENT", "addr is required", null)
+                return
+            }
+            val serviceUuid = call.argument<String>("serviceUuid")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+            val fallbackChannels = call.argument<List<Int>>("fallbackChannels")
+                ?.mapNotNull { it.takeIf { channel -> channel in 1..30 } }
+                ?.distinct()
+                ?: listOf(5, 1)
+            val removeBond = call.argument<Boolean>("removeBond") ?: false
+            if (!hasBluetoothConnectPermission()) {
+                withBluetoothPermissions(result) { connect(call, result) }
+                return
+            }
 
-        Thread {
-            // Invalidate and close the previous attempt before starting a new
-            // one.  The UI can issue a second connect while the first socket
-            // is still blocked in BluetoothSocket.connect().
             val generation = connectGeneration.incrementAndGet()
-            closeSppTransport()
-            // Set when bond removal was requested but the unbond could not be
-            // confirmed. The connect may still succeed (stale bond that the
-            // remote accepts), so this only upgrades the reported error if
-            // every socket attempt subsequently failed.
-            var bondRemovalUnconfirmed = false
-            try {
-                val adapter = BluetoothAdapter.getDefaultAdapter()
-                    ?: throw IOException("BluetoothAdapter is unavailable")
-                val device = adapter.getRemoteDevice(addr)
+            closeSppTransport("replace_connection")
+            Thread {
+                // Set when bond removal was requested but the unbond could not be
+                // confirmed. The connect may still succeed (stale bond that the
+                // remote accepts), so this only upgrades the reported error if
+                // every socket attempt subsequently failed.
+                var bondRemovalUnconfirmed = false
+                try {
+                    val adapter = BluetoothAdapter.getDefaultAdapter()
+                        ?: throw IOException("BluetoothAdapter is unavailable")
+                    val device = adapter.getRemoteDevice(addr)
 
-                if (adapter.isDiscovering) adapter.cancelDiscovery()
-                // `resetBond` verifies the real bond state and never throws;
-                // an unconfirmed removal must not block a working connection.
-                if (removeBond && !resetBond(device, generation)) {
-                    bondRemovalUnconfirmed = true
-                }
-                ensureBonded(device, generation)
-                if (generation != connectGeneration.get()) {
-                    throw IOException("SPP connect was cancelled")
-                }
-
-                val failures = mutableListOf<String>()
-                val connected = serviceUuid?.let {
-                    tryUuid(device, it, generation, failures, "configured UUID")
-                }
-                    ?: fallbackChannels.firstNotNullOfOrNull { channel ->
-                        tryChannel(device, channel, generation, failures)
+                    if (generation != connectGeneration.get()) {
+                        throw IOException("SPP connect was cancelled")
                     }
-                    ?: if (serviceUuid == null) {
-                        tryUuid(
-                            device,
-                            sppUuid,
-                            generation,
-                            failures,
-                            "standard SPP UUID",
+                    if (adapter.isDiscovering) adapter.cancelDiscovery()
+                    // `resetBond` verifies the real bond state and never throws;
+                    // an unconfirmed removal must not block a working connection.
+                    if (removeBond && !resetBond(device, generation)) {
+                        bondRemovalUnconfirmed = true
+                    }
+                    ensureBonded(device, generation)
+                    if (generation != connectGeneration.get()) {
+                        throw IOException("SPP connect was cancelled")
+                    }
+
+                    val failures = mutableListOf<String>()
+                    val connected = serviceUuid?.let {
+                        tryUuid(device, it, generation, failures, "configured UUID")
+                    }
+                        ?: fallbackChannels.firstNotNullOfOrNull { channel ->
+                            tryChannel(device, channel, generation, failures)
+                        }
+                        ?: if (serviceUuid == null) {
+                            tryUuid(
+                                device,
+                                sppUuid,
+                                generation,
+                                failures,
+                                "standard SPP UUID",
+                            )
+                        } else {
+                            null
+                        }
+                        ?: trySdpUuid(device, serviceUuid, generation, failures)
+                        ?: throw IOException(
+                            buildString {
+                                append("No SPP channel/UUID available")
+                                if (failures.isNotEmpty()) {
+                                    append(": ")
+                                    append(failures.joinToString("; "))
+                                }
+                            },
                         )
-                    } else {
-                        null
-                    }
-                    ?: trySdpUuid(device, serviceUuid, generation, failures)
-                    ?: throw IOException(
-                        buildString {
-                            append("No SPP channel/UUID available")
-                            if (failures.isNotEmpty()) {
-                                append(": ")
-                                append(failures.joinToString("; "))
-                            }
-                        },
-                    )
 
-                if (generation != connectGeneration.get()) {
-                    connected.socket.close()
-                    throw IOException("SPP connect was cancelled")
-                }
-                synchronized(sppStateLock) {
                     if (generation != connectGeneration.get()) {
                         connected.socket.close()
                         throw IOException("SPP connect was cancelled")
                     }
-                    sppSocket = connected.socket
-                }
-                if (!startReadThread(connected.socket, generation)) {
-                    throw IOException("SPP connect was cancelled")
-                }
-                mainHandler.post {
-                    result.success(mapOf("channel" to connected.channel))
-                }
-            } catch (e: Exception) {
-                // A stale attempt must never tear down the socket established
-                // by a newer attempt.
-                if (generation == connectGeneration.get()) {
-                    closeSppTransport()
-                }
-                mainHandler.post {
-                    result.error(
-                        when {
-                            generation != connectGeneration.get() -> "CONNECT_CANCELLED"
-                            // An unconfirmed bond removal plus a failed
-                            // connect is exactly the case the UI can act on
-                            // (manual unpair in system settings).
-                            e is BondRemovalException || bondRemovalUnconfirmed ->
-                                "BOND_REMOVAL_FAILED"
-                            else -> "CONNECT_FAILED"
-                        },
-                        e.message ?: e.toString(),
-                        null,
-                    )
-                }
-            }
-        }.start()
-    }
-
-    private fun send(call: MethodCall, result: MethodChannel.Result) {
-        val data = call.argument<ByteArray>("data")
-        if (data == null) {
-            result.error("INVALID_ARGUMENT", "data is required", null)
-            return
-        }
-        val socket = sppSocket
-        if (socket == null || !socket.isConnected) {
-            result.error("NOT_CONNECTED", "SPP socket is not connected", null)
-            return
-        }
-
-        sendExecutor.execute {
-            try {
-                if (sppSocket !== socket || !socket.isConnected) {
-                    throw IOException("SPP socket is no longer connected")
-                }
-                val out = socket.outputStream
-                synchronized(sendLock) {
-                    var offset = 0
-                    while (offset < data.size) {
-                        val length = minOf(512, data.size - offset)
-                        out.write(data, offset, length)
-                        offset += length
+                    synchronized(sppStateLock) {
+                        if (generation != connectGeneration.get()) {
+                            connected.socket.close()
+                            throw IOException("SPP connect was cancelled")
+                        }
+                        sppSocket = connected.socket
+                        sppSocketGeneration = generation
+                        sppConnectedAt = SystemClock.elapsedRealtime()
                     }
-                    out.flush()
-                }
-                mainHandler.post { result.success(null) }
-            } catch (e: Exception) {
-                mainHandler.post {
-                    result.error("SEND_FAILED", e.message ?: e.toString(), null)
-                }
-            }
-        }
-    }
-
-    /**
-     * Clears an existing bond before the SPP handshake.
-     *
-     * The hidden `removeBond()` API is unreliable across Android versions:
-     * Android 12+ frequently returns `false` even though the bond is removed
-     * asynchronously, and the `ACTION_BOND_STATE_CHANGED` broadcast can be
-     * delivered before the receiver is registered or not at all. Trusting the
-     * return value used to abort an otherwise healthy connection.
-     *
-     * This now verifies the *actual* bond state (broadcast plus polling) and
-     * never throws: an unconfirmed removal is reported as a warning and the
-     * connect flow continues so it can still try SPP. Returns true when the
-     * device is confirmed unbonded.
-     */
-    @SuppressLint("MissingPermission")
-    private fun resetBond(device: BluetoothDevice, generation: Long): Boolean {
-        if (device.bondState == BluetoothDevice.BOND_NONE) return true
-
-        val latch = CountDownLatch(1)
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action != BluetoothDevice.ACTION_BOND_STATE_CHANGED) return
-                val changed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    intent.getParcelableExtra(
-                        BluetoothDevice.EXTRA_DEVICE,
-                        BluetoothDevice::class.java,
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-                }
-                if (changed?.address == device.address &&
-                    changed.bondState == BluetoothDevice.BOND_NONE
-                ) {
-                    emitSppDiagnostic(
-                        level = "FINE",
-                        message = "bond state changed to NONE while removing bond",
-                        fields = mapOf("address" to device.address),
-                    )
-                    latch.countDown()
-                }
-            }
-        }
-
-        val filter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
-        try {
-            // Register before invoking removeBond so a fast broadcast is not
-            // missed. A registration failure is not fatal: polling still
-            // observes the resulting bond state.
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    registerReceiver(receiver, filter, RECEIVER_EXPORTED)
-                } else {
-                    @Suppress("DEPRECATION")
-                    registerReceiver(receiver, filter)
-                }
-            } catch (e: Exception) {
-                emitSppDiagnostic(
-                    level = "WARNING",
-                    message = "failed to register bond state receiver: " +
-                        "${e.javaClass.simpleName}: ${e.message}",
-                    fields = mapOf("address" to device.address),
-                    error = e,
-                )
-            }
-
-            val accepted = try {
-                val method = device.javaClass.getMethod("removeBond")
-                method.invoke(device) as? Boolean ?: false
-            } catch (e: Exception) {
-                val cause = e.cause ?: e
-                emitSppDiagnostic(
-                    level = "WARNING",
-                    message = "removeBond() invocation failed: " +
-                        "${cause.javaClass.simpleName}: ${cause.message}",
-                    fields = mapOf("address" to device.address),
-                    error = cause,
-                )
-                false
-            }
-            emitSppDiagnostic(
-                level = "INFO",
-                message = "removeBond() returned $accepted; " +
-                    "verifying bond state, currentState=${device.bondState}",
-                fields = mapOf(
-                    "address" to device.address,
-                    "bondState" to device.bondState,
-                ),
-            )
-
-            if (device.bondState == BluetoothDevice.BOND_NONE) {
-                latch.countDown()
-            }
-
-            // The return value is only a hint. Poll the real bond state for up
-            // to 3 seconds because some Android builds remove the bond without
-            // ever delivering a broadcast to a background receiver. The broadcast
-            // receiver above is the primary path; the poll only bounds the wait
-            // and must bail out immediately when a newer connect supersedes.
-            val deadline = System.currentTimeMillis() + 3_000
-            while (latch.count > 0 && System.currentTimeMillis() < deadline) {
-                if (generation != connectGeneration.get()) {
-                    throw IOException("SPP connect was cancelled")
-                }
-                if (device.bondState == BluetoothDevice.BOND_NONE) {
-                    latch.countDown()
-                    break
-                }
-                latch.await(150, TimeUnit.MILLISECONDS)
-            }
-
-            val removed = device.bondState == BluetoothDevice.BOND_NONE
-            emitSppDiagnostic(
-                level = if (removed) "INFO" else "WARNING",
-                message = if (removed) {
-                    "bond removal confirmed"
-                } else {
-                    "bond removal could not be confirmed; continuing with " +
-                        "bondState=${device.bondState}"
-                },
-                fields = mapOf(
-                    "address" to device.address,
-                    "bondState" to device.bondState,
-                ),
-            )
-            return removed
-        } finally {
-            try {
-                unregisterReceiver(receiver)
-            } catch (_: IllegalArgumentException) {
-            }
-        }
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun ensureBonded(device: BluetoothDevice, generation: Long) {
-        if (device.bondState == BluetoothDevice.BOND_BONDED) return
-        val latch = CountDownLatch(1)
-        val error = AtomicReference<Exception?>()
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action != BluetoothDevice.ACTION_BOND_STATE_CHANGED) return
-                val changed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    intent.getParcelableExtra(
-                        BluetoothDevice.EXTRA_DEVICE,
-                        BluetoothDevice::class.java,
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-                }
-                if (changed?.address != device.address) return
-                when (changed.bondState) {
-                    BluetoothDevice.BOND_BONDED -> latch.countDown()
-                    // A BOND_NONE broadcast is handled by the polling loop,
-                    // which knows whether bonding was actually observed.
-                }
-            }
-        }
-
-        val filter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
-        try {
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    registerReceiver(receiver, filter, RECEIVER_EXPORTED)
-                } else {
-                    @Suppress("DEPRECATION")
-                    registerReceiver(receiver, filter)
-                }
-            } catch (e: Exception) {
-                emitSppDiagnostic(
-                    level = "WARNING",
-                    message = "failed to register bond state receiver: " +
-                        "${e.javaClass.simpleName}: ${e.message}",
-                    fields = mapOf("address" to device.address),
-                    error = e,
-                )
-            }
-
-            // `createBond()` returning false is not authoritative: on several
-            // Android builds the bond still proceeds. Kick it off when needed
-            // and then verify the real state by broadcast and polling.
-            if (device.bondState != BluetoothDevice.BOND_BONDING &&
-                device.bondState != BluetoothDevice.BOND_BONDED
-            ) {
-                val started = try {
-                    device.createBond()
+                    if (!startReadThread(connected.socket, generation)) {
+                        throw IOException("SPP connect was cancelled")
+                    }
+                    mainHandler.post {
+                        result.success(mapOf("channel" to connected.channel, "generation" to generation))
+                    }
                 } catch (e: Exception) {
-                    emitSppDiagnostic(
+                    // A stale attempt must never tear down the socket established
+                    // by a newer attempt.
+                    if (generation == connectGeneration.get()) {
+                        closeSppTransport("connect_failed", expectedGeneration = generation)
+                    }
+                    mainHandler.post {
+                        result.error(
+                            when {
+                                generation != connectGeneration.get() -> "CONNECT_CANCELLED"
+                                // An unconfirmed bond removal plus a failed
+                                // connect is exactly the case the UI can act on
+                                // (manual unpair in system settings).
+                                e is BondRemovalException || bondRemovalUnconfirmed ->
+                                    "BOND_REMOVAL_FAILED"
+                                else -> "CONNECT_FAILED"
+                            },
+                            e.message ?: e.toString(),
+                            null,
+                        )
+                    }
+                }
+            }.start()
+        }
+
+        fun send(call: MethodCall, result: MethodChannel.Result) {
+            val data = call.argument<ByteArray>("data")
+            if (data == null) {
+                result.error("INVALID_ARGUMENT", "data is required", null)
+                return
+            }
+            val socket = sppSocket
+            val expectedGeneration = call.argument<Number>("generation")?.toLong()
+            if (socket == null || !socket.isConnected ||
+                (expectedGeneration != null && expectedGeneration != sppSocketGeneration)) {
+                result.error("NOT_CONNECTED", "SPP socket is not connected", null)
+                return
+            }
+
+            sendExecutor.execute {
+                try {
+                    if (sppSocket !== socket || !socket.isConnected ||
+                        (expectedGeneration != null && expectedGeneration != sppSocketGeneration)) {
+                        throw IOException("SPP socket is no longer connected")
+                    }
+                    val out = socket.outputStream
+                    synchronized(sendLock) {
+                        var offset = 0
+                        while (offset < data.size) {
+                            val length = minOf(512, data.size - offset)
+                            out.write(data, offset, length)
+                            offset += length
+                        }
+                        out.flush()
+                    }
+                    mainHandler.post { result.success(null) }
+                } catch (e: Exception) {
+                    mainHandler.post {
+                        result.error("SEND_FAILED", e.message ?: e.toString(), null)
+                    }
+                }
+            }
+        }
+
+        /**
+         * Clears an existing bond before the SPP handshake.
+         *
+         * The hidden `removeBond()` API is unreliable across Android versions:
+         * Android 12+ frequently returns `false` even though the bond is removed
+         * asynchronously, and the `ACTION_BOND_STATE_CHANGED` broadcast can be
+         * delivered before the receiver is registered or not at all. Trusting the
+         * return value used to abort an otherwise healthy connection.
+         *
+         * This now verifies the *actual* bond state (broadcast plus polling) and
+         * never throws: an unconfirmed removal is reported as a warning and the
+         * connect flow continues so it can still try SPP. Returns true when the
+         * device is confirmed unbonded.
+         */
+        @SuppressLint("MissingPermission")
+        private fun resetBond(device: BluetoothDevice, generation: Long): Boolean {
+            if (device.bondState == BluetoothDevice.BOND_NONE) return true
+
+            val latch = CountDownLatch(1)
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    if (intent?.action != BluetoothDevice.ACTION_BOND_STATE_CHANGED) return
+                    val changed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(
+                            BluetoothDevice.EXTRA_DEVICE,
+                            BluetoothDevice::class.java,
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                    }
+                    if (changed?.address == device.address &&
+                        changed.bondState == BluetoothDevice.BOND_NONE
+                    ) {
+                        diagnostic(
+                            level = "FINE",
+                            message = "bond state changed to NONE while removing bond",
+                            fields = mapOf("address" to device.address),
+                        )
+                        latch.countDown()
+                    }
+                }
+            }
+
+            val filter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
+            try {
+                // Register before invoking removeBond so a fast broadcast is not
+                // missed. A registration failure is not fatal: polling still
+                // observes the resulting bond state.
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        registerReceiver(receiver, filter, RECEIVER_EXPORTED)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        registerReceiver(receiver, filter)
+                    }
+                } catch (e: Exception) {
+                    diagnostic(
                         level = "WARNING",
-                        message = "createBond() invocation failed: " +
+                        message = "failed to register bond state receiver: " +
                             "${e.javaClass.simpleName}: ${e.message}",
                         fields = mapOf("address" to device.address),
                         error = e,
                     )
+                }
+
+                val accepted = try {
+                    val method = device.javaClass.getMethod("removeBond")
+                    method.invoke(device) as? Boolean ?: false
+                } catch (e: Exception) {
+                    val cause = e.cause ?: e
+                    diagnostic(
+                        level = "WARNING",
+                        message = "removeBond() invocation failed: " +
+                            "${cause.javaClass.simpleName}: ${cause.message}",
+                        fields = mapOf("address" to device.address),
+                        error = cause,
+                    )
                     false
                 }
-                emitSppDiagnostic(
+                diagnostic(
                     level = "INFO",
-                    message = "createBond() returned $started; " +
+                    message = "removeBond() returned $accepted; " +
                         "verifying bond state, currentState=${device.bondState}",
                     fields = mapOf(
                         "address" to device.address,
                         "bondState" to device.bondState,
                     ),
                 )
+
+                if (device.bondState == BluetoothDevice.BOND_NONE) {
+                    latch.countDown()
+                }
+
+                // The return value is only a hint. Poll the real bond state for up
+                // to 3 seconds because some Android builds remove the bond without
+                // ever delivering a broadcast to a background receiver. The broadcast
+                // receiver above is the primary path; the poll only bounds the wait
+                // and must bail out immediately when a newer connect supersedes.
+                val deadline = System.currentTimeMillis() + 3_000
+                while (latch.count > 0 && System.currentTimeMillis() < deadline) {
+                    if (generation != connectGeneration.get()) {
+                        throw IOException("SPP connect was cancelled")
+                    }
+                    if (device.bondState == BluetoothDevice.BOND_NONE) {
+                        latch.countDown()
+                        break
+                    }
+                    latch.await(150, TimeUnit.MILLISECONDS)
+                }
+
+                val removed = device.bondState == BluetoothDevice.BOND_NONE
+                diagnostic(
+                    level = if (removed) "INFO" else "WARNING",
+                    message = if (removed) {
+                        "bond removal confirmed"
+                    } else {
+                        "bond removal could not be confirmed; continuing with " +
+                            "bondState=${device.bondState}"
+                    },
+                    fields = mapOf(
+                        "address" to device.address,
+                        "bondState" to device.bondState,
+                    ),
+                )
+                return removed
+            } finally {
+                try {
+                    unregisterReceiver(receiver)
+                } catch (_: IllegalArgumentException) {
+                }
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        private fun ensureBonded(device: BluetoothDevice, generation: Long) {
+            if (device.bondState == BluetoothDevice.BOND_BONDED) return
+            val latch = CountDownLatch(1)
+            val error = AtomicReference<Exception?>()
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    if (intent?.action != BluetoothDevice.ACTION_BOND_STATE_CHANGED) return
+                    val changed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(
+                            BluetoothDevice.EXTRA_DEVICE,
+                            BluetoothDevice::class.java,
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                    }
+                    if (changed?.address != device.address) return
+                    when (changed.bondState) {
+                        BluetoothDevice.BOND_BONDED -> latch.countDown()
+                        // A BOND_NONE broadcast is handled by the polling loop,
+                        // which knows whether bonding was actually observed.
+                    }
+                }
             }
 
-            // The pairing dialog is user-driven, but the loop above bails via
-            // the generation check, so the deadline only bounds the silent
-            // case where the bond never progresses at all.
-            val deadline = System.currentTimeMillis() + 10_000
-            var sawBonding = false
-            while (latch.count > 0 && System.currentTimeMillis() < deadline) {
-                if (generation != connectGeneration.get()) {
-                    throw IOException("SPP connect was cancelled")
+            val filter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
+            try {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        registerReceiver(receiver, filter, RECEIVER_EXPORTED)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        registerReceiver(receiver, filter)
+                    }
+                } catch (e: Exception) {
+                    diagnostic(
+                        level = "WARNING",
+                        message = "failed to register bond state receiver: " +
+                            "${e.javaClass.simpleName}: ${e.message}",
+                        fields = mapOf("address" to device.address),
+                        error = e,
+                    )
                 }
-                when (device.bondState) {
-                    BluetoothDevice.BOND_BONDED -> latch.countDown()
-                    BluetoothDevice.BOND_BONDING -> sawBonding = true
-                    BluetoothDevice.BOND_NONE -> {
-                        // Right after createBond() the state can still read NONE
-                        // before it flips to BONDING; only fail once bonding was
-                        // observed to have ended without a bond.
-                        if (sawBonding) {
-                            error.compareAndSet(null, IOException("Bonding failed"))
-                            latch.countDown()
+
+                // `createBond()` returning false is not authoritative: on several
+                // Android builds the bond still proceeds. Kick it off when needed
+                // and then verify the real state by broadcast and polling.
+                if (device.bondState != BluetoothDevice.BOND_BONDING &&
+                    device.bondState != BluetoothDevice.BOND_BONDED
+                ) {
+                    val started = try {
+                        device.createBond()
+                    } catch (e: Exception) {
+                        diagnostic(
+                            level = "WARNING",
+                            message = "createBond() invocation failed: " +
+                                "${e.javaClass.simpleName}: ${e.message}",
+                            fields = mapOf("address" to device.address),
+                            error = e,
+                        )
+                        false
+                    }
+                    diagnostic(
+                        level = "INFO",
+                        message = "createBond() returned $started; " +
+                            "verifying bond state, currentState=${device.bondState}",
+                        fields = mapOf(
+                            "address" to device.address,
+                            "bondState" to device.bondState,
+                        ),
+                    )
+                }
+
+                // The pairing dialog is user-driven, but the loop above bails via
+                // the generation check, so the deadline only bounds the silent
+                // case where the bond never progresses at all.
+                val deadline = System.currentTimeMillis() + 10_000
+                var sawBonding = false
+                while (latch.count > 0 && System.currentTimeMillis() < deadline) {
+                    if (generation != connectGeneration.get()) {
+                        throw IOException("SPP connect was cancelled")
+                    }
+                    when (device.bondState) {
+                        BluetoothDevice.BOND_BONDED -> latch.countDown()
+                        BluetoothDevice.BOND_BONDING -> sawBonding = true
+                        BluetoothDevice.BOND_NONE -> {
+                            // Right after createBond() the state can still read NONE
+                            // before it flips to BONDING; only fail once bonding was
+                            // observed to have ended without a bond.
+                            if (sawBonding) {
+                                error.compareAndSet(null, IOException("Bonding failed"))
+                                latch.countDown()
+                            }
+                        }
+                    }
+                    if (latch.count > 0) latch.await(150, TimeUnit.MILLISECONDS)
+                }
+                error.get()?.let { throw it }
+                if (device.bondState != BluetoothDevice.BOND_BONDED) {
+                    throw IOException("Bonding timed out")
+                }
+            } finally {
+                try {
+                    unregisterReceiver(receiver)
+                } catch (_: IllegalArgumentException) {
+                }
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        private fun tryUuid(
+            device: BluetoothDevice,
+            uuid: UUID,
+            generation: Long,
+            failures: MutableList<String>,
+            label: String,
+        ): ConnectedSocket? {
+            try {
+                val socket = device.createInsecureRfcommSocketToServiceRecord(uuid)
+                if (connectSocket(socket, 6_000, generation)) {
+                    return ConnectedSocket(socket, -1)
+                }
+            } catch (error: Exception) {
+                failures += "$label insecure: ${describeBluetoothError(error)}"
+            }
+            try {
+                val socket = device.createRfcommSocketToServiceRecord(uuid)
+                if (connectSocket(socket, 6_000, generation)) {
+                    return ConnectedSocket(socket, -1)
+                }
+            } catch (error: Exception) {
+                failures += "$label secure: ${describeBluetoothError(error)}"
+            }
+            return null
+        }
+
+        @SuppressLint("MissingPermission")
+        private fun tryChannel(
+            device: BluetoothDevice,
+            channel: Int,
+            generation: Long,
+            failures: MutableList<String>,
+        ): ConnectedSocket? {
+            val methods = listOf("createInsecureRfcommSocket", "createRfcommSocket")
+            for (name in methods) {
+                val socket = try {
+                    val method = device.javaClass.getMethod(name, Int::class.javaPrimitiveType)
+                    method.invoke(device, channel) as BluetoothSocket
+                } catch (error: Exception) {
+                    failures += "channel $channel $name: ${describeBluetoothError(error)}"
+                    continue
+                }
+                try {
+                    if (connectSocket(socket, 3_000, generation)) {
+                        return ConnectedSocket(socket, channel)
+                    }
+                } catch (error: Exception) {
+                    failures += "channel $channel $name: ${describeBluetoothError(error)}"
+                }
+            }
+            return null
+        }
+
+        @SuppressLint("MissingPermission")
+        private fun trySdpUuid(
+            device: BluetoothDevice,
+            preferredUuid: UUID?,
+            generation: Long,
+            failures: MutableList<String>,
+        ): ConnectedSocket? {
+            val latch = CountDownLatch(1)
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    if (intent?.action != BluetoothDevice.ACTION_UUID) return
+                    val changed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(
+                            BluetoothDevice.EXTRA_DEVICE,
+                            BluetoothDevice::class.java,
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                    }
+                    if (changed?.address == device.address) latch.countDown()
+                }
+            }
+            val filter = IntentFilter(BluetoothDevice.ACTION_UUID)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(receiver, filter, RECEIVER_EXPORTED)
+            } else {
+                @Suppress("DEPRECATION")
+                registerReceiver(receiver, filter)
+            }
+            try {
+                val started = try {
+                    device.fetchUuidsWithSdp()
+                } catch (error: Exception) {
+                    failures += "SDP start: ${describeBluetoothError(error)}"
+                    false
+                }
+                if (!started) {
+                    failures += "SDP start returned false"
+                    return null
+                }
+                if (generation != connectGeneration.get()) return null
+                if (!latch.await(8, TimeUnit.SECONDS)) {
+                    failures += "SDP discovery timed out after 8s"
+                }
+                if (generation != connectGeneration.get()) return null
+                val parcel = device.uuids
+                    ?.firstOrNull {
+                        if (preferredUuid != null) {
+                            it.uuid == preferredUuid
+                        } else {
+                            it.uuid.toString().startsWith("00001101", ignoreCase = true)
+                        }
+                    }
+                if (parcel == null) {
+                    failures += "matching SDP UUID not found"
+                    return null
+                }
+                return tryUuid(
+                    device,
+                    parcel.uuid,
+                    generation,
+                    failures,
+                    "SDP UUID ${parcel.uuid}",
+                )
+            } finally {
+                try {
+                    unregisterReceiver(receiver)
+                } catch (_: IllegalArgumentException) {
+                }
+            }
+        }
+
+        private fun describeBluetoothError(error: Throwable): String {
+            val cause = if (error is java.lang.reflect.InvocationTargetException) {
+                error.targetException ?: error
+            } else {
+                error
+            }
+            val message = cause.message?.replace('\n', ' ')?.trim()
+            return if (message.isNullOrEmpty()) {
+                cause.javaClass.simpleName
+            } else {
+                "${cause.javaClass.simpleName}: $message"
+            }
+        }
+
+        private fun connectSocket(
+            socket: BluetoothSocket,
+            timeoutMs: Long,
+            generation: Long,
+        ): Boolean {
+            synchronized(sppStateLock) {
+                if (generation != connectGeneration.get()) {
+                    socket.close()
+                    return false
+                }
+                activeConnectingSockets += socket
+            }
+            val latch = CountDownLatch(1)
+            val connected = AtomicReference(false)
+            val failure = AtomicReference<Exception?>()
+            val connector = Thread {
+                try {
+                    socket.connect()
+                    connected.set(true)
+                } catch (error: Exception) {
+                    failure.set(error)
+                } finally {
+                    latch.countDown()
+                }
+            }
+            connector.start()
+            return try {
+                val completed = latch.await(timeoutMs, TimeUnit.MILLISECONDS)
+                if (!completed) {
+                    throw IOException("connection timed out after ${timeoutMs}ms")
+                }
+                failure.get()?.let { throw it }
+                val valid = connected.get() && generation == connectGeneration.get()
+                if (!valid) socket.close()
+                valid
+            } catch (error: Exception) {
+                runCatching { socket.close() }
+                throw error
+            } finally {
+                synchronized(sppStateLock) {
+                    activeConnectingSockets.remove(socket)
+                }
+            }
+        }
+
+        private fun startReadThread(socket: BluetoothSocket, generation: Long): Boolean {
+            val connectedAt = SystemClock.elapsedRealtime()
+            val thread = Thread {
+                val buffer = ByteArray(1024)
+                var failure: IOException? = null
+                try {
+                    val input = socket.inputStream
+                    while (!Thread.currentThread().isInterrupted) {
+                        val length = input.read(buffer)
+                        if (length <= 0) break
+                        val packet = buffer.copyOf(length)
+                        mainHandler.post {
+                            if (sppSocket === socket && generation == connectGeneration.get()) {
+                                eventSink?.success(mapOf("event" to "data", "generation" to generation, "data" to packet))
+                            }
+                        }
+                    }
+                } catch (error: IOException) {
+                    failure = error
+                } finally {
+                    val reason = if (failure == null) "read_eof" else "read_failed"
+                    if (closeSppTransport(reason, socket, generation)) {
+                        val event = mapOf(
+                            "event" to "disconnected",
+                            "generation" to generation,
+                            "reason" to reason,
+                            "connectionMs" to (SystemClock.elapsedRealtime() - connectedAt),
+                            "error" to failure?.message,
+                        )
+                        mainHandler.post {
+                            if (generation == connectGeneration.get()) eventSink?.success(event)
                         }
                     }
                 }
-                if (latch.count > 0) latch.await(150, TimeUnit.MILLISECONDS)
             }
-            error.get()?.let { throw it }
-            if (device.bondState != BluetoothDevice.BOND_BONDED) {
-                throw IOException("Bonding timed out")
-            }
-        } finally {
-            try {
-                unregisterReceiver(receiver)
-            } catch (_: IllegalArgumentException) {
-            }
-        }
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun tryUuid(
-        device: BluetoothDevice,
-        uuid: UUID,
-        generation: Long,
-        failures: MutableList<String>,
-        label: String,
-    ): ConnectedSocket? {
-        try {
-            val socket = device.createInsecureRfcommSocketToServiceRecord(uuid)
-            if (connectSocket(socket, 6_000, generation)) {
-                return ConnectedSocket(socket, -1)
-            }
-        } catch (error: Exception) {
-            failures += "$label insecure: ${describeBluetoothError(error)}"
-        }
-        try {
-            val socket = device.createRfcommSocketToServiceRecord(uuid)
-            if (connectSocket(socket, 6_000, generation)) {
-                return ConnectedSocket(socket, -1)
-            }
-        } catch (error: Exception) {
-            failures += "$label secure: ${describeBluetoothError(error)}"
-        }
-        return null
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun tryChannel(
-        device: BluetoothDevice,
-        channel: Int,
-        generation: Long,
-        failures: MutableList<String>,
-    ): ConnectedSocket? {
-        val methods = listOf("createInsecureRfcommSocket", "createRfcommSocket")
-        for (name in methods) {
-            val socket = try {
-                val method = device.javaClass.getMethod(name, Int::class.javaPrimitiveType)
-                method.invoke(device, channel) as BluetoothSocket
-            } catch (error: Exception) {
-                failures += "channel $channel $name: ${describeBluetoothError(error)}"
-                continue
-            }
-            try {
-                if (connectSocket(socket, 3_000, generation)) {
-                    return ConnectedSocket(socket, channel)
-                }
-            } catch (error: Exception) {
-                failures += "channel $channel $name: ${describeBluetoothError(error)}"
-            }
-        }
-        return null
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun trySdpUuid(
-        device: BluetoothDevice,
-        preferredUuid: UUID?,
-        generation: Long,
-        failures: MutableList<String>,
-    ): ConnectedSocket? {
-        val latch = CountDownLatch(1)
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action != BluetoothDevice.ACTION_UUID) return
-                val changed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    intent.getParcelableExtra(
-                        BluetoothDevice.EXTRA_DEVICE,
-                        BluetoothDevice::class.java,
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-                }
-                if (changed?.address == device.address) latch.countDown()
-            }
-        }
-        val filter = IntentFilter(BluetoothDevice.ACTION_UUID)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(receiver, filter, RECEIVER_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            registerReceiver(receiver, filter)
-        }
-        try {
-            val started = try {
-                device.fetchUuidsWithSdp()
-            } catch (error: Exception) {
-                failures += "SDP start: ${describeBluetoothError(error)}"
-                false
-            }
-            if (!started) {
-                failures += "SDP start returned false"
-                return null
-            }
-            if (generation != connectGeneration.get()) return null
-            if (!latch.await(8, TimeUnit.SECONDS)) {
-                failures += "SDP discovery timed out after 8s"
-            }
-            if (generation != connectGeneration.get()) return null
-            val parcel = device.uuids
-                ?.firstOrNull {
-                    if (preferredUuid != null) {
-                        it.uuid == preferredUuid
-                    } else {
-                        it.uuid.toString().startsWith("00001101", ignoreCase = true)
-                    }
-                }
-            if (parcel == null) {
-                failures += "matching SDP UUID not found"
-                return null
-            }
-            return tryUuid(
-                device,
-                parcel.uuid,
-                generation,
-                failures,
-                "SDP UUID ${parcel.uuid}",
-            )
-        } finally {
-            try {
-                unregisterReceiver(receiver)
-            } catch (_: IllegalArgumentException) {
-            }
-        }
-    }
-
-    private fun describeBluetoothError(error: Throwable): String {
-        val cause = if (error is java.lang.reflect.InvocationTargetException) {
-            error.targetException ?: error
-        } else {
-            error
-        }
-        val message = cause.message?.replace('\n', ' ')?.trim()
-        return if (message.isNullOrEmpty()) {
-            cause.javaClass.simpleName
-        } else {
-            "${cause.javaClass.simpleName}: $message"
-        }
-    }
-
-    private fun connectSocket(
-        socket: BluetoothSocket,
-        timeoutMs: Long,
-        generation: Long,
-    ): Boolean {
-        synchronized(sppStateLock) {
-            if (generation != connectGeneration.get()) {
-                socket.close()
-                return false
-            }
-            activeConnectingSockets += socket
-        }
-        val latch = CountDownLatch(1)
-        val connected = AtomicReference(false)
-        val failure = AtomicReference<Exception?>()
-        val connector = Thread {
-            try {
-                socket.connect()
-                connected.set(true)
-            } catch (error: Exception) {
-                failure.set(error)
-            } finally {
-                latch.countDown()
-            }
-        }
-        connector.start()
-        return try {
-            val completed = latch.await(timeoutMs, TimeUnit.MILLISECONDS)
-            if (!completed) {
-                throw IOException("connection timed out after ${timeoutMs}ms")
-            }
-            failure.get()?.let { throw it }
-            val valid = connected.get() && generation == connectGeneration.get()
-            if (!valid) socket.close()
-            valid
-        } catch (error: Exception) {
-            runCatching { socket.close() }
-            throw error
-        } finally {
             synchronized(sppStateLock) {
-                activeConnectingSockets.remove(socket)
-            }
-        }
-    }
-
-    private fun startReadThread(socket: BluetoothSocket, generation: Long): Boolean {
-        val thread = Thread {
-            val buffer = ByteArray(1024)
-            try {
-                val input = socket.inputStream
-                while (!Thread.currentThread().isInterrupted) {
-                    val length = input.read(buffer)
-                    if (length <= 0) break
-                    val packet = buffer.copyOf(length)
-                    mainHandler.post { eventSink?.success(packet) }
+                if (sppSocket !== socket || generation != connectGeneration.get()) {
+                    socket.close()
+                    return false
                 }
-            } catch (e: IOException) {
-                mainHandler.post { eventSink?.error("READ_FAILED", e.message, null) }
-            } finally {
-                val isCurrent = readThread == Thread.currentThread() &&
-                    sppSocket === socket &&
-                    generation == connectGeneration.get()
-                if (isCurrent) {
-                    closeSppTransport()
-                    mainHandler.post {
-                        eventSink?.success(mapOf("event" to "disconnected"))
-                    }
-                }
+                readThread = thread
             }
+            thread.start()
+            return true
         }
-        synchronized(sppStateLock) {
-            if (sppSocket !== socket || generation != connectGeneration.get()) {
-                socket.close()
-                return false
+
+        fun disconnect(cancelConnect: Boolean = true, reason: String) {
+            if (cancelConnect) connectGeneration.incrementAndGet()
+            closeSppTransport(reason)
+        }
+
+        private fun closeSppTransport(
+            reason: String,
+            expectedSocket: BluetoothSocket? = null,
+            expectedGeneration: Long? = null,
+        ): Boolean {
+            val detached = synchronized(sppStateLock) {
+                if (expectedGeneration != null && expectedGeneration != connectGeneration.get()) return false
+                if (expectedSocket != null && sppSocket !== expectedSocket) return false
+                val currentThread = readThread
+                readThread = null
+                val currentSocket = sppSocket
+                sppSocket = null
+                val pending = activeConnectingSockets.toList()
+                activeConnectingSockets.clear()
+                val fields = mapOf(
+                    "generation" to sppSocketGeneration,
+                    "currentGeneration" to connectGeneration.get(),
+                    "connectionMs" to if (sppConnectedAt == 0L) 0L else SystemClock.elapsedRealtime() - sppConnectedAt,
+                    "pendingSockets" to pending.size,
+                    "reason" to reason,
+                )
+                sppConnectedAt = 0
+                Triple(currentThread, currentSocket, Pair(pending, fields))
             }
-            readThread = thread
-        }
-        thread.start()
-        return true
-    }
-
-    private fun disconnect(cancelConnect: Boolean = true) {
-        if (cancelConnect) {
-            connectGeneration.incrementAndGet()
-        }
-        closeSppTransport()
-    }
-
-    private fun closeSppTransport() {
-        val (thread, socket, sockets) = synchronized(sppStateLock) {
-            val currentThread = readThread
-            readThread = null
-            val currentSocket = sppSocket
-            sppSocket = null
-            val pending = activeConnectingSockets.toList()
-            activeConnectingSockets.clear()
-            Triple(currentThread, currentSocket, pending)
-        }
-        if (thread != null && thread != Thread.currentThread()) {
-            thread.interrupt()
-        }
-        for (socket in sockets) {
-            try {
-                socket.close()
-            } catch (_: IOException) {
+            val (thread, socket, extra) = detached
+            val (sockets, fields) = extra
+            if (thread != null || socket != null || sockets.isNotEmpty()) {
+                diagnostic("INFO", "SPP transport closing", fields)
             }
+            if (thread != null && thread != Thread.currentThread()) thread.interrupt()
+            for (pending in sockets) { runCatching { pending.close() } }
+            runCatching { socket?.close() }
+            return socket != null
         }
-        try {
-            socket?.close()
-        } catch (_: IOException) {
-        }
-    }
 
+    }
     private fun hasBluetoothConnectPermission(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
         return checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
@@ -2347,7 +2456,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun startPhoneFinder() {
+    private fun startPhoneFinder(oneShot: Boolean, onComplete: () -> Unit) {
         stopPhoneFinder()
         val ringtoneUri = RingtoneManager.getActualDefaultRingtoneUri(
             this,
@@ -2367,7 +2476,13 @@ class MainActivity : FlutterActivity() {
                     .build(),
             )
             player.setDataSource(this, ringtoneUri)
-            player.isLooping = true
+            player.isLooping = !oneShot
+            if (oneShot) player.setOnCompletionListener {
+                if (phoneFinderPlayer === player) {
+                    stopPhoneFinder()
+                    onComplete()
+                }
+            }
             player.setOnErrorListener { _, what, extra ->
                 writeNativeLog(
                     File(filesDir, "logs/phone-finder.log"),
@@ -2428,7 +2543,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         BackgroundTaskService.onTaskTimeout = null
         stopPhoneFinder()
-        disconnect()
+        sppTransports.forEach { it.close() }
         sessionMarker?.let { marker ->
             if (isFinishing || isChangingConfigurations) marker.delete()
         }
@@ -2437,7 +2552,6 @@ class MainActivity : FlutterActivity() {
         xmsWearableChannel = null
         fileOpenChannel = null
         stopSppScan()
-        sendExecutor.shutdownNow()
         wearableLogExecutor.shutdownNow()
         pendingWearableLogResult?.error("CANCELLED", "Activity destroyed", null)
         pendingWearableLogResult = null

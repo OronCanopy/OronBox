@@ -83,7 +83,7 @@ class _FreshDevices extends LocalDeviceManager {
   @override
   DeviceManagerState build() => const DeviceManagerState(
     protocolState: ProtocolState.ready,
-    currentDevice: MiWearState(
+    currentDevice: DeviceRecord(
       name: 'Device',
       addr: 'device',
       connectType: 'BLE',

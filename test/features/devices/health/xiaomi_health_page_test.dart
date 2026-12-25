@@ -110,8 +110,8 @@ class _HealthDeviceManager extends LocalDeviceManager {
   void selectDevice(String id) =>
       state = state.copyWith(currentDevice: _device(id));
 
-  MiWearState _device(String id) =>
-      MiWearState(name: id, addr: id, connectType: 'ble');
+  DeviceRecord _device(String id) =>
+      DeviceRecord(name: id, addr: id, connectType: 'ble');
 }
 
 class _DelayedActivityStorage extends IoAppDataDirectory {

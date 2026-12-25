@@ -10,9 +10,9 @@ import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/features/devices/services/xiaomi_screenshot_storage.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 
-final xiaomiScreenshotSaverProvider =
+final deviceScreenshotSaverProvider =
     Provider<Future<String?> Function(Uint8List)>(
-      (ref) => saveXiaomiScreenshot,
+      (ref) => saveDeviceScreenshot,
     );
 
 class XiaomiScreenshotHandler extends ConsumerStatefulWidget {
@@ -34,9 +34,9 @@ class _XiaomiScreenshotHandlerState
   @override
   void initState() {
     super.initState();
-    final save = ref.read(xiaomiScreenshotSaverProvider);
+    final save = ref.read(deviceScreenshotSaverProvider);
     _subscription = ref.read(applicationHostProvider).events.listen((event) {
-      if (event.event != 'device.xiaomi.screenshot.received') return;
+      if (event.event != 'device.event.xiaomi.screenshot.received') return;
       _saveTail = _saveTail.then((_) => _save(event.data, save));
     });
   }

@@ -3,18 +3,20 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider_windows/path_provider_windows.dart';
 
+import 'screenshot_file_format.dart';
+
 const _channel = MethodChannel('org.oroncanopy.oronbox/xiaomi_screenshot');
 const _directoryName = 'WatchScreenshots';
 
-/// Exports a Xiaomi wearable screenshot to the user's public Pictures folder.
+/// Exports a wearable screenshot to the user's public Pictures folder.
 ///
 /// Android uses MediaStore so the file remains in the official
 /// `Pictures/WatchScreenshots` directory. Desktop platforms resolve the
 /// user's Pictures directory and write the file there as well.
-Future<String?> saveXiaomiScreenshot(Uint8List bytes) async {
+Future<String?> saveDeviceScreenshot(Uint8List bytes) async {
   if (bytes.isEmpty) return null;
 
-  final fileName = _fileName(DateTime.now());
+  final fileName = _fileName(DateTime.now(), bytes);
   if (Platform.isAndroid) {
     return _channel.invokeMethod<String>('save', <String, Object?>{
       'bytes': bytes,
@@ -35,14 +37,14 @@ Future<String?> saveXiaomiScreenshot(Uint8List bytes) async {
   return file.path;
 }
 
-String _fileName(DateTime now) =>
+String _fileName(DateTime now, Uint8List bytes) =>
     'IMG_${now.year.toString().padLeft(4, '0')}'
     '${now.month.toString().padLeft(2, '0')}'
     '${now.day.toString().padLeft(2, '0')}_'
     '${now.hour.toString().padLeft(2, '0')}'
     '${now.minute.toString().padLeft(2, '0')}'
     '${now.second.toString().padLeft(2, '0')}_'
-    '${now.millisecond.toString().padLeft(3, '0')}.png';
+    '${now.millisecond.toString().padLeft(3, '0')}.${screenshotFileExtension(bytes)}';
 
 Future<Directory> _userPicturesDirectory() async {
   if (Platform.isWindows) {

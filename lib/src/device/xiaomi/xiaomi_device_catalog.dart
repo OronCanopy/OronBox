@@ -11,9 +11,9 @@ final _log = Logger('XiaomiDeviceCatalog');
 
 enum XiaomiWearableFamily { band, bandPro, redmiWatch, xiaomiWatch, unknown }
 
-enum XiaomiWearableChip { bes, xring }
+enum XiaomiWearableChip { bes, xring, apollo4 }
 
-enum XiaomiWearableProtocol { sppV1, sppV2 }
+enum XiaomiWearableProtocol { sppV1, sppV2, bleV1 }
 
 typedef XiaomiWearableIdentity = XiaomiDeviceCatalogEntry;
 
@@ -52,16 +52,18 @@ class XiaomiDeviceCatalogEntry {
     if (nameEn != null) nameEn!,
   ];
 
-  // s1p(l61), h1(n60), h1e(n60e), rw4(n65), band8p(m67) are sppv1, others are sppv2
+  // M66 uses BLE V1; older Vela watches use SPP V1, newer ones SPP V2.
   XiaomiWearableProtocol get protocol {
+    if (codename.startsWith('m66')) return XiaomiWearableProtocol.bleV1;
     if (const {'l61', 'n60', 'n60e', 'n65', 'm67'}.contains(codename)) {
       return XiaomiWearableProtocol.sppV1;
     }
     return XiaomiWearableProtocol.sppV2;
   }
 
-  // o62m (S4 15th anniversary) and o65m (Redmi Watch 5 eSIM) are xring, others are bes
+  // M66 uses Apollo4; the S4 anniversary and Redmi Watch 5 eSIM use Xring.
   XiaomiWearableChip get chip {
+    if (codename.startsWith('m66')) return XiaomiWearableChip.apollo4;
     if (const {'o62m', 'o65m'}.contains(codename)) {
       return XiaomiWearableChip.xring;
     }
@@ -157,6 +159,30 @@ class XiaomiDeviceCatalogEntry {
 }
 
 const Map<int, Map<String, dynamic>> _builtinSeedDevices = {
+  11814: {
+    "model": "",
+    "product": "miwear.watch.m66",
+    "id": "",
+    "codename": "m66",
+    "name": "小米手环8",
+    "name_en": "Xiaomi Smart Band 8",
+  },
+  11816: {
+    "model": "",
+    "product": "miwear.watch.m66nfc",
+    "id": "",
+    "codename": "m66nfc",
+    "name": "小米手环8 NFC",
+    "name_en": "Xiaomi Smart Band 8 NFC",
+  },
+  14215: {
+    "model": "",
+    "product": "miwear.watch.m66dsn",
+    "id": "",
+    "codename": "m66dsn",
+    "name": "小米手环8 迪士尼限定版",
+    "name_en": "Xiaomi Smart Band 8 Disney",
+  },
   7673: {
     "model": "M2134W1",
     "product": "mijia.watch.l61",

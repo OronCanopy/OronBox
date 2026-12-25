@@ -124,16 +124,19 @@ class DeviceMusicLibrary {
     required this.songs,
     required this.playlists,
     required this.playlistLimit,
+    this.supportsPlaylists = true,
   });
 
   final List<DeviceMusicSong> songs;
   final List<DeviceMusicPlaylist> playlists;
   final int playlistLimit;
+  final bool supportsPlaylists;
 
   Map<String, Object?> toJson() => {
     'songs': songs.map((e) => e.toJson()).toList(),
     'playlists': playlists.map((e) => e.toJson()).toList(),
     'playlistLimit': playlistLimit,
+    'supportsPlaylists': supportsPlaylists,
   };
 
   factory DeviceMusicLibrary.fromJson(Map<String, Object?> json) =>
@@ -145,6 +148,7 @@ class DeviceMusicLibrary {
             .map((e) => DeviceMusicPlaylist.fromJson((e as Map).cast()))
             .toList(),
         playlistLimit: (json['playlistLimit'] as num?)?.toInt() ?? 0,
+        supportsPlaylists: json['supportsPlaylists'] as bool? ?? true,
       );
 }
 

@@ -1,3 +1,4 @@
+import 'package:oronbox/src/core/services/system_notification_bridge.dart';
 import 'package:oronbox/src/device/xiaomi/systems/factory_system.dart';
 import 'package:oronbox/src/device/xiaomi/systems/bind_system.dart';
 import 'package:oronbox/src/core/services/phone_location_sessions.dart';
@@ -49,8 +50,10 @@ class XiaomiDeviceFactory implements DeviceEntityFactory {
     final component = XiaomiDeviceComponent(
       transport: transport,
       sppV1: kind == 'xiaomi-spp-v1',
+      bleV1: kind == 'xiaomi-ble-v1',
     );
     component.onTransportFailure = (error, stackTrace) {
+      if (entity.isDisposed) return;
       entity.system<XiaomiAuthSystem>()?.failPending(error);
       entity.system<XiaomiBindSystem>()?.abort(error);
       entity.system<XiaomiMassSystem>()?.abortPending(error, stackTrace);
@@ -60,6 +63,7 @@ class XiaomiDeviceFactory implements DeviceEntityFactory {
       entity.emit(TransportDisconnected(deviceId: id));
     };
     component.onSessionReset = (error) {
+      if (entity.isDisposed) return;
       entity.system<XiaomiMassSystem>()?.abortPending(error);
       entity.system<XiaomiInstallSystem>()?.abortPending(error);
       entity.system<XiaomiScreenshotSystem>()?.abortPending(error);
@@ -79,6 +83,8 @@ class XiaomiDeviceFactory implements DeviceEntityFactory {
     final dispatcher = XiaomiDispatcher(component, tracer: tracer);
     component.onL2Payload = dispatcher.onL2Payload;
     entity.setDispatcher(dispatcher);
+
+    if (component.bleV1) entity.registerSystem(component.bleV1Link);
 
     entity.registerSystem(XiaomiProtocolObserverSystem());
     entity.registerSystem(XiaomiRequestPoolSystem());
@@ -100,12 +106,14 @@ class XiaomiDeviceFactory implements DeviceEntityFactory {
       ),
     );
     entity.registerSystem(XiaomiScreenshotSystem());
-    entity.registerSystem(XiaomiMediaSystem());
+    if (!component.bleV1) entity.registerSystem(XiaomiMediaSystem());
     entity.registerSystem(XiaomiNetworkSystem());
     entity.registerSystem(XiaomiWifiConfigHandler());
     entity.registerSystem(XiaomiLpaSystem());
 
-    entity.registerSystem(XiaomiInstallSystem());
+    entity.registerSystem(
+      XiaomiInstallSystem(notificationIcon: SystemNotificationBridge.appIcon),
+    );
     entity.registerSystem(XiaomiFactorySystem());
     entity.registerSystem(XiaomiInfoSystem());
     final healthSystem = XiaomiHealthSystem();

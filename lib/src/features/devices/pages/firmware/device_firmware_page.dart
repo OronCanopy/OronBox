@@ -12,7 +12,7 @@ import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/app/widgets/release_notes_view.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
-import 'package:oronbox/src/device/core/device_kind.dart';
+import 'package:oronbox/src/core/services/build_capabilities.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
 import 'package:oronbox/src/features/devices/services/firmware_catalog.dart';
@@ -53,6 +53,7 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
   bool _checking = false;
   bool _checked = false;
   bool _sourceUnavailable = false;
+  bool _officialOnly = false;
   bool _installingUpdate = false;
   String? _error;
   List<FirmwareRelease> _releases = const [];
@@ -78,18 +79,27 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
     setState(() {
       _checking = true;
       _sourceUnavailable = false;
+      _officialOnly = false;
       _error = null;
     });
     try {
+      final kind = manager.currentDeviceKind;
+      if (kind == null) throw const FirmwareCatalogUnavailable();
       final releases = await ref
           .read(firmwareCatalogProvider)
           .findUpdates(
             FirmwareCatalogQuery(
-              kind: manager.currentDeviceKind ?? DeviceKind.xiaomi,
+              kind: kind,
               codename: target.codename,
               model: target.model,
               currentVersion: target.version,
               productDevice: target.product,
+              deviceIdentifier: ref
+                  .read(deviceManagerProvider)
+                  .systemInfo
+                  ?.serialNumber,
+              currentSoftwareVersion: manager.currentOPlusSoftwareVersion,
+              language: Localizations.localeOf(context).toLanguageTag(),
             ),
           );
       if (!isCurrent()) return;
@@ -97,6 +107,13 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
         _releases = releases;
         _releaseTarget = target;
         _checked = true;
+      });
+    } on UnofficialBuildException {
+      if (!isCurrent()) return;
+      setState(() {
+        _releases = const [];
+        _checked = true;
+        _officialOnly = true;
       });
     } on FirmwareCatalogUnavailable {
       if (!isCurrent()) return;
@@ -198,6 +215,7 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
         _checked = false;
         _checking = false;
         _sourceUnavailable = false;
+        _officialOnly = false;
         _error = null;
       });
       if (next != null) unawaited(_checkForUpdates());
@@ -392,6 +410,9 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
   ) {
     if (_checking) return l10n.firmwareCheckingUpdates;
     if (_error != null) return l10n.updateCheckFailed;
+    if (_officialOnly) {
+      return l10n.unofficialFeatureOfficialOnly(l10n.unofficialFeatureFirmware);
+    }
     if (_sourceUnavailable) return l10n.firmwareSourceUnavailable;
     if (!_checked || latest == null) return l10n.firmwareNoUpdatesFound;
     return hasUpdate ? l10n.firmwareUpdateAvailable : l10n.firmwareUpToDate;
@@ -400,6 +421,9 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
   String _emptyText(AppLocalizations l10n) {
     if (_checking) return l10n.firmwareCheckingUpdates;
     if (_error != null) return l10n.updateCheckFailed;
+    if (_officialOnly) {
+      return l10n.unofficialFeatureOfficialOnly(l10n.unofficialFeatureFirmware);
+    }
     if (_sourceUnavailable) return l10n.firmwareSourceUnavailable;
     return l10n.firmwareNoUpdatesFound;
   }

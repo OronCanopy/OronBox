@@ -115,7 +115,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('successful password login closes the dialog and reports sync', (
+  testWidgets('password login saves credentials without importing devices', (
     tester,
   ) async {
     await mount(tester);
@@ -133,6 +133,12 @@ void main() {
     expect(platform.controllers, isEmpty);
     expect(
       host.commands.where(
+        (command) => command.method == 'account.devices.import',
+      ),
+      isEmpty,
+    );
+    expect(
+      host.commands.where(
         (command) => command.method == 'account.credentials.set',
       ),
       hasLength(1),
@@ -148,7 +154,8 @@ void main() {
       expect(find.byType(WebViewWidget), findsOneWidget);
       expect(find.byType(Dialog), findsNothing);
       final controller = platform.controllers.single;
-      expect(controller.params.sessionMode, WebViewSessionMode.incognito);
+      expect(controller.params.sessionMode, WebViewSessionMode.shared);
+      expect(controller.params.profileName, isNotNull);
       var removedBeforeClose = false;
       controller.onClose = () {
         removedBeforeClose = find.byType(WebViewWidget).evaluate().isEmpty;
@@ -251,7 +258,7 @@ void main() {
     router!.pop();
     await tester.pumpAndSettle();
     await cancelled;
-    expect(platform.controllers.single.closes, 0);
+    expect(platform.anchors.single.closes, 0);
     platform.preparation!.complete();
     await tester.pump();
     expect(platform.controllers.single.closes, 1);
@@ -286,12 +293,12 @@ void main() {
     platform.failPreparation = true;
     final cancelled = expectLater(verify(), throwsStateError);
     await tester.pumpAndSettle();
-    expect(platform.controllers.single.closes, 1);
+    expect(platform.anchors.single.closes, 1);
     expect(find.byType(WebViewWidget), findsNothing);
     platform.failPreparation = false;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(platform.controllers, hasLength(2));
+    expect(platform.controllers, hasLength(1));
     expect(find.byType(WebViewWidget), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
@@ -390,12 +397,7 @@ class _AccountHost implements OronBoxCommandBus {
       'account.list' => const CommandResult.success([]),
       'account.credentials.get' => const CommandResult.success({}),
       'account.login' when !requiresVerification => const CommandResult.success(
-        {
-          'provider': 'xiaomi',
-          'signedIn': true,
-          'userId': '123',
-          'syncedDevices': 2,
-        },
+        {'provider': 'xiaomi', 'signedIn': true, 'userId': '123'},
       ),
       'account.login' => const CommandResult.failure(
         CommandError(
@@ -411,7 +413,6 @@ class _AccountHost implements OronBoxCommandBus {
         'provider': 'xiaomi',
         'signedIn': true,
         'userId': '123',
-        'syncedDevices': 2,
       }),
       'account.credentials.set' => const CommandResult.success(),
       _ => CommandResult.failure(CommandError('unknown', command.method)),

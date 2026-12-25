@@ -58,8 +58,10 @@ String xiaomiHealthWorkoutRouteId(HealthWorkoutSummary workout) =>
 /// Route entry for a workout detail. A list tap supplies [preview] so the
 /// page renders immediately; a direct/restored route reloads the same record
 /// from the active device's local health store using [workoutId].
-class XiaomiHealthWorkoutPage extends ConsumerStatefulWidget {
-  const XiaomiHealthWorkoutPage({
+typedef XiaomiHealthWorkoutPage = HealthWorkoutPage;
+
+class HealthWorkoutPage extends ConsumerStatefulWidget {
+  const HealthWorkoutPage({
     super.key,
     required this.workoutId,
     this.preview,
@@ -71,12 +73,10 @@ class XiaomiHealthWorkoutPage extends ConsumerStatefulWidget {
   final HealthWorkoutSummary? preview;
 
   @override
-  ConsumerState<XiaomiHealthWorkoutPage> createState() =>
-      _XiaomiHealthWorkoutPageState();
+  ConsumerState<HealthWorkoutPage> createState() => _HealthWorkoutPageState();
 }
 
-class _XiaomiHealthWorkoutPageState
-    extends ConsumerState<XiaomiHealthWorkoutPage> {
+class _HealthWorkoutPageState extends ConsumerState<HealthWorkoutPage> {
   HealthWorkoutSummary? _workout;
   Object? _error;
   var _loading = false;

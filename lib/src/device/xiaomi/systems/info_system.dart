@@ -4,10 +4,12 @@ import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/models/bt_models.dart' as models;
 import 'package:oronbox/src/device/core/event_bus.dart';
 import 'package:oronbox/src/device/xiaomi/systems/xiaomi_system.dart';
+import 'package:oronbox/src/device/xiaomi/systems/resource_system.dart';
 import 'package:oronbox/src/features/devices/models/xiaomi_device_features.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_sync_preferences.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_weather_sync_service.dart';
-import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart' as pb;
+import 'package:oronbox/src/features/devices/services/device_sync_preferences.dart';
+import 'package:oronbox/src/features/devices/services/weather_sync_service.dart';
+import 'package:oronbox/src/device/xiaomi/protocol/generated/wear.pb.dart'
+    as pb;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_clock.pb.dart'
     as pb_clock;
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_common.pb.dart'
@@ -133,6 +135,9 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
   }
 
   Future<models.StorageInfo> fetchStorageInfo() async {
+    if (component.bleV1) {
+      throw UnsupportedError('Storage information is unavailable on Band 8');
+    }
     _log.fine('[${entity.id}] fetching storage info');
     final response = await component.requestPool.request<pb_system.StorageInfo>(
       packet: buildSystemPacket(pb_system.System_SystemID.GET_STORAGE_INFO),
@@ -153,7 +158,29 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
   }
 
   Future<List<models.AppInfo>> fetchInstalledApps() async {
-    _log.fine('[${entity.id}] fetching installed apps');
+    if (component.bleV1) {
+      throw UnsupportedError('Band 8 does not support app packages');
+    }
+    final resources = entity.system<XiaomiResourceSystem>();
+    if (resources == null) throw StateError('App inventory is unavailable');
+    final items = await resources.fetchInstalledQuickApps();
+    final apps = items
+        .map(
+          (item) => models.AppInfo(
+            packageName: item.packageName,
+            fingerprint: item.fingerprint,
+            versionCode: item.versionCode,
+            canRemove: item.canRemove,
+            appName: item.appName,
+          ),
+        )
+        .toList(growable: false);
+    entity.emit(AppListUpdated(deviceId: entity.id, apps: apps));
+    return apps;
+  }
+
+  Future<List<models.AppInfo>> fetchOrderedApps() async {
+    _log.fine('[${entity.id}] fetching launcher app order');
     final response = await component.requestPool.request<pb_system.App_List>(
       packet: buildSystemPacket(pb_system.System_SystemID.GET_ORDERED_APP_LIST),
       typeMatcher: (p) =>
@@ -173,8 +200,7 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
           ),
         )
         .toList();
-    _log.fine('[${entity.id}] installed apps: ${apps.length}');
-    entity.emit(AppListUpdated(deviceId: entity.id, apps: apps));
+    _log.fine('[${entity.id}] launcher entries: ${apps.length}');
     return apps;
   }
 
@@ -202,7 +228,6 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
       ),
       waitForAck: true,
     );
-    entity.emit(AppListUpdated(deviceId: entity.id, apps: apps));
   }
 
   Future<List<XiaomiAlarm>> fetchAlarms() async {
@@ -237,7 +262,10 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
   }
 
   Future<void> removeAlarm(int id) async {
-    await _sendClockCommand(pb_clock.Clock_ClockID.REMOVE_CLOCK, idValue: id);
+    await _sendClockCommand(
+      pb_clock.Clock_ClockID.REMOVE_CLOCKS,
+      clockIds: pb_clock.ClockIdList(id: [id]),
+    );
   }
 
   Future<void> setAlarmEnabled(int id, bool enabled) async {
@@ -253,7 +281,7 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
     pb_clock.Clock_ClockID id, {
     pb_clock.ClockInfo? clockInfo,
     pb_clock.ClockInfo_Data? clockData,
-    int? idValue,
+    pb_clock.ClockIdList? clockIds,
   }) async {
     await component.sendPbPacket(
       pb.WearPacket(
@@ -262,14 +290,14 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
         clock: pb_clock.Clock(
           clockInfo: clockInfo,
           clockData: clockData,
-          id: idValue,
+          clockIdList: clockIds,
         ),
       ),
       waitForAck: true,
     );
   }
 
-  Future<void> sendWeather(XiaomiWeatherData weather) {
+  Future<void> sendWeather(DeviceWeatherData weather) {
     final previous = _weatherSendTail;
     final current = Completer<void>();
     _weatherSendTail = current.future;
@@ -282,7 +310,7 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
     });
   }
 
-  Future<void> _sendWeatherNow(XiaomiWeatherData weather) async {
+  Future<void> _sendWeatherNow(DeviceWeatherData weather) async {
     _log.info(
       '[${entity.id}] syncing weather: source=${weather.source.name}, '
       'locationKey=${weather.locationKey}, city=${weather.cityName}, '
@@ -375,7 +403,7 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
     );
   }
 
-  String _weatherDisplayName(XiaomiWeatherData weather) {
+  String _weatherDisplayName(DeviceWeatherData weather) {
     final locationName = weather.locationName.trim();
     return locationName.isNotEmpty ? locationName : weather.cityName.trim();
   }
@@ -602,8 +630,8 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
     required String? requestedLocationKey,
     required String? requestedCity,
   }) async {
-    final configuredCity = XiaomiSyncPreferences.weatherLastCity?.trim();
-    final cachedWeather = XiaomiSyncPreferences.cachedWeather;
+    final configuredCity = DeviceSyncPreferences.weatherLastCity?.trim();
+    final cachedWeather = DeviceSyncPreferences.cachedWeather;
     final city = configuredCity != null && configuredCity.isNotEmpty
         ? configuredCity
         : cachedWeather?.cityName.trim() ?? requestedCity;
@@ -631,14 +659,14 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
     }
 
     try {
-      final weather = await XiaomiWeatherSyncService().fetch(
+      final weather = await WeatherSyncService().fetch(
         city,
         model: _model,
         firmwareVersion: _firmwareVersion,
       );
       await sendWeather(weather);
-      await XiaomiSyncPreferences.setWeatherLastCity(weather.cityName);
-      await XiaomiSyncPreferences.setCachedWeather(weather, DateTime.now());
+      await DeviceSyncPreferences.setWeatherLastCity(weather.cityName);
+      await DeviceSyncPreferences.setCachedWeather(weather, DateTime.now());
       _log.info(
         '[${entity.id}] wearable weather refresh completed: '
         'city=${weather.cityName}, source=${weather.source.name}',
@@ -653,13 +681,13 @@ class XiaomiInfoSystem extends XiaomiPbSystem {
   }
 }
 
-pb_common.RangeValue xiaomiDailyTemperatureRange(XiaomiWeatherDay day) =>
+pb_common.RangeValue xiaomiDailyTemperatureRange(WeatherDay day) =>
     pb_common.RangeValue(
       from: day.maximumTemperature,
       to: day.minimumTemperature,
     );
 
-pb_weather.WeatherId buildXiaomiWeatherId(XiaomiWeatherData weather) =>
+pb_weather.WeatherId buildXiaomiWeatherId(DeviceWeatherData weather) =>
     pb_weather.WeatherId(
       pubTime: weather.publishedAt,
       cityName: weather.cityName,
@@ -669,7 +697,7 @@ pb_weather.WeatherId buildXiaomiWeatherId(XiaomiWeatherData weather) =>
     );
 
 pb_weather.WeatherLatest buildXiaomiWeatherLatest(
-  XiaomiWeatherData weather,
+  DeviceWeatherData weather,
   pb_weather.WeatherId id,
 ) => pb_weather.WeatherLatest(
   id: id,
@@ -702,7 +730,7 @@ pb_weather.WeatherLatest buildXiaomiWeatherLatest(
 );
 
 pb_weather.WeatherForecast_Data buildXiaomiHourlyWeatherEntry(
-  XiaomiWeatherHour hour,
+  WeatherHour hour,
 ) => pb_weather.WeatherForecast_Data(
   aqi: pb_common.KeyValue(key: hour.aqiLevel, value: hour.aqi ?? 0),
   weather: pb_common.RangeValue(from: 0, to: hour.conditionCode),

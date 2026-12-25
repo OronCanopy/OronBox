@@ -43,6 +43,7 @@ List<BTDeviceInfo> mergeScannedDeviceEndpoint(
         device.connectType.toLowerCase() == endpoint.connectType.name,
   );
   final value = BTDeviceInfo(
+    kind: profile.kind ?? (existing >= 0 ? updated[existing].kind : null),
     name: displayName,
     addr: formatDeviceAddress(endpoint.address),
     connectType: endpoint.connectType.name,

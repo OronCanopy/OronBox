@@ -23,6 +23,7 @@ class XiaomiNetworkSystem extends XiaomiSystem {
   WearNetStatistics? get statistics => _statistics;
 
   Future<void> start() async {
+    if (component.bleV1) return;
     if (_disposed) {
       throw StateError('Xiaomi network system is disposed');
     }

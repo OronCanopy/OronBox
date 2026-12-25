@@ -1,3 +1,5 @@
+import 'package:oronbox/src/device/core/device_kind.dart';
+
 import 'dart:async';
 
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
@@ -16,8 +18,7 @@ import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/devices/models/xiaomi_device_features.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_sync_preferences.dart';
-import 'package:oronbox/src/features/devices/services/xiaomi_weather_sync_service.dart';
+import 'package:oronbox/src/features/devices/services/device_sync_preferences.dart';
 import 'package:oronbox/src/device/core/device_state.dart' as proto;
 
 class XiaomiAppOrderPage extends ConsumerStatefulWidget {
@@ -786,17 +787,17 @@ class _AlarmWeekDayButton extends StatelessWidget {
   }
 }
 
-class XiaomiWeatherPage extends ConsumerStatefulWidget {
-  const XiaomiWeatherPage({super.key});
+class DeviceWeatherPage extends ConsumerStatefulWidget {
+  const DeviceWeatherPage({super.key});
 
   @override
-  ConsumerState<XiaomiWeatherPage> createState() => _XiaomiWeatherPageState();
+  ConsumerState<DeviceWeatherPage> createState() => _DeviceWeatherPageState();
 }
 
-class _XiaomiWeatherPageState extends ConsumerState<XiaomiWeatherPage> {
+class _DeviceWeatherPageState extends ConsumerState<DeviceWeatherPage> {
+  late final DeviceKind? _kind;
   final _cityController = TextEditingController();
-  final _weatherService = XiaomiWeatherSyncService();
-  XiaomiWeatherData? _weather;
+  DeviceWeatherData? _weather;
   DateTime? _lastSyncedAt;
   bool _syncing = false;
   bool _autoSync = false;
@@ -805,10 +806,12 @@ class _XiaomiWeatherPageState extends ConsumerState<XiaomiWeatherPage> {
   @override
   void initState() {
     super.initState();
-    _cityController.text = XiaomiSyncPreferences.weatherLastCity ?? '';
-    _autoSync = XiaomiSyncPreferences.weatherAutoSync;
-    _weather = XiaomiSyncPreferences.cachedWeather;
-    _lastSyncedAt = XiaomiSyncPreferences.cachedWeatherSyncedAt;
+    _kind = ref.read(deviceManagerProvider.notifier).currentDeviceKind;
+    _cityController.text = DeviceSyncPreferences.weatherLastCity ?? '';
+    _autoSync = DeviceSyncPreferences.weatherAutoSync;
+    if (_kind == null) return;
+    _weather = DeviceSyncPreferences.cachedWeatherFor(_kind);
+    _lastSyncedAt = DeviceSyncPreferences.cachedWeatherSyncedAtFor(_kind);
     if (_cityController.text.trim().isEmpty && _weather != null) {
       _cityController.text = _weather!.cityName;
     }
@@ -827,16 +830,23 @@ class _XiaomiWeatherPageState extends ConsumerState<XiaomiWeatherPage> {
       _error = null;
     });
     try {
-      final systemInfo = ref.read(deviceManagerProvider).systemInfo;
-      final weather = await _weatherService.fetch(
-        _cityController.text,
-        model: systemInfo?.model,
-        firmwareVersion: systemInfo?.firmwareVersion,
-      );
-      await ref.read(deviceManagerProvider.notifier).syncXiaomiWeather(weather);
+      final manager = ref.read(deviceManagerProvider.notifier);
+      final id = manager.currentDeviceId;
+      if (_kind == null || _kind != manager.currentDeviceKind) return;
+      final weather = await manager.fetchWeather(_cityController.text);
+      if (!mounted ||
+          id != manager.currentDeviceId ||
+          _kind != manager.currentDeviceKind) {
+        return;
+      }
+      await manager.syncWeather(weather);
       final syncedAt = DateTime.now();
-      await XiaomiSyncPreferences.setWeatherLastCity(weather.cityName);
-      await XiaomiSyncPreferences.setCachedWeather(weather, syncedAt);
+      await DeviceSyncPreferences.setWeatherLastCity(weather.cityName);
+      await DeviceSyncPreferences.setCachedWeather(
+        weather,
+        syncedAt,
+        kind: _kind,
+      );
       if (mounted) {
         setState(() {
           _weather = weather;
@@ -937,7 +947,7 @@ class _XiaomiWeatherPageState extends ConsumerState<XiaomiWeatherPage> {
                 onToggle: (value) {
                   final enabled = value ?? false;
                   setState(() => _autoSync = enabled);
-                  unawaited(XiaomiSyncPreferences.setWeatherAutoSync(enabled));
+                  unawaited(DeviceSyncPreferences.setWeatherAutoSync(enabled));
                 },
               ),
             ],

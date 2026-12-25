@@ -1,0 +1,15 @@
+syntax = "proto2";
+package oplus.oaf;
+message UkeyMessage { optional int32 type = 1; optional bytes data = 2; }
+message CipherCommitment { optional int32 cipher = 1; optional bytes commitment = 2; }
+message ClientInit {
+ optional int32 version = 1;
+ optional bytes random = 2;
+ repeated CipherCommitment commitments = 3;
+ optional string next_protocol = 4;
+}
+message ServerInit { optional int32 version = 1; optional bytes random = 2; optional int32 cipher = 3; optional bytes public_key = 4; }
+message ClientFinished { optional bytes public_key = 1; optional bytes iv = 2; }
+message EcPublicKey { optional bytes x = 1; optional bytes y = 2; }
+message PublicKey { optional int32 type = 1; optional EcPublicKey ec = 2; }
+message KscRecord { optional bytes remote_device_id = 1; optional bytes local_device_id = 2; optional bytes alias = 3; optional bytes ksc = 4; }

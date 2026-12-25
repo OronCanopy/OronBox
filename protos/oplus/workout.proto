@@ -1,0 +1,115 @@
+syntax = "proto2";
+package oplus.workout;
+
+message FileNameData {
+  optional uint32 start_time = 1;
+  optional uint32 end_time = 2;
+  repeated string file_name = 3;
+  optional bool more_data = 4;
+  optional bytes file_type = 5;
+}
+message StringRequest { optional string value = 1; }
+message FileRequest {
+  optional string name = 1;
+  optional string uri = 2;
+  optional uint32 service_id = 3;
+}
+message PacketIndexData {
+  optional uint32 pack_total = 1;
+  optional uint32 start_timestamp = 2;
+  optional uint32 max_day_cnt = 3;
+  optional string session_id = 4;
+}
+message PacketDataRequest {
+  optional uint32 index = 1;
+  optional uint32 start_timestamp = 2;
+  optional string session_id = 3;
+}
+message RecoveryPage {
+  optional uint32 index = 1;
+  optional uint32 start_time = 2;
+  repeated RecoveryHeartRate data = 3;
+}
+message Workout {
+  optional SportRecordReport report = 1;
+  repeated RealtimeDataItem samples = 2;
+  repeated GpsDataItem route = 3;
+  optional bytes extra = 4;
+}
+
+message SportRecordReport {
+  optional string sport_id = 1;
+  optional uint32 sport_type = 2;
+  optional string sport_name = 3;
+  optional uint32 start_time = 4;
+  optional uint32 end_time = 5;
+  optional uint32 total_steps = 6;
+  optional uint32 total_distance = 7;
+  optional uint32 total_time = 8;
+  optional uint32 total_calories = 9;
+  optional uint32 total_height = 10;
+  optional uint32 avg_heart_rate = 11;
+  optional uint32 avg_speed = 12;
+  optional uint32 max_speed = 13;
+  optional uint32 avg_frequency = 14;
+  optional uint32 achieve_percent = 15;
+  optional string time_zone = 16;
+  optional string extra = 17;
+}
+
+message RealtimeDataItem {
+  optional uint32 time_stamp = 1;
+  optional uint32 pace = 2;
+  optional uint32 heart_rate = 3;
+  optional uint32 frequency = 4;
+  optional int32 elevation = 5;
+  optional uint32 state = 6;
+  optional uint32 distance = 7;
+  optional uint32 stamina = 8;
+  optional uint32 stride = 9;
+}
+
+message GpsDataItem {
+  optional uint32 time_stamp = 1;
+  optional double latitude = 2;
+  optional double longitude = 3;
+  optional uint32 speed = 4;
+  optional uint32 state = 5;
+  optional uint32 cog = 6;
+}
+
+message RecoveryHeartRate {
+  optional int32 sport_type = 1;
+  optional uint32 sports_start_time = 2;
+  optional uint32 sports_end_time = 3;
+  optional uint32 start_time = 4;
+  optional bytes heart_rate = 5;
+  repeated uint32 offset = 6;
+}
+
+message SportRecordResponse {
+  optional string sport_id = 1;
+  optional uint32 sport_id_status = 2;
+}
+message SportRecordForIWatch {
+  optional SportRecordReport report = 1;
+  optional SportRecordDetailData detail_data = 2;
+  optional SportRecordGpsData gps_data = 3;
+}
+message SportRecordDetailData {
+  repeated uint64 timestamp = 1 [packed=true];
+  repeated uint32 state = 2 [packed=true];
+  repeated uint32 pace = 3 [packed=true];
+  repeated uint32 heart_rate = 4 [packed=true];
+  repeated uint32 frequency = 5 [packed=true];
+  repeated int32 elevation = 6 [packed=true];
+  repeated uint32 distance = 7 [packed=true];
+  repeated uint32 stride = 8 [packed=true];
+}
+message SportRecordGpsData {
+  repeated uint64 timestamp = 1 [packed=true];
+  repeated int32 latitude = 2 [packed=true];
+  repeated int32 longitude = 3 [packed=true];
+  repeated uint32 state = 4 [packed=true];
+  repeated float speed = 5 [packed=true];
+}

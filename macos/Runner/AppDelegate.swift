@@ -62,6 +62,8 @@ class AppDelegate: FlutterAppDelegate {
 }
 
 final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOMMChannelDelegate, IOBluetoothDeviceInquiryDelegate, IOBluetoothDeviceAsyncCallbacks {
+  private static let ownersLock = NSLock()
+  private static var deviceOwners: [ObjectIdentifier: String] = [:]
   private let methodChannel: FlutterMethodChannel
   private let eventChannel: FlutterEventChannel
   private let scanEventChannel: FlutterEventChannel
@@ -72,23 +74,24 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
   private var inquiryLoopRunning = false
   private var scanResults: [String: [String: Any]] = [:]
   private var connectGeneration: UInt64 = 0
-  private var pendingSdpQuery: MacOSSdpQueryRequest?
+  private var pendingSdpQueries: [String: MacOSSdpQueryRequest] = [:]
   private var pendingRfcommOpens: [RfcommOpenState] = []
   private var pendingWrite: RfcommWriteState?
   private let stateQueue = DispatchQueue(label: "org.oroncanopy.oronbox.rfcomm.state")
   private var readClosed = false
 
-  init(messenger: FlutterBinaryMessenger) {
+  init(messenger: FlutterBinaryMessenger, secondary: Bool = false) {
+    let suffix = secondary ? "/secondary" : ""
     methodChannel = FlutterMethodChannel(
-      name: OronBoxChannelNames.classicSpp,
+      name: OronBoxChannelNames.classicSpp + suffix,
       binaryMessenger: messenger
     )
     eventChannel = FlutterEventChannel(
-      name: OronBoxChannelNames.classicSppEvents,
+      name: OronBoxChannelNames.classicSppEvents + suffix,
       binaryMessenger: messenger
     )
     scanEventChannel = FlutterEventChannel(
-      name: OronBoxChannelNames.classicSppScanEvents,
+      name: OronBoxChannelNames.classicSppScanEvents + suffix,
       binaryMessenger: messenger
     )
     super.init()
@@ -228,6 +231,9 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
       return connectGeneration
     }
     disconnect(cancelConnect: false, emitEvent: false)
+    Self.ownersLock.lock()
+    Self.deviceOwners[ObjectIdentifier(self)] = device.addressString ?? address
+    Self.ownersLock.unlock()
 
     DispatchQueue.global(qos: .userInitiated).async {
       var errors: [String] = []
@@ -268,6 +274,7 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
             }
             DispatchQueue.main.async {
               result([
+                "generation": generation,
                 "channel": channelNumber,
                 "discoveryMs": discoveryMs,
                 "channels": channels,
@@ -311,6 +318,7 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
       }
 
       DispatchQueue.main.async {
+        self.releaseDeviceOwner(generation: generation)
         let details = errors.isEmpty ? "No RFCOMM channel available" : errors.joined(separator: ", ")
         result(FlutterError(code: "CONNECT_FAILED", message: "connect failed: \(details)", details: nil))
       }
@@ -324,7 +332,10 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
       result(FlutterError(code: "INVALID_ARGUMENT", message: "data is required", details: nil))
       return
     }
-    guard let channel = stateQueue.sync(execute: { rfcommChannel }) else {
+    let expectedGeneration = (args["generation"] as? NSNumber)?.uint64Value
+    guard let channel = stateQueue.sync(execute: {
+      expectedGeneration == nil || expectedGeneration == connectGeneration ? rfcommChannel : nil
+    }) else {
       result(FlutterError(code: "NOT_CONNECTED", message: "SPP socket is not connected", details: nil))
       return
     }
@@ -409,6 +420,7 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
       return channel
     }
     channel?.close()
+    releaseDeviceOwner()
     if emitEvent {
       emitDisconnected()
     }
@@ -418,14 +430,27 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
     stateQueue.sync { connectGeneration == generation }
   }
 
-  private func closeDeviceConnection(_ device: IOBluetoothDevice) {
-    if Thread.isMainThread {
-      _ = device.closeConnection()
-    } else {
-      DispatchQueue.main.async {
-        _ = device.closeConnection()
-      }
+  private func releaseDeviceOwner(generation: UInt64? = nil) {
+    stateQueue.sync {
+      guard generation == nil || connectGeneration == generation else { return }
+      Self.ownersLock.lock()
+      Self.deviceOwners.removeValue(forKey: ObjectIdentifier(self))
+      Self.ownersLock.unlock()
     }
+  }
+
+  private func closeDeviceConnection(_ device: IOBluetoothDevice) {
+    let close = {
+      Self.ownersLock.lock()
+      let address = device.addressString ?? ""
+      let shared = Self.deviceOwners.contains(where: {
+        $0.key != ObjectIdentifier(self) && $0.value == address
+      })
+      Self.ownersLock.unlock()
+      guard !shared else { return }
+      _ = device.closeConnection()
+    }
+    if Thread.isMainThread { close() } else { DispatchQueue.main.async(execute: close) }
   }
 
   private func discoverRfcommChannels(
@@ -434,33 +459,61 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
     serviceUuid: String?
   ) -> [Int] {
     guard isCurrentGeneration(generation) else { return [] }
-    if let previousQuery = stateQueue.sync(execute: { pendingSdpQuery }) {
+    guard let queryUuid = sdpUuid(serviceUuid) ?? IOBluetoothSDPUUID.uuid16(0x1101) else {
+      return []
+    }
+    let restrictToUuid = serviceUuid != nil
+    func readChannels() -> [Int] {
+      var result = [Int]()
+      let syncSem = DispatchSemaphore(value: 0)
+      DispatchQueue.main.async {
+        if let matched = device.getServiceRecord(for: queryUuid) {
+          var channel: BluetoothRFCOMMChannelID = 0
+          if matched.getRFCOMMChannelID(&channel) == kIOReturnSuccess {
+            result = [Int(channel)]
+          }
+        }
+        if result.isEmpty && !restrictToUuid {
+          let records = (device.services as? [IOBluetoothSDPServiceRecord]) ?? []
+          for record in records {
+            var channel: BluetoothRFCOMMChannelID = 0
+            if record.getRFCOMMChannelID(&channel) == kIOReturnSuccess {
+              result.append(Int(channel))
+            }
+          }
+          result = Array(Set(result)).sorted()
+        }
+        syncSem.signal()
+      }
+      _ = syncSem.wait(timeout: .now() + 1)
+      return result
+    }
+
+    // Prefer macOS's cached SDP record before touching any in-flight SDP query;
+    // paired watches expose custom 128-bit RFCOMM records here immediately.
+    let cached = readChannels()
+    if !cached.isEmpty {
+      return cached
+    }
+
+    let addressKey = (device.addressString ?? "").lowercased()
+    if let previousQuery = stateQueue.sync(execute: { pendingSdpQueries[addressKey] }) {
       _ = previousQuery.state.wait()
       guard previousQuery.state.isCompleted else {
-        // Do not start another query while an older callback can still arrive
-        // and be mistaken for the new request.
+        // Do not start another query for the same device while an older
+        // callback can still arrive and be mistaken for the new request.
         return []
       }
       stateQueue.sync {
-        if pendingSdpQuery === previousQuery {
-          pendingSdpQuery = nil
+        if pendingSdpQueries[addressKey] === previousQuery {
+          pendingSdpQueries.removeValue(forKey: addressKey)
         }
       }
     }
+    guard isCurrentGeneration(generation) else { return [] }
     let query = MacOSSdpQueryRequest(device: device, generation: generation)
-    stateQueue.sync { pendingSdpQuery = query }
-    // Query the profile's service UUID when one is available. Xiaomi VelaOS
-    // uses the standard Serial Port Profile, while ZeppOS exposes a custom
-    // 128-bit service and has no safe channel fallback.
-    guard let queryUuid = sdpUuid(serviceUuid) ?? IOBluetoothSDPUUID.uuid16(0x1101) else {
-      query.state.finish(status: kIOReturnBadArgument)
-      stateQueue.sync {
-        if pendingSdpQuery === query {
-          pendingSdpQuery = nil
-        }
-      }
-      return []
-    }
+    stateQueue.sync { pendingSdpQueries[addressKey] = query }
+
     var startStatus: IOReturn = kIOReturnError
     let startSemaphore = DispatchSemaphore(value: 0)
     DispatchQueue.main.async {
@@ -473,29 +526,14 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
     }
     let status = query.state.wait()
     stateQueue.sync {
-      if pendingSdpQuery === query && query.state.isCompleted {
-        pendingSdpQuery = nil
+      if pendingSdpQueries[addressKey] === query && query.state.isCompleted {
+        pendingSdpQueries.removeValue(forKey: addressKey)
       }
     }
     guard status == kIOReturnSuccess, isCurrentGeneration(generation) else {
       return []
     }
-
-    var records = [IOBluetoothSDPServiceRecord]()
-    let recordsSemaphore = DispatchSemaphore(value: 0)
-    DispatchQueue.main.async {
-      records = (device.services as? [IOBluetoothSDPServiceRecord]) ?? []
-      recordsSemaphore.signal()
-    }
-    _ = recordsSemaphore.wait(timeout: .now() + 1)
-    var channels = [Int]()
-    for record in records {
-      var channel: BluetoothRFCOMMChannelID = 0
-      if record.getRFCOMMChannelID(&channel) == kIOReturnSuccess {
-        channels.append(Int(channel))
-      }
-    }
-    return Array(Set(channels)).sorted()
+    return readChannels()
   }
 
   private func sdpUuid(_ value: String?) -> IOBluetoothSDPUUID? {
@@ -508,9 +546,10 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
   }
 
   func sdpQueryComplete(_ device: IOBluetoothDevice!, status: IOReturn) {
-    let query = stateQueue.sync { pendingSdpQuery }
+    guard let callbackDevice = device else { return }
+    let addressKey = (callbackDevice.addressString ?? "").lowercased()
+    let query = stateQueue.sync { pendingSdpQueries[addressKey] }
     guard let query,
-          let callbackDevice = device,
           (query.device === callbackDevice ||
            query.deviceAddress.caseInsensitiveCompare(
              callbackDevice.addressString ?? ""
@@ -520,8 +559,8 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
     }
     query.state.finish(status: status)
     stateQueue.sync {
-      if pendingSdpQuery === query && query.state.isCompleted {
-        pendingSdpQuery = nil
+      if pendingSdpQueries[addressKey] === query && query.state.isCompleted {
+        pendingSdpQueries.removeValue(forKey: addressKey)
       }
     }
   }
@@ -623,8 +662,9 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
   }
 
   private func emitDisconnected() {
+    let generation = stateQueue.sync { connectGeneration }
     DispatchQueue.main.async {
-      self.eventSink?(["event": "disconnected"])
+      self.eventSink?(["event": "disconnected", "generation": generation])
     }
   }
 
@@ -646,7 +686,8 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
       }) else {
         return
       }
-      self.eventSink?(FlutterStandardTypedData(bytes: data))
+      let generation = self.stateQueue.sync { self.connectGeneration }
+      self.eventSink?(["event": "data", "generation": generation, "data": FlutterStandardTypedData(bytes: data)])
     }
   }
 
@@ -674,6 +715,7 @@ final class MacOSRfcommChannel: NSObject, FlutterStreamHandler, IOBluetoothRFCOM
       }
     }
     if outcome.emitDisconnected {
+      releaseDeviceOwner()
       // The channel itself has already closed. Do not close the device here:
       // an older timed-out RFCOMM attempt can report this callback after a
       // newer channel has been accepted for the same device.

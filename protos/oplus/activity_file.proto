@@ -1,0 +1,13 @@
+syntax = "proto2";
+package oplus.activity;
+
+// One business item with its resolved Unix timestamp, independent of paging.
+message ActivityRecord {
+  required uint32 type = 1;
+  required uint32 timestamp = 2;
+  required bytes item = 3;
+  optional sint32 offset_minutes = 4;
+}
+message ActivitySegment {
+  repeated ActivityRecord records = 1;
+}

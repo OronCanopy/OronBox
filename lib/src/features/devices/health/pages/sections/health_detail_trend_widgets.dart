@@ -9,8 +9,8 @@ class _HealthTrendSection extends StatelessWidget {
     required this.anchorDate,
   });
 
-  final XiaomiHealthData data;
-  final XiaomiHealthMetric metric;
+  final HealthData data;
+  final HealthMetric metric;
   final Color color;
   final HealthChartPeriod period;
   final DateTime anchorDate;
@@ -27,10 +27,9 @@ class _HealthTrendSection extends StatelessWidget {
     final headline = samples.isNotEmpty ? stats.latest : stats.average;
     final headlineLabel = samples.isNotEmpty
         ? switch (metric) {
-            XiaomiHealthMetric.heartRate => l10n.deviceHealthLatestHeartRate,
-            XiaomiHealthMetric.bloodOxygen =>
-              l10n.deviceHealthLatestBloodOxygen,
-            XiaomiHealthMetric.stress => l10n.deviceHealthLatestStress,
+            HealthMetric.heartRate => l10n.deviceHealthLatestHeartRate,
+            HealthMetric.bloodOxygen => l10n.deviceHealthLatestBloodOxygen,
+            HealthMetric.stress => l10n.deviceHealthLatestStress,
             _ => '${l10n.deviceHealthLatest} · ${_title(l10n, metric)}',
           }
         : '${l10n.deviceHealthAverage} · ${_title(l10n, metric)}';
@@ -91,9 +90,9 @@ class _HealthTrendSection extends StatelessWidget {
         // Heart rate, SpO2 and stress render a dedicated 平均/最低/最高 vitals
         // card from the detail page instead of this latest/average/range block,
         // so keep a single consistent summary per metric.
-        if (metric != XiaomiHealthMetric.heartRate &&
-            metric != XiaomiHealthMetric.bloodOxygen &&
-            metric != XiaomiHealthMetric.stress) ...[
+        if (metric != HealthMetric.heartRate &&
+            metric != HealthMetric.bloodOxygen &&
+            metric != HealthMetric.stress) ...[
           const SizedBox(height: 12),
           _DetailCard(
             child: _HealthSummaryStats(
@@ -314,12 +313,12 @@ _HealthDateRange _healthPeriodRange(HealthChartPeriod period, DateTime anchor) {
 DateTime _weekStart(DateTime date) =>
     healthAddCalendarDays(date, 1 - date.weekday);
 
-DateTime _initialAnchorDate(XiaomiHealthData data, XiaomiHealthMetric metric) {
+DateTime _initialAnchorDate(HealthData data, HealthMetric metric) {
   final candidates = <DateTime?>[
     data.latestSample(metric)?.timestamp,
     switch (metric) {
-      XiaomiHealthMetric.sleep => data.latestSleep?.endedAt,
-      XiaomiHealthMetric.workout =>
+      HealthMetric.sleep => data.latestSleep?.endedAt,
+      HealthMetric.workout =>
         data.workouts.isEmpty
             ? null
             : data.workouts
@@ -330,8 +329,8 @@ DateTime _initialAnchorDate(XiaomiHealthData data, XiaomiHealthMetric metric) {
                   .startedAt,
       _ => data.latestDay?.date,
     },
-    if (metric == XiaomiHealthMetric.activity ||
-        metric == XiaomiHealthMetric.activeCalories)
+    if (metric == HealthMetric.activity ||
+        metric == HealthMetric.activeCalories)
       data.activitySummary?.date,
   ];
   DateTime? latest;
@@ -431,9 +430,13 @@ class _HealthMetricStats {
   final double? maximum;
 }
 
-String _metricUnit(XiaomiHealthMetric metric) => switch (metric) {
-  XiaomiHealthMetric.heartRate || XiaomiHealthMetric.restingHeartRate => 'bpm',
-  XiaomiHealthMetric.bloodOxygen => '%',
+String _metricUnit(HealthMetric metric) => switch (metric) {
+  HealthMetric.heartRate || HealthMetric.restingHeartRate => 'bpm',
+  HealthMetric.hrv => 'ms',
+  HealthMetric.wristTemperature => '°C',
+  HealthMetric.sunlight => 'min',
+  HealthMetric.respiration => '/min',
+  HealthMetric.bloodOxygen => '%',
   _ => '',
 };
 
@@ -478,29 +481,30 @@ class _MetricGrid extends StatelessWidget {
   }
 }
 
-String _title(AppLocalizations l10n, XiaomiHealthMetric metric) =>
-    switch (metric) {
-      XiaomiHealthMetric.activity => l10n.deviceHealthActivityOverview,
-      XiaomiHealthMetric.activeCalories => l10n.deviceHealthActivityOverview,
-      XiaomiHealthMetric.heartRate => l10n.deviceHealthHeartRate,
-      XiaomiHealthMetric.restingHeartRate => l10n.deviceHealthRestingHeartRate,
-      XiaomiHealthMetric.bloodOxygen => l10n.deviceHealthBloodOxygen,
-      XiaomiHealthMetric.stress => l10n.deviceHealthStress,
-      XiaomiHealthMetric.vitality => l10n.deviceHealthVitality,
-      XiaomiHealthMetric.sleep => l10n.deviceHealthSleep,
-      XiaomiHealthMetric.workout => l10n.deviceHealthWorkout,
-    };
+String _title(AppLocalizations l10n, HealthMetric metric) => switch (metric) {
+  HealthMetric.activity => l10n.deviceHealthActivityOverview,
+  HealthMetric.activeCalories => l10n.deviceHealthActivityOverview,
+  HealthMetric.heartRate => l10n.deviceHealthHeartRate,
+  HealthMetric.restingHeartRate => l10n.deviceHealthRestingHeartRate,
+  HealthMetric.bloodOxygen => l10n.deviceHealthBloodOxygen,
+  HealthMetric.stress => l10n.deviceHealthStress,
+  HealthMetric.hrv => l10n.deviceHealthHrv,
+  HealthMetric.wristTemperature => l10n.deviceHealthWristTemperature,
+  HealthMetric.sunlight => l10n.deviceHealthSunlight,
+  HealthMetric.respiration => l10n.deviceHealthRespiration,
+  HealthMetric.vitality => l10n.deviceHealthVitality,
+  HealthMetric.sleep => l10n.deviceHealthSleep,
+  HealthMetric.workout => l10n.deviceHealthWorkout,
+};
 
-Color _color(BuildContext context, XiaomiHealthMetric metric) =>
-    switch (metric) {
-      XiaomiHealthMetric.heartRate => context.appColors.healthHeartRate,
-      XiaomiHealthMetric.restingHeartRate =>
-        context.appColors.healthRestingHeartRate,
-      XiaomiHealthMetric.bloodOxygen => context.appColors.healthBloodOxygen,
-      XiaomiHealthMetric.stress => context.appColors.healthStress,
-      XiaomiHealthMetric.vitality => context.appColors.healthVitality,
-      _ => context.appColors.info,
-    };
+Color _color(BuildContext context, HealthMetric metric) => switch (metric) {
+  HealthMetric.heartRate => context.appColors.healthHeartRate,
+  HealthMetric.restingHeartRate => context.appColors.healthRestingHeartRate,
+  HealthMetric.bloodOxygen => context.appColors.healthBloodOxygen,
+  HealthMetric.stress => context.appColors.healthStress,
+  HealthMetric.vitality => context.appColors.healthVitality,
+  _ => context.appColors.info,
+};
 
 String _number(num? value) => value == null ? '—' : value.round().toString();
 String _date(DateTime value) {

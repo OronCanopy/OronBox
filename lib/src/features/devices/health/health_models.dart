@@ -1,6 +1,12 @@
 import 'dart:convert';
 
-enum XiaomiHealthMetric {
+// Preserve the existing public types and serialized enum names.
+typedef XiaomiHealthMetric = HealthMetric;
+typedef XiaomiHealthData = HealthData;
+typedef XiaomiHealthCapabilities = HealthCapabilities;
+typedef XiaomiHealthSyncResult = HealthSyncResult;
+
+enum HealthMetric {
   activity,
   activeCalories,
   heartRate,
@@ -10,6 +16,10 @@ enum XiaomiHealthMetric {
   vitality,
   sleep,
   workout,
+  hrv,
+  wristTemperature,
+  sunlight,
+  respiration,
 }
 
 class HealthSample {
@@ -20,20 +30,22 @@ class HealthSample {
   });
 
   final DateTime timestamp;
-  final XiaomiHealthMetric metric;
+  final HealthMetric metric;
   final double value;
 
   bool get isUsable {
     if (!value.isFinite) return false;
     return switch (metric) {
-      XiaomiHealthMetric.heartRate ||
-      XiaomiHealthMetric.restingHeartRate => value >= 30 && value <= 240,
-      XiaomiHealthMetric.bloodOxygen => value >= 50 && value <= 100,
-      XiaomiHealthMetric.stress => value > 0 && value <= 100,
-      XiaomiHealthMetric.vitality => value >= 0,
-      XiaomiHealthMetric.activity ||
-      XiaomiHealthMetric.activeCalories => value >= 0,
-      XiaomiHealthMetric.sleep || XiaomiHealthMetric.workout => false,
+      HealthMetric.heartRate ||
+      HealthMetric.restingHeartRate => value >= 30 && value <= 240,
+      HealthMetric.bloodOxygen => value >= 50 && value <= 100,
+      HealthMetric.stress => value > 0 && value <= 100,
+      HealthMetric.hrv ||
+      HealthMetric.wristTemperature ||
+      HealthMetric.respiration => value > 0,
+      HealthMetric.sunlight || HealthMetric.vitality => value >= 0,
+      HealthMetric.activity || HealthMetric.activeCalories => value >= 0,
+      HealthMetric.sleep || HealthMetric.workout => false,
     };
   }
 
@@ -45,9 +57,9 @@ class HealthSample {
 
   factory HealthSample.fromJson(Map<String, Object?> json) => HealthSample(
     timestamp: DateTime.parse(json['timestamp']!.toString()),
-    metric: XiaomiHealthMetric.values.firstWhere(
+    metric: HealthMetric.values.firstWhere(
       (value) => value.name == json['metric'],
-      orElse: () => XiaomiHealthMetric.heartRate,
+      orElse: () => HealthMetric.heartRate,
     ),
     value: (json['value'] as num).toDouble(),
   );
@@ -1232,8 +1244,8 @@ class HealthWorkoutHeartRateRecovery {
       );
 }
 
-class XiaomiHealthCapabilities {
-  const XiaomiHealthCapabilities({
+class HealthCapabilities {
+  const HealthCapabilities({
     this.heartRate = false,
     this.bloodOxygen = false,
     this.stress = false,
@@ -1258,8 +1270,8 @@ class XiaomiHealthCapabilities {
     'workouts': workouts,
   };
 
-  factory XiaomiHealthCapabilities.fromJson(Map<String, Object?> json) =>
-      XiaomiHealthCapabilities(
+  factory HealthCapabilities.fromJson(Map<String, Object?> json) =>
+      HealthCapabilities(
         heartRate: json['heartRate'] == true,
         bloodOxygen: json['bloodOxygen'] == true,
         stress: json['stress'] == true,
@@ -1269,15 +1281,15 @@ class XiaomiHealthCapabilities {
       );
 }
 
-class XiaomiHealthData {
-  const XiaomiHealthData({
+class HealthData {
+  const HealthData({
     this.daily = const [],
     this.samples = const [],
     this.activitySamples = const [],
     this.sleep = const [],
     this.workouts = const [],
     this.abnormalHealthRecords = const [],
-    this.capabilities = const XiaomiHealthCapabilities(),
+    this.capabilities = const HealthCapabilities(),
     this.lastSyncedAt,
   });
 
@@ -1287,7 +1299,7 @@ class XiaomiHealthData {
   final List<HealthSleepSummary> sleep;
   final List<HealthWorkoutSummary> workouts;
   final List<HealthAbnormalHealthRecord> abnormalHealthRecords;
-  final XiaomiHealthCapabilities capabilities;
+  final HealthCapabilities capabilities;
   final DateTime? lastSyncedAt;
 
   /// Compatibility view for old callers and data consumers. New code should
@@ -1355,7 +1367,7 @@ class XiaomiHealthData {
   HealthDailySummary? get activitySummary => _cache.activitySummary;
 
   HealthDailySummary? _computeActivitySummary(
-    Map<XiaomiHealthMetric, List<HealthSample>> samplesByMetric,
+    Map<HealthMetric, List<HealthSample>> samplesByMetric,
   ) {
     // The synchronizer normally projects raw records into HealthSample. Keep
     // the raw activitySamples fallback here as well so old snapshots and
@@ -1375,10 +1387,7 @@ class XiaomiHealthData {
       }
     }
 
-    for (final metric in [
-      XiaomiHealthMetric.activity,
-      XiaomiHealthMetric.activeCalories,
-    ]) {
+    for (final metric in [HealthMetric.activity, HealthMetric.activeCalories]) {
       for (final sample in samplesByMetric[metric] ?? const []) {
         add(sample);
       }
@@ -1388,7 +1397,7 @@ class XiaomiHealthData {
         add(
           HealthSample(
             timestamp: sample.timestamp,
-            metric: XiaomiHealthMetric.activity,
+            metric: HealthMetric.activity,
             value: sample.steps!.toDouble(),
           ),
         );
@@ -1397,7 +1406,7 @@ class XiaomiHealthData {
         add(
           HealthSample(
             timestamp: sample.timestamp,
-            metric: XiaomiHealthMetric.activeCalories,
+            metric: HealthMetric.activeCalories,
             value: sample.activeCalories!.toDouble(),
           ),
         );
@@ -1427,14 +1436,14 @@ class XiaomiHealthData {
 
     for (final sample in byKey.values) {
       if (!_sameDate(sample.timestamp, referenceDate)) continue;
-      if (sample.metric == XiaomiHealthMetric.activity) {
+      if (sample.metric == HealthMetric.activity) {
         stepSum += sample.value;
         hasSteps = true;
         if (standingBitmap == null && sample.value > 0) {
           computedStandingBitmap |= 1 << sample.timestamp.toLocal().hour;
           foundStanding = true;
         }
-      } else if (sample.metric == XiaomiHealthMetric.activeCalories) {
+      } else if (sample.metric == HealthMetric.activeCalories) {
         calorieSum += sample.value;
         hasCalories = true;
       }
@@ -1536,10 +1545,10 @@ class XiaomiHealthData {
     );
   }
 
-  List<HealthSample> samplesFor(XiaomiHealthMetric metric) =>
+  List<HealthSample> samplesFor(HealthMetric metric) =>
       _cache.samplesByMetric[metric] ?? const <HealthSample>[];
 
-  HealthSample? latestSample(XiaomiHealthMetric metric) {
+  HealthSample? latestSample(HealthMetric metric) {
     final values = samplesFor(metric).where((sample) => sample.isUsable);
     if (values.isEmpty) return null;
     return values.reduce(
@@ -1584,29 +1593,26 @@ class XiaomiHealthData {
 
   String encode() => jsonEncode(toJson());
 
-  factory XiaomiHealthData.fromJson(Map<String, Object?> json) =>
-      XiaomiHealthData(
-        daily: _list(json['daily'], HealthDailySummary.fromJson),
-        samples: _list(json['samples'], HealthSample.fromJson),
-        activitySamples: _list(
-          json['activitySamples'],
-          HealthActivitySample.fromJson,
-        ),
-        sleep: _list(json['sleep'], HealthSleepSummary.fromJson),
-        workouts: _list(json['workouts'], HealthWorkoutSummary.fromJson),
-        abnormalHealthRecords: _abnormalHealthRecords(json),
-        capabilities: json['capabilities'] is Map
-            ? XiaomiHealthCapabilities.fromJson(
-                (json['capabilities'] as Map).cast(),
-              )
-            : const XiaomiHealthCapabilities(),
-        lastSyncedAt: json['lastSyncedAt'] == null
-            ? null
-            : DateTime.parse(json['lastSyncedAt']!.toString()),
-      );
+  factory HealthData.fromJson(Map<String, Object?> json) => HealthData(
+    daily: _list(json['daily'], HealthDailySummary.fromJson),
+    samples: _list(json['samples'], HealthSample.fromJson),
+    activitySamples: _list(
+      json['activitySamples'],
+      HealthActivitySample.fromJson,
+    ),
+    sleep: _list(json['sleep'], HealthSleepSummary.fromJson),
+    workouts: _list(json['workouts'], HealthWorkoutSummary.fromJson),
+    abnormalHealthRecords: _abnormalHealthRecords(json),
+    capabilities: json['capabilities'] is Map
+        ? HealthCapabilities.fromJson((json['capabilities'] as Map).cast())
+        : const HealthCapabilities(),
+    lastSyncedAt: json['lastSyncedAt'] == null
+        ? null
+        : DateTime.parse(json['lastSyncedAt']!.toString()),
+  );
 
-  factory XiaomiHealthData.decode(String value) =>
-      XiaomiHealthData.fromJson((jsonDecode(value) as Map).cast());
+  factory HealthData.decode(String value) =>
+      HealthData.fromJson((jsonDecode(value) as Map).cast());
 
   static bool _sameDate(DateTime left, DateTime right) {
     final localLeft = left.toLocal();
@@ -1622,47 +1628,46 @@ class XiaomiHealthData {
   }
 }
 
-final _healthDataCaches = Expando<_XiaomiHealthDataCache>();
+final _healthDataCaches = Expando<_HealthDataCache>();
 final _samplesJsonCache = Expando<List<Map<String, Object?>>>();
 final _activitySamplesJsonCache = Expando<List<Map<String, Object?>>>();
-final _sampleListCaches =
-    Expando<Map<XiaomiHealthMetric, List<HealthSample>>>();
+final _sampleListCaches = Expando<Map<HealthMetric, List<HealthSample>>>();
 
-extension on XiaomiHealthData {
-  _XiaomiHealthDataCache get _cache =>
-      _healthDataCaches[this] ??= _XiaomiHealthDataCache(this);
+extension on HealthData {
+  _HealthDataCache get _cache =>
+      _healthDataCaches[this] ??= _HealthDataCache(this);
 }
 
-class _XiaomiHealthDataCache {
-  _XiaomiHealthDataCache(XiaomiHealthData data) {
+class _HealthDataCache {
+  _HealthDataCache(HealthData data) {
     final indexed = _indexSamples(data.samples);
     samplesByMetric = indexed;
     activitySummary = data._computeActivitySummary(indexed);
   }
 
-  late final Map<XiaomiHealthMetric, List<HealthSample>> samplesByMetric;
+  late final Map<HealthMetric, List<HealthSample>> samplesByMetric;
   late final HealthDailySummary? activitySummary;
 }
 
-Map<XiaomiHealthMetric, List<HealthSample>> _indexSamples(
+Map<HealthMetric, List<HealthSample>> _indexSamples(
   List<HealthSample> samples,
 ) {
   final cached = _sampleListCaches[samples];
   if (cached != null) return cached;
-  final indexed = <XiaomiHealthMetric, List<HealthSample>>{};
+  final indexed = <HealthMetric, List<HealthSample>>{};
   for (final sample in samples) {
     indexed.putIfAbsent(sample.metric, () => <HealthSample>[]).add(sample);
   }
   final result = {
-    for (final metric in XiaomiHealthMetric.values)
+    for (final metric in HealthMetric.values)
       metric: List<HealthSample>.unmodifiable(indexed[metric] ?? const []),
   };
   _sampleListCaches[samples] = result;
   return result;
 }
 
-class XiaomiHealthSyncResult {
-  const XiaomiHealthSyncResult({
+class HealthSyncResult {
+  const HealthSyncResult({
     required this.data,
     required this.updatedDaily,
     required this.updatedSamples,
@@ -1671,7 +1676,7 @@ class XiaomiHealthSyncResult {
     this.warning,
   });
 
-  final XiaomiHealthData data;
+  final HealthData data;
   final bool updatedDaily;
   final bool updatedSamples;
   final bool updatedSleep;
@@ -1687,9 +1692,9 @@ class XiaomiHealthSyncResult {
     if (warning != null) 'warning': warning,
   };
 
-  factory XiaomiHealthSyncResult.fromJson(Map<String, Object?> json) =>
-      XiaomiHealthSyncResult(
-        data: XiaomiHealthData.fromJson((json['data'] as Map).cast()),
+  factory HealthSyncResult.fromJson(Map<String, Object?> json) =>
+      HealthSyncResult(
+        data: HealthData.fromJson((json['data'] as Map).cast()),
         updatedDaily: json['updatedDaily'] == true,
         updatedSamples: json['updatedSamples'] == true,
         updatedSleep: json['updatedSleep'] == true,
@@ -1698,11 +1703,11 @@ class XiaomiHealthSyncResult {
       );
 }
 
-Map<String, Object?> healthStatusSurfaceData(XiaomiHealthData data) {
+Map<String, Object?> healthStatusSurfaceData(HealthData data) {
   final activity = data.activitySummary ?? data.latestDay;
-  final heartRate = data.latestSample(XiaomiHealthMetric.heartRate);
-  final bloodOxygen = data.latestSample(XiaomiHealthMetric.bloodOxygen);
-  final stress = data.latestSample(XiaomiHealthMetric.stress);
+  final heartRate = data.latestSample(HealthMetric.heartRate);
+  final bloodOxygen = data.latestSample(HealthMetric.bloodOxygen);
+  final stress = data.latestSample(HealthMetric.stress);
   final sleep = data.latestPrimarySleep;
   return {
     'steps': activity?.steps ?? -1,

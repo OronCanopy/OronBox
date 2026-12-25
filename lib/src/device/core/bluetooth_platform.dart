@@ -85,6 +85,8 @@ class BluetoothConnectOptions {
     this.sppServiceUuid,
     this.sppFallbackChannels = const [5, 1],
     this.sppRemoveBond = false,
+    this.sppSecondary = false,
+    this.bleServiceDiscoveryDelay = Duration.zero,
   });
 
   final ConnectType connectType;
@@ -94,6 +96,8 @@ class BluetoothConnectOptions {
   final String? sppServiceUuid;
   final List<int> sppFallbackChannels;
   final bool sppRemoveBond;
+  final bool sppSecondary;
+  final Duration bleServiceDiscoveryDelay;
 }
 
 abstract class BluetoothConnection {
@@ -134,11 +138,11 @@ abstract class BluetoothPlatform {
     BluetoothConnectOptions options,
   );
 
-  /// Aborts an RFCOMM connection whose native socket is still connecting.
+  /// Aborts pending RFCOMM connections, or only the secondary bearer.
   ///
   /// This is separate from [disconnect] because a pending connection has
   /// not been added to the platform's active connection map yet.
-  Future<void> cancelPendingSppConnection();
+  Future<void> cancelPendingSppConnection({bool secondaryOnly = false});
   Future<void> disconnect(String address);
   Future<void> disconnectAll();
 }

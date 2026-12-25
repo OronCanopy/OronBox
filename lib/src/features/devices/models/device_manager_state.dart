@@ -1,3 +1,4 @@
+import 'package:oronbox/src/features/devices/utils/device_address.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/core/models/xiaomi_health_models.dart';
 import 'package:oronbox/src/device/core/device_state.dart';
@@ -26,6 +27,7 @@ class DeviceManagerState {
     this.battery,
     this.health,
     this.systemInfo,
+    this.remainingStorageMb,
     this.apps = const [],
     this.watchfaces = const [],
     this.appsLoaded = false,
@@ -36,14 +38,14 @@ class DeviceManagerState {
     this.xiaoAiActive = false,
     this.xiaoAiFrameCount = 0,
     this.xiaoAiCapabilities = const {},
-    this.findingXiaomiWearable = false,
+    this.findingWearable = false,
     this.uploadBytesPerSecond = 0,
     this.downloadBytesPerSecond = 0,
     this.error,
   });
 
-  final MiWearState? currentDevice;
-  final List<MiWearState> pairedDevices;
+  final DeviceRecord? currentDevice;
+  final List<DeviceRecord> pairedDevices;
   final List<BTDeviceInfo> scannedDevices;
   final bool scanning;
   final bool connecting;
@@ -55,6 +57,7 @@ class DeviceManagerState {
   final BatteryStatus? battery;
   final XiaomiHealthState? health;
   final SystemInfo? systemInfo;
+  final int? remainingStorageMb;
   final List<AppInfo> apps;
   final List<WatchfaceInfo> watchfaces;
   final bool appsLoaded;
@@ -65,14 +68,14 @@ class DeviceManagerState {
   final bool xiaoAiActive;
   final int xiaoAiFrameCount;
   final Map<String, Object?> xiaoAiCapabilities;
-  final bool findingXiaomiWearable;
+  final bool findingWearable;
   final double uploadBytesPerSecond;
   final double downloadBytesPerSecond;
   final String? error;
 
   DeviceManagerState copyWith({
-    MiWearState? currentDevice,
-    List<MiWearState>? pairedDevices,
+    DeviceRecord? currentDevice,
+    List<DeviceRecord>? pairedDevices,
     List<BTDeviceInfo>? scannedDevices,
     bool? scanning,
     bool? connecting,
@@ -84,6 +87,7 @@ class DeviceManagerState {
     BatteryStatus? battery,
     XiaomiHealthState? health,
     SystemInfo? systemInfo,
+    int? remainingStorageMb,
     List<AppInfo>? apps,
     List<WatchfaceInfo>? watchfaces,
     bool? appsLoaded,
@@ -94,7 +98,7 @@ class DeviceManagerState {
     bool? xiaoAiActive,
     int? xiaoAiFrameCount,
     Map<String, Object?>? xiaoAiCapabilities,
-    bool? findingXiaomiWearable,
+    bool? findingWearable,
     double? uploadBytesPerSecond,
     double? downloadBytesPerSecond,
     String? error,
@@ -109,7 +113,11 @@ class DeviceManagerState {
     final inventoryReset =
         clearCurrentDevice ||
         (currentDevice != null &&
-            currentDevice.addr != this.currentDevice?.addr) ||
+            (!deviceAddressEquals(
+                  currentDevice.addr,
+                  this.currentDevice?.addr,
+                ) ||
+                currentDevice.kind != this.currentDevice?.kind)) ||
         (protocolState != null && protocolState != ProtocolState.ready);
     return DeviceManagerState(
       currentDevice: clearCurrentDevice
@@ -132,6 +140,9 @@ class DeviceManagerState {
       protocolState: protocolState ?? this.protocolState,
       battery: clearBattery ? null : (battery ?? this.battery),
       health: clearHealth ? null : (health ?? this.health),
+      remainingStorageMb: clearSystemInfo
+          ? null
+          : remainingStorageMb ?? this.remainingStorageMb,
       systemInfo: clearSystemInfo ? null : (systemInfo ?? this.systemInfo),
       apps: apps ?? this.apps,
       watchfaces: watchfaces ?? this.watchfaces,
@@ -144,8 +155,7 @@ class DeviceManagerState {
       xiaoAiActive: xiaoAiActive ?? this.xiaoAiActive,
       xiaoAiFrameCount: xiaoAiFrameCount ?? this.xiaoAiFrameCount,
       xiaoAiCapabilities: xiaoAiCapabilities ?? this.xiaoAiCapabilities,
-      findingXiaomiWearable:
-          findingXiaomiWearable ?? this.findingXiaomiWearable,
+      findingWearable: findingWearable ?? this.findingWearable,
       uploadBytesPerSecond: uploadBytesPerSecond ?? this.uploadBytesPerSecond,
       downloadBytesPerSecond:
           downloadBytesPerSecond ?? this.downloadBytesPerSecond,

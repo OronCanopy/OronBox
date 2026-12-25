@@ -27,25 +27,27 @@ class XiaomiHealthDetailArgs {
     this.deviceId,
   });
 
-  final XiaomiHealthMetric metric;
-  final XiaomiHealthData data;
+  final HealthMetric metric;
+  final HealthData data;
   final String? deviceId;
 }
 
-class XiaomiHealthDetailPage extends StatefulWidget {
-  const XiaomiHealthDetailPage({super.key, required this.args});
+typedef XiaomiHealthDetailPage = HealthDetailPage;
+
+class HealthDetailPage extends StatefulWidget {
+  const HealthDetailPage({super.key, required this.args});
 
   final XiaomiHealthDetailArgs args;
 
   @override
-  State<XiaomiHealthDetailPage> createState() => _XiaomiHealthDetailPageState();
+  State<HealthDetailPage> createState() => _HealthDetailPageState();
 }
 
-class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
+class _HealthDetailPageState extends State<HealthDetailPage> {
   late HealthChartPeriod _period;
   late DateTime _anchorDate;
 
-  XiaomiHealthData? _queried;
+  HealthData? _queried;
   int _queryGeneration = 0;
   bool _loading = false;
   bool _failed = false;
@@ -82,7 +84,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
     try {
       final data = await HealthStore().query(
         device,
-        start: args.metric == XiaomiHealthMetric.workout
+        start: args.metric == HealthMetric.workout
             ? range.start
             : DateTime(
                 range.start.year,
@@ -90,22 +92,20 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
                 range.start.day - 6,
               ),
         end: range.end,
-        kinds: args.metric == XiaomiHealthMetric.workout
-            ? const ['workouts']
-            : null,
-        limit: args.metric == XiaomiHealthMetric.workout ? 51 : null,
+        kinds: args.metric == HealthMetric.workout ? const ['workouts'] : null,
+        limit: args.metric == HealthMetric.workout ? 51 : null,
         offset: more ? (_queried?.workouts.length ?? 0) : 0,
         seed: useInitialData ? widget.args.data : null,
       );
-      final totals = args.metric == XiaomiHealthMetric.workout && !more
+      final totals = args.metric == HealthMetric.workout && !more
           ? await HealthStore().workoutTotals(device, range.start, range.end)
           : _workoutTotals;
       if (mounted && generation == _queryGeneration) {
         setState(() {
-          if (args.metric == XiaomiHealthMetric.workout) {
+          if (args.metric == HealthMetric.workout) {
             _workoutTotals = totals;
             _hasMore = data.workouts.length > 50;
-            _queried = XiaomiHealthData(
+            _queried = HealthData(
               workouts: [
                 if (more) ...?_queried?.workouts,
                 ...data.workouts.take(50),
@@ -184,7 +184,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
   }
 
   List<AbstractSegmentedSection> _sections(BuildContext context) {
-    if (args.metric == XiaomiHealthMetric.workout) {
+    if (args.metric == HealthMetric.workout) {
       return [
         CustomSegmentedSection(
           child: Padding(
@@ -228,21 +228,25 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
       ];
     }
     final content = switch (args.metric) {
-      XiaomiHealthMetric.activity => _activity(context),
-      XiaomiHealthMetric.activeCalories => _activity(context),
-      XiaomiHealthMetric.heartRate => _heartRate(context),
-      XiaomiHealthMetric.restingHeartRate => _restingHeartRate(context),
-      XiaomiHealthMetric.bloodOxygen => _seriesWithAbnormal(
+      HealthMetric.activity => _activity(context),
+      HealthMetric.activeCalories => _activity(context),
+      HealthMetric.heartRate => _heartRate(context),
+      HealthMetric.restingHeartRate => _restingHeartRate(context),
+      HealthMetric.bloodOxygen => _seriesWithAbnormal(
         context,
         HealthAbnormalHealthKind.lowBloodOxygen,
       ),
-      XiaomiHealthMetric.stress => _seriesWithAbnormal(
+      HealthMetric.stress => _seriesWithAbnormal(
         context,
         HealthAbnormalHealthKind.highStress,
       ),
-      XiaomiHealthMetric.vitality => _vitality(context),
-      XiaomiHealthMetric.sleep => _sleep(context),
-      XiaomiHealthMetric.workout => throw StateError('Handled above'),
+      HealthMetric.hrv ||
+      HealthMetric.sunlight ||
+      HealthMetric.wristTemperature ||
+      HealthMetric.respiration => _series(context),
+      HealthMetric.vitality => _vitality(context),
+      HealthMetric.sleep => _sleep(context),
+      HealthMetric.workout => throw StateError('Handled above'),
     };
     return [
       CustomSegmentedSection(
@@ -339,7 +343,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
               values: _activityHourlySeries(
                 samples,
                 (sample) => sample.activeCalories,
-                XiaomiHealthMetric.activeCalories,
+                HealthMetric.activeCalories,
               ),
               start: range.start,
               end: range.end,
@@ -355,7 +359,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
               values: _activityHourlySeries(
                 samples,
                 (sample) => sample.steps,
-                XiaomiHealthMetric.activity,
+                HealthMetric.activity,
               ),
               start: range.start,
               end: range.end,
@@ -387,18 +391,18 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
               sample.timestamp.isBefore(range.end),
         )
         .toList();
-    final chartMetric = args.metric == XiaomiHealthMetric.activeCalories
-        ? XiaomiHealthMetric.activeCalories
-        : XiaomiHealthMetric.activity;
+    final chartMetric = args.metric == HealthMetric.activeCalories
+        ? HealthMetric.activeCalories
+        : HealthMetric.activity;
     final activityColors = Theme.of(context).colorScheme;
-    final chartColor = chartMetric == XiaomiHealthMetric.activeCalories
+    final chartColor = chartMetric == HealthMetric.activeCalories
         ? activityColors.primary
         : activityColors.tertiary;
     final hasTrend = _period == HealthChartPeriod.day
         ? activitySamples.isNotEmpty
         : chartDays.any(
             (day) =>
-                (chartMetric == XiaomiHealthMetric.activity
+                (chartMetric == HealthMetric.activity
                     ? day.steps
                     : day.activeCalories) !=
                 null,
@@ -428,7 +432,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                chartMetric == XiaomiHealthMetric.activity
+                chartMetric == HealthMetric.activity
                     ? l10n.deviceHealthSteps
                     : l10n.deviceHealthActiveCalories,
                 style: Theme.of(context).textTheme.titleMedium,
@@ -451,7 +455,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
                   samples: activitySamples,
                   start: range.start,
                   end: range.end,
-                  useCalories: chartMetric == XiaomiHealthMetric.activeCalories,
+                  useCalories: chartMetric == HealthMetric.activeCalories,
                   height: 188,
                 )
               else
@@ -556,7 +560,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
         ),
     ];
     final theme = Theme.of(context);
-    final vitalityColor = _color(context, XiaomiHealthMetric.vitality);
+    final vitalityColor = _color(context, HealthMetric.vitality);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -803,10 +807,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
     final routeId = Uri.encodeComponent(xiaomiHealthWorkoutRouteId(workout));
     final extra = XiaomiHealthWorkoutRouteArgs(health: args, workout: workout);
     if (GoRouter.maybeOf(context) != null) {
-      context.push(
-        '/devices/velaos-health/detail/workout/$routeId',
-        extra: extra,
-      );
+      context.push('/devices/health/detail/workout/$routeId', extra: extra);
       return;
     }
     // Keep this widget usable in isolated previews/tests that intentionally
@@ -937,7 +938,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
   List<double> _activityHourlySeries(
     List<HealthActivitySample> samples,
     int? Function(HealthActivitySample sample) valueFor,
-    XiaomiHealthMetric metric,
+    HealthMetric metric,
   ) {
     const slots = 24;
     final values = List<double>.filled(slots, 0);
@@ -1005,15 +1006,15 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
     }
     final activitySamples = args.data.samples.where(
       (sample) =>
-          (sample.metric == XiaomiHealthMetric.activity ||
-              sample.metric == XiaomiHealthMetric.activeCalories) &&
+          (sample.metric == HealthMetric.activity ||
+              sample.metric == HealthMetric.activeCalories) &&
           sample.isUsable &&
           _sameDate(sample.timestamp, normalized),
     );
     final rawActivitySamples = args.data.activitySamples.where(
       (sample) => _sameDate(sample.timestamp, normalized),
     );
-    int? sum(XiaomiHealthMetric metric) {
+    int? sum(HealthMetric metric) {
       final values = activitySamples
           .where((sample) => sample.metric == metric)
           .map((sample) => sample.value)
@@ -1024,8 +1025,8 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
       final rawValues = rawActivitySamples
           .map(
             (sample) => switch (metric) {
-              XiaomiHealthMetric.activity => sample.steps,
-              XiaomiHealthMetric.activeCalories => sample.activeCalories,
+              HealthMetric.activity => sample.steps,
+              HealthMetric.activeCalories => sample.activeCalories,
               _ => null,
             },
           )
@@ -1039,7 +1040,7 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
         summary?.standingHours ??
         (() {
           final hours = activitySamples
-              .where((sample) => sample.metric == XiaomiHealthMetric.activity)
+              .where((sample) => sample.metric == HealthMetric.activity)
               .map((sample) => sample.timestamp.toLocal().hour)
               .toSet();
           if (hours.isEmpty) {
@@ -1053,9 +1054,9 @@ class _XiaomiHealthDetailPageState extends State<XiaomiHealthDetailPage> {
         })();
     final result = _ActivityDayValues(
       date: normalized,
-      steps: summary?.steps ?? sum(XiaomiHealthMetric.activity),
+      steps: summary?.steps ?? sum(HealthMetric.activity),
       activeCalories:
-          summary?.activeCalories ?? sum(XiaomiHealthMetric.activeCalories),
+          summary?.activeCalories ?? sum(HealthMetric.activeCalories),
       standingHours: summary == null && activitySamples.isEmpty
           ? null
           : standingHours,

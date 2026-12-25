@@ -401,7 +401,7 @@ class _WatchMirror extends StatelessWidget {
                   if (frame == null && error == null)
                     Positioned.fill(
                       child: SvgPicture.asset(
-                        'assets/images/devices/xiaomi-watch.svg',
+                        'assets/images/devices/round-watch.svg',
                         colorFilter: ColorFilter.mode(
                           colors.onSurface,
                           BlendMode.srcIn,
@@ -451,7 +451,7 @@ class _WatchMirror extends StatelessWidget {
                   if (frame != null)
                     Positioned.fill(
                       child: SvgPicture.asset(
-                        'assets/images/devices/xiaomi-watch-mirror-shell.svg',
+                        'assets/images/devices/round-watch-mirror-shell.svg',
                         colorFilter: ColorFilter.mode(
                           colors.onSurface,
                           BlendMode.srcIn,
