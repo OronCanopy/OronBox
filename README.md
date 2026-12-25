@@ -4,7 +4,7 @@
 
 <h1 align="center">OronBox</h1>
 
-<p align="center">一个又好看又快的 VelaOS / ZeppOS 可穿戴设备管理软件，使用 Flutter 构建</p>
+<p align="center">一个又好看又快的 VelaOS / ZeppOS / OPPO 可穿戴设备管理软件，使用 Flutter 构建</p>
 
 <p align="center">
   <a href="https://github.com/OronCanopy/OronBox/releases"><img src="https://img.shields.io/github/v/release/OronCanopy/OronBox?display_name=tag&sort=semver&label=release" alt="Latest release"></a>
@@ -24,7 +24,7 @@
 
 ## OronBox 是什么？
 
-OronBox 是一款跨平台可穿戴设备管理工具，无需官方客户端，即可连接、管理 VelaOS / ZeppOS 设备，并为其安装资源、同步运动健康和天气等数据
+OronBox 是一款跨平台可穿戴设备管理工具，无需官方客户端，即可连接、管理 VelaOS / ZeppOS / OPPO 设备，并为其安装资源、同步运动健康和天气等数据
 
 ## 支持平台
 
@@ -46,7 +46,7 @@ OronBox 是一款跨平台可穿戴设备管理工具，无需官方客户端，
 
 | 设备/系列 | 状态 |
 |----------|------|
-| Xiaomi Smart Band 8 Pro / 9 / 9 Pro / 10 / 10 Pro / 11 | ✅ 已支持 |
+| Xiaomi Smart Band 8 / 8 Pro / 9 / 9 Pro / 10 / 10 Pro / 11 | ✅ 已支持 |
 | Xiaomi Watch S1 Pro / S3 系列 / S4 系列 / S5 系列 | ✅ 已支持 |
 | REDMI Watch 4 / 5 / 5 eSIM / 6 | ✅ 已支持 |
 
@@ -57,11 +57,17 @@ OronBox 是一款跨平台可穿戴设备管理工具，无需官方客户端，
 | Amazfit ZeppOS 设备 | ✅ 已支持 |
 | Xiaomi Smart Band 7 | ✅ 已支持 |
 
+### OPPO
+
+| 设备/系列 | 状态 |
+|----------|------|
+| OPPO Watch S / S2 | ✅ 已支持 |
+
 ## 功能支持
 
 | 功能 | 说明 |
 |------|------|
-| 连接 VelaOS 与 ZeppOS 设备 | 管理已配对设备及其连接状态 |
+| 连接 VelaOS、ZeppOS 与 OPPO 设备 | 管理已配对设备及其连接状态 |
 | 查看设备状态与资源概览 | 展示电量、存储空间、应用和表盘信息 |
 | 安装设备资源 | 安装表盘、应用和资源包 |
 | 管理 Canopus 模块 | 安装、启用、停用和卸载模块 |
@@ -72,7 +78,7 @@ OronBox 是一款跨平台可穿戴设备管理工具，无需官方客户端，
 | 检查或安装设备固件 | 支持完整/增量包下载安装和本地固件安装 |
 | 自动检查并提醒更新 | 涵盖设备固件、应用、表盘和插件 |
 | MiWear 工程模式 | 切换设备模式并更新工程模式设备的固件 |
-| 后台定时同步数据 | 每15分钟检查一次，每1小时同步一次 |
+| 后台定时同步数据 | 每 5 分钟检查一次，每 1 小时同步一次 |
 | 同步通知到设备 | 在 Android 上将所选应用的通知转发到设备 |
 | 同步音乐到设备 | 将 MP3 文件传输到设备音乐 |
 | 同步并导出设备录音 | 从设备取回录音并保存 |
@@ -83,13 +89,14 @@ OronBox 是一款跨平台可穿戴设备管理工具，无需官方客户端，
 | Wi-Fi 凭据协同同步 | 响应手表 Wi-Fi 扫描与网络认证请求，完成设备 Wi-Fi 快速配网 |
 | 手机辅助定位协同 | 手机后台为无独立 GPS 设备实时下发定位数据，辅助轨迹记录 |
 | 登录小米账号并支持 2FA | 提供 GNSS 星历数据下载和设备 authkey 获取能力 |
-| 绑定小米设备 | 支持本地绑定或使用小米账号绑定 |
+| 绑定小米设备 | 使用小米账号在线绑定 |
+| 登录 OPPO 账号 | 同步账号下已绑定的 OPPO 设备 |
 | 从小米运动健康日志读取 authkey | 从本地小米运动健康应用日志中解析并读取设备 authkey |
 | 同步小米设备 GNSS 星历 | 支持手表发起星历更新请求，需要登录小米账号 |
 | 浏览社区资源 | 支持 AstroBox-Repo、米坛社区和华米应用商店 |
 | 通过 OAuth 登录米坛社区 | 获取米坛社区资源 |
 | 从创作者中心发布资源 | 支持同步发布到米坛和 AstroBox-Repo |
-| 安装和运行插件 | 安装并运行 AstroBox-NG 插件 |
+| 安装和运行插件 | 安装并运行 AstroBox-NG 插件，支持 Wasm、JavaScript 与 Python，Python 运行时按需下载 |
 | 备份与恢复应用数据 | 导出和恢复设备配对信息、设置及其他应用数据 |
 | 本地 API 服务 | 为外部开发与自动化工具提供局域网 HTTP / SSE 服务，支持 mDNS 自动发现与 Ed25519 签名质询认证 |
 
@@ -126,6 +133,18 @@ fvm flutter pub get --enforce-lockfile
 - **Windows**　Visual Studio 2022（C++ 桌面工作负载），WebView2 SDK 由 `webview_all` 插件管理
 - **macOS**　Xcode，仅能在 macOS 主机上构建
 - **Android / Web**　无额外依赖
+
+### 非官方构建
+
+OronBox 服务端与 OPPO 账号密钥不随源码分发，缺少时构建照常完成，应用会标记为非官方构建并停用对应的联网功能，其余功能不受影响
+
+构建脚本会自动准备参数，直接使用 `flutter run` 时需先生成并传入：
+
+```sh
+source tool/build_common.sh
+python3 tool/prepare_build_integrity.py --version "$(get_version)" --commit "$(git rev-parse HEAD)"
+fvm flutter run --dart-define-from-file=build/integrity_defines.json
+```
 
 ### 一键构建
 

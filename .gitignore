@@ -146,6 +146,7 @@ tmp/
 
 # Local per-build client attestation configuration
 /config/integrity_defines.local.json
+/config/oplus_defines.local.json
 
 # Local documentation & research
 docs/

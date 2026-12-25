@@ -4,7 +4,7 @@
 
 <h1 align="center">OronBox</h1>
 
-<p align="center">A pretty fast wearable management tool for VelaOS and ZeppOS, built with Flutter</p>
+<p align="center">A pretty fast wearable management tool for VelaOS, ZeppOS and OPPO, built with Flutter</p>
 
 <p align="center">
   <a href="https://github.com/OronCanopy/OronBox/releases"><img src="https://img.shields.io/github/v/release/OronCanopy/OronBox?display_name=tag&sort=semver&label=release" alt="Latest release"></a>
@@ -24,7 +24,7 @@
 
 ## What is OronBox?
 
-OronBox is a cross-platform wearable device management tool that connects to and manages VelaOS / ZeppOS devices without the official client, installs resources, and synchronizes fitness and weather data.
+OronBox is a cross-platform wearable device management tool that connects to and manages VelaOS / ZeppOS / OPPO devices without the official client, installs resources, and synchronizes fitness and weather data.
 
 ## Supported platforms
 
@@ -45,7 +45,7 @@ OronBox is a cross-platform wearable device management tool that connects to and
 
 | Device / family | Status |
 |-----------------|--------|
-| Xiaomi Smart Band 8 Pro / 9 / 9 Pro / 10 / 10 Pro / 11 | ✅ Supported |
+| Xiaomi Smart Band 8 / 8 Pro / 9 / 9 Pro / 10 / 10 Pro / 11 | ✅ Supported |
 | Xiaomi Watch S1 Pro / S3 series / S4 series / S5 series | ✅ Supported |
 | REDMI Watch 4 / 5 / 5 eSIM / 6 | ✅ Supported |
 
@@ -56,11 +56,17 @@ OronBox is a cross-platform wearable device management tool that connects to and
 | Amazfit ZeppOS devices | ✅ Supported |
 | Xiaomi Smart Band 7 | ✅ Supported |
 
+### OPPO
+
+| Device / family | Status |
+|-----------------|--------|
+| OPPO Watch S / S2 | ✅ Supported |
+
 ## Feature support
 
 | Feature | Description |
 |---------|-------------|
-| Connect VelaOS and ZeppOS devices | Manage paired devices and their connection state |
+| Connect VelaOS, ZeppOS and OPPO devices | Manage paired devices and their connection state |
 | View device status and resource overview | Show battery, storage, apps and watch face information |
 | Install device resources | Install watch faces, apps, and resource packs |
 | Manage Canopus modules | Install, enable, disable, and uninstall modules |
@@ -71,7 +77,7 @@ OronBox is a cross-platform wearable device management tool that connects to and
 | Check or install device firmware | Download and install full or incremental packages, or install local firmware |
 | Automatically check for updates and notify users | Covers device firmware, apps, watch faces, and plugins |
 | MiWear engineering mode | Switch device modes and update firmware on devices in engineering mode |
-| Schedule background data synchronization | Check every 15 minutes and synchronize every hour |
+| Schedule background data synchronization | Check every 5 minutes and synchronize every hour |
 | Sync notifications to the device | Forward notifications from selected Android apps to the wearable |
 | Sync music to the device | Transfer MP3 files to the device music library |
 | Sync and export device recordings | Retrieve and save recordings from the device |
@@ -82,13 +88,14 @@ OronBox is a cross-platform wearable device management tool that connects to and
 | Wi-Fi credential synchronization | Respond to watch Wi-Fi scan and auth requests for quick network setup |
 | Assisted phone location sync | Stream real-time location fixes from the phone for watches without standalone GPS |
 | Sign in to Xiaomi accounts with 2FA | Download GNSS ephemeris data and obtain the device authkey |
-| Pair Xiaomi devices | Pair locally or use a Xiaomi account |
+| Pair Xiaomi devices | Pair online with a Xiaomi account |
+| Sign in to OPPO accounts | Sync the OPPO devices linked to the account |
 | Read authkey from Xiaomi Fitness logs | Parse local Xiaomi Fitness app logs to retrieve the device authkey |
 | Sync Xiaomi device GNSS ephemeris | Support watch-initiated ephemeris updates; Xiaomi account required |
 | Browse community resources | Browse AstroBox-Repo, BandBBS, and the Amazfit app store |
 | Sign in to BandBBS with OAuth | Obtain BandBBS community resources |
 | Publish resources from the creator center | Publish to BandBBS and AstroBox-Repo |
-| Install and run plugins | Install and run AstroBox-NG plugins |
+| Install and run plugins | Install and run AstroBox-NG plugins written for Wasm, JavaScript, or Python; the Python runtime is downloaded on demand |
 | Back up and restore app data | Export and restore device pairing information, settings, and other app data |
 | Local API Server | Provide a local HTTP and SSE API server for external tools, featuring mDNS broadcast and Ed25519 challenge authentication |
 
@@ -125,6 +132,18 @@ fvm flutter pub get --enforce-lockfile
 - **Windows** — Visual Studio 2022 (Desktop development with C++). The `webview_all` plugin manages the WebView2 SDK
 - **macOS** — Xcode, macOS hosts only
 - **Android / Web** — No extra dependencies
+
+### Unofficial builds
+
+Keys for the OronBox server and OPPO accounts are not distributed with the source. Without them the build still succeeds, but the app is marked as unofficial and the matching online features are turned off. Everything else works as usual.
+
+The build scripts prepare these parameters automatically. To use `flutter run` directly, generate and pass them first:
+
+```sh
+source tool/build_common.sh
+python3 tool/prepare_build_integrity.py --version "$(get_version)" --commit "$(git rev-parse HEAD)"
+fvm flutter run --dart-define-from-file=build/integrity_defines.json
+```
 
 ### Build everything
 

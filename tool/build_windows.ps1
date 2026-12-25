@@ -94,7 +94,7 @@ if ($Dev) {
 $FullGitHash = (git -C $ProjectRoot rev-parse HEAD)
 if ($LASTEXITCODE -ne 0) { throw "Could not read the full Git commit" }
 & python (Join-Path $ScriptDir "prepare_build_integrity.py") --project-root $ProjectRoot --version $Version --commit $FullGitHash
-if ($LASTEXITCODE -ne 0) { throw "Client attestation configuration failed" }
+if ($LASTEXITCODE -ne 0) { throw "Build key configuration failed" }
 $IntegrityDefines = Join-Path $ProjectRoot "build/integrity_defines.json"
 
 New-Item -ItemType Directory -Force -Path $ReleaseDir | Out-Null

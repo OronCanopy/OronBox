@@ -13,12 +13,12 @@ This file states, as required by AGPL-3.0 section 5, the material in OronBox tha
 | [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) | `lib/src/device/xiaomi/health/` | 格式参照 | 小米健康与运动数据解析以 Mi Fitness 逆向 schema 为依据自行实现，个别文件布局参照其解析器 |
 | [AstralSightStudios/AstroBox-NG-Module-Bluetooth](https://github.com/AstralSightStudios/AstroBox-NG-Module-Bluetooth) | `lib/src/device/core/`、`lib/src/core/services/` | 流程参考 | 蓝牙连接流程对齐 |
 | [AstralSightStudios/AstroBox-NG-Module-Account](https://github.com/AstralSightStudios/AstroBox-NG-Module-Account) | `lib/src/features/accounts/` | 流程参考 | 小米账号登录与 authkey 获取流程对齐 |
-| [AstralSightStudios/AstroBox-NG-Module-Provider](https://github.com/AstralSightStudios/AstroBox-NG-Module-Provider) | `lib/src/data/astrobox/`、`lib/src/data/oronbox/` | 流程参考 | 社区资源索引与清单解析流程对齐 |
+| [AstralSightStudios/AstroBox-NG-Module-Provider](https://github.com/AstralSightStudios/AstroBox-NG-Module-Provider) | `lib/src/data/astrobox/` | 流程参考 | 社区资源索引与清单解析流程对齐 |
 | [AstralSightStudios/AstroBox-NG-Module-AppWasm](https://github.com/AstralSightStudios/AstroBox-NG-Module-AppWasm) | `lib/src/core/services/rfcomm_driver_web.dart` | 流程参考 | Web Serial 与浏览器端连接流程对齐 |
 | [AstralSightStudios/AstroBox-Public](https://github.com/AstralSightStudios/AstroBox-Public) | `lib/src/app/`、`lib/src/features/` | 设计参考 | 界面结构与交互设计 |
 | [Kazumi](https://github.com/Predidit/Kazumi) | `lib/src/app/theme/`、`lib/src/app/widgets/` | 设计参考 | Material Design 组件与界面设计 |
-| [Breezy Weather](https://github.com/breezy-weather/breezy-weather) | `lib/src/features/devices/services/xiaomi_weather_sync_service.dart` | 数据参考 | 中国天气源实现 |
-| [Open-Meteo](https://open-meteo.com/) | `lib/src/features/devices/services/xiaomi_weather_sync_service.dart` | 数据参考 | 天气预报、空气质量与地点搜索数据，遵循 CC BY 4.0 |
+| [Breezy Weather](https://github.com/breezy-weather/breezy-weather) | `lib/src/features/devices/services/weather_sync_service.dart` | 数据参考 | 中国天气源实现 |
+| [Open-Meteo](https://open-meteo.com/) | `lib/src/features/devices/services/weather_sync_service.dart` | 数据参考 | 天气预报、空气质量与地点搜索数据，遵循 CC BY 4.0 |
 
 以上项目除 Open-Meteo 的部分数据适用 CC BY 4.0 外，均以 AGPL-3.0 授权；许可全文副本见 `assets/licenses/`
 

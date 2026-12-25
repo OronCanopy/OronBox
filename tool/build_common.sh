@@ -12,7 +12,7 @@ BUILD_USER=""
 
 APP_NAME="oronbox"
 PACKAGE_NAME="org.zxor.oronbox"
-DESCRIPTION="A pretty fast wearable management tool for VelaOS and ZeppOS built with Flutter."
+DESCRIPTION="A pretty fast wearable management tool for VelaOS, ZeppOS and OPPO built with Flutter."
 MAINTAINER="OronCanopy"
 LICENSE="AGPL-3.0"
 HOMEPAGE="https://github.com/OronCanopy/OronBox"

@@ -69,6 +69,9 @@ def check_sources(repository, name):
                 'lib/src/features/resources/services/resource_install_service.dart',
             }:
                 preserved.append('com.oronbox.')
+        if repository == ROOT and relative == 'lib/src/core/services/app_image_cache.dart':
+            # Cache directory, not a platform channel name.
+            preserved.append('oronbox/images')
         if name == 'wear_location' and relative == 'android/src/main/kotlin/org/oroncanopy/wear_location/WearLocationPlugin.kt':
             # Reads the old permission-request flag during migration.
             preserved.append('oronbox_location')

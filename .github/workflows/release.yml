@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  FLUTTER_VERSION: 3.50.1
+  FLUTTER_VERSION: 3.50.4
   ORONBOX_RETRY_ATTEMPTS: 3
   ORONBOX_RETRY_DELAY_SECONDS: 10
 
@@ -83,12 +83,14 @@ jobs:
         shell: bash
         env:
           ORONBOX_AUTH_MASTER: ${{ secrets.ORONBOX_AUTH_MASTER }}
+          ORONBOX_OPLUS_DEFINES: ${{ secrets.ORONBOX_OPLUS_DEFINES }}
           OB_BUILD_VERSION: ${{ needs.validate.outputs.version }}
           OB_BUILD_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           [[ -n "$ORONBOX_AUTH_MASTER" ]] || { echo 'Missing required secret: ORONBOX_AUTH_MASTER' >&2; exit 1; }
-          python tool/prepare_build_integrity.py --version "$OB_BUILD_VERSION" --commit "$OB_BUILD_COMMIT"
+          [[ -n "$ORONBOX_OPLUS_DEFINES" ]] || { echo 'Missing required secret: ORONBOX_OPLUS_DEFINES' >&2; exit 1; }
+          python tool/prepare_build_integrity.py --version "$OB_BUILD_VERSION" --commit "$OB_BUILD_COMMIT" --require-keys
 
       - uses: actions/setup-java@v4
         with:
@@ -190,12 +192,14 @@ jobs:
         shell: bash
         env:
           ORONBOX_AUTH_MASTER: ${{ secrets.ORONBOX_AUTH_MASTER }}
+          ORONBOX_OPLUS_DEFINES: ${{ secrets.ORONBOX_OPLUS_DEFINES }}
           OB_BUILD_VERSION: ${{ needs.validate.outputs.version }}
           OB_BUILD_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           [[ -n "$ORONBOX_AUTH_MASTER" ]] || { echo 'Missing required secret: ORONBOX_AUTH_MASTER' >&2; exit 1; }
-          python tool/prepare_build_integrity.py --version "$OB_BUILD_VERSION" --commit "$OB_BUILD_COMMIT"
+          [[ -n "$ORONBOX_OPLUS_DEFINES" ]] || { echo 'Missing required secret: ORONBOX_OPLUS_DEFINES' >&2; exit 1; }
+          python tool/prepare_build_integrity.py --version "$OB_BUILD_VERSION" --commit "$OB_BUILD_COMMIT" --require-keys
 
       - name: Cache Flutter SDK (arm64)
         if: matrix.arch == 'arm64'
@@ -346,12 +350,14 @@ jobs:
         shell: bash
         env:
           ORONBOX_AUTH_MASTER: ${{ secrets.ORONBOX_AUTH_MASTER }}
+          ORONBOX_OPLUS_DEFINES: ${{ secrets.ORONBOX_OPLUS_DEFINES }}
           OB_BUILD_VERSION: ${{ needs.validate.outputs.version }}
           OB_BUILD_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           [[ -n "$ORONBOX_AUTH_MASTER" ]] || { echo 'Missing required secret: ORONBOX_AUTH_MASTER' >&2; exit 1; }
-          python tool/prepare_build_integrity.py --version "$OB_BUILD_VERSION" --commit "$OB_BUILD_COMMIT"
+          [[ -n "$ORONBOX_OPLUS_DEFINES" ]] || { echo 'Missing required secret: ORONBOX_OPLUS_DEFINES' >&2; exit 1; }
+          python tool/prepare_build_integrity.py --version "$OB_BUILD_VERSION" --commit "$OB_BUILD_COMMIT" --require-keys
 
       - uses: subosito/flutter-action@v2
         with:
@@ -412,12 +418,14 @@ jobs:
         shell: bash
         env:
           ORONBOX_AUTH_MASTER: ${{ secrets.ORONBOX_AUTH_MASTER }}
+          ORONBOX_OPLUS_DEFINES: ${{ secrets.ORONBOX_OPLUS_DEFINES }}
           OB_BUILD_VERSION: ${{ needs.validate.outputs.version }}
           OB_BUILD_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
           [[ -n "$ORONBOX_AUTH_MASTER" ]] || { echo 'Missing required secret: ORONBOX_AUTH_MASTER' >&2; exit 1; }
-          python tool/prepare_build_integrity.py --version "$OB_BUILD_VERSION" --commit "$OB_BUILD_COMMIT"
+          [[ -n "$ORONBOX_OPLUS_DEFINES" ]] || { echo 'Missing required secret: ORONBOX_OPLUS_DEFINES' >&2; exit 1; }
+          python tool/prepare_build_integrity.py --version "$OB_BUILD_VERSION" --commit "$OB_BUILD_COMMIT" --require-keys
 
       - uses: subosito/flutter-action@v2
         with:
