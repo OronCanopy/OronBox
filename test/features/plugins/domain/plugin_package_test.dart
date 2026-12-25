@@ -137,14 +137,66 @@ void main() {
         throwsFormatException,
       );
     });
+
+    test('validates and matches install_extensions without claiming builtin types', () {
+      final package = const PluginPackageReader().read(
+        _package(
+          apiLevel: 4,
+          entry: 'plugin.wasm',
+          installExtensions: const ['.Demo', 'abc'],
+        ),
+      );
+      expect(package.manifest.handlesInstallFile('my.file.DEMO'), isTrue);
+      expect(package.manifest.handlesInstallFile('my.abc'), isTrue);
+      expect(package.manifest.handlesInstallFile('.demo'), isFalse);
+      expect(package.manifest.handlesInstallFile('x.demo.zip'), isFalse);
+      expect(package.manifest.toJson()['installExtensions'], ['.Demo', 'abc']);
+
+      expect(
+        () => const PluginPackageReader().read(
+          _package(
+            apiLevel: 3,
+            entry: 'plugin.wasm',
+            installExtensions: const ['demo'],
+          ),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => const PluginPackageReader().read(
+          _package(
+            apiLevel: 4,
+            storageDirs: false,
+            entry: 'plugin.wasm',
+            installExtensions: const ['demo'],
+          ),
+        ),
+        throwsFormatException,
+      );
+      for (final bad in const ['*', '', '.', 'a/b', '.ABP', 'ZIP', 'face']) {
+        expect(
+          () => const PluginPackageReader().read(
+            _package(
+              apiLevel: 4,
+              entry: 'plugin.wasm',
+              installExtensions: [bad],
+            ),
+          ),
+          throwsFormatException,
+        );
+      }
+    });
   });
 }
 
 Uint8List _package({
+  int apiLevel = 1,
   String? runtime,
   int? wasiVersion = 3,
   required String entry,
   List<String> permissions = const [],
+  List<String> installExtensions = const [],
+  bool? storageDirs,
   List<int>? entryBytes,
   String? archiveEntryName,
   bool includeEntry = true,
@@ -155,11 +207,13 @@ Uint8List _package({
     'version': '1.0.0',
     'author': 'OronBox',
     'description': 'Test plugin',
-    'api_level': 1,
+    'api_level': apiLevel,
     if (runtime != null) 'runtime': runtime,
     if (wasiVersion != null) 'wasi_version': wasiVersion,
     'entry': entry,
     'permissions': permissions,
+    if (installExtensions.isNotEmpty) 'install_extensions': installExtensions,
+    if (storageDirs != null) 'storage_dirs': storageDirs,
   };
   final content =
       entryBytes ??

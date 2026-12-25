@@ -51,7 +51,7 @@ final class WasmScope {
     late final WasmAbpInstance instance;
     try {
       _ensureActive();
-      // Core assets such as QuickJS import WASI Preview 1.
+      // Codec modules may import WASI Preview 1.
       instance = await module.instantiateAsync(
         withWasi: withWasi,
         preopens: preopens,

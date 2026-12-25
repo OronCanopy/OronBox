@@ -39,6 +39,11 @@ final class WasmCompilationCache {
       final directory = await (_directory ??= _resolveDirectory());
       await _configure(directory);
       _corePrepared = true;
+      try {
+        await WasmCommand.pruneCache();
+      } catch (_) {
+        /* Rebuildable cache maintenance must not prevent execution. */
+      }
     });
     return _directory!;
   }
@@ -55,6 +60,11 @@ final class WasmCompilationCache {
     WasmAbpEngine.shared;
     await Isolate.run(() => WasmAbpEngine.shared.configureCache(directory));
   }
+
+  static Future<void> prune({Set<String>? retainedSources}) =>
+      _exclusive(() async {
+        await WasmCommand.pruneCache(retainedSources: retainedSources);
+      });
 
   static Future<void> clear() => _exclusive(() async {
     final directory = await (_directory ??= _resolveDirectory());

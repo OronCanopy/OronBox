@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:oronbox/src/core/errors/platform_capability_error.dart';
+import 'package:oronbox/src/core/services/webview_storage.dart';
+import 'package:oronbox/src/features/plugins/application/plugin_web_session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +62,42 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('plugin frontend and browser share only their own environment', (
+    tester,
+  ) async {
+    await mount(tester);
+    final frontend = PluginWebSession(id: 'fixture', host: _WebHost());
+    await tester.runAsync(frontend.open);
+    expect(frontend.error, isNull);
+    final profile =
+        (frontend.view!.controller.platform as TestWebViewController)
+            .params
+            .profileName;
+    final account = await WebViewStorage.open('account:oplus');
+    expect(profile, isNot(account.name));
+    await account.close();
+    final browser = PluginBrowserSessions(pluginId: 'fixture');
+    await browser.handle('browser.open', [
+      {'url': 'https://example.test', 'storage-scope': 'account:oplus'},
+    ]);
+    await tester.pumpAndSettle();
+    expect(platform.controllers.last.params.profileName, profile);
+    final other = PluginBrowserSessions(pluginId: 'other');
+    await other.handle('browser.open', [
+      {'url': 'https://example.test'},
+    ]);
+    await tester.pumpAndSettle();
+    expect(platform.controllers.last.params.profileName, isNot(profile));
+    final otherClosed = other.close();
+    await tester.pumpAndSettle();
+    await otherClosed;
+    final browserClosed = browser.close();
+    await tester.pumpAndSettle();
+    await browserClosed;
+    frontend.dispose();
+    await tester.pump();
+  });
 
   testWidgets('closing removes the page before releasing its native WebView', (
     tester,
@@ -131,7 +170,7 @@ void main() {
       expect(platform.controllers.single.closes, 1);
       expect(
         platform.controllers.single.params.sessionMode,
-        WebViewSessionMode.incognito,
+        WebViewSessionMode.shared,
       );
       await browser.close();
     },
@@ -147,9 +186,10 @@ void main() {
       browser.handle('browser.open', [
         {'url': 'https://example.test'},
       ]),
-      throwsStateError,
+      throwsA(isA<PlatformCapabilityError>()),
     );
-    expect(platform.controllers.single.closes, 1);
+    expect(platform.controllers, isEmpty);
+    expect(platform.anchors.single.closes, 1);
     await browser.close();
   });
   testWidgets('back cancels interception and releases the owned session', (
@@ -349,6 +389,16 @@ void main() {
       await tester.pump();
     },
   );
+}
+
+class _WebHost implements OronBoxCommandBus {
+  @override
+  Stream<CommandEvent> get events => const Stream.empty();
+  @override
+  Future<CommandResult> execute(OronBoxCommand command) async =>
+      CommandResult.success({'generation': 1, 'html': '<p>fixture</p>'});
+  @override
+  Future<void> close() async {}
 }
 
 class _WindowHost implements OronBoxCommandBus {

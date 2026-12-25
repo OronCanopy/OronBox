@@ -88,9 +88,15 @@ class AstroBoxNgPluginRepository implements PluginRepository {
       final permissions = (manifest['permissions'] as List? ?? [])
           .map((e) => e.toString())
           .toList(growable: false);
-      final additionalFiles = (manifest['additional_files'] as List? ?? [])
-          .map((e) => e.toString())
-          .toList(growable: false);
+      final additionalFiles =
+          {
+                ...(manifest['additional_files'] as List? ?? []).map(
+                  (e) => e.toString(),
+                ),
+                if (identity.webEntry case final entry?) entry,
+              }
+              .where((path) => path != entryWasm && path != iconName)
+              .toList(growable: false);
 
       final normalizedBase = _buildFolderBase(rawRepo, folder);
       final iconUrl = iconName.isNotEmpty ? '$normalizedBase$iconName' : null;

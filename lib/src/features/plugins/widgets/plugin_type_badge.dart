@@ -10,7 +10,7 @@ class PluginTypeBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final label = switch (runtime) {
-      'wasm' => l10n.pluginTypeAstroBox,
+      'wasm' || 'javascript' || 'python' => l10n.pluginTypeAstroBox,
       'js' || 'hybrid' => l10n.pluginRetiredFormat,
       _ => null,
     };

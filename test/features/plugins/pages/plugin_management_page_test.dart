@@ -46,11 +46,26 @@ void main() {
     expect(find.text(l10n.pluginEnable), findsNothing);
     expect(find.text(l10n.pluginDisable), findsNothing);
     expect(find.text(l10n.pluginAutoStart), findsNothing);
+    final uninstall = find.widgetWithText(FilledButton, l10n.uninstall);
+    expect(uninstall, findsOneWidget);
+    expect(tester.getSize(uninstall).width, greaterThan(400));
     expect(find.byIcon(Icons.delete_outline), findsOneWidget);
     await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
     expect(host.removed, isFalse);
     expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(host.removed, isFalse);
+    await tester.tap(uninstall);
+    await tester.pumpAndSettle();
+    host.failRemoval = true;
+    await tester.tap(find.widgetWithText(FilledButton, l10n.uninstall).last);
+    await tester.pumpAndSettle();
+    expect(host.removed, isFalse);
+    expect(find.byType(PluginManagementPage), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(tester.widget<FilledButton>(uninstall).onPressed, isNotNull);
   });
 
   testWidgets('header actions stay side by side and toggle plugin activation', (
@@ -148,6 +163,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(DropdownButton<String>), findsNothing);
+      await Scrollable.ensureVisible(
+        tester.element(targetTile),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(targetTile);
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.pluginPermissionDeny).last);
@@ -226,6 +246,7 @@ class _Host implements OronBoxCommandBus {
   Map<String, Object?>? lastPermission;
   bool removed = false;
   bool retired = false;
+  bool failRemoval = false;
   final policies = <String, Object?>{
     targetKey: {
       'capability': 'interconnect',
@@ -250,6 +271,7 @@ class _Host implements OronBoxCommandBus {
           'apiLevel': 1,
           'description': 'Description',
           'retired': retired,
+          'runtime': retired ? 'js' : 'wasm',
           'permissions': ['interconnect'],
           'permissionPolicies': policies,
           ...settings,
@@ -264,6 +286,11 @@ class _Host implements OronBoxCommandBus {
           ...(command.params['policy'] as Map).cast<String, Object?>(),
         };
       case 'plugin.remove':
+        if (failRemoval) {
+          return const CommandResult.failure(
+            CommandError('fixture', 'Removal failed'),
+          );
+        }
         removed = true;
     }
     return const CommandResult.success();

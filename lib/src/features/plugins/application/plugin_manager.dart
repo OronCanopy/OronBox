@@ -8,6 +8,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:math';
 
+import 'package:crypto/crypto.dart';
+import 'package:oronbox/src/core/wasm/wasm_compilation_cache.dart';
+import 'package:oronbox/src/core/javascript/python_runtime_assets.dart';
+import 'package:oronbox/src/core/javascript/script_runtime_assets.dart';
+import 'package:oronbox/src/core/storage/app_data_directory.dart';
+
 import '../domain/plugin_host_settings.dart';
 
 import 'package:oronbox/src/core/services/background_task_guard.dart';
@@ -44,9 +50,12 @@ import 'package:oronbox/src/features/plugins/application/plugin_permission_broke
 import 'package:oronbox/src/features/plugins/application/plugin_host_environment.dart';
 import 'package:oronbox/src/features/plugins/runtime/plugin_runtime.dart';
 import 'package:oronbox/src/features/plugins/runtime/plugin_runtime_wasm.dart';
+import 'package:oronbox/src/features/plugins/runtime/plugin_runtime_script.dart';
 import 'package:oronbox/src/core/wasm/wasm_runtime.dart';
 import 'package:oronbox/src/core/wasm/wasm_compatibility.dart';
 import 'package:oronbox/src/features/plugins/storage/plugin_storage.dart';
+import 'package:oronbox/src/features/plugins/storage/plugin_key_values.dart';
+import 'package:oronbox/src/features/plugins/storage/plugin_storage_maintenance.dart';
 import 'package:oronbox/src/features/plugins/storage/plugin_storage_factory.dart';
 
 export 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart';
@@ -58,6 +67,7 @@ part 'plugin_ng_host.dart';
 part 'plugin_host_files.dart';
 part 'plugin_host_interconnect.dart';
 part 'plugin_host_queue.dart';
+part 'plugin_web_host.dart';
 
 class PluginManager {
   PluginManager({
@@ -101,6 +111,35 @@ class PluginManager {
   final DeviceManagerState Function() readDeviceState;
   final void Function(CommandEvent event) emitEvent;
   final _plugins = <String, InstalledPlugin>{};
+  final _webGenerations = <String, int>{};
+
+  Future<void> _pruneCompilationCache() async {
+    try {
+      final source =
+          (jsonDecode(await rootBundle.loadString('assets/wasm/release.json'))
+                  as Map)['modules']
+              as Map;
+      final retained = source.values.cast<String>().toSet()
+        ..add(ScriptRuntimeAssets.quickJsHash);
+      for (final plugin in _plugins.values) {
+        if (plugin.manifest.runtime == PluginRuntimeType.wasm &&
+            !plugin.manifest.retired) {
+          retained.add(sha256.convert(plugin.entryBytes).toString());
+        }
+      }
+      final python = await openAppDataDirectory(PythonRuntimeAssets.root);
+      if (await python.read('manifest.json') != null) {
+        retained.add(
+          (await sha256.bind(python.readStream('python.wasm')).first)
+              .toString(),
+        );
+      }
+      await WasmCompilationCache.prune(retainedSources: retained);
+    } catch (error) {
+      _log.fine('Compilation cache maintenance deferred', error);
+    }
+  }
+
   final _hostSettings = <String, Map<String, Object?>>{};
   final _hostWrites = <String, Future<void>>{};
   final _managementOperations = <String, Future<void>>{};
@@ -399,11 +438,13 @@ class PluginManager {
           return _summary(previous, includeIcon: includeIcon);
         }
       }
-      final config = previous?.config ?? const <String, Object?>{};
       await _closeRuntime(id);
+      // Closing drains accepted storage writes before the replacement snapshots them.
+      final config = _plugins[id]?.config ?? const <String, Object?>{};
       _failures.remove(id);
       final plugin = await (await _storage).install(package, config: config);
       _plugins[id] = plugin;
+      unawaited(_pruneCompilationCache());
       _emitState(id);
       return _summary(plugin, includeIcon: includeIcon);
     });
@@ -417,6 +458,8 @@ class PluginManager {
       'ui': _uiNodes[id] ?? const <Object?>[],
       'page': _openPages[id],
       'permissionPolicies': await _permissionBroker.policies(id),
+      'storageUsage': await (await _storage).usage(id, plugin.config),
+      'webGeneration': _webGenerations[id],
     };
   }
 
@@ -454,24 +497,31 @@ class PluginManager {
     _emitState(id);
   }
 
-  Future<void> clearData(String id) async {
+  Future<void> clearData(String id, {bool cacheOnly = false}) async {
     if (maintainingData) throw StateError('Data maintenance is active');
     await initialize();
-    await _withManagement(id, () async {
+    final wasRunning = await _withManagement(id, () async {
       final plugin = _requirePlugin(id);
+      final wasRunning = _runtimes.containsKey(id);
       _suspendedPlugins.remove(id);
       _suspendedDeadlines.remove(id);
       await _closeRuntime(id);
-      await _permissionBroker.clearPlugin(id);
       await _awaitHostWrites(id);
-      await (await _storage).clearPluginData(id);
-      _hostSettings.remove(id);
-      _plugins[id] = plugin.copyWith(config: const {});
+      final storage = await _storage;
+      await storage.clearArea(id, '/cache');
+      await storage.clearArea(id, '/temp');
+      if (!cacheOnly) {
+        await storage.clearArea(id, '/data');
+        await storage.writeConfig(id, const {});
+        _plugins[id] = plugin.copyWith(config: const {});
+      }
       _failures.remove(id);
       _uiNodes.remove(id);
       _openPages.remove(id);
       _emitState(id);
+      return wasRunning;
     });
+    if (wasRunning) await _ensureRuntime(id);
   }
 
   Future<void> remove(String id) async {
@@ -488,6 +538,7 @@ class PluginManager {
       _suspendedPlugins.remove(id);
       _suspendedDeadlines.remove(id);
       _plugins.remove(id);
+      unawaited(_pruneCompilationCache());
       _failures.remove(id);
       _uiNodes.remove(id);
       _providers.removeWhere((_, provider) => provider.pluginId == id);
@@ -626,10 +677,20 @@ class PluginManager {
     if (_closed || !identical(_runtimeLifetimes[id], lifetime)) {
       throw StateError('Plugin startup cancelled');
     }
+    _webGenerations[id] = (_webGenerations[id] ?? 0) + 1;
     if (plugin.manifest.retired) {
       throw UnsupportedError('This plugin format has been retired');
     }
-    final PluginRuntime runtime = WasmPluginRuntime(storage: storage);
+    final PluginRuntime runtime = switch (plugin.manifest.runtime) {
+      PluginRuntimeType.javascript || PluginRuntimeType.python =>
+        ScriptPluginRuntime(manifest: plugin.manifest, storage: storage),
+      _ => WasmPluginRuntime(
+        storage: storage,
+        mountStorage:
+            plugin.manifest.storageDirs ??
+            (plugin.manifest.installExtensions.isNotEmpty ? true : null),
+      ),
+    };
     if (_closed || !identical(_runtimeLifetimes[id], lifetime)) {
       throw StateError('Plugin startup cancelled');
     }

@@ -13,11 +13,12 @@ import 'plugin_component_worker.dart';
 import 'plugin_wasi_sandbox.dart';
 
 final class WasmPluginRuntime implements PluginRuntime {
-  WasmPluginRuntime({required this.storage});
+  WasmPluginRuntime({required this.storage, this.mountStorage});
 
   static final _log = Logger('WasmPluginRuntime');
 
   final PluginStorage storage;
+  final bool? mountStorage;
   PluginComponentWorker? _componentWorker;
   var _closed = true;
   var _generation = 0;
@@ -28,6 +29,8 @@ final class WasmPluginRuntime implements PluginRuntime {
     'format': 'component_model',
     'running': !_closed,
     'instantiated': _componentWorker != null,
+    'storageMounted':
+        _componentWorker?.storageMounted ?? (mountStorage ?? true),
     if (_componentWorker case final worker?) 'native': worker.nativeDiagnostics,
   };
 
@@ -67,6 +70,7 @@ final class WasmPluginRuntime implements PluginRuntime {
           final preopens = await createPluginWasiPreopens(
             pluginId: pluginId,
             storage: storage,
+            mountStorage: mountStorage ?? true,
           );
           if (_closed || generation != _generation) {
             throw StateError('Plugin closed during startup');
@@ -78,6 +82,7 @@ final class WasmPluginRuntime implements PluginRuntime {
           final worker = await PluginComponentWorker.start(
             bytes: entryBytes,
             apiLevel: apiLevel,
+            autoStorageMounts: apiLevel == 5 && mountStorage == null,
             preopens: preopens,
             hostCall: (method, args) async => await hostCall(method, args),
             onReady: (worker) {

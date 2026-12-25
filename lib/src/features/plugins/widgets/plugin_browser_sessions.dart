@@ -36,7 +36,10 @@ class PluginBrowserSessions {
               ? null
               : GoRouter.of(rootNavigatorKey.currentContext!));
       if (router == null) throw StateError('Application window unavailable');
-      final session = AppWebViewSession(options);
+      final session = AppWebViewSession({
+        ...options,
+        'storage-scope': 'plugin:$pluginId',
+      });
       final opening = () async {
         try {
           await session.initialize(detached: usesDesktopWebViewWindows);

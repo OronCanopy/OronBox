@@ -8,7 +8,7 @@ import 'package:crypto/crypto.dart';
 
 import 'plugin_permission.dart';
 
-enum PluginRuntimeType { wasm, js, hybrid }
+enum PluginRuntimeType { wasm, javascript, python, js, hybrid }
 
 class PluginFormatRetired extends FormatException implements CodedError {
   const PluginFormatRetired() : super('This plugin format has been retired');
@@ -36,6 +36,12 @@ class PluginManifest {
     required this.permissions,
     this.website,
     this.iconPath,
+    this.webEntry,
+    this.storageDirs,
+    this.installExtensions = const [],
+    this.i18n,
+    this.enableSettingsButton,
+    this.disableDefaultPadding,
   });
 
   final String id;
@@ -50,6 +56,47 @@ class PluginManifest {
   final List<String> permissions;
   final String? website;
   final String? iconPath;
+  final String? webEntry;
+  final bool? storageDirs;
+  final List<String> installExtensions;
+  final Map<String, Object?>? i18n;
+  final bool? enableSettingsButton;
+  final bool? disableDefaultPadding;
+
+  /// Whether this plugin claims local dropped files matching [path].
+  bool handlesInstallFile(String path) {
+    final name = path.split(RegExp(r'[/\\]')).last;
+    final dot = name.lastIndexOf('.');
+    if (dot <= 0 || dot == name.length - 1) return false;
+    final ext = name.substring(dot + 1).toLowerCase();
+    return installExtensions.any(
+      (entry) =>
+          validInstallExtension(entry) &&
+          (entry.startsWith('.') ? entry.substring(1) : entry).toLowerCase() ==
+              ext,
+    );
+  }
+
+  static const _reservedInstallExtensions = <String>{
+    'abp',
+    'crpack',
+    'canopus',
+    'rpk',
+    'face',
+    'bin',
+    'zip',
+    'pkg',
+    'mwz',
+    'abtheme',
+  };
+
+  static final _installExtensionPattern = RegExp(r'^[A-Za-z0-9_-]{1,32}$');
+
+  static bool validInstallExtension(String value) {
+    final ext = value.startsWith('.') ? value.substring(1) : value;
+    return _installExtensionPattern.hasMatch(ext) &&
+        !_reservedInstallExtensions.contains(ext.toLowerCase());
+  }
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -64,6 +111,14 @@ class PluginManifest {
     'permissions': permissions,
     if (website != null) 'website': website,
     if (iconPath != null) 'iconPath': iconPath,
+    if (webEntry != null) 'webEntry': webEntry,
+    if (storageDirs != null) 'storageDirs': storageDirs,
+    if (installExtensions.isNotEmpty) 'installExtensions': installExtensions,
+    if (i18n != null) 'i18n': i18n,
+    if (enableSettingsButton != null)
+      'enableSettingsButton': enableSettingsButton,
+    if (disableDefaultPadding != null)
+      'disableDefaultPadding': disableDefaultPadding,
   };
 }
 
@@ -157,6 +212,13 @@ class PluginPackageReader {
     if (manifest.iconPath != null && !entries.containsKey(manifest.iconPath)) {
       throw FormatException('ABP icon is missing: ${manifest.iconPath}');
     }
+    if (manifest.webEntry case final webEntry?) {
+      final html = entries[webEntry];
+      if (html == null || html.isEmpty || html.length > 8 * 1024 * 1024) {
+        throw const FormatException('Plugin web entry is missing or invalid');
+      }
+      utf8.decode(html);
+    }
     return PluginPackage(manifest: manifest, files: Map.unmodifiable(entries));
   }
 
@@ -170,16 +232,27 @@ class PluginPackageReader {
     final apiLevel = (json['api_level'] as num?)?.toInt() ?? 1;
     final name = _requiredString(json, 'name');
     final rawRuntime = json['runtime']?.toString().trim();
-    // AstroBox-NG declares its WASI version. OronBox packages declare a runtime.
+    // API 5 adds script runtimes; explicit runtime fields in older formats remain retired.
     final wasiVersion = json['wasi_version'];
+    final officialV5 =
+        apiLevel == 5 &&
+        {null, '', 'component', 'javascript', 'python'}.contains(rawRuntime);
+    if (apiLevel == 5 &&
+        (!officialV5 || wasiVersion is! int || wasiVersion < 0)) {
+      throw const FormatException('Invalid API 5 runtime or WASI version');
+    }
     final retired =
-        rawRuntime?.isNotEmpty == true ||
-        wasiVersion is! int ||
-        wasiVersion < 1;
+        !officialV5 &&
+        (rawRuntime?.isNotEmpty == true ||
+            wasiVersion is! int ||
+            wasiVersion < 1);
     if (retired && !allowRetired) {
       throw const PluginFormatRetired();
     }
     final runtime = switch (rawRuntime) {
+      'component' when officialV5 => PluginRuntimeType.wasm,
+      'javascript' when officialV5 => PluginRuntimeType.javascript,
+      'python' when officialV5 => PluginRuntimeType.python,
       null || '' || 'wasm' => PluginRuntimeType.wasm,
       'js' when allowRetired => PluginRuntimeType.js,
       'hybrid' when allowRetired => PluginRuntimeType.hybrid,
@@ -198,12 +271,46 @@ class PluginPackageReader {
         : _normalizePath(iconPath);
     final id = _extractPluginId(json, name);
     final suffix = entry.split('.').last.toLowerCase();
-    if (runtime == PluginRuntimeType.wasm
-        ? suffix != 'wasm'
-        : !{'js', 'mjs', 'cjs'}.contains(suffix)) {
+    final validSuffix = switch (runtime) {
+      PluginRuntimeType.wasm => suffix == 'wasm',
+      PluginRuntimeType.python => suffix == 'py',
+      PluginRuntimeType.javascript => {'js', 'mjs'}.contains(suffix),
+      _ => {'js', 'mjs', 'cjs'}.contains(suffix),
+    };
+    if (!validSuffix) {
       throw FormatException(
         'Invalid entry extension for ${runtime.name}: $entry',
       );
+    }
+    final web = json['web_entry'];
+    if (apiLevel == 5 &&
+        web != null &&
+        (web is! String ||
+            !web.endsWith('.html') ||
+            web == entry ||
+            web == normalizedIcon)) {
+      throw const FormatException('Invalid plugin web entry');
+    }
+    final rawI18n = json['i18n'];
+    final i18n = rawI18n is Map ? rawI18n.cast<String, Object?>() : null;
+    final storageDirs = json['storage_dirs'] as bool?;
+    final rawInstallExtensions = json['install_extensions'];
+    final installExtensions = rawInstallExtensions is List
+        ? rawInstallExtensions
+              .map((value) => value.toString())
+              .toList(growable: false)
+        : const <String>[];
+    if (installExtensions.isNotEmpty) {
+      if (apiLevel < 4 || storageDirs == false) {
+        throw const FormatException(
+          'install_extensions requires API Level 4+ and cache access',
+        );
+      }
+      if (!installExtensions.every(PluginManifest.validInstallExtension)) {
+        throw const FormatException(
+          'Invalid or reserved install_extensions entry',
+        );
+      }
     }
     final permissions =
         (json['permissions'] as List?)
@@ -228,6 +335,16 @@ class PluginPackageReader {
       permissions: permissions,
       website: json['website']?.toString(),
       iconPath: normalizedIcon,
+      webEntry: apiLevel == 5 && json['web_entry'] != null
+          ? _normalizePath(json['web_entry'] as String)
+          : null,
+      storageDirs: storageDirs,
+      installExtensions: installExtensions,
+      i18n: i18n,
+      enableSettingsButton:
+          json['enableSettingsButton'] as bool? ??
+          json['enable_settings_button'] as bool?,
+      disableDefaultPadding: json['disable_default_padding'] as bool?,
     );
   }
 

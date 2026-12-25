@@ -18,19 +18,69 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await SharedPrefsService.instance.init();
   });
-  Future<void> render(WidgetTester tester, _PluginHost host) =>
-      tester.pumpWidget(
-        ProviderScope(
-          overrides: [applicationHostProvider.overrideWithValue(host)],
-          child: MaterialApp(
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const Scaffold(
-              body: PluginDetailPage(pluginId: 'fixture', embedded: true),
-            ),
+  Future<void> render(
+    WidgetTester tester,
+    _PluginHost host, {
+    VoidCallback? onClose,
+    FutureOr<void> Function()? onRemoved,
+  }) => tester.pumpWidget(
+    ProviderScope(
+      overrides: [applicationHostProvider.overrideWithValue(host)],
+      child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: PluginDetailPage(
+            pluginId: 'fixture',
+            embedded: true,
+            onClose: onClose,
+            onRemoved: onRemoved,
           ),
         ),
+      ),
+    ),
+  );
+
+  testWidgets(
+    'retired direct entry shows management and removes without attaching runtime',
+    (tester) async {
+      final host = _PluginHost()..retired = true;
+      var closed = false, removed = false;
+      await render(
+        tester,
+        host,
+        onClose: () => closed = true,
+        onRemoved: () async => removed = true,
       );
+      await tester.pumpAndSettle();
+      expect(find.byType(PluginManagementPage), findsOneWidget);
+      expect(
+        host.methods.where((method) => method == 'plugin.view.attach'),
+        isEmpty,
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(PluginManagementPage)),
+      )!;
+      expect(find.text(l10n.pluginRetiredFormat), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, l10n.uninstall));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, l10n.uninstall).last);
+      await tester.pumpAndSettle();
+      expect(
+        host.methods.where((method) => method == 'plugin.remove'),
+        hasLength(1),
+      );
+      expect(
+        host.methods.where((method) => method == 'plugin.view.attach'),
+        isEmpty,
+      );
+      expect(tester.takeException(), isNull);
+      expect(removed, isTrue);
+      expect(closed, isTrue);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
 
   testWidgets('paints features loading before opening the runtime', (
     tester,
@@ -266,6 +316,7 @@ class _RoutingPluginHost extends _PluginHost {
 }
 
 class _PluginHost implements OronBoxCommandBus {
+  bool retired = false;
   final open = Completer<CommandResult>();
   final methods = <String>[];
   final visibility = <bool>[];
@@ -279,9 +330,12 @@ class _PluginHost implements OronBoxCommandBus {
     methods.add(command.method);
     switch (command.method) {
       case 'plugin.get':
-        return const CommandResult.success({
+        return CommandResult.success({
           'id': 'fixture',
           'name': 'Fixture',
+          'enabled': true,
+          'retired': retired,
+          'runtime': retired ? 'js' : 'wasm',
         });
       case 'plugin.view.visibility':
         visibility.add(command.params['visible'] == true);

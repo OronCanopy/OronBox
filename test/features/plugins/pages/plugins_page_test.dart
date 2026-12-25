@@ -35,6 +35,7 @@ void main() {
     await tester.pumpAndSettle();
     final l10n = AppLocalizations.of(tester.element(find.byType(PluginsPage)))!;
     expect(find.text('Installed fixture'), findsOneWidget);
+    expect(find.text(l10n.pluginRetiredFormat), findsOneWidget);
     await tester.enterText(find.byType(SearchBar), 'no-such-plugin');
     await tester.pumpAndSettle();
     expect(find.text(l10n.pluginSearchEmpty), findsOneWidget);

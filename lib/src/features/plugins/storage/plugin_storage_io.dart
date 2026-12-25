@@ -4,26 +4,16 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:oronbox/src/core/storage/app_storage_paths_io.dart';
 import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
 
 import 'plugin_storage.dart';
 
 Future<PluginStorage> createPluginStorage() async {
-  final localAppData = Platform.environment['LOCALAPPDATA'];
-  final support = Platform.isWindows
-      ? Directory(
-          '${localAppData ?? (await getApplicationSupportDirectory()).path}'
-          '${Platform.pathSeparator}OronBox',
-        )
-      : await getApplicationSupportDirectory();
-  final cache = Platform.isWindows
-      ? Directory(
-          '${localAppData ?? (await getApplicationCacheDirectory()).path}'
-          '${Platform.pathSeparator}OronBox'
-          '${Platform.pathSeparator}cache',
-        )
-      : await getApplicationCacheDirectory();
-  final temporary = await getTemporaryDirectory();
+  final paths = await AppStoragePaths.pluginRoots();
+  final support = Directory(paths.support);
+  final cache = Directory(paths.cache);
+  final temporary = Directory(paths.temporary);
   final temporaryBase = await Directory('${temporary.path}/oronbox')
       .create(recursive: true);
   await cleanupPluginTemporaryFiles();

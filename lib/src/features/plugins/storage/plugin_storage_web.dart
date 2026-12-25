@@ -8,6 +8,9 @@ import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
 
 import 'plugin_storage.dart';
 
+import 'package:oronbox/src/core/storage/app_data_directory_web.dart'
+    show readExistingWebFileSizes;
+
 Future<PluginStorage> createPluginStorage() async {
   final storage = _WebPluginStorage();
   await storage.initialize();
@@ -86,7 +89,10 @@ class _WebPluginStorage implements PluginStorage {
           0,
           entry.key.length - manifestSuffix.length,
         );
-        final manifest = const PluginPackageReader().readManifest(entry.value, allowRetired: true);
+        final manifest = const PluginPackageReader().readManifest(
+          entry.value,
+          allowRetired: true,
+        );
         if (manifest.id != id) {
           throw const FormatException(
             'Plugin storage ID does not match manifest',
@@ -571,13 +577,17 @@ class _WebPluginStorage implements PluginStorage {
 }
 
 Future<Map<PluginStorageArea, int>> collectWebPluginStorageUsage() async {
-  final storage = _WebPluginStorage();
-  try {
-    await storage.initialize();
-    return await storage.usage();
-  } finally {
-    await storage.close();
+  final sizes = await readExistingWebFileSizes('oronbox.plugins');
+  if (sizes == null) throw StateError('Plugin storage sizes unavailable');
+  final usage = {for (final area in PluginStorageArea.values) area: 0};
+  for (final entry in sizes.entries) {
+    final parts = entry.key.split('\u0001');
+    if (parts.length != 3) continue;
+    for (final area in PluginStorageArea.values) {
+      if (parts[1] == area.name) usage[area] = usage[area]! + entry.value;
+    }
   }
+  return usage;
 }
 
 Future<void> cleanupPluginTemporaryFiles() async {}

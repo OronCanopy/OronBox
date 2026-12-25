@@ -22,6 +22,43 @@ void main() {
       );
     });
 
+    test(
+      'NG file selection and queue aliases follow the effective mount policy',
+      () {
+        for (final prefix in ['data', 'cache']) {
+          for (final path in [
+            '$prefix/file',
+            './$prefix/file',
+            '/$prefix/file',
+          ]) {
+            expect(
+              PluginStoragePath.resolveNg(path, mountStorage: true).virtualPath,
+              '/$prefix/file',
+            );
+          }
+          expect(
+            PluginStoragePath.resolveNg(
+              '$prefix/file',
+              mountStorage: false,
+            ).virtualPath,
+            '/plugin/$prefix/file',
+          );
+          expect(
+            () => PluginStoragePath.resolveNg(
+              '/$prefix/file',
+              mountStorage: false,
+            ),
+            throwsFormatException,
+          );
+        }
+        expect(
+          () =>
+              PluginStoragePath.resolveNg('data/../secret', mountStorage: true),
+          throwsFormatException,
+        );
+      },
+    );
+
     test('rejects paths that can escape or hide inside storage metadata', () {
       for (final path in [
         'data/file',

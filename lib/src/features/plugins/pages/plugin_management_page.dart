@@ -2,6 +2,7 @@ import '../widgets/plugin_type_badge.dart';
 
 import 'dart:async';
 
+import 'package:oronbox/src/app/utils/byte_size.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,8 +24,17 @@ import '../widgets/plugin_icon.dart';
 import '../widgets/plugin_permission_labels.dart';
 
 class PluginManagementPage extends ConsumerStatefulWidget {
-  const PluginManagementPage({super.key, required this.pluginId});
+  const PluginManagementPage({
+    super.key,
+    required this.pluginId,
+    this.embedded = false,
+    this.onClose,
+    this.onRemoved,
+  });
   final String pluginId;
+  final bool embedded;
+  final VoidCallback? onClose;
+  final FutureOr<void> Function()? onRemoved;
 
   @override
   ConsumerState<PluginManagementPage> createState() =>
@@ -37,6 +47,7 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
   Map<String, Object?>? _plugin;
   Object? _error;
   bool _busy = false;
+  bool _confirming = false;
   bool _removed = false;
   int _revision = 0;
 
@@ -114,6 +125,8 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
   }
 
   Future<void> _uninstall() async {
+    if (_busy || _confirming) return;
+    _confirming = true;
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -131,13 +144,18 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
           ),
         ],
       ),
-    );
+    ).whenComplete(() => _confirming = false);
     if (confirmed != true || !mounted) return;
     setState(() => _busy = true);
     _removed = true;
     try {
       await _execute('plugin.remove');
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      if (widget.onRemoved case final onRemoved?) {
+        await onRemoved();
+      } else {
+        Navigator.of(context).pop(true);
+      }
     } catch (error) {
       _removed = false;
       if (mounted) {
@@ -146,6 +164,38 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
           SnackBar(content: Text(localizedErrorMessage(l10n, error))),
         );
       }
+    }
+  }
+
+  Future<void> _clearStorage(bool cacheOnly) async {
+    if (_busy || _confirming) return;
+    final l10n = AppLocalizations.of(context)!;
+    _confirming = true;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(cacheOnly ? l10n.pluginClearCache : l10n.pluginClearData),
+        content: Text(
+          cacheOnly
+              ? l10n.pluginClearCacheMessage
+              : l10n.pluginClearDataMessage,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              cacheOnly ? l10n.pluginClearCache : l10n.pluginClearData,
+            ),
+          ),
+        ],
+      ),
+    ).whenComplete(() => _confirming = false);
+    if (confirmed == true && mounted) {
+      await _change('plugin.data.clear', {'cacheOnly': cacheOnly});
     }
   }
 
@@ -276,7 +326,19 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
       (entry) => entry.value is Map && (entry.value as Map)['operation'] != '*',
     );
     return Scaffold(
-      appBar: SysAppBar(secondary: true, title: Text(l10n.pluginDetails)),
+      appBar: SysAppBar(
+        secondary: !widget.embedded,
+        automaticallyImplyLeading: !widget.embedded,
+        title: Text(l10n.pluginDetails),
+        actions: [
+          if (widget.embedded && widget.onClose != null)
+            IconButton(
+              onPressed: widget.onClose,
+              icon: const Icon(Icons.close),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+            ),
+        ],
+      ),
       body: _error != null && plugin == null
           ? ErrorStateView(
               message: localizedErrorMessage(l10n, _error),
@@ -324,56 +386,43 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
                           ),
                         ],
                         const SizedBox(height: 20),
-                        if (plugin['retired'] == true) ...[
-                          Text(l10n.pluginRetiredFormat),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: IconButton(
-                              tooltip: l10n.uninstall,
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: _busy ? null : _uninstall,
-                            ),
-                          ),
-                        ] else
-                          Row(
-                            children: [
-                              if (plugin['retired'] != true) ...[
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    onPressed:
-                                        _busy || plugin['retired'] == true
-                                        ? null
-                                        : () => _change('plugin.settings.set', {
-                                            'enabled':
-                                                plugin['enabled'] == false,
-                                          }),
-                                    icon: const Icon(Icons.power_settings_new),
-                                    label: Text(
-                                      plugin['enabled'] == false
-                                          ? l10n.pluginEnable
-                                          : l10n.pluginDisable,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                              ],
+                        Row(
+                          children: [
+                            if (plugin['retired'] != true) ...[
                               Expanded(
                                 child: FilledButton.icon(
-                                  onPressed: _busy ? null : _uninstall,
-                                  icon: const Icon(Icons.delete_outline),
-                                  label: Text(l10n.uninstall),
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: Theme.of(context)
-                                        .colorScheme
-                                        .errorContainer,
-                                    foregroundColor: Theme.of(context)
-                                        .colorScheme
-                                        .onErrorContainer,
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _change('plugin.settings.set', {
+                                          'enabled': plugin['enabled'] == false,
+                                        }),
+                                  icon: const Icon(Icons.power_settings_new),
+                                  label: Text(
+                                    plugin['enabled'] == false
+                                        ? l10n.pluginEnable
+                                        : l10n.pluginDisable,
                                   ),
                                 ),
                               ),
+                              const SizedBox(width: 12),
                             ],
-                          ),
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: _busy ? null : _uninstall,
+                                icon: const Icon(Icons.delete_outline),
+                                label: Text(l10n.uninstall),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .errorContainer,
+                                  foregroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .onErrorContainer,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -444,6 +493,41 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
                           entry.key,
                           (entry.value as Map).cast<String, Object?>(),
                         ),
+                    ],
+                  ),
+                if (plugin['retired'] != true)
+                  SegmentedSection(
+                    title: Text(l10n.pluginStorage),
+                    tiles: [
+                      SegmentedTile(
+                        title: Text(l10n.pluginStorageData),
+                        trailing: Text(
+                          formatBytes(
+                            (plugin['storageUsage'] as Map?)?['data'] as num? ??
+                                0,
+                          ),
+                        ),
+                      ),
+                      SegmentedTile(
+                        title: Text(l10n.pluginStorageCache),
+                        trailing: Text(
+                          formatBytes(
+                            (plugin['storageUsage'] as Map?)?['cache']
+                                    as num? ??
+                                0,
+                          ),
+                        ),
+                      ),
+                      SegmentedTile.navigation(
+                        title: Text(l10n.pluginClearCache),
+                        enabled: !_busy,
+                        onPressed: (_) => _clearStorage(true),
+                      ),
+                      SegmentedTile.navigation(
+                        title: Text(l10n.pluginClearData),
+                        enabled: !_busy,
+                        onPressed: (_) => _clearStorage(false),
+                      ),
                     ],
                   ),
                 SegmentedSection(

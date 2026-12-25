@@ -1,0 +1,110 @@
+{
+  "account": {
+    "get-current": 0
+  },
+  "browser": {
+    "close": 1,
+    "current-url": 1,
+    "eval": 2,
+    "get-cookies": 2,
+    "navigate": 2,
+    "open": 1,
+    "wait-for-intercept": 2
+  },
+  "canopusconnect": {
+    "listen": 2,
+    "send": 3,
+    "unlisten": 2
+  },
+  "clipboard": {
+    "read-text": 0,
+    "write-text": 1
+  },
+  "device": {
+    "disconnect-device": 1,
+    "get-connected-device-list": 0,
+    "get-device-list": 0
+  },
+  "dialog": {
+    "open-url": 1,
+    "pick-file": 2,
+    "save-file-abort": 1,
+    "save-file-finish": 1,
+    "save-file-start": 1,
+    "save-file-write-chunk": 2,
+    "show-dialog": 3
+  },
+  "event": {
+    "send-event": 2
+  },
+  "http-server": {
+    "list-servers": 0,
+    "start": 1,
+    "stop": 1
+  },
+  "i18n": {
+    "load-json": 1
+  },
+  "interconnect": {
+    "send-qaic-message": 3
+  },
+  "mass": {
+    "send": 4
+  },
+  "notification": {
+    "remove": 2,
+    "send": 2
+  },
+  "os": {
+    "appearance": 0,
+    "arch": 0,
+    "astrobox-language": 0,
+    "device-id": 0,
+    "hostname": 0,
+    "locale": 0,
+    "platform": 0,
+    "timezone-offset-minutes": 0,
+    "version": 0
+  },
+  "provider-callback": {
+    "report-provider-action-progress": 3,
+    "resolve-provider-action": 2
+  },
+  "queue": {
+    "add-resource-to-queue": 2,
+    "cancel-task": 1,
+    "enqueue-install": 1,
+    "enqueue-package": 1
+  },
+  "register": {
+    "register-deeplink-action": 0,
+    "register-interconnect-recv": 2,
+    "register-provider": 2,
+    "register-transport-recv": 2
+  },
+  "thirdpartyapp": {
+    "get-thirdparty-app-list": 1,
+    "launch-qa": 3
+  },
+  "timer": {
+    "clear-timer": 1,
+    "set-interval": 2,
+    "set-timeout": 2
+  },
+  "transport": {
+    "from-json": 2,
+    "request": 2,
+    "send": 2,
+    "to-json": 2
+  },
+  "watchface": {
+    "get-watchface-list": 1,
+    "set-current-watchface": 2
+  },
+  "websocket": {
+    "close": 3,
+    "connect": 1,
+    "receive": 2,
+    "send": 2
+  }
+}

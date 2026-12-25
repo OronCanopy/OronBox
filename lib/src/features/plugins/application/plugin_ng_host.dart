@@ -40,6 +40,19 @@ extension _NgHost on PluginManager {
     List<Object?> args,
   ) {
     final capability = switch (method) {
+      'wasi-network.resolve' =>
+        plugin.manifest.permissions.contains('socket.tcp')
+            ? 'socket.tcp'
+            : 'socket.udp',
+      'wasi-network.authorize' => switch (args[2]) {
+        'TcpListen' || 'TcpAccept' => 'socket.tcp.listen',
+        'UdpBind' || 'UdpSend' || 'UdpReceive' => 'socket.udp',
+        'TcpBind' =>
+          plugin.manifest.permissions.contains('socket.tcp')
+              ? 'socket.tcp'
+              : 'socket.tcp.listen',
+        _ => 'socket.tcp',
+      },
       'ui.render' || 'ui.get-render-size' => null,
       'socket.tcp-listen' ||
       'socket.tcp-accept' ||
@@ -69,13 +82,14 @@ extension _NgHost on PluginManager {
       'http-server.start' => 'http-server',
       'notification.send' || 'notification.remove' => 'notification',
       'canopusconnect.send' => 'canopusconnect.send',
-      'canopusconnect.listen' => 'canopusconnect.listen',
+      'canopusconnect.listen' ||
+      'canopusconnect.unlisten' => 'canopusconnect.listen',
       'thirdpartyapp.launch-qa' ||
       'thirdpartyapp.get-thirdparty-app-list' => 'thirdpartyapp',
       'watchface.get-watchface-list' ||
       'watchface.set-current-watchface' => 'watchface',
       'queue.add-resource-to-queue' => 'queue',
-      'queue.enqueue-install' => 'queue',
+      'queue.enqueue-install' || 'queue.enqueue-package' => 'queue',
       'mass.send' =>
         args.elementAtOrNull(1) == 'firmware' ? 'mass.firmware' : 'mass',
       'register.register-provider' => 'register_provider',
@@ -116,7 +130,7 @@ extension _NgHost on PluginManager {
       'notification.send' ||
       'notification.remove' => jsonEncode([addr]),
       'mass.send' => jsonEncode([addr, args.elementAtOrNull(1)]),
-      'queue.enqueue-install' => jsonEncode([
+      'queue.enqueue-install' || 'queue.enqueue-package' => jsonEncode([
         _jsonMap(args.firstOrNull)['device-addr'],
       ]),
       'thirdpartyapp.launch-qa' => jsonEncode([

@@ -38,7 +38,23 @@ extension _PluginHost on PluginManager {
     final session = _sessions[id];
     if (session == null) throw StateError('Plugin session ended');
     String text(int index) => args.elementAtOrNull(index)?.toString() ?? '';
-    if (method.startsWith('socket.')) {
+    if (method.startsWith('storage.')) {
+      return _withSessionFiles(id, session, () async {
+        final current = _requirePlugin(id);
+        final values = PluginKeyValues(current.config);
+        final operation = method.substring('storage.'.length);
+        final result = values.call(operation, args);
+        if (const {'set', 'remove', 'clear'}.contains(operation)) {
+          final config = values.applyTo(current.config);
+          await (await _storage).writeConfig(id, config);
+          if (identical(_plugins[id], current)) {
+            _plugins[id] = current.copyWith(config: config);
+          }
+        }
+        return result;
+      });
+    }
+    if (method.startsWith('socket.') || method.startsWith('wasi-network.')) {
       return _sockets
           .putIfAbsent(
             id,
@@ -72,10 +88,34 @@ extension _PluginHost on PluginManager {
               },
             ),
           )
-          .handle(method, args);
+          .handle(switch (method) {
+            'wasi-network.authorize' => 'socket.authorize-wasi',
+            'wasi-network.resolve' => 'socket.resolve-host',
+            _ => method,
+          }, method == 'wasi-network.resolve' ? [args[0], 'any', 10000] : args);
     }
 
     switch (method) {
+      case 'web.emit':
+        final topic = text(0);
+        final payload = text(1);
+        if (!RegExp(r'^[A-Za-z0-9._:-]{1,96}$').hasMatch(topic) ||
+            utf8.encode(payload).length > 256 * 1024) {
+          throw const FormatException('Invalid plugin Web event');
+        }
+        jsonDecode(payload);
+        emitEvent(
+          CommandEvent(
+            'plugin.web',
+            data: {
+              'id': id,
+              'generation': _webGenerations[id],
+              'topic': topic,
+              'payload': payload,
+            },
+          ),
+        );
+        return null;
       case 'websocket.connect':
       case 'websocket.send':
       case 'websocket.receive':
@@ -388,7 +428,7 @@ extension _PluginHost on PluginManager {
         final name = response['name'].toString();
         final copyTo = config['copy-to']?.toString();
         if (copyTo != null && copyTo.isNotEmpty) {
-          if (copyTo.startsWith('/') || copyTo.contains('\\')) {
+          if (copyTo.contains('\\')) {
             throw const FormatException('Copy target must be a relative path');
           }
           var target = copyTo;
@@ -397,7 +437,7 @@ extension _PluginHost on PluginManager {
           await _withSessionFiles(id, session, () async {
             await (await _storage).writeFile(
               id,
-              _ngPath(target),
+              _ngPath(id, target),
               bytes,
               allowPackageWrite: true,
             );
@@ -437,11 +477,12 @@ extension _PluginHost on PluginManager {
         return null;
       case 'queue.add-resource-to-queue':
         await _enqueueSandboxFile(id, [
-          _ngPath(text(1)).virtualPath,
+          _ngPath(id, text(1)).virtualPath,
           {'type': text(0) == 'quickapp' ? 'app' : text(0)},
         ]);
         return null;
       case 'queue.enqueue-install':
+      case 'queue.enqueue-package':
         return _enqueuePluginInstall(id, session, _jsonMap(args.single));
       case 'queue.cancel-task':
         final queue = _taskQueue;
@@ -552,9 +593,13 @@ extension _PluginHost on PluginManager {
   PluginStoragePath _dataPath(String path) =>
       PluginStoragePath.parse(path.startsWith('/') ? path : '/data/$path');
 
-  PluginStoragePath _ngPath(String path) => PluginStoragePath.parse(
-    path.startsWith('/')
-        ? path
-        : '/plugin/${path.split('/').where((part) => part.isNotEmpty && part != '.').join('/')}',
-  );
+  PluginStoragePath _ngPath(String id, String path) {
+    final manifest = _plugins[id]!.manifest;
+    final mounted =
+        manifest.storageDirs ??
+        (manifest.installExtensions.isNotEmpty ||
+            manifest.apiLevel < 5 ||
+            _runtimes[id]?.diagnostics['storageMounted'] == true);
+    return PluginStoragePath.resolveNg(path, mountStorage: mounted);
+  }
 }

@@ -3,8 +3,12 @@ import 'package:oronbox/src/features/plugins/storage/plugin_storage.dart';
 Future<Map<String, String>> createPluginWasiPreopens({
   required String pluginId,
   required PluginStorage storage,
+  bool mountStorage = true,
 }) async {
-  const writableRoots = ['/data', '/cache', '/temp'];
+  final writableRoots = [
+    if (mountStorage) ...['/data', '/cache'],
+    '/temp',
+  ];
   if (storage.nativePath(pluginId, PluginStoragePath.parse('/data')) == null) {
     return {};
   }

@@ -38,6 +38,27 @@ class PluginStoragePath {
     return relativePath.isEmpty ? '/$root' : '/$root/$relativePath';
   }
 
+  /// NG host APIs resolve data/cache aliases only when WASI mounts are enabled.
+  static PluginStoragePath resolveNg(
+    String path, {
+    required bool mountStorage,
+  }) {
+    final clean = path
+        .split('/')
+        .where((part) => part.isNotEmpty && part != '.')
+        .join('/');
+    final root = clean.split('/').first;
+    if (root == 'data' || root == 'cache') {
+      if (mountStorage) return parse('/$clean');
+      if (path.startsWith('/')) {
+        throw const FormatException(
+          'Plugin storage directories are not mounted',
+        );
+      }
+    }
+    return parse(path.startsWith('/') ? path : '/plugin/$clean');
+  }
+
   static PluginStoragePath parse(String value) {
     if (!value.startsWith('/') ||
         value.contains('\\') ||

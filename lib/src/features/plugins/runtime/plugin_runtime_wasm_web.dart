@@ -5,7 +5,7 @@ import 'package:oronbox/src/features/plugins/storage/plugin_storage.dart';
 import 'plugin_runtime.dart';
 
 final class WasmPluginRuntime implements PluginRuntime {
-  WasmPluginRuntime({required PluginStorage storage});
+  WasmPluginRuntime({required PluginStorage storage, bool? mountStorage});
 
   @override
   Map<String, Object?> get diagnostics => const {'running': false};

@@ -1,0 +1,1416 @@
+{
+  "account": {
+    "methods": {
+      "get-current": {
+        "params": [],
+        "result": {
+          "result": [
+            {
+              "option": [
+                "profile"
+              ]
+            },
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "binding": {
+        "record": {
+          "avatar": {
+            "option": [
+              "string"
+            ]
+          },
+          "display-name": {
+            "option": [
+              "string"
+            ]
+          },
+          "id": {
+            "option": [
+              "string"
+            ]
+          },
+          "provider": "string",
+          "status": "binding-status",
+          "username": {
+            "option": [
+              "string"
+            ]
+          }
+        }
+      },
+      "binding-status": {
+        "enum": [
+          "linked",
+          "unlinked",
+          "unavailable"
+        ]
+      },
+      "profile": {
+        "record": {
+          "avatar": {
+            "option": [
+              "string"
+            ]
+          },
+          "bindings": {
+            "list": [
+              "binding"
+            ]
+          },
+          "id": "string",
+          "name": "string",
+          "source": "string",
+          "username": {
+            "option": [
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "browser": {
+    "methods": {
+      "close": {
+        "params": [
+          "u32"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "current-url": {
+        "params": [
+          "u32"
+        ],
+        "result": {
+          "result": [
+            "string",
+            "string"
+          ]
+        }
+      },
+      "eval": {
+        "params": [
+          "u32",
+          "string"
+        ],
+        "result": {
+          "result": [
+            "string",
+            "string"
+          ]
+        }
+      },
+      "get-cookies": {
+        "params": [
+          "u32",
+          "string"
+        ],
+        "result": {
+          "result": [
+            {
+              "list": [
+                "cookie"
+              ]
+            },
+            "string"
+          ]
+        }
+      },
+      "navigate": {
+        "params": [
+          "u32",
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "open": {
+        "params": [
+          "open-options"
+        ],
+        "result": {
+          "result": [
+            "u32",
+            "string"
+          ]
+        }
+      },
+      "wait-for-intercept": {
+        "params": [
+          "u32",
+          {
+            "option": [
+              "u64"
+            ]
+          }
+        ],
+        "result": {
+          "result": [
+            "string",
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "browser-event": {
+        "record": {
+          "id": "u32",
+          "kind": "event-kind",
+          "url": "string"
+        }
+      },
+      "cookie": {
+        "record": {
+          "domain": "string",
+          "name": "string",
+          "path": "string",
+          "value": "string"
+        }
+      },
+      "event-kind": {
+        "enum": [
+          "NAVIGATED",
+          "INTERCEPTED",
+          "LOAD-FINISHED",
+          "CLOSED"
+        ]
+      },
+      "open-options": {
+        "record": {
+          "close-on-intercept": "bool",
+          "ephemeral": "bool",
+          "height": {
+            "option": [
+              "u32"
+            ]
+          },
+          "intercept-prefixes": {
+            "list": [
+              "string"
+            ]
+          },
+          "title": {
+            "option": [
+              "string"
+            ]
+          },
+          "url": "string",
+          "user-agent": {
+            "option": [
+              "string"
+            ]
+          },
+          "width": {
+            "option": [
+              "u32"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "canopusconnect": {
+    "methods": {
+      "listen": {
+        "params": [
+          "string",
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "send": {
+        "params": [
+          "string",
+          "string",
+          "payload"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "unlisten": {
+        "params": [
+          "string",
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "payload": {
+        "variant": {
+          "binary": {
+            "list": [
+              "u8"
+            ]
+          },
+          "text": "string"
+        }
+      }
+    }
+  },
+  "clipboard": {
+    "methods": {
+      "read-text": {
+        "params": [],
+        "result": {
+          "result": [
+            "string",
+            "string"
+          ]
+        }
+      },
+      "write-text": {
+        "params": [
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {}
+  },
+  "device": {
+    "methods": {
+      "disconnect-device": {
+        "params": [
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "get-connected-device-list": {
+        "params": [],
+        "result": {
+          "list": [
+            "device-info"
+          ]
+        }
+      },
+      "get-device-list": {
+        "params": [],
+        "result": {
+          "list": [
+            "device-info"
+          ]
+        }
+      }
+    },
+    "types": {
+      "device-info": {
+        "record": {
+          "addr": "string",
+          "name": "string"
+        }
+      }
+    }
+  },
+  "dialog": {
+    "methods": {
+      "open-url": {
+        "params": [
+          "string"
+        ],
+        "result": null
+      },
+      "pick-file": {
+        "params": [
+          "pick-config",
+          "filter-config"
+        ],
+        "result": {
+          "result": [
+            "pick-result",
+            "string"
+          ]
+        }
+      },
+      "save-file-abort": {
+        "params": [
+          "u64"
+        ],
+        "result": null
+      },
+      "save-file-finish": {
+        "params": [
+          "u64"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "save-file-start": {
+        "params": [
+          "filter-config"
+        ],
+        "result": {
+          "result": [
+            "save-session",
+            "string"
+          ]
+        }
+      },
+      "save-file-write-chunk": {
+        "params": [
+          "u64",
+          {
+            "list": [
+              "u8"
+            ]
+          }
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "show-dialog": {
+        "params": [
+          "dialog-type",
+          "dialog-style",
+          "dialog-info"
+        ],
+        "result": "dialog-result"
+      }
+    },
+    "types": {
+      "dialog-button": {
+        "record": {
+          "content": "string",
+          "id": "string",
+          "primary": "bool"
+        }
+      },
+      "dialog-info": {
+        "record": {
+          "buttons": {
+            "list": [
+              "dialog-button"
+            ]
+          },
+          "content": "string",
+          "title": "string"
+        }
+      },
+      "dialog-result": {
+        "record": {
+          "clicked-btn-id": "string",
+          "input-result": "string"
+        }
+      },
+      "dialog-style": {
+        "enum": [
+          "WEBSITE",
+          "SYSTEM"
+        ]
+      },
+      "dialog-type": {
+        "enum": [
+          "ALERT",
+          "INPUT"
+        ]
+      },
+      "filter-config": {
+        "record": {
+          "default-directory": "string",
+          "default-file-name": "string",
+          "extensions": {
+            "list": [
+              "string"
+            ]
+          },
+          "multiple": "bool"
+        }
+      },
+      "pick-config": {
+        "record": {
+          "copy-to": {
+            "option": [
+              "string"
+            ]
+          },
+          "read": "bool"
+        }
+      },
+      "pick-result": {
+        "record": {
+          "data": {
+            "list": [
+              "u8"
+            ]
+          },
+          "name": "string"
+        }
+      },
+      "save-session": {
+        "record": {
+          "name": "string",
+          "session-id": "u64"
+        }
+      }
+    }
+  },
+  "event": {
+    "methods": {
+      "send-event": {
+        "params": [
+          "string",
+          "string"
+        ],
+        "result": null
+      }
+    },
+    "types": {}
+  },
+  "http-server": {
+    "methods": {
+      "list-servers": {
+        "params": [],
+        "result": {
+          "list": [
+            "server-info"
+          ]
+        }
+      },
+      "start": {
+        "params": [
+          "server-options"
+        ],
+        "result": {
+          "result": [
+            "server-info",
+            "string"
+          ]
+        }
+      },
+      "stop": {
+        "params": [
+          "u32"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "header": {
+        "record": {
+          "name": "string",
+          "value": "string"
+        }
+      },
+      "request": {
+        "record": {
+          "body": {
+            "list": [
+              "u8"
+            ]
+          },
+          "headers": {
+            "list": [
+              "header"
+            ]
+          },
+          "method": "string",
+          "path": "string",
+          "query": "string"
+        }
+      },
+      "response": {
+        "record": {
+          "body": {
+            "list": [
+              "u8"
+            ]
+          },
+          "headers": {
+            "list": [
+              "header"
+            ]
+          },
+          "status": "u16"
+        }
+      },
+      "server-info": {
+        "record": {
+          "host": "string",
+          "id": "u32",
+          "port": "u16",
+          "url": "string"
+        }
+      },
+      "server-options": {
+        "record": {
+          "bind-all-interfaces": "bool",
+          "port": "u16"
+        }
+      }
+    }
+  },
+  "i18n": {
+    "methods": {
+      "load-json": {
+        "params": [
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {}
+  },
+  "interconnect": {
+    "methods": {
+      "send-qaic-message": {
+        "params": [
+          "string",
+          "string",
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {}
+  },
+  "mass": {
+    "methods": {
+      "send": {
+        "params": [
+          "string",
+          "data-type",
+          {
+            "list": [
+              "u8"
+            ]
+          },
+          "send-options"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "data-type": {
+        "enum": [
+          "watchface",
+          "quickapp",
+          "firmware",
+          "notification-icon"
+        ]
+      },
+      "send-options": {
+        "record": {
+          "package-name": {
+            "option": [
+              "string"
+            ]
+          },
+          "progress-event": {
+            "option": [
+              "string"
+            ]
+          },
+          "watchface-id": {
+            "option": [
+              "string"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "notification": {
+    "methods": {
+      "remove": {
+        "params": [
+          "string",
+          "u32"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "send": {
+        "params": [
+          "string",
+          "message"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "focus": {
+        "record": {
+          "content": "text",
+          "desc": "text",
+          "progress": {
+            "option": [
+              "progress"
+            ]
+          },
+          "sequence": "u32",
+          "style": "u32",
+          "title": "text",
+          "updatable": "bool"
+        }
+      },
+      "focus-v2": {
+        "record": {
+          "basic-info": "info",
+          "hint-info": {
+            "option": [
+              "info"
+            ]
+          },
+          "progress": {
+            "option": [
+              "progress"
+            ]
+          },
+          "scene": "u32",
+          "sequence": "u32",
+          "ticker": "string",
+          "updatable": "bool"
+        }
+      },
+      "info": {
+        "record": {
+          "content": {
+            "option": [
+              "text"
+            ]
+          },
+          "special-title": {
+            "option": [
+              "text"
+            ]
+          },
+          "special-title-bg": {
+            "option": [
+              {
+                "list": [
+                  "u8"
+                ]
+              }
+            ]
+          },
+          "sub-content": {
+            "option": [
+              "text"
+            ]
+          },
+          "sub-title": {
+            "option": [
+              "text"
+            ]
+          },
+          "title": "text"
+        }
+      },
+      "live-activity": {
+        "variant": {
+          "focus": "focus",
+          "focus-v2": "focus-v2"
+        }
+      },
+      "message": {
+        "record": {
+          "app-name": "string",
+          "body": "string",
+          "id": "u32",
+          "live-activity": {
+            "option": [
+              "live-activity"
+            ]
+          },
+          "sub-title": "string",
+          "timestamp-ms": {
+            "option": [
+              "u64"
+            ]
+          },
+          "title": "string"
+        }
+      },
+      "progress": {
+        "record": {
+          "color": {
+            "option": [
+              {
+                "list": [
+                  "u8"
+                ]
+              }
+            ]
+          },
+          "progress": "u32",
+          "section-count": "u32"
+        }
+      },
+      "text": {
+        "record": {
+          "chars": "string",
+          "color": {
+            "option": [
+              {
+                "list": [
+                  "u8"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "os": {
+    "methods": {
+      "appearance": {
+        "params": [],
+        "result": "string"
+      },
+      "arch": {
+        "params": [],
+        "result": "string"
+      },
+      "astrobox-language": {
+        "params": [],
+        "result": "string"
+      },
+      "device-id": {
+        "params": [],
+        "result": {
+          "result": [
+            "string",
+            "string"
+          ]
+        }
+      },
+      "hostname": {
+        "params": [],
+        "result": "string"
+      },
+      "locale": {
+        "params": [],
+        "result": "string"
+      },
+      "platform": {
+        "params": [],
+        "result": "string"
+      },
+      "timezone-offset-minutes": {
+        "params": [],
+        "result": "s32"
+      },
+      "version": {
+        "params": [],
+        "result": "string"
+      }
+    },
+    "types": {}
+  },
+  "provider-callback": {
+    "methods": {
+      "report-provider-action-progress": {
+        "params": [
+          "string",
+          "f32",
+          "string"
+        ],
+        "result": "bool"
+      },
+      "resolve-provider-action": {
+        "params": [
+          "string",
+          "string"
+        ],
+        "result": "bool"
+      }
+    },
+    "types": {}
+  },
+  "queue": {
+    "methods": {
+      "add-resource-to-queue": {
+        "params": [
+          "resource-type",
+          "string"
+        ],
+        "result": null
+      },
+      "cancel-task": {
+        "params": [
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "enqueue-install": {
+        "params": [
+          "install-task"
+        ],
+        "result": {
+          "result": [
+            "string",
+            "string"
+          ]
+        }
+      },
+      "enqueue-package": {
+        "params": [
+          "package-install-task"
+        ],
+        "result": {
+          "result": [
+            "string",
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "install-source": {
+        "variant": {
+          "bytes": {
+            "list": [
+              "u8"
+            ]
+          },
+          "file": "string"
+        }
+      },
+      "install-task": {
+        "record": {
+          "description": {
+            "option": [
+              "string"
+            ]
+          },
+          "device-addr": "string",
+          "icon": {
+            "option": [
+              "string"
+            ]
+          },
+          "name": "string",
+          "res-type": "resource-type",
+          "source": "install-source",
+          "watchface-id": {
+            "option": [
+              "string"
+            ]
+          }
+        }
+      },
+      "package-install-task": {
+        "record": {
+          "description": {
+            "option": [
+              "string"
+            ]
+          },
+          "device-addr": "string",
+          "icon": {
+            "option": [
+              "string"
+            ]
+          },
+          "name": "string",
+          "res-type": "package-type",
+          "source": "install-source",
+          "watchface-id": {
+            "option": [
+              "string"
+            ]
+          }
+        }
+      },
+      "package-type": {
+        "enum": [
+          "quickapp",
+          "watchface",
+          "firmware",
+          "canopus",
+          "res-pack"
+        ]
+      },
+      "resource-type": {
+        "enum": [
+          "quickapp",
+          "watchface",
+          "firmware"
+        ]
+      }
+    }
+  },
+  "register": {
+    "methods": {
+      "register-deeplink-action": {
+        "params": [],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "register-interconnect-recv": {
+        "params": [
+          "string",
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "register-provider": {
+        "params": [
+          "string",
+          "provider-type"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "register-transport-recv": {
+        "params": [
+          "string",
+          "transport-recv-filter"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "provider-type": {
+        "enum": [
+          "url",
+          "custom"
+        ]
+      },
+      "transport-recv-filter": {
+        "record": {
+          "xiaomi-vela-v5-channel-id": "u32",
+          "xiaomi-vela-v5-protobuf-typeid": "u32"
+        }
+      }
+    }
+  },
+  "thirdpartyapp": {
+    "methods": {
+      "get-thirdparty-app-list": {
+        "params": [
+          "string"
+        ],
+        "result": {
+          "result": [
+            {
+              "list": [
+                "app-info"
+              ]
+            },
+            "string"
+          ]
+        }
+      },
+      "launch-qa": {
+        "params": [
+          "string",
+          "app-info",
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "app-info": {
+        "record": {
+          "app-name": "string",
+          "can-remove": "bool",
+          "fingerprint": {
+            "list": [
+              "u32"
+            ]
+          },
+          "package-name": "string",
+          "version-code": "u32"
+        }
+      }
+    }
+  },
+  "timer": {
+    "methods": {
+      "clear-timer": {
+        "params": [
+          "u64"
+        ],
+        "result": null
+      },
+      "set-interval": {
+        "params": [
+          "u64",
+          "string"
+        ],
+        "result": "u64"
+      },
+      "set-timeout": {
+        "params": [
+          "u64",
+          "string"
+        ],
+        "result": "u64"
+      }
+    },
+    "types": {}
+  },
+  "transport": {
+    "methods": {
+      "from-json": {
+        "params": [
+          "protocol",
+          "string"
+        ],
+        "result": {
+          "result": [
+            {
+              "list": [
+                "u8"
+              ]
+            },
+            "string"
+          ]
+        }
+      },
+      "request": {
+        "params": [
+          "string",
+          {
+            "list": [
+              "u8"
+            ]
+          }
+        ],
+        "result": {
+          "result": [
+            {
+              "list": [
+                "u8"
+              ]
+            },
+            "string"
+          ]
+        }
+      },
+      "send": {
+        "params": [
+          "string",
+          {
+            "list": [
+              "u8"
+            ]
+          }
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "to-json": {
+        "params": [
+          "protocol",
+          {
+            "list": [
+              "u8"
+            ]
+          }
+        ],
+        "result": "string"
+      }
+    },
+    "types": {
+      "protocol": {
+        "enum": [
+          "XIAOMI-VELA-V5-PROTOBUF"
+        ]
+      }
+    }
+  },
+  "watchface": {
+    "methods": {
+      "get-watchface-list": {
+        "params": [
+          "string"
+        ],
+        "result": {
+          "result": [
+            {
+              "list": [
+                "watchface-info"
+              ]
+            },
+            "string"
+          ]
+        }
+      },
+      "set-current-watchface": {
+        "params": [
+          "string",
+          "string"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "watchface-info": {
+        "record": {
+          "id": "string",
+          "is-current": "bool",
+          "name": "string"
+        }
+      }
+    }
+  },
+  "websocket": {
+    "methods": {
+      "close": {
+        "params": [
+          "u32",
+          {
+            "option": [
+              "u16"
+            ]
+          },
+          {
+            "option": [
+              "string"
+            ]
+          }
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      },
+      "connect": {
+        "params": [
+          "connect-options"
+        ],
+        "result": {
+          "result": [
+            "connection-info",
+            "string"
+          ]
+        }
+      },
+      "receive": {
+        "params": [
+          "u32",
+          {
+            "option": [
+              "u64"
+            ]
+          }
+        ],
+        "result": {
+          "result": [
+            {
+              "option": [
+                "incoming"
+              ]
+            },
+            "string"
+          ]
+        }
+      },
+      "send": {
+        "params": [
+          "u32",
+          "message"
+        ],
+        "result": {
+          "result": [
+            null,
+            "string"
+          ]
+        }
+      }
+    },
+    "types": {
+      "close-info": {
+        "record": {
+          "code": "u16",
+          "error": {
+            "option": [
+              "string"
+            ]
+          },
+          "reason": "string"
+        }
+      },
+      "connect-options": {
+        "record": {
+          "event-name": {
+            "option": [
+              "string"
+            ]
+          },
+          "headers": {
+            "list": [
+              "header"
+            ]
+          },
+          "ping-interval-ms": {
+            "option": [
+              "u32"
+            ]
+          },
+          "protocols": {
+            "list": [
+              "string"
+            ]
+          },
+          "timeout-ms": {
+            "option": [
+              "u32"
+            ]
+          },
+          "url": "string"
+        }
+      },
+      "connection-info": {
+        "record": {
+          "headers": {
+            "list": [
+              "header"
+            ]
+          },
+          "id": "u32",
+          "protocol": {
+            "option": [
+              "string"
+            ]
+          }
+        }
+      },
+      "header": {
+        "record": {
+          "name": "string",
+          "value": "string"
+        }
+      },
+      "incoming": {
+        "variant": {
+          "binary": {
+            "list": [
+              "u8"
+            ]
+          },
+          "closed": "close-info",
+          "text": "string"
+        }
+      },
+      "message": {
+        "variant": {
+          "binary": {
+            "list": [
+              "u8"
+            ]
+          },
+          "text": "string"
+        }
+      }
+    }
+  }
+}

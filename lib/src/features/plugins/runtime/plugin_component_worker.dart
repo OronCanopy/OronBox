@@ -41,6 +41,7 @@ final class PluginComponentWorker {
   static Future<PluginComponentWorker> start({
     required Uint8List bytes,
     required int apiLevel,
+    bool autoStorageMounts = false,
     required Map<String, String> preopens,
     required void Function(String) onUi,
     required Future<Object?> Function(String, List<Object?>) hostCall,
@@ -72,7 +73,12 @@ final class PluginComponentWorker {
       );
       worker._commands = await worker._ready.future;
       onReady(worker);
-      await worker._call('start', [bytes, preopens, apiLevel]);
+      await worker._call('start', [
+        bytes,
+        preopens,
+        apiLevel,
+        autoStorageMounts,
+      ]);
       return worker;
     } catch (_) {
       await worker.close();
@@ -80,11 +86,15 @@ final class PluginComponentWorker {
     }
   }
 
+  bool storageMounted = true;
+
   void _receive(dynamic message) {
     final values = message as List;
     switch (values[0]) {
       case 'ready':
         if (!_ready.isCompleted) _ready.complete(values[1] as SendPort);
+      case 'storage-mounts':
+        storageMounted = values[1] as bool;
       case 'ui':
         if (_closed || _stopping) return;
         latestUi = values[1] as String;
@@ -227,9 +237,16 @@ void _runComponent(SendPort output) async {
             args[0] as Uint8List,
             apiLevel: args[2] as int,
           );
-          instance = component!.instantiate(
-            preopens: (args[1] as Map).cast<String, String>(),
-          );
+          final preopens = Map<String, String>.from(args[1] as Map);
+          if (args[3] == true &&
+              !component!.importedInterfaces.contains(
+                'astrobox:psys-host/storage',
+              )) {
+            preopens.remove('/data');
+            preopens.remove('/cache');
+          }
+          output.send(['storage-mounts', preopens.containsKey('/data')]);
+          instance = component!.instantiate(preopens: preopens);
           instance!.setUiListener((ui) => output.send(['ui', ui]));
           instance!.hostCall = (method, arguments) {
             final requestId = ++nextHostRequest;

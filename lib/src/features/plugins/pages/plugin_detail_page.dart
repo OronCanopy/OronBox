@@ -16,6 +16,8 @@ import 'package:oronbox/src/app/window/desktop_window.dart';
 import 'package:oronbox/src/features/plugins/widgets/plugin_ui_tree.dart';
 
 import '../widgets/plugin_icon.dart';
+import '../widgets/plugin_runtime_download_dialog.dart';
+import '../widgets/plugin_web_content.dart';
 import 'plugin_management_page.dart';
 
 class PluginDetailPage extends ConsumerStatefulWidget {
@@ -51,6 +53,8 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
   Map<String, Object?>? _plugin;
   Object? _nodes;
   Object? _error;
+  String _webTitle = '';
+  VoidCallback? _webBack;
   bool _attached = false;
   bool _viewVisible = true;
   GoRouter? _router;
@@ -144,6 +148,7 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
     if (!mounted ||
         !_viewVisible ||
         _plugin == null ||
+        _plugin!['retired'] == true ||
         _plugin!['enabled'] == false) {
       return;
     }
@@ -170,6 +175,8 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
         }
         if (detail['enabled'] == false || detail['running'] == false) {
           _nodes = null;
+          _webTitle = '';
+          _webBack = null;
         }
       });
       if (!widget.allowDetach) {
@@ -184,7 +191,9 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
   }
 
   Future<void> _openFeatures() async {
-    if (!mounted || !_viewVisible || _opening) return;
+    if (!mounted || !_viewVisible || _opening || _plugin?['retired'] == true) {
+      return;
+    }
     _opening = true;
     final uiRevision = _uiRevision;
     setState(() {
@@ -193,6 +202,23 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
     });
     _attached = true;
     try {
+      if (_plugin?['runtime'] == 'python') {
+        if (!await ensurePythonPluginRuntime(context)) {
+          if (mounted) {
+            setState(() {
+              _loadingFeatures = false;
+              _error = const CommandError('plugin_python_runtime_missing', '');
+            });
+          }
+          _attached = false;
+          return;
+        }
+        if (!mounted || !_viewVisible) {
+          _attached = false;
+          if (mounted) setState(() => _loadingFeatures = false);
+          return;
+        }
+      }
       final nodes = await _execute(
         OronBoxCommand(
           method: 'plugin.view.attach',
@@ -286,15 +312,7 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
     }
     if (!mounted) return;
     if (removed == true) {
-      await widget.onRemoved?.call();
-      if (!mounted) return;
-      if (widget.embedded) {
-        widget.onClose?.call();
-      } else if (Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
-      } else {
-        await closeSecondaryWindow();
-      }
+      await _managementRemoved();
       return;
     }
     await _refreshDetail();
@@ -302,6 +320,18 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
         _plugin?['enabled'] != false &&
         _plugin?['running'] != true) {
       await _openFeatures();
+    }
+  }
+
+  Future<void> _managementRemoved() async {
+    await widget.onRemoved?.call();
+    if (!mounted) return;
+    if (widget.embedded) {
+      widget.onClose?.call();
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop(true);
+    } else {
+      await closeSecondaryWindow();
     }
   }
 
@@ -332,9 +362,6 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
 
   Widget _features() {
     final l10n = AppLocalizations.of(context)!;
-    if (_plugin?['retired'] == true) {
-      return Padding(padding: const EdgeInsets.all(16), child: Text(l10n.pluginRetiredNotice));
-    }
     if (_plugin?['enabled'] == false) {
       return EmptyStateView(
         icon: Icons.extension_off_outlined,
@@ -356,6 +383,23 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
         title: l10n.pluginStopped,
       );
     }
+    if (_plugin?['apiLevel'] == 5 &&
+        _plugin?['webEntry'] != null &&
+        _attached &&
+        !_loadingFeatures &&
+        _error == null) {
+      return PluginWebContent(
+        key: ValueKey('${widget.pluginId}:${_plugin?['webGeneration']}'),
+        pluginId: widget.pluginId,
+        onNavigation: (title, back) {
+          if (!mounted || title == _webTitle && back == _webBack) return;
+          setState(() {
+            _webTitle = title;
+            _webBack = back;
+          });
+        },
+      );
+    }
     return PluginUITree(
       root: _nodes,
       onInvoke: _invoke,
@@ -369,51 +413,74 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final plugin = _plugin;
-    return Scaffold(
-      appBar: SysAppBar(
-        secondary: !widget.embedded,
-        fullWindow: !widget.allowDetach,
-        automaticallyImplyLeading: !widget.embedded,
-        title: Row(
-          children: [
-            if (plugin != null) ...[
-              PluginIcon(
-                base64: plugin['icon']?.toString(),
-                path: plugin['iconPath']?.toString(),
-                size: 30,
+    if (plugin?['retired'] == true) {
+      return PluginManagementPage(
+        pluginId: widget.pluginId,
+        embedded: widget.embedded,
+        onClose: widget.onClose,
+        onRemoved: _managementRemoved,
+      );
+    }
+    return PopScope(
+      canPop: _webBack == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _webBack?.call();
+      },
+      child: Scaffold(
+        appBar: SysAppBar(
+          secondary: !widget.embedded,
+          fullWindow: !widget.allowDetach,
+          automaticallyImplyLeading: !widget.embedded,
+          leading: _webBack == null
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _webBack,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                ),
+          title: Row(
+            children: [
+              if (plugin != null) ...[
+                PluginIcon(
+                  base64: plugin['icon']?.toString(),
+                  path: plugin['iconPath']?.toString(),
+                  size: 30,
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Text(
+                  _webTitle.isNotEmpty
+                      ? _webTitle
+                      : plugin?['name']?.toString() ?? l10n.pluginFeatures,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-              const SizedBox(width: 10),
             ],
-            Expanded(
-              child: Text(
-                plugin?['name']?.toString() ?? l10n.pluginFeatures,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+          ),
+          actions: [
+            IconButton(
+              onPressed: plugin == null ? null : _openManagement,
+              icon: const Icon(Icons.info_outline),
+              tooltip: l10n.pluginDetails,
             ),
+            if (widget.allowDetach && supportsSecondaryWindows)
+              IconButton(
+                onPressed: _detach,
+                icon: const Icon(Icons.open_in_new),
+                tooltip: l10n.pluginOpenWindow,
+              ),
+            if (widget.embedded && widget.onClose != null)
+              IconButton(
+                onPressed: widget.onClose,
+                icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              ),
           ],
         ),
-        actions: [
-          IconButton(
-            onPressed: plugin == null ? null : _openManagement,
-            icon: const Icon(Icons.info_outline),
-            tooltip: l10n.pluginDetails,
-          ),
-          if (widget.allowDetach && supportsSecondaryWindows)
-            IconButton(
-              onPressed: _detach,
-              icon: const Icon(Icons.open_in_new),
-              tooltip: l10n.pluginOpenWindow,
-            ),
-          if (widget.embedded && widget.onClose != null)
-            IconButton(
-              onPressed: widget.onClose,
-              icon: const Icon(Icons.close),
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-            ),
-        ],
+        body: PluginViewport(pluginId: widget.pluginId, child: _features()),
       ),
-      body: PluginViewport(pluginId: widget.pluginId, child: _features()),
     );
   }
 

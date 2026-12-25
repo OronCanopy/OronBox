@@ -1,10 +1,18 @@
 {
   "repository": "OrPudding/oronbox_wasm_modules",
-  "tag": "v0.1.0",
-  "archiveSha256": "7a9a6feafd4c98e49e393ecd6fc239307c90b203225b6abd59e16fc41d7b6a26",
+  "tag": "v0.2.0",
+  "archiveSha256": "0494c227de5a67752858780cc2b1d7f2f70c20c8ae30f9c1960639b3875cc7ba",
   "modules": {
-    "quickjs.wasm": "42437ba4dcf5550daca2c6d06bec482fd7f0d5216dfb6badb57bf09897a61a89",
-    "opus_frame_decoder.wasm": "68699d3c32f4e8739979460afe3fc4bd9deb3ecab33dece97e0bc6141eaea59e",
-    "webp_encoder.wasm": "c0aeaedfc441af9a9a251a90e66bb0c77661fa3b1872617371f3e75bec02de54"
+    "quickjs.wasm": "2c218412cb8b17e46ee91bea7556ec38f5b9b6bd6312fddd3ceeed14aa71eaaa",
+    "opus_frame_decoder.wasm": "95fba7318f05dc8cf6e4b291313b5323d5c463830b35c768a8634bf97d5656a6",
+    "webp_encoder.wasm": "c0aeaedfc441af9a9a251a90e66bb0c77661fa3b1872617371f3e75bec02de54",
+    "glyphix_mas.wasm": "24f5e431ce420057850727754504eb8e886546272cbcbc89752a125778568f2d"
+  },
+  "moduleSources": {
+    "quickjs.wasm": {
+      "url": "https://github.com/quickjs-ng/quickjs/releases/download/v0.18.0/qjs-wasi.wasm",
+      "version": "0.18.0",
+      "sha256": "2c218412cb8b17e46ee91bea7556ec38f5b9b6bd6312fddd3ceeed14aa71eaaa"
+    }
   }
 }

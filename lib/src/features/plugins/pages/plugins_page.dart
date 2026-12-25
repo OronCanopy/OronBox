@@ -770,10 +770,6 @@ class _PluginCard extends StatelessWidget {
                         size: 56,
                       ),
                     ),
-                    if (plugin['retired'] == true) ...[
-                      const SizedBox(height: 4),
-                      Text(AppLocalizations.of(context)!.pluginRetiredFormat),
-                    ],
                   ],
                 ),
               ),

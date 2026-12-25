@@ -39,6 +39,29 @@ class PluginSockets {
     _UdpSocket udp() =>
         _udp[number(0)] ?? (throw StateError('No such UDP socket'));
     switch (op) {
+      case 'authorize-wasi':
+        final ip = InternetAddress(args[0] as String);
+        final port = (args[1] as num).toInt();
+        final usage = args[2] as String;
+        final binding = const {
+          'TcpBind',
+          'TcpListen',
+          'UdpBind',
+        }.contains(usage);
+        if (binding && port > 0 && port < 1024) return false;
+        if (binding && ip.rawAddress.every((byte) => byte == 0)) {
+          if (usage != 'TcpBind' && !(usage == 'UdpBind' && port == 0)) {
+            await _authorizeLan();
+          }
+          return true;
+        }
+        if (_scope(ip) == 0) return false;
+        if (!_public(ip) &&
+            usage != 'TcpAccept' &&
+            !(binding && ip.isLoopback)) {
+          await _authorizeLan();
+        }
+        return true;
       case 'resolve-host':
         final addresses = await _resolve(
           args[0] as String,

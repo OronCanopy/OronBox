@@ -65,7 +65,13 @@ extension _PluginInstallQueue on PluginManager {
     final watchface = (options['watchface-id'] as String?)?.trim();
     if (name.isEmpty ||
         addr.isEmpty ||
-        !{'quickapp', 'watchface', 'firmware'}.contains(type)) {
+        !{
+          'quickapp',
+          'watchface',
+          'firmware',
+          'canopus',
+          'res-pack',
+        }.contains(type)) {
       throw const FormatException(
         'Install task requires a name, device and resource type',
       );
@@ -93,12 +99,12 @@ extension _PluginInstallQueue on PluginManager {
     PluginStoragePath? origin;
     if (source['case'] == 'file') {
       final relative = (source['value'] as String).trim();
-      if (relative.startsWith('/') || relative.contains('\\')) {
+      if (relative.contains('\\')) {
         throw const FormatException(
           'Install source must be relative to the plugin directory',
         );
       }
-      origin = _ngPath(relative);
+      origin = _ngPath(id, relative);
     } else if (source['case'] != 'bytes') {
       throw const FormatException('Unknown install source');
     }
@@ -132,7 +138,7 @@ extension _PluginInstallQueue on PluginManager {
             'description': description.isEmpty ? null : description,
             'icon': icon?.isEmpty == true ? null : icon,
             'device': addr,
-            'type': type,
+            'type': type == 'res-pack' ? 'res_pack' : type,
             'path': path,
             if (watchface != null && watchface.isNotEmpty)
               'identifier': watchface,
