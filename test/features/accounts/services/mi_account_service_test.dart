@@ -143,13 +143,26 @@ void main() {
 
     expect(MiAccountService.deviceListUrl(MiAccountRegion.de), 'https://de.hlth.io.mi.com/app/v1/source/get_source_list');
     expect(MiAccountService.stsCallbackUrl(MiAccountRegion.de), 'https://de.sts-hlth.io.mi.com/healthapp/sts');
-    expect(MiAccountService.serviceLoginUrl(MiAccountRegion.de), 'https://de.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true');
+    // account.xiaomi.com has no 'de.'/'us.'/'sg.' subdomain; DE/SG/US all
+    // share the 'global.' passport login host. Only the hlth.io.mi.com data
+    // host is genuinely per-region (asserted above/below).
+    expect(MiAccountService.serviceLoginUrl(MiAccountRegion.de), 'https://global.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true');
 
     expect(MiAccountService.deviceListUrl(MiAccountRegion.ru), 'https://ru.hlth.io.mi.com/app/v1/source/get_source_list');
     expect(MiAccountService.stsCallbackUrl(MiAccountRegion.ru), 'https://ru.sts-hlth.io.mi.com/healthapp/sts');
+    expect(MiAccountService.serviceLoginUrl(MiAccountRegion.ru), 'https://ru.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true');
 
     expect(MiAccountService.deviceListUrl(MiAccountRegion.sg), 'https://sg.hlth.io.mi.com/app/v1/source/get_source_list');
     expect(MiAccountService.stsCallbackUrl(MiAccountRegion.sg), 'https://sg.sts-hlth.io.mi.com/healthapp/sts');
+    expect(MiAccountService.serviceLoginUrl(MiAccountRegion.sg), 'https://global.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true');
+
+    expect(MiAccountService.deviceListUrl(MiAccountRegion.us), 'https://us.hlth.io.mi.com/app/v1/source/get_source_list');
+    expect(MiAccountService.serviceLoginUrl(MiAccountRegion.us), 'https://global.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true');
+
+    // India's passport login is 'in.account.xiaomi.com', but its health/data
+    // cloud lives under the legacy 'i2.' prefix, not 'in.'.
+    expect(MiAccountService.serviceLoginUrl(MiAccountRegion.inRegion), 'https://in.account.xiaomi.com/pass/serviceLogin?sid=miothealth&_json=true');
+    expect(MiAccountService.deviceListUrl(MiAccountRegion.inRegion), 'https://i2.hlth.io.mi.com/app/v1/source/get_source_list');
 
     expect(MiAccountRegion.fromTag('sgp'), MiAccountRegion.sg);
     expect(MiAccountRegion.fromTag('DE'), MiAccountRegion.de);

@@ -4,36 +4,49 @@ enum MiAccountRegion {
   cn(
     tag: 'cn',
     hostPrefix: '',
+    dataHostPrefix: '',
     labelZh: '中国大陆 (CN)',
     labelEn: 'China Mainland (CN)',
   ),
   de(
     tag: 'de',
-    hostPrefix: 'de.',
+    // account.xiaomi.com (passport/login) has no dedicated DE host; DE/SG/US
+    // all log in through the shared global passport host. The hlth.io.mi.com
+    // data host *is* regionalised, so dataHostPrefix stays 'de.'.
+    hostPrefix: 'global.',
+    dataHostPrefix: 'de.',
     labelZh: '欧洲 (DE)',
     labelEn: 'Europe (DE)',
   ),
   ru(
     tag: 'ru',
     hostPrefix: 'ru.',
+    dataHostPrefix: 'ru.',
     labelZh: '俄罗斯 (RU)',
     labelEn: 'Russia (RU)',
   ),
   sg(
     tag: 'sg',
-    hostPrefix: 'sg.',
+    // Same as DE/US: 'sg.account.xiaomi.com' does not resolve, login goes
+    // through the global passport host instead.
+    hostPrefix: 'global.',
+    dataHostPrefix: 'sg.',
     labelZh: '全球 / 新加坡 (SG)',
     labelEn: 'Global / Singapore (SG)',
   ),
   us(
     tag: 'us',
-    hostPrefix: 'us.',
+    hostPrefix: 'global.',
+    dataHostPrefix: 'us.',
     labelZh: '美洲 (US)',
     labelEn: 'United States (US)',
   ),
   inRegion(
     tag: 'in',
+    // Passport login is really 'in.account.xiaomi.com', but the health/data
+    // cloud for India is hosted under the legacy 'i2' prefix, not 'in'.
     hostPrefix: 'in.',
+    dataHostPrefix: 'i2.',
     labelZh: '印度 (IN)',
     labelEn: 'India (IN)',
   );
@@ -41,12 +54,16 @@ enum MiAccountRegion {
   const MiAccountRegion({
     required this.tag,
     required this.hostPrefix,
+    required this.dataHostPrefix,
     required this.labelZh,
     required this.labelEn,
   });
 
   final String tag;
+  /// Host prefix for the passport/login domain (account.xiaomi.com).
   final String hostPrefix;
+  /// Host prefix for the health/data domain (hlth.io.mi.com and friends).
+  final String dataHostPrefix;
   final String labelZh;
   final String labelEn;
 
