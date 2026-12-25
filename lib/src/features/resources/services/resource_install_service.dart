@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
-import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/device/core/watchface_install_policy.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
@@ -287,7 +286,7 @@ class ResourceInstallService {
     await _installAnalysis(
       analysis: ResourcePayloadAnalysis(
         type: type,
-        platform: ResourcePlatform.vela,
+        platform: ResourcePlatform.forDevice(deviceManager.connectedKind),
         packageKind: ResourcePackageKind.rawPayload,
         payload: bytes,
         evidence: const ['user forced install type'],
@@ -366,37 +365,37 @@ class ResourceInstallService {
         throw WatchfaceInstallBlockedException(restrictedId);
       }
     }
-    final resourceKind = analysis.platform == ResourcePlatform.zeppOs
-        ? DeviceKind.zepp
-        : DeviceKind.xiaomi;
+    final resourceKind = analysis.platform.kind;
     final deviceKind = deviceManager.currentDeviceKind;
     if (validatePlatform && deviceKind != null && deviceKind != resourceKind) {
       throw UnsupportedError(
         '${analysis.platform.name} resource cannot be installed on '
-        '${deviceKind == DeviceKind.zepp ? 'ZeppOS' : 'VelaOS'}',
+        '${ResourcePlatform.forDevice(deviceKind).label}',
       );
     }
     final bytes = analysis.payload;
     final deviceId = deviceManager.currentDeviceId;
-    var identifier = identifierOverride?.isNotEmpty == true
-        ? identifierOverride
-        : analysis.identifier;
+    var identifier =
+        analysis.platform == ResourcePlatform.oplus ||
+            identifierOverride?.isNotEmpty != true
+        ? analysis.identifier
+        : identifierOverride;
     switch (analysis.type) {
       case LocalDeviceInstallType.app:
         await deviceManager.installApp(
           bytes,
-          packageName:
-              identifierOverride ??
-              analysis.identifier ??
-              _guessPackageName(fileName),
+          packageName: identifier ?? _guessPackageName(fileName),
           onProgress: onProgress,
         );
       case LocalDeviceInstallType.watchface:
-        final watchfaceId = [
-          identifierOverride,
-          analysis.identifier,
-          _guessWatchfaceId(fileName),
-        ].firstWhere(isValidVelaWatchfaceId, orElse: () => null);
+        final watchfaceId = analysis.platform == ResourcePlatform.oplus
+            ? analysis.identifier
+            : [
+                identifierOverride,
+                resource?.id,
+                analysis.identifier,
+                _guessWatchfaceId(fileName),
+              ].firstWhere(isValidVelaWatchfaceId, orElse: () => null);
         identifier = await deviceManager.installWatchface(
           bytes,
           watchfaceId: watchfaceId ?? '',

@@ -5,12 +5,41 @@ extension _CreatorExtensionsTranslation on _CreatorExtensionsEditorState {
     final l10n = AppLocalizations.of(context)!;
     final translations = _map(widget.value['i18n']);
     var language = existing ?? 'en';
-    final previous = _map(translations[language]);
-    final name = TextEditingController(text: previous['name']?.toString());
+    var picking = false;
+    var media = _map(translations[language]);
+    final name = TextEditingController(text: media['name']?.toString());
     final description = TextEditingController(
-      text: previous['description']?.toString(),
+      text: media['description']?.toString(),
     );
-    final media = Map<String, dynamic>.from(previous);
+    void selectLanguage(String value) {
+      language = value;
+      media = _map(translations[value]);
+      name.text = media['name']?.toString() ?? '';
+      description.text = media['description']?.toString() ?? '';
+    }
+
+    Future<void> selectImage(
+      BuildContext dialogContext,
+      StateSetter update,
+      void Function(String) apply,
+    ) async {
+      if (picking) return;
+      update(() => picking = true);
+      final targetLanguage = language;
+      try {
+        final path = await _pick(image: true);
+        if (path != null &&
+            dialogContext.mounted &&
+            language == targetLanguage) {
+          update(() => apply(path));
+        }
+      } catch (error) {
+        if (dialogContext.mounted) showCreatorFailure(dialogContext, error);
+      } finally {
+        if (dialogContext.mounted) update(() => picking = false);
+      }
+    }
+
     TransitionRoute<dynamic>? dialogRoute;
     try {
       final accepted = await OronBoxDialog.show<bool>(
@@ -45,8 +74,8 @@ extension _CreatorExtensionsTranslation on _CreatorExtensionsEditorState {
                         })
                           DropdownMenuItem(value: code, child: Text(code)),
                       ],
-                      onChanged: existing == null
-                          ? (value) => update(() => language = value!)
+                      onChanged: existing == null && !picking
+                          ? (value) => update(() => selectLanguage(value!))
                           : null,
                     ),
                     const SizedBox(height: 12),
@@ -63,41 +92,83 @@ extension _CreatorExtensionsTranslation on _CreatorExtensionsEditorState {
                       maxLines: 10,
                       decoration: InputDecoration(labelText: l10n.description),
                     ),
+                    const SizedBox(height: 12),
                     for (final key in ['icon', 'cover'])
-                      TextButton.icon(
-                        icon: const Icon(Icons.image_outlined),
-                        label: Text(
-                          '${key == 'icon' ? l10n.creatorMediaIcon : l10n.creatorMediaCover} ${media[key] == null ? '' : '✓'}',
-                        ),
-                        onPressed: () async {
-                          final path = await _pick(image: true);
-                          if (path != null && context.mounted) {
-                            update(() => media[key] = path);
-                          }
-                        },
+                      CreatorExtensionMediaCard(
+                        enabled: !picking,
+                        key: ValueKey('$language:$key'),
+                        title: key == 'icon'
+                            ? l10n.creatorMediaIcon
+                            : l10n.creatorMediaCover,
+                        path: media[key]?.toString(),
+                        load: _loadImage,
+                        imageUrl: _imageUrl,
+                        onPick: () => selectImage(context, update, (path) {
+                          media[key] = path;
+                        }),
+                        onRemove: media[key] == null
+                            ? null
+                            : () => update(() => media.remove(key)),
                       ),
-                    TextButton.icon(
-                      icon: const Icon(Icons.add_photo_alternate_outlined),
-                      label: Text(
-                        '${l10n.previewImages} (${(media['preview'] as List? ?? []).length})',
-                      ),
-                      onPressed: () async {
-                        final path = await _pick(image: true);
-                        if (path != null && context.mounted) {
-                          update(
-                            () => media['preview'] = [
-                              ...(media['preview'] as List? ?? []),
-                              path,
-                            ],
-                          );
-                        }
-                      },
+                    Text(
+                      l10n.previewImages,
+                      style: Theme.of(context).textTheme.titleSmall,
                     ),
-                    if ((media['preview'] as List? ?? []).isNotEmpty)
-                      TextButton(
-                        onPressed: () => update(() => media.remove('preview')),
-                        child: Text(l10n.clear),
+                    const SizedBox(height: 8),
+                    for (final entry
+                        in (media['preview'] as List? ?? []).indexed)
+                      CreatorExtensionMediaCard(
+                        enabled: !picking,
+                        key: ValueKey(
+                          '$language:preview:${entry.$1}:${entry.$2}',
+                        ),
+                        title: l10n.previewImages,
+                        path: entry.$2.toString(),
+                        load: _loadImage,
+                        imageUrl: _imageUrl,
+                        onPick: () => selectImage(context, update, (path) {
+                          final previews = [
+                            ...(media['preview'] as List? ?? []),
+                          ];
+                          if (entry.$1 >= previews.length ||
+                              previews[entry.$1] != entry.$2) {
+                            return;
+                          }
+                          previews[entry.$1] = path;
+                          media['preview'] = previews;
+                        }),
+                        onRemove: () => update(() {
+                          if (picking) return;
+                          final previews = [
+                            ...(media['preview'] as List? ?? []),
+                          ];
+                          if (entry.$1 >= previews.length ||
+                              previews[entry.$1] != entry.$2) {
+                            return;
+                          }
+                          previews.removeAt(entry.$1);
+                          if (previews.isEmpty) {
+                            media.remove('preview');
+                          } else {
+                            media['preview'] = previews;
+                          }
+                        }),
                       ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        label: Text(l10n.add),
+                        onPressed: picking
+                            ? null
+                            : () => selectImage(context, update, (path) {
+                                media['preview'] = [
+                                  ...(media['preview'] as List? ?? []),
+                                  path,
+                                ];
+                              }),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -107,7 +178,9 @@ extension _CreatorExtensionsTranslation on _CreatorExtensionsEditorState {
                   child: Text(l10n.cancel),
                 ),
                 FilledButton(
-                  onPressed: () => Navigator.pop(context, true),
+                  onPressed: picking
+                      ? null
+                      : () => Navigator.pop(context, true),
                   child: Text(l10n.save),
                 ),
               ],

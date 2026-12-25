@@ -1,5 +1,3 @@
-import 'package:oronbox/src/host/application_host_provider.dart';
-
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -102,7 +100,7 @@ class _CanopusQueueFeedbackState extends ConsumerState<CanopusQueueFeedback> {
             context,
             name,
             installed: true,
-            host: ref.read(applicationHostProvider),
+            ref: ref,
             device: task.deviceId,
           );
           continue;

@@ -6,7 +6,7 @@ extension _CreatorEditorAssetCards on _CreatorEditorViewState {
     final parts = [
       if (asset.width > 0 && asset.height > 0)
         '${asset.width} × ${asset.height}',
-      if (asset.size != null) formatCreatorFileSize(asset.size!),
+      if (asset.size != null) formatBytes(asset.size!),
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }
@@ -300,7 +300,7 @@ extension _CreatorEditorAssetCards on _CreatorEditorViewState {
     final meta = [
       if (asset.packageId.isNotEmpty) asset.packageId,
       if (asset.version.isNotEmpty) asset.version,
-      if (asset.size != null) formatCreatorFileSize(asset.size!),
+      if (asset.size != null) formatBytes(asset.size!),
     ].join(' · ');
     return Container(
       decoration: BoxDecoration(

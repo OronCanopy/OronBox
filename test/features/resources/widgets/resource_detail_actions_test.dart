@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/app_localizations_delegates.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
@@ -114,6 +115,30 @@ Future<void> _pump(
 }
 
 void main() {
+  test('legacy resource IDs stay on their platform and never display an OPlus address', () {
+    final detail = _detail(const [
+      CommunityResourceFile(
+        id: 'old',
+        fileName: 'old.bin',
+        version: '1',
+        size: 1,
+        supportedDevices: {'zepp:n66'},
+      ),
+      _first,
+    ]);
+    final choices = buildResourceInstallChoices(detail);
+    expect(
+      preferredResourceInstallChoice(
+        choices,
+        'n66',
+        currentKind: DeviceKind.xiaomi,
+      )?.file.id,
+      'first',
+    );
+    expect(preferredResourceInstallChoice(choices, 'zepp:n66')?.file.id, 'old');
+    expect(resourceTargetDeviceDisplayName('oplus:AA:BB:CC:DD:EE:FF'), isEmpty);
+  });
+
   for (final nearBottom in [false, true]) {
     final small = nearBottom;
     testWidgets(

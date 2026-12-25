@@ -1,3 +1,5 @@
+import 'package:oronbox/src/device/core/device_profile.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -11,7 +13,7 @@ import 'package:oronbox/src/features/resources/services/install_queue_notifier.d
 import 'package:oronbox/src/features/resources/services/resource_install_service.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
-import 'package:oronbox/src/device/zeppos/zeppos_device_catalog.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
 
 export 'package:oronbox/src/features/resources/services/resource_install_service.dart'
     show ResourceTaskStatus;
@@ -49,19 +51,17 @@ class ResourceTask {
 }
 
 String resourceTargetDeviceDisplayName(String value) {
-  final normalized = value.trim();
-  if (normalized.isEmpty) return normalized;
-  final xiaomi = normalizeXiaomiWearableIdentity(normalized);
-  if (xiaomi != null) return xiaomi.displayName;
-  final zeppId = normalized.startsWith('zepp:')
-      ? normalized.substring('zepp:'.length)
-      : normalized;
-  for (final device in zeppOsDeviceCatalog) {
-    if (device.id == zeppId && device.bluetoothNames.isNotEmpty) {
-      return device.bluetoothNames.first;
-    }
+  final target = DeviceRegistry.decodeCode(value);
+  final code = target.code;
+  if (code == null) return '';
+  if (target.kind == DeviceKind.zepp) {
+    return DeviceRegistry.zeppEntry('', code)?.bluetoothNames.firstOrNull ??
+        code;
   }
-  return normalized;
+  if (target.kind == DeviceKind.oplus) return code;
+  return normalizeXiaomiWearableIdentity(code)?.displayName ??
+      DeviceRegistry.zeppEntry('', code)?.bluetoothNames.firstOrNull ??
+      code;
 }
 
 /// Runs downloads concurrently (up to [maxConcurrent]) on both platforms and

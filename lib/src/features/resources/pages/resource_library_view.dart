@@ -16,9 +16,8 @@ import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/data/bandbbs/bandbbs_resource_provider.dart';
 import 'package:oronbox/src/device/core/device_kind.dart';
-import 'package:oronbox/src/device/core/device_profile.dart';
 import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
-import 'package:oronbox/src/device/zeppos/zeppos_device_catalog.dart';
+import 'package:oronbox/src/device/core/device_profile.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
@@ -570,11 +569,7 @@ class _NoStretchScrollBehavior extends MaterialScrollBehavior {
 DeviceKind? _currentDeviceKind(DeviceManagerState state) {
   final device = state.currentDevice;
   if (device == null) return null;
-  final kind = DeviceRegistry.resolveIdentity(
-    name: device.name,
-    codename: device.codename,
-  ).kind;
-  return kind == DeviceKind.zepp ? DeviceKind.zepp : DeviceKind.xiaomi;
+  return device.profile.kind;
 }
 
 bool _isCurrentDeviceZepp(DeviceManagerState state) =>
@@ -883,6 +878,7 @@ class _FilterSheet extends ConsumerWidget {
     );
     final deviceOptions = _buildDeviceFilterOptions(
       devices,
+      source: source,
       currentDeviceKind: currentDeviceKind,
       locale: Localizations.localeOf(context),
       visibleDeviceIds: categoryTree == null
@@ -1156,6 +1152,7 @@ class _DeviceFilterOption {
 
 List<_DeviceFilterOption> _buildDeviceFilterOptions(
   Iterable<CommunityResourceDevice> devices, {
+  required CommunitySourceId source,
   DeviceKind? currentDeviceKind,
   Locale? locale,
   Set<String>? visibleDeviceIds,
@@ -1166,17 +1163,18 @@ List<_DeviceFilterOption> _buildDeviceFilterOptions(
     if ((visibleDeviceIds != null &&
             rawId.startsWith('bandbbs-category:') &&
             !visibleDeviceIds.contains(rawId)) ||
-        _shouldHideDeviceFilterOption(device, currentDeviceKind)) {
+        _shouldHideDeviceFilterOption(device, source, currentDeviceKind)) {
       continue;
     }
-    final identity = normalizeXiaomiWearableIdentity(rawId);
-    final id = identity?.codename ?? rawId;
-    if (id.isEmpty) continue;
+    if (rawId.isEmpty) continue;
+    final identity = source == CommunitySourceId.astroboxRepo
+        ? xiaomiWearableIdentityForCodename(rawId)
+        : null;
 
     final label =
         identity?.localizedName(locale) ??
-        (device.name.trim().isNotEmpty ? device.name.trim() : id);
-    grouped.putIfAbsent(label, () => <String>{}).add(id);
+        (device.name.trim().isNotEmpty ? device.name.trim() : rawId);
+    grouped.putIfAbsent(label, () => <String>{}).add(rawId);
   }
 
   return grouped.entries
@@ -1187,6 +1185,7 @@ List<_DeviceFilterOption> _buildDeviceFilterOptions(
 
 bool _shouldHideDeviceFilterOption(
   CommunityResourceDevice device,
+  CommunitySourceId source,
   DeviceKind? currentDeviceKind,
 ) {
   final name = _compactDeviceFilterText(device.name);
@@ -1201,46 +1200,16 @@ bool _shouldHideDeviceFilterOption(
     return true;
   }
 
-  final isXiaomi = _isXiaomiDeviceFilterOption(device, name);
-  final isZepp = _isZeppDeviceFilterOption(device, name);
-  return switch (currentDeviceKind) {
-    DeviceKind.xiaomi => isZepp,
-    DeviceKind.zepp => isXiaomi && !_isMiBand7FilterOption(device, name),
-    null => false,
-  };
-}
-
-bool _isXiaomiDeviceFilterOption(
-  CommunityResourceDevice device,
-  String compactName,
-) {
-  return normalizeXiaomiWearableIdentity(device.name) != null ||
-      compactName.startsWith('小米') ||
-      compactName.startsWith('xiaomi') ||
-      compactName.startsWith('红米') ||
-      compactName.startsWith('redmi');
-}
-
-bool _isZeppDeviceFilterOption(
-  CommunityResourceDevice device,
-  String compactName,
-) {
-  return zeppOsDeviceForBluetoothName(device.name) != null ||
-      compactName.startsWith('amazfit') ||
-      compactName.startsWith('华米') ||
-      compactName.startsWith('米动') ||
-      compactName.startsWith('zepp');
-}
-
-bool _isMiBand7FilterOption(
-  CommunityResourceDevice device,
-  String compactName,
-) {
-  return compactName == '小米手环7' ||
-      compactName == 'xiaomismartband7' ||
-      compactName == 'xiaomismartband7nfc' ||
-      compactName == 'miband7' ||
-      device.codename.trim().toLowerCase() == 'mi-band-7';
+  if (currentDeviceKind == null || source.isPlugin) return false;
+  final kind = source == CommunitySourceId.huamiAppStore
+      ? DeviceKind.zepp
+      : source == CommunitySourceId.bandbbs
+      ? bandBbsCategoryKind(device.name)
+      : DeviceRegistry.resolveIdentity(
+          name: device.name,
+          codename: device.codename,
+        ).kind;
+  return kind != null && kind != currentDeviceKind;
 }
 
 String _compactDeviceFilterText(String value) => value

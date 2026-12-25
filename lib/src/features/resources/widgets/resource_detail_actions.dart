@@ -1,3 +1,5 @@
+import 'package:oronbox/src/app/utils/byte_size.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/data/astrobox/models/astrobox_manifest_extensions.dart';
 
@@ -10,6 +12,7 @@ import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
+import 'package:oronbox/src/device/core/device_profile.dart';
 import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
@@ -24,10 +27,12 @@ class ResourceDetailActions extends ConsumerStatefulWidget {
     super.key,
     required this.detail,
     required this.currentCodename,
+    this.currentKind,
     this.secondaryActions,
   });
   final CommunityResourceDetail detail;
   final String currentCodename;
+  final DeviceKind? currentKind;
   final Widget? secondaryActions;
 
   @override
@@ -104,11 +109,24 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
       locale: Localizations.localeOf(context),
     );
     final purchaseLink = detail.purchaseLink;
-    if (files.isEmpty && AstroBoxManifestExtensions(detail.extensions).pluginInstall != null) {
-      return TextButton(onPressed: () => OronBoxDialog.show<void>(context: context, builder: (context) => AlertDialog(
-        title: Text(l10n.creatorUnsupportedInstall), content: Text(l10n.creatorPluginInstallNotice),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.resourceContinue))],
-      )), child: Text(l10n.creatorUnsupportedInstall));
+    if (files.isEmpty &&
+        AstroBoxManifestExtensions(detail.extensions).pluginInstall != null) {
+      return TextButton(
+        onPressed: () => OronBoxDialog.show<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l10n.creatorUnsupportedInstall),
+            content: Text(l10n.creatorPluginInstallNotice),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.resourceContinue),
+              ),
+            ],
+          ),
+        ),
+        child: Text(l10n.creatorUnsupportedInstall),
+      );
     }
     if (files.isEmpty &&
         purchaseLink == null &&
@@ -116,9 +134,9 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
       return const SizedBox.shrink();
     }
     final preferred = preferredResourceInstallChoice(
-      detail,
       choices,
       currentCodename,
+      currentKind: widget.currentKind,
     );
     final preferredFile = preferred?.file;
     _ensurePreferredFileSize(preferredFile);
@@ -250,7 +268,7 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
     };
     final metadata = <String>[
       if (preferredFile?.version.isNotEmpty == true) preferredFile!.version,
-      if (preferredFileSize != null) _formatResourceFileSize(preferredFileSize),
+      if (preferredFileSize != null) formatBytes(preferredFileSize),
     ].join(' · ');
     final menuItems = <Widget>[
       for (final choice in choices)
@@ -279,7 +297,7 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
                   [
                     if (choice.file.version.isNotEmpty) choice.file.version,
                     if (choice.file.size != null)
-                      _formatResourceFileSize(choice.file.size!),
+                      formatBytes(choice.file.size!),
                   ].join(' · '),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
@@ -458,30 +476,18 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
   }
 }
 
-String _formatResourceFileSize(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) {
-    final value = bytes / 1024;
-    return '${value.toStringAsFixed(value >= 100 ? 0 : 1)} KB';
-  }
-  if (bytes < 1024 * 1024 * 1024) {
-    final value = bytes / (1024 * 1024);
-    return '${value.toStringAsFixed(value >= 100 ? 0 : 1)} MB';
-  }
-  final value = bytes / (1024 * 1024 * 1024);
-  return '${value.toStringAsFixed(value >= 100 ? 0 : 2)} GB';
-}
-
 class ResourceInstallChoice {
   const ResourceInstallChoice({
     required this.file,
     required this.codename,
     required this.label,
+    this.kind,
   });
 
   final CommunityResourceFile file;
   final String codename;
   final String label;
+  final DeviceKind? kind;
 }
 
 List<ResourceInstallChoice> buildResourceInstallChoices(
@@ -515,14 +521,28 @@ List<ResourceInstallChoice> buildResourceInstallChoices(
       continue;
     }
     for (final device in devices) {
-      final codename = normalizeXiaomiWearableCodename(device);
-      if (codename.isEmpty) continue;
+      final target = DeviceRegistry.decodeCode(device);
+      final code = target.code;
+      if (code == null || code.isEmpty) continue;
+      final kind = DeviceRegistry.resolveIdentity(
+        name: '',
+        codename: code,
+        kind: target.kind,
+      ).kind;
+      final identity = kind == DeviceKind.xiaomi
+          ? normalizeXiaomiWearableIdentity(code)
+          : null;
+      final codename = identity?.codename ?? code;
+      final label =
+          identity?.localizedName(locale) ??
+          resourceTargetDeviceDisplayName(device);
       choices.add(
         ResourceInstallChoice(
           file: file,
           codename: codename,
+          kind: kind,
           label:
-              '${file.id.startsWith('trial:') ? '$trialLabel · ' : ''}${xiaomiDisplayNameForIdentity(name: codename, codename: codename, locale: locale)}',
+              '${file.id.startsWith('trial:') ? '$trialLabel · ' : ''}$label',
         ),
       );
     }
@@ -531,29 +551,20 @@ List<ResourceInstallChoice> buildResourceInstallChoices(
 }
 
 ResourceInstallChoice? preferredResourceInstallChoice(
-  CommunityResourceDetail detail,
   List<ResourceInstallChoice> choices,
-  String currentCodename,
-) {
-  if (detail.ref.source == CommunitySourceId.huamiAppStore ||
-      detail.ref.source == CommunitySourceId.bandbbs) {
-    return choices.firstOrNull;
-  }
+  String currentCodename, {
+  DeviceKind? currentKind,
+}) {
+  final current = DeviceRegistry.decodeCode(currentCodename);
+  final kind = currentKind ?? current.kind;
   return choices
-      .where((choice) => _matchesDevice(choice.file, currentCodename))
       .where(
         (choice) =>
             choice.codename.isEmpty ||
-            normalizeXiaomiWearableCodename(choice.codename) == currentCodename,
+            choice.codename == current.code &&
+                (choice.kind == null || kind == null || choice.kind == kind),
       )
       .firstOrNull;
-}
-
-bool _matchesDevice(CommunityResourceFile file, String codename) {
-  if (file.supportedDevices.isEmpty) return true;
-  return file.supportedDevices
-      .map(normalizeXiaomiWearableCodename)
-      .contains(codename);
 }
 
 class ResourceCompatibility extends StatelessWidget {
@@ -561,7 +572,9 @@ class ResourceCompatibility extends StatelessWidget {
     super.key,
     required this.detail,
     required this.codename,
+    this.currentKind,
   });
+  final DeviceKind? currentKind;
   final CommunityResourceDetail detail;
   final String codename;
   @override
@@ -576,9 +589,9 @@ class ResourceCompatibility extends StatelessWidget {
                   return models.contains(codename);
                 }))
         : preferredResourceInstallChoice(
-                detail,
                 buildResourceInstallChoices(detail),
                 codename,
+                currentKind: currentKind,
               ) !=
               null;
     final color = Theme.of(context).colorScheme;

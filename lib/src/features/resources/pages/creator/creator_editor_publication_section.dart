@@ -295,13 +295,6 @@ extension _CreatorEditorPublicationSection on _CreatorEditorViewState {
                       labelText: l10n.creatorAstroBoxAuthor,
                     ),
                   ),
-                  AppCheckboxTile(
-                    value: true,
-                    onChanged: null,
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    title: Text(l10n.creatorAstroBoxBindAccount),
-                  ),
                   if (githubLogin.isEmpty)
                     _publicationNotice(
                       icon: Icons.error_outline,

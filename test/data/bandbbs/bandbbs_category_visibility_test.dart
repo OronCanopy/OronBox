@@ -1,3 +1,5 @@
+import '../../support/test_credential_files.dart';
+
 import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
 
 import 'dart:convert';
@@ -13,6 +15,7 @@ import 'package:oronbox/src/data/bandbbs/bandbbs_resource_provider.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
 
 void main() {
+  setUp(useTestCredentialFiles);
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     FlutterSecureStorage.setMockInitialValues({});

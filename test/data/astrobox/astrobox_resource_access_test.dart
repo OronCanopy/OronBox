@@ -10,7 +10,10 @@ import 'package:oronbox/src/data/astrobox/astrobox_repo_resource_provider.dart';
 import 'package:oronbox/src/data/astrobox/astrobox_resource_access.dart';
 import 'package:oronbox/src/data/astrobox/astrobox_resource_decryption.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
+import 'package:oronbox/src/features/devices/services/firmware_catalog.dart';
+import 'package:oronbox/src/features/devices/services/firmware_download_resource.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
+import 'package:oronbox/src/features/resources/domain/community_resource_codec.dart';
 import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
 
 class _Adapter implements HttpClientAdapter {
@@ -159,7 +162,7 @@ void main() {
           });
           return _json(cryptoResponse, cryptoStatus);
         }
-        if (path.endsWith('free.bin')) {
+        if (path.endsWith('free.bin') || path.endsWith('/ota/sample.zip')) {
           return ResponseBody.fromBytes(downloadBytes, 200);
         }
         throw StateError('Unexpected request ${request.uri}');
@@ -475,35 +478,36 @@ void main() {
       'https://github.com/AstralSightStudios/MiWearFirmwareArchives/'
       'releases/download/firmware-release/free.bin',
     );
-    final resource = CommunityResourceDetail(
-      ref: const ResourceRef(
-        source: CommunitySourceId.astroboxRepo,
-        id: 'free.bin',
-      ),
-      name: 'free.bin',
-      type: CommunityResourceType.firmware,
-      paidType: CommunityPaidType.free,
-      authors: const [],
-      supportedDevices: const {},
-      content: const CommunityResourceContent(
-        format: ResourceContentFormat.plainText,
-        value: '',
-      ),
-      files: [
-        CommunityResourceFile(
-          id: 'free.bin',
-          fileName: 'free.bin',
-          version: '3.1.33',
-          downloadUrl: url,
-        ),
-      ],
-      canDownload: true,
+    final ota = Uri.parse(
+      'https://gauss-otacostauto-cn.allawnfs.com/ota/sample.zip',
     );
-    final result = await download(resource);
-    expect(requests.map((request) => request.uri), [url]);
-    expect(result.fileName, 'free.bin');
-    expect(await File(result.path).readAsBytes(), downloadBytes);
-    await ManagedTemporaryFiles.release(result.path);
+    for (final location in [url, ota]) {
+      final package = FirmwarePackage(
+        downloadUrl: location,
+        fileName: location == url ? 'free.bin' : 'full.zip',
+        size: downloadBytes.length,
+        md5: location == ota ? md5.convert(downloadBytes).toString() : null,
+      );
+      final release = FirmwareRelease(
+        version: '3.1.33',
+        product: 'sample',
+        fullPackage: package,
+      );
+      final resource = communityResourceDetailFromJson(
+        communityResourceDetailToJson(
+          firmwareDownloadResource(release, package, ''),
+        ),
+      );
+      final result = await download(resource);
+      expect(result.fileName, package.fileName);
+      expect(await File(result.path).readAsBytes(), downloadBytes);
+      await ManagedTemporaryFiles.release(result.path);
+      if (location == ota) {
+        downloadBytes = [1, 2, 4];
+        await expectLater(download(resource), throwsStateError);
+      }
+    }
+    expect(requests.map((request) => request.uri), [url, ota, ota]);
   });
 
   test('ordinary resources do not depend on creator APIs', () async {

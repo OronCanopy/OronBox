@@ -11,15 +11,39 @@ extension _CreatorExtensionsTrial on _CreatorExtensionsEditorState {
     if (devices.isEmpty && existing == null) return;
     var device = existing ?? devices.keys.first;
     var changedFile = false;
-    final previous = _map(downloads[device]);
+    var previous = _map(downloads[device]);
     var updateLogs = (previous['updatelogs'] as List? ?? const [])
         .whereType<Map>()
         .map(ResourceUpdateLog.fromJson)
         .toList();
     String? path = previous['file_name']?.toString();
+    String? displayName = previous['displayName']?.toString();
+    String? digest;
+    String fileLabel() {
+      if (displayName?.isNotEmpty == true) return displayName!;
+      final name = path?.split('/').last ?? '';
+      return name.isEmpty || RegExp(r'^[a-f0-9]{64}\.').hasMatch(name)
+          ? l10n.creatorTrialFileSelected
+          : name;
+    }
+
     final version = TextEditingController(
       text: previous['version']?.toString(),
     );
+    void selectDevice(String value) {
+      device = value;
+      previous = _map(downloads[value]);
+      path = previous['file_name']?.toString();
+      displayName = previous['displayName']?.toString();
+      version.text = previous['version']?.toString() ?? '';
+      updateLogs = (previous['updatelogs'] as List? ?? const [])
+          .whereType<Map>()
+          .map(ResourceUpdateLog.fromJson)
+          .toList();
+      changedFile = false;
+      digest = null;
+    }
+
     TransitionRoute<dynamic>? dialogRoute;
     try {
       final accepted = await OronBoxDialog.show<bool>(
@@ -49,7 +73,7 @@ extension _CreatorExtensionsTrial on _CreatorExtensionsEditorState {
                           ),
                       ],
                       onChanged: existing == null
-                          ? (value) => update(() => device = value!)
+                          ? (value) => update(() => selectDevice(value!))
                           : null,
                     ),
                     const SizedBox(height: 12),
@@ -59,11 +83,14 @@ extension _CreatorExtensionsTrial on _CreatorExtensionsEditorState {
                     ),
                     TextButton.icon(
                       onPressed: () async {
+                        final targetDevice = device;
                         final entries = await showResourceUpdateLogsEditor(
                           context,
                           updateLogs,
                         );
-                        if (entries != null && context.mounted) {
+                        if (entries != null &&
+                            context.mounted &&
+                            device == targetDevice) {
                           update(() => updateLogs = entries);
                         }
                       },
@@ -72,10 +99,19 @@ extension _CreatorExtensionsTrial on _CreatorExtensionsEditorState {
                     ),
                     TextButton.icon(
                       onPressed: () async {
+                        final targetDevice = device;
                         final picked = await pickFileData(loadBytes: true);
-                        if (picked == null || !context.mounted) return;
+                        if (picked == null ||
+                            !context.mounted ||
+                            device != targetDevice) {
+                          return;
+                        }
                         final bytes = await picked.readAsBytes();
-                        if (bytes == null || !context.mounted) return;
+                        if (bytes == null ||
+                            !context.mounted ||
+                            device != targetDevice) {
+                          return;
+                        }
                         if (!_validateTrialPackage(bytes, picked.name)) {
                           widget.onInvalidPackage();
                           return;
@@ -92,14 +128,16 @@ extension _CreatorExtensionsTrial on _CreatorExtensionsEditorState {
                         widget.onAsset(selected, bytes);
                         update(() {
                           path = selected;
+                          displayName = picked.name;
+                          digest = sha256.convert(bytes).toString();
                           changedFile = true;
                         });
                       },
                       icon: const Icon(Icons.upload_file_outlined),
                       label: Text(
-                        path == null
+                        path == null && previous['url'] == null
                             ? l10n.creatorAddArtifact
-                            : path!.split('/').last,
+                            : fileLabel(),
                       ),
                     ),
                   ],
@@ -125,7 +163,11 @@ extension _CreatorExtensionsTrial on _CreatorExtensionsEditorState {
         downloads[device] = {
           ...previous,
           if (path != null) 'file_name': path,
-          if (changedFile) 'url': null,
+          if (changedFile) ...{
+            'url': null,
+            'displayName': displayName,
+            'sha256': digest,
+          },
           'version': version.text.trim(),
           'updatelogs': updateLogs.map((entry) => entry.toJson()).toList(),
         };

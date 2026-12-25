@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/modal/unofficial_build_dialog.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/features/resources/application/creator/creator_workspace_controller.dart';
 import 'package:oronbox/src/features/resources/domain/creator_workspace.dart';
@@ -307,18 +308,6 @@ void showCreatorFailure(BuildContext context, Object error) {
     ..showSnackBar(SnackBar(content: Text(localizedErrorMessage(l10n, error))));
 }
 
-String formatCreatorFileSize(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  const units = ['KB', 'MB', 'GB'];
-  var value = bytes / 1024.0;
-  var unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return '${value.toStringAsFixed(value >= 100 ? 0 : 1)} ${units[unit]}';
-}
-
 class CreatorBrandLogo extends StatelessWidget {
   const CreatorBrandLogo({
     super.key,
@@ -605,6 +594,13 @@ Future<void> authorizeCreatorGitHub(
   BuildContext context,
   CreatorWorkspaceController controller,
 ) async {
+  // OAuth needs the server; Device Flow talks to GitHub directly.
+  final oauth = OfficialFeature.gitHubLogin.available;
+  if (kIsWeb &&
+      !await ensureOfficialFeature(context, OfficialFeature.gitHubLogin)) {
+    return;
+  }
+  if (!context.mounted) return;
   String? flowId;
   try {
     final l10n = AppLocalizations.of(context)!;
@@ -623,10 +619,11 @@ Future<void> authorizeCreatorGitHub(
               onPressed: () => Navigator.pop(context, 'device'),
               child: const Text('Device Flow'),
             ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, 'oauth'),
-            child: const Text('OAuth'),
-          ),
+          if (oauth)
+            FilledButton(
+              onPressed: () => Navigator.pop(context, 'oauth'),
+              child: const Text('OAuth'),
+            ),
         ],
       ),
     );
@@ -667,6 +664,7 @@ Future<void> authorizeCreatorGitHub(
       final callback = await openAccountAuthorizationWebView(
         context,
         title: l10n.creatorGitHubLogin,
+        account: 'github',
         url: uri.toString(),
         callbacks: [
           '$oronBoxServerBaseUrl/auth/success',

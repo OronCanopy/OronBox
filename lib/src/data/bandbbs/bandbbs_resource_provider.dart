@@ -802,26 +802,15 @@ List<BandBbsCategoryNode> filterBandBbsCategoryTreeForDevice(
   if (currentDeviceKind == null) return roots.toList(growable: false);
 
   List<BandBbsCategoryNode> visit(
-    BandBbsCategoryNode node, {
-    required bool? inheritedXiaomi,
-  }) {
-    final title = _compactBandBbsCategoryTitle(node.title);
-    final miBand7 = _isBandBbsMiBand7Title(title);
-    final nodeXiaomi = _isBandBbsXiaomiTitle(title);
-    final nodeZepp = _isBandBbsZeppTitle(title) || miBand7;
-    final branchXiaomi = (nodeXiaomi || nodeZepp)
-        ? nodeXiaomi
-        : inheritedXiaomi;
-    final children = [
-      for (final child in node.children)
-        ...visit(child, inheritedXiaomi: branchXiaomi),
-    ];
-    final hide = switch (currentDeviceKind) {
-      DeviceKind.xiaomi =>
-        nodeZepp || (!nodeXiaomi && inheritedXiaomi == false),
-      DeviceKind.zepp => branchXiaomi == true && !miBand7,
-    };
-    if (hide) return children;
+    BandBbsCategoryNode node,
+    DeviceKind? parent,
+  ) {
+    final kind = bandBbsCategoryKind(node.title) ?? parent;
+    final children = [for (final child in node.children) ...visit(child, kind)];
+    if (currentDeviceKind == DeviceKind.oplus ||
+        kind != null && kind != currentDeviceKind) {
+      return children;
+    }
     return [
       BandBbsCategoryNode(
         id: node.id,
@@ -832,7 +821,7 @@ List<BandBbsCategoryNode> filterBandBbsCategoryTreeForDevice(
     ];
   }
 
-  return [for (final root in roots) ...visit(root, inheritedXiaomi: null)];
+  return [for (final root in roots) ...visit(root, null)];
 }
 
 Set<String> bandBbsVisibleCategoryFilterIds(
@@ -852,28 +841,25 @@ Set<String> bandBbsVisibleCategoryFilterIds(
   return visible;
 }
 
-String _compactBandBbsCategoryTitle(String value) => value
-    .trim()
-    .toLowerCase()
-    .replaceAll(RegExp(r'[^a-z0-9\u4e00-\u9fff]+'), '');
-
-bool _isBandBbsXiaomiTitle(String title) =>
-    title.startsWith('小米') ||
-    title.startsWith('xiaomi') ||
-    title.startsWith('红米') ||
-    title.startsWith('redmi');
-
-bool _isBandBbsZeppTitle(String title) =>
-    title.startsWith('amazfit') ||
-    title.startsWith('华米') ||
-    title.startsWith('米动') ||
-    title.startsWith('zepp');
-
-bool _isBandBbsMiBand7Title(String title) =>
-    title == '小米手环7' ||
-    title == 'xiaomismartband7' ||
-    title == 'xiaomismartband7nfc' ||
-    title == 'miband7';
+DeviceKind? bandBbsCategoryKind(String value) {
+  final title = value.trim().toLowerCase().replaceAll(
+    RegExp(r'[^a-z0-9一-鿿]+'),
+    '',
+  );
+  if (const {
+        '小米手环7',
+        'xiaomismartband7',
+        'xiaomismartband7nfc',
+        'miband7',
+      }.contains(title) ||
+      const ['amazfit', '华米', '米动', 'zepp'].any(title.startsWith)) {
+    return DeviceKind.zepp;
+  }
+  if (const ['小米', 'xiaomi', '红米', 'redmi'].any(title.startsWith)) {
+    return DeviceKind.xiaomi;
+  }
+  return null;
+}
 
 class _BandBbsCategory {
   const _BandBbsCategory({

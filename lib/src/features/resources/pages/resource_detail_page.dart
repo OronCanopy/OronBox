@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
-import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:oronbox/src/app/widgets/horizontal_scroller.dart';
@@ -181,9 +180,19 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
     });
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final deviceNames = {
+      for (final device
+          in ref
+                  .watch(
+                    communityCatalogDevicesProviderForSource(detail.ref.source),
+                  )
+                  .value ??
+              const <CommunityResourceDevice>[])
+        device.codename: device.name,
+    };
     final deviceState = ref.watch(deviceManagerProvider);
     final current = deviceState.currentDevice;
-    final currentCodename = normalizeXiaomiWearableCodename(current?.codename);
+    final currentCodename = current?.codename ?? '';
     final isBandBbs = detail.ref.source == CommunitySourceId.bandbbs;
     final isHuami = detail.ref.source == CommunitySourceId.huamiAppStore;
     final deviceSource = isHuami
@@ -218,12 +227,14 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
             ResourceCompatibility(
               detail: detail,
               codename: deviceSource?.toString() ?? currentCodename,
+              currentKind: current?.profile.kind,
             ),
             const SizedBox(height: 12),
           ],
           ResourceDetailActions(
             detail: detail,
             currentCodename: currentCodename,
+            currentKind: current?.profile.kind,
           ),
           if (detail.links.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -292,7 +303,10 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
               (file) => file.updateLogs.isNotEmpty,
             )) ...[
               const SizedBox(height: 12),
-              Text(file.label, style: theme.textTheme.titleSmall),
+              Text(
+                _resourceFileLabel(file, deviceNames),
+                style: theme.textTheme.titleSmall,
+              ),
               for (final entry in file.updateLogs) ...[
                 const SizedBox(height: 8),
                 if (entry.version.isNotEmpty)
@@ -310,6 +324,20 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
       ),
     );
   }
+}
+
+String _resourceFileLabel(
+  CommunityResourceFile file,
+  Map<String, String> deviceNames,
+) {
+  final names = file.supportedDevices
+      .map((codename) => deviceNames[codename])
+      .whereType<String>()
+      .where((name) => name.trim().isNotEmpty)
+      .toSet()
+      .toList(growable: false);
+  if (names.isNotEmpty) return names.join('、');
+  return file.label;
 }
 
 class _PreviewGallery extends StatelessWidget {

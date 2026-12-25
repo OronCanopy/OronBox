@@ -7,7 +7,6 @@ import 'package:oronbox/src/data/astrobox/astrobox_repo_resource_provider.dart';
 import 'package:oronbox/src/data/bandbbs/bandbbs_resource_provider.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/data/huami/huami_app_store_resource_provider.dart';
-import 'package:oronbox/src/device/core/device_profile.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
 import 'package:oronbox/src/features/accounts/services/huami_auth_service.dart';
@@ -68,9 +67,18 @@ final communityCatalogProvider = Provider<CommunityResourceCatalog>((ref) {
   );
 });
 
+final communityCatalogDevicesProviderForSource = FutureProvider.autoDispose
+    .family<List<CommunityResourceDevice>, CommunitySourceId>((ref, source) {
+      return ref.watch(communityCatalogProviderForSource(source)).getDevices();
+    });
+
 final communityCatalogDevicesProvider =
     FutureProvider.autoDispose<List<CommunityResourceDevice>>((ref) {
-      return ref.watch(communityCatalogProvider).getDevices();
+      return ref.watch(
+        communityCatalogDevicesProviderForSource(
+          ref.watch(selectedCommunitySourceProvider),
+        ).future,
+      );
     });
 
 final communitySourcesProvider =
@@ -134,12 +142,7 @@ final bandbbsCategoryTreeProvider =
           .map((row) => decode(row.cast<String, Object?>()))
           .toList();
       final currentDevice = ref.watch(deviceManagerProvider).currentDevice;
-      final currentDeviceKind = currentDevice == null
-          ? null
-          : DeviceRegistry.resolveIdentity(
-              name: currentDevice.name,
-              codename: currentDevice.codename,
-            ).kind;
+      final currentDeviceKind = currentDevice?.profile.kind;
       return filterBandBbsCategoryTreeForDevice(roots, currentDeviceKind);
     });
 

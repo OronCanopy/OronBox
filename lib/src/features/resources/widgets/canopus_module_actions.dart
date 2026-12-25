@@ -1,3 +1,6 @@
+import 'package:oronbox/src/core/models/device.dart';
+import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
+import 'package:oronbox/src/features/devices/utils/device_address.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/generated/wear_factory.pbenum.dart'
     show FactoryMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,10 +16,19 @@ Future<void> showCanopusRestart(
   BuildContext context,
   String name, {
   required bool installed,
-  required OronBoxCommandBus host,
+  required WidgetRef ref,
   String? device,
 }) async {
   final l = AppLocalizations.of(context)!;
+  final state = ref.read(deviceManagerProvider);
+  final current = state.currentDevice;
+  final target = device == null || deviceAddressEquals(current?.addr, device)
+      ? current
+      : state.pairedDevices
+            .where((d) => deviceAddressEquals(d.addr, device))
+            .firstOrNull;
+  final canRestart = target?.showEngineeringRestart == true;
+  final host = ref.read(applicationHostProvider);
   var busy = false;
   String? error;
   await OronBoxDialog.show<void>(
@@ -31,9 +43,13 @@ Future<void> showCanopusRestart(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                installed
-                    ? l.canopusRestartInstalled(name)
-                    : l.canopusRestartEnabled(name),
+                canRestart
+                    ? (installed
+                          ? l.canopusRestartInstalled(name)
+                          : l.canopusRestartEnabled(name))
+                    : (installed
+                          ? l.canopusManualRestartInstalled(name)
+                          : l.canopusManualRestartEnabled(name)),
               ),
               if (error != null) ...[
                 const SizedBox(height: 12),
@@ -45,42 +61,43 @@ Future<void> showCanopusRestart(
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: busy
-                  ? null
-                  : () async {
-                      update(() {
-                        busy = true;
-                        error = null;
-                      });
-                      try {
-                        final result = await host.execute(
-                          OronBoxCommand(
-                            method: 'miwear.engineering.mode.set',
-                            params: {
-                              'mode': FactoryMode.USER.value,
-                              if (device != null) 'device': device,
-                            },
-                          ),
-                        );
-                        if (!result.ok) throw result.error!;
-                        if (ctx.mounted) Navigator.pop(ctx);
-                      } catch (failure) {
-                        if (!ctx.mounted) return;
+            if (canRestart)
+              TextButton(
+                onPressed: busy
+                    ? null
+                    : () async {
                         update(() {
-                          busy = false;
-                          error = localizedErrorMessage(l, failure);
+                          busy = true;
+                          error = null;
                         });
-                      }
-                    },
-              child: busy
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l.canopusRestartDevice),
-            ),
+                        try {
+                          final result = await host.execute(
+                            OronBoxCommand(
+                              method: 'miwear.engineering.mode.set',
+                              params: {
+                                'mode': FactoryMode.USER.value,
+                                'device': target!.addr,
+                              },
+                            ),
+                          );
+                          if (!result.ok) throw result.error!;
+                          if (ctx.mounted) Navigator.pop(ctx);
+                        } catch (failure) {
+                          if (!ctx.mounted) return;
+                          update(() {
+                            busy = false;
+                            error = localizedErrorMessage(l, failure);
+                          });
+                        }
+                      },
+                child: busy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l.canopusRestartDevice),
+              ),
             FilledButton(
               onPressed: busy ? null : () => Navigator.pop(ctx),
               child: Text(l.resourceAstroBoxPurchaseAction),
@@ -117,7 +134,7 @@ Future<void> enableCanopusModule(
             if (needsEnable) {
               final result = await host.execute(
                 OronBoxCommand(
-                  method: 'device.module.enable',
+                  method: 'device.canopus.enable',
                   params: {
                     'moduleId': moduleId,
                     'enabled': true,
@@ -133,7 +150,7 @@ Future<void> enableCanopusModule(
             if (activate) {
               final result = await host.execute(
                 OronBoxCommand(
-                  method: 'device.module.activate',
+                  method: 'device.canopus.activate',
                   params: {
                     'moduleId': moduleId,
                     if (device != null) 'device': device,
@@ -151,7 +168,7 @@ Future<void> enableCanopusModule(
                 context,
                 name,
                 installed: false,
-                host: host,
+                ref: ref,
                 device: device,
               );
             } else {

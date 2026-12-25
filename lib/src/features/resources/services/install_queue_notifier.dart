@@ -111,11 +111,8 @@ class InstallQueueState {
         task.status == ResourceTaskStatus.downloading ||
         task.status == ResourceTaskStatus.installing,
   );
-  bool get hasRunnableTasks => tasks.any(
-    (task) =>
-        task.status == ResourceTaskStatus.pending ||
-        (task.status == ResourceTaskStatus.failed && task.canRetry),
-  );
+  bool get hasRunnableTasks =>
+      tasks.any((task) => task.status == ResourceTaskStatus.pending);
   double get progress => tasks.isEmpty
       ? 1
       : tasks.fold<double>(0, (sum, task) => sum + task.progress) /
@@ -312,11 +309,9 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
           'autoClean': true,
         },
       ),
+      held: false,
     );
     await ManagedTemporaryFiles.releaseImport(file.path);
-    await ref
-        .read(applicationHostProvider)
-        .execute(const OronBoxCommand(method: 'queue.start'));
   }
 
   Future<String> _stage(String name, Uint8List bytes) async {

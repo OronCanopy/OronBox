@@ -6,7 +6,6 @@ import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/domain/creator_workspace.dart';
 import 'package:oronbox/src/features/resources/pages/creator/creator_extensions_editor.dart';
-import 'package:oronbox/src/features/resources/services/resource_payload_analyzer.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_update_logs_editor.dart';
 
 Widget _app(Widget home) => ProviderScope(

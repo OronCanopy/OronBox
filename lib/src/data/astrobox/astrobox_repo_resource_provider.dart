@@ -349,11 +349,21 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
         file.purchaseRequired ||
         url == null ||
         url.scheme != 'https' ||
-        url.authority != 'github.com' ||
-        url.hasQuery ||
         url.hasFragment) {
       return null;
     }
+    if ((url.authority == 'gauss-otacostauto-cn.allawnfs.com' ||
+            url.authority == 'gauss-otacostmanual-cn.allawnfs.com') &&
+        url.pathSegments.contains('ota') &&
+        url.path.endsWith('.zip') &&
+        file.fileName.endsWith('.zip') &&
+        (file.size ?? 0) > 0 &&
+        RegExp(r'^[a-fA-F0-9]{32}$').hasMatch(
+          request.resource.extensions['firmwareMd5']?.toString() ?? '',
+        )) {
+      return url;
+    }
+    if (url.authority != 'github.com' || url.hasQuery) return null;
     final segments = url.pathSegments;
     if (segments.length == 6 &&
         segments[0] == 'AstralSightStudios' &&
@@ -375,6 +385,16 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
     String name, {
     Future<Uint8List?> Function(String hash)? decryptionKey,
   }) async {
+    final expectedMd5 = request.resource.type == CommunityResourceType.firmware
+        ? request.resource.extensions['firmwareMd5']?.toString().toLowerCase()
+        : null;
+    Future<void> verifyFirmware(int size, Stream<List<int>> contents) async {
+      if (size != request.file.size ||
+          (await md5.bind(contents).first).toString() != expectedMd5) {
+        throw StateError('Firmware download size or MD5 mismatch');
+      }
+    }
+
     final fileName = _sanitizeLocalFilename(name);
     request.onProgress?.call(0);
     if (downloadUrl.scheme.isEmpty) {
@@ -391,6 +411,9 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
       var bytes = response.data;
       if (bytes == null || bytes.isEmpty) {
         throw StateError('AstroBox resource download returned empty data');
+      }
+      if (expectedMd5 != null) {
+        await verifyFirmware(bytes.length, Stream.value(bytes));
       }
       _verifyDownloadHash(
         request.file.sha256,
@@ -429,8 +452,14 @@ class AstroBoxRepoCatalog implements CommunityResourceCatalog {
             if (total > 0) request.onProgress?.call(received / total);
           },
         );
-        final digest = await sha256.bind(XFile(destination).openRead()).first;
-        _verifyDownloadHash(request.file.sha256, digest.toString());
+        final file = XFile(destination);
+        if (expectedMd5 != null) {
+          await verifyFirmware(await file.length(), file.openRead());
+        }
+        if (expectedMd5 == null || request.file.sha256 != null) {
+          final digest = await sha256.bind(file.openRead()).first;
+          _verifyDownloadHash(request.file.sha256, digest.toString());
+        }
         if (decryptionKey != null) {
           final hash = await sha256.bind(XFile(destination).openRead()).first;
           final key = await decryptionKey(hash.toString());

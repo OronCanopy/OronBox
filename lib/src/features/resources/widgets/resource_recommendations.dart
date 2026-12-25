@@ -8,7 +8,6 @@ import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/data/astrobox/models/astrobox_manifest_extensions.dart';
 import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
-import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/services/download_queue_notifier.dart';
@@ -173,16 +172,15 @@ class _RecommendationRowState extends ConsumerState<_RecommendationRow> {
         if (!result.ok) throw result.error!;
         if (mounted) setState(() => _installed = true);
       } else if (_detail case final detail?) {
-        final codename = normalizeXiaomiWearableCodename(
-          ref.read(deviceManagerProvider).currentDevice?.codename,
-        );
+        final device = ref.read(deviceManagerProvider).currentDevice;
+        final codename = device?.codename ?? '';
         final choice = preferredResourceInstallChoice(
-          detail,
           buildResourceInstallChoices(
             detail,
             locale: Localizations.localeOf(context),
           ),
           codename,
+          currentKind: device?.profile.kind,
         );
         if (choice == null) {
           throw const FormatException('No compatible device file');

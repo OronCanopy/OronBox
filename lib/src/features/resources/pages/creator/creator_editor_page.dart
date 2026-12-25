@@ -1,3 +1,5 @@
+import 'package:oronbox/src/app/utils/byte_size.dart';
+
 import 'creator_extensions_editor.dart';
 
 import 'package:oronbox/src/features/resources/widgets/resource_update_logs_editor.dart';
@@ -18,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/modal/unofficial_build_dialog.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/utils/picked_file.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
@@ -39,6 +42,7 @@ import 'package:oronbox/src/features/resources/services/resource_payload_analyze
 import 'package:oronbox/src/features/resources/services/watchface_payload_repair.dart';
 
 part 'creator_editor_bundle_builder.dart';
+part 'creator_editor_submission_state.dart';
 part 'creator_editor_asset_cards.dart';
 part 'creator_editor_publication_section.dart';
 
@@ -94,6 +98,7 @@ String? _invalidPackageIdReason(
 }
 
 class _CreatorEditorViewState extends State<CreatorEditorView> {
+  String? _uploadedEditorState;
   late int _editorStage = widget.workspace.preparedSubmission.isEmpty ? 0 : 3;
   late final TextEditingController _name = TextEditingController(
     text:
@@ -277,6 +282,9 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
           widget.state.grants['astrobox_creator_username']?.toString() ?? '';
     }
     _autoFillAstroItemId();
+    if (widget.workspace.preparedSubmission.isNotEmpty) {
+      _uploadedEditorState = _editableSubmissionState();
+    }
     if (_publishBandBbs) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _loadPublicationPlan(),
@@ -375,7 +383,12 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
       label: Text(label),
       selected: _editorStage == stage,
       showCheckmark: false,
-      onSelected: (_) => setState(() => _editorStage = stage),
+      onSelected: widget.state.loading
+          ? null
+          : (_) {
+              if (stage == 3 && !_requireFreshUpload()) return;
+              setState(() => _editorStage = stage);
+            },
     ),
   );
 
@@ -422,529 +435,557 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     return Column(
       children: [
         Expanded(
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: StyleConstants.pageMaxWidth,
-                ),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  children: [
-                    Center(
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
-                        children: [
-                          _stageChip(l10n, l10n.creatorStageInfo, 0),
-                          _stageChip(l10n, l10n.creatorStageFiles, 1),
-                          _stageChip(l10n, l10n.creatorStagePublish, 2),
-                          if (widget.workspace.preparedSubmission.isNotEmpty)
-                            _stageChip(l10n, l10n.creatorSubmitReview, 3),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (_editorStage == 2) ...[
-                      if (workspace.review != null) ...[
-                        CreatorSectionTitle(
-                          icon: Icons.edit_outlined,
-                          title: l10n.creatorReviewStatus,
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      if (widget.state.error != null) ...[
-                        MaterialBanner(
-                          content: Text(
-                            localizedErrorMessage(l10n, widget.state.error!),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: widget.controller.refresh,
-                              child: Text(l10n.refresh),
-                            ),
+          child: AbsorbPointer(
+            absorbing: widget.state.loading || _publishStage.isNotEmpty,
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: StyleConstants.pageMaxWidth,
+                  ),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    children: [
+                      Center(
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          children: [
+                            _stageChip(l10n, l10n.creatorStageInfo, 0),
+                            _stageChip(l10n, l10n.creatorStageFiles, 1),
+                            _stageChip(l10n, l10n.creatorStagePublish, 2),
+                            if (widget.workspace.preparedSubmission.isNotEmpty)
+                              _stageChip(l10n, l10n.creatorSubmitReview, 3),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                      ],
-                      if (workspace.resource.moderationState != 'visible') ...[
-                        CreatorModerationNotice(resource: workspace.resource),
-                        const SizedBox(height: 12),
-                      ],
-                      if (workspace.review case final review?) ...[
-                        Builder(
-                          builder: (context) {
-                            final state = creatorWorkspaceState(workspace);
-                            final isNeedsChanges = state == 'needs_changes';
-                            final hasAstroChanges = workspace.publications.any(
-                              (p) =>
-                                  p['target'] == 'astrobox' &&
-                                  (p['state'] == 'external_changes_requested' ||
-                                      (p['status_detail']
-                                              as Map?)?['review_state'] ==
-                                          'changes_requested'),
-                            );
-                            final note = creatorReviewNote(workspace);
-                            return CreatorEditorCard(
-                              color: isNeedsChanges
-                                  ? colors.errorContainer.withValues(alpha: .35)
-                                  : null,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(16),
-                                onTap: () => context.push(
-                                  '/resources/creator/reviews/${Uri.encodeComponent(review['id'].toString())}',
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 4,
+                      ),
+                      const SizedBox(height: 8),
+                      if (_editorStage == 2) ...[
+                        if (workspace.review != null) ...[
+                          CreatorSectionTitle(
+                            icon: Icons.edit_outlined,
+                            title: l10n.creatorReviewStatus,
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        if (widget.state.error != null) ...[
+                          MaterialBanner(
+                            content: Text(
+                              localizedErrorMessage(l10n, widget.state.error!),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: widget.controller.refresh,
+                                child: Text(l10n.refresh),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        if (workspace.resource.moderationState !=
+                            'visible') ...[
+                          CreatorModerationNotice(resource: workspace.resource),
+                          const SizedBox(height: 12),
+                        ],
+                        if (workspace.review case final review?) ...[
+                          Builder(
+                            builder: (context) {
+                              final state = creatorWorkspaceState(workspace);
+                              final isNeedsChanges = state == 'needs_changes';
+                              final hasAstroChanges = workspace.publications
+                                  .any(
+                                    (p) =>
+                                        p['target'] == 'astrobox' &&
+                                        (p['state'] ==
+                                                'external_changes_requested' ||
+                                            (p['status_detail']
+                                                    as Map?)?['review_state'] ==
+                                                'changes_requested'),
+                                  );
+                              final note = creatorReviewNote(workspace);
+                              return CreatorEditorCard(
+                                color: isNeedsChanges
+                                    ? colors.errorContainer.withValues(
+                                        alpha: .35,
+                                      )
+                                    : null,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(16),
+                                  onTap: () => context.push(
+                                    '/resources/creator/reviews/${Uri.encodeComponent(review['id'].toString())}',
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 40,
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: isNeedsChanges
-                                              ? colors.error.withValues(
-                                                  alpha: .15,
-                                                )
-                                              : colors.primary.withValues(
-                                                  alpha: .12,
-                                                ),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 40,
+                                          height: 40,
+                                          decoration: BoxDecoration(
+                                            color: isNeedsChanges
+                                                ? colors.error.withValues(
+                                                    alpha: .15,
+                                                  )
+                                                : colors.primary.withValues(
+                                                    alpha: .12,
+                                                  ),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            isNeedsChanges
+                                                ? Icons.rule_folder_outlined
+                                                : Icons.verified_outlined,
+                                            color: isNeedsChanges
+                                                ? colors.error
+                                                : colors.primary,
+                                            size: 22,
                                           ),
                                         ),
-                                        child: Icon(
-                                          isNeedsChanges
-                                              ? Icons.rule_folder_outlined
-                                              : Icons.verified_outlined,
-                                          color: isNeedsChanges
-                                              ? colors.error
-                                              : colors.primary,
-                                          size: 22,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              children: [
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Text(
+                                                    l10n.creatorReviewStatus,
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .titleSmall
+                                                        ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  CreatorStateBadge(
+                                                    state: state,
+                                                  ),
+                                                ],
+                                              ),
+                                              if (hasAstroChanges ||
+                                                  note.isNotEmpty) ...[
+                                                const SizedBox(height: 2),
                                                 Text(
-                                                  l10n.creatorReviewStatus,
+                                                  hasAstroChanges
+                                                      ? l10n.creatorAstroBoxReview
+                                                      : note,
                                                   style: Theme.of(context)
                                                       .textTheme
-                                                      .titleSmall
+                                                      .bodySmall
                                                       ?.copyWith(
-                                                        fontWeight:
-                                                            FontWeight.w600,
+                                                        color: colors
+                                                            .onSurfaceVariant,
                                                       ),
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
-                                                const SizedBox(width: 8),
-                                                CreatorStateBadge(state: state),
                                               ],
-                                            ),
-                                            if (hasAstroChanges ||
-                                                note.isNotEmpty) ...[
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                hasAstroChanges
-                                                    ? l10n.creatorAstroBoxReview
-                                                    : note,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      color: colors
-                                                          .onSurfaceVariant,
-                                                    ),
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
                                             ],
-                                          ],
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Icon(
-                                        Icons.chevron_right,
-                                        color: colors.onSurfaceVariant,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      if (workspace.bindings.any((binding) {
-                        final meta = binding['meta'];
-                        return meta is Map &&
-                            meta['imported']?.toString() == 'true';
-                      })) ...[
-                        Card(
-                          color: colors.secondaryContainer,
-                          margin: EdgeInsets.zero,
-                          child: ListTile(
-                            leading: const Icon(Icons.fact_check_outlined),
-                            title: Text(l10n.creatorImportReviewNotice),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                    ],
-                    if (_editorStage == 3)
-                      CreatorEditorCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.creatorUploadComplete,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 12),
-                            SelectableText(
-                              '${widget.workspace.preparedSubmission['row']?['repo_owner']}/${widget.workspace.preparedSubmission['row']?['repo_name']}\n${widget.workspace.preparedSubmission['row']?['repo_commit_hash']}',
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (_editorStage == 0) ...[
-                      CreatorSectionTitle(
-                        icon: Icons.description_outlined,
-                        title: l10n.basicInfo,
-                      ),
-                      const SizedBox(height: 8),
-                      CreatorEditorCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          children: [
-                            TextField(
-                              controller: _name,
-                              onChanged: (_) => setState(() {}),
-                              decoration: InputDecoration(
-                                labelText: l10n.creatorResourceName,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _description,
-                              minLines: 6,
-                              maxLines: 16,
-                              decoration: InputDecoration(
-                                labelText: l10n.description,
-                                helperText: l10n.creatorDescriptionHint,
-                                helperMaxLines: 2,
-                              ),
-                            ),
-                            if (_name.text.trim().isEmpty)
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Text(
-                                    l10n.creatorResourceMetadataRequired,
-                                    style: TextStyle(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .error,
+                                        const SizedBox(width: 8),
+                                        Icon(
+                                          Icons.chevron_right,
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
-                              ),
-                            const SizedBox(height: 12),
-                            DropdownButtonFormField<CommunityPaidType>(
-                              initialValue: _paidType,
-                              decoration: InputDecoration(
-                                labelText: l10n.creatorPaidType,
-                              ),
-                              items: [
-                                DropdownMenuItem(
-                                  value: CommunityPaidType.free,
-                                  child: Text(l10n.free),
-                                ),
-                                DropdownMenuItem(
-                                  value: CommunityPaidType.paid,
-                                  child: Text(l10n.paid),
-                                ),
-                                DropdownMenuItem(
-                                  value: CommunityPaidType.forcePaid,
-                                  child: Text(l10n.forcePaid),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                if (value != null) {
-                                  setState(() {
-                                    _paidType = value;
-                                    if (value == CommunityPaidType.free) {
-                                      _externalPurchaseEnabled = false;
-                                    }
-                                  });
-                                }
-                              },
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        if (workspace.bindings.any((binding) {
+                          final meta = binding['meta'];
+                          return meta is Map &&
+                              meta['imported']?.toString() == 'true';
+                        })) ...[
+                          Card(
+                            color: colors.secondaryContainer,
+                            margin: EdgeInsets.zero,
+                            child: ListTile(
+                              leading: const Icon(Icons.fact_check_outlined),
+                              title: Text(l10n.creatorImportReviewNotice),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      CreatorSectionTitle(
-                        icon: Icons.link_outlined,
-                        title: l10n.creatorAdditionalLinks,
-                      ),
-                      const SizedBox(height: 8),
-                      for (var index = 0; index < _links.length; index++) ...[
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                      ],
+                      if (_editorStage == 3)
                         CreatorEditorCard(
-                          padding: const EdgeInsets.all(14),
-                          child: Row(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: Column(
-                                  children: [
-                                    TextField(
-                                      controller: _links[index].title,
-                                      decoration: InputDecoration(
-                                        labelText: l10n.creatorLinkTitle,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    TextField(
-                                      controller: _links[index].url,
-                                      keyboardType: TextInputType.url,
-                                      decoration: InputDecoration(
-                                        labelText: l10n.creatorLinkUrl,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              Text(
+                                l10n.creatorUploadComplete,
+                                style: Theme.of(context).textTheme.titleMedium,
                               ),
-                              IconButton(
-                                tooltip: l10n.delete,
-                                onPressed: () => setState(() {
-                                  _links.removeAt(index).dispose();
-                                }),
-                                icon: const Icon(Icons.delete_outline),
+                              const SizedBox(height: 12),
+                              SelectableText(
+                                '${widget.workspace.preparedSubmission['row']?['repo_owner']}/${widget.workspace.preparedSubmission['row']?['repo_name']}\n${widget.workspace.preparedSubmission['row']?['repo_commit_hash']}',
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 12),
-                      ],
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: FilledButton.tonalIcon(
-                          onPressed: _links.length >= 16
-                              ? null
-                              : () => setState(() => _links.add(_DraftLink())),
-                          icon: const Icon(Icons.add_link),
-                          label: Text(l10n.creatorAddLink),
+                      if (_editorStage == 0) ...[
+                        CreatorSectionTitle(
+                          icon: Icons.description_outlined,
+                          title: l10n.basicInfo,
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                      CreatorSectionTitle(
-                        icon: Icons.collections_outlined,
-                        title: l10n.creatorIconCover,
-                      ),
-                      const SizedBox(height: 8),
-                      Builder(
-                        builder: (context) {
-                          const iconWidth = 208.0;
-                          const previewHeight = iconWidth - 24;
-                          const coverWidth = previewHeight * 1.5 + 24;
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              SizedBox(
-                                width: iconWidth,
-                                child: _mediaRoleCard(
-                                  l10n,
-                                  'icon',
-                                  previewHeight: previewHeight,
-                                ),
-                              ),
-                              SizedBox(
-                                width: coverWidth,
-                                child: _mediaRoleCard(
-                                  l10n,
-                                  'cover',
-                                  previewHeight: previewHeight,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                      CreatorSectionTitle(
-                        icon: Icons.photo_library_outlined,
-                        title: l10n.previewImages,
-                      ),
-                      const SizedBox(height: 8),
-                      if (_previews.isNotEmpty || _addingPreview)
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 12,
-                          children: [
-                            for (
-                              var index = 0;
-                              index < _previews.length;
-                              index++
-                            )
-                              _previewCard(l10n, index),
-                            if (_addingPreview) _processingPreviewCard(),
-                          ],
-                        ),
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: FilledButton.tonalIcon(
-                          onPressed: widget.state.loading || _addingPreview
-                              ? null
-                              : _pickPreview,
-                          icon: const Icon(Icons.add_photo_alternate_outlined),
-                          label: Text(l10n.add),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-                    if (_editorStage == 1) ...[
-                      CreatorSectionTitle(
-                        icon: Icons.folder_zip_outlined,
-                        title: l10n.packageFiles,
-                      ),
-                      const SizedBox(height: 8),
-                      for (
-                        var index = 0;
-                        index < _artifacts.length;
-                        index++
-                      ) ...[
-                        _artifactCard(l10n, index),
-                        const SizedBox(height: 12),
-                      ],
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: FilledButton.tonalIcon(
-                          onPressed: widget.state.loading
-                              ? null
-                              : _pickArtifact,
-                          icon: const Icon(Icons.upload_file_outlined),
-                          label: Text(l10n.creatorAddArtifact),
-                        ),
-                      ),
-                      if (_paidType != CommunityPaidType.free) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
                         CreatorEditorCard(
                           padding: const EdgeInsets.all(14),
                           child: Column(
                             children: [
-                              AppCheckboxTile(
-                                value: _externalPurchaseEnabled,
-                                onChanged: widget.state.loading
-                                    ? null
-                                    : (value) => setState(
-                                        () => _externalPurchaseEnabled =
-                                            value == true,
-                                      ),
-                                contentPadding: EdgeInsets.zero,
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                title: Text(
-                                  l10n.creatorFullVersionExternalPurchase,
-                                ),
-                                subtitle: Text(
-                                  l10n.creatorExternalPurchaseDescription,
+                              TextField(
+                                controller: _name,
+                                onChanged: (_) => setState(() {}),
+                                decoration: InputDecoration(
+                                  labelText: l10n.creatorResourceName,
                                 ),
                               ),
-                              if (_externalPurchaseEnabled) ...[
-                                const SizedBox(height: 8),
-                                TextField(
-                                  controller: _externalPurchaseLink,
-                                  keyboardType: TextInputType.url,
-                                  onChanged: (_) => setState(() {}),
-                                  decoration: InputDecoration(
-                                    labelText: l10n.creatorExternalPurchaseLink,
-                                  ),
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _description,
+                                minLines: 6,
+                                maxLines: 16,
+                                decoration: InputDecoration(
+                                  labelText: l10n.description,
+                                  helperText: l10n.creatorDescriptionHint,
+                                  helperMaxLines: 2,
                                 ),
-                                const SizedBox(height: 12),
-                                TextField(
-                                  controller: _externalPurchaseAmount,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                        decimal: true,
+                              ),
+                              if (_name.text.trim().isEmpty)
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Text(
+                                      l10n.creatorResourceMetadataRequired,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .error,
                                       ),
-                                  onChanged: (_) => setState(() {}),
-                                  decoration: InputDecoration(
-                                    labelText:
-                                        l10n.creatorExternalPurchaseAmount,
+                                    ),
                                   ),
                                 ),
-                              ],
+                              const SizedBox(height: 12),
+                              DropdownButtonFormField<CommunityPaidType>(
+                                initialValue: _paidType,
+                                decoration: InputDecoration(
+                                  labelText: l10n.creatorPaidType,
+                                ),
+                                items: [
+                                  DropdownMenuItem(
+                                    value: CommunityPaidType.free,
+                                    child: Text(l10n.free),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: CommunityPaidType.paid,
+                                    child: Text(l10n.paid),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: CommunityPaidType.forcePaid,
+                                    child: Text(l10n.forcePaid),
+                                  ),
+                                ],
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    setState(() {
+                                      _paidType = value;
+                                      if (value == CommunityPaidType.free) {
+                                        _externalPurchaseEnabled = false;
+                                      }
+                                    });
+                                  }
+                                },
+                              ),
                             ],
                           ),
                         ),
-                      ],
-                      const SizedBox(height: 20),
-                    ],
-                    if (_editorStage == 2) ...[
-                      if (workspace.publications.isNotEmpty) ...[
+                        const SizedBox(height: 20),
                         CreatorSectionTitle(
-                          icon: Icons.assignment_turned_in_outlined,
-                          title: l10n.creatorPublicationStatus,
+                          icon: Icons.link_outlined,
+                          title: l10n.creatorAdditionalLinks,
                         ),
                         const SizedBox(height: 8),
-                        _publicationStatusSection(l10n),
-                        const SizedBox(height: 16),
-                      ],
-                      CreatorSectionTitle(
-                        icon: Icons.publish_outlined,
-                        title: l10n.publishTargets,
-                      ),
-                      const SizedBox(height: 8),
-                      _publicationEditor(l10n),
-                      const SizedBox(height: 16),
-                      AppCheckboxTile(
-                        value: _encryptDownloads,
-                        onChanged: widget.state.loading
-                            ? null
-                            : (value) => _update(
-                                () => _encryptDownloads = value == true,
-                              ),
-                        title: Text(l10n.creatorEncryptPackages),
-                        subtitle: Text(l10n.creatorEncryptPackagesDescription),
-                      ),
-                      const SizedBox(height: 12),
-                      CreatorExtensionsEditor(
-                        value: _extensions,
-                        devices: widget.state.devices,
-                        resourceKind: widget.workspace.resource.kind,
-                        analyzePayload:
-                            ({
-                              required String fileName,
-                              required Uint8List bytes,
-                            }) => widget.ref
-                                .read(resourceInstallServiceProvider)
-                                .analyzePayload(
-                                  fileName: fileName,
-                                  bytes: bytes,
-                                  source: 'creator-trial',
+                        for (var index = 0; index < _links.length; index++) ...[
+                          CreatorEditorCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      TextField(
+                                        controller: _links[index].title,
+                                        decoration: InputDecoration(
+                                          labelText: l10n.creatorLinkTitle,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      TextField(
+                                        controller: _links[index].url,
+                                        keyboardType: TextInputType.url,
+                                        decoration: InputDecoration(
+                                          labelText: l10n.creatorLinkUrl,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                        onInvalidPackage: () => _showFailure(
-                          AppLocalizations.of(context)!.creatorInvalidPackage,
+                                IconButton(
+                                  tooltip: l10n.delete,
+                                  onPressed: () => setState(() {
+                                    _links.removeAt(index).dispose();
+                                  }),
+                                  icon: const Icon(Icons.delete_outline),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: FilledButton.tonalIcon(
+                            onPressed: _links.length >= 16
+                                ? null
+                                : () =>
+                                      setState(() => _links.add(_DraftLink())),
+                            icon: const Icon(Icons.add_link),
+                            label: Text(l10n.creatorAddLink),
+                          ),
                         ),
-                        onChanged: (value) =>
-                            _update(() => _extensions = value),
-                        onAsset: (path, bytes) =>
-                            _extensionAssets[path] = bytes,
-                      ),
+                        const SizedBox(height: 20),
+                        CreatorSectionTitle(
+                          icon: Icons.collections_outlined,
+                          title: l10n.creatorIconCover,
+                        ),
+                        const SizedBox(height: 8),
+                        Builder(
+                          builder: (context) {
+                            const iconWidth = 208.0;
+                            const previewHeight = iconWidth - 24;
+                            const coverWidth = previewHeight * 1.5 + 24;
+                            return Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: [
+                                SizedBox(
+                                  width: iconWidth,
+                                  child: _mediaRoleCard(
+                                    l10n,
+                                    'icon',
+                                    previewHeight: previewHeight,
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: coverWidth,
+                                  child: _mediaRoleCard(
+                                    l10n,
+                                    'cover',
+                                    previewHeight: previewHeight,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        CreatorSectionTitle(
+                          icon: Icons.photo_library_outlined,
+                          title: l10n.previewImages,
+                        ),
+                        const SizedBox(height: 8),
+                        if (_previews.isNotEmpty || _addingPreview)
+                          Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              for (
+                                var index = 0;
+                                index < _previews.length;
+                                index++
+                              )
+                                _previewCard(l10n, index),
+                              if (_addingPreview) _processingPreviewCard(),
+                            ],
+                          ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: FilledButton.tonalIcon(
+                            onPressed: widget.state.loading || _addingPreview
+                                ? null
+                                : _pickPreview,
+                            icon: const Icon(
+                              Icons.add_photo_alternate_outlined,
+                            ),
+                            label: Text(l10n.add),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                      if (_editorStage == 1) ...[
+                        CreatorSectionTitle(
+                          icon: Icons.folder_zip_outlined,
+                          title: l10n.packageFiles,
+                        ),
+                        const SizedBox(height: 8),
+                        for (
+                          var index = 0;
+                          index < _artifacts.length;
+                          index++
+                        ) ...[
+                          _artifactCard(l10n, index),
+                          const SizedBox(height: 12),
+                        ],
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: FilledButton.tonalIcon(
+                            onPressed: widget.state.loading
+                                ? null
+                                : _pickArtifact,
+                            icon: const Icon(Icons.upload_file_outlined),
+                            label: Text(l10n.creatorAddArtifact),
+                          ),
+                        ),
+                        if (_paidType != CommunityPaidType.free) ...[
+                          const SizedBox(height: 16),
+                          CreatorEditorCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              children: [
+                                AppCheckboxTile(
+                                  value: _externalPurchaseEnabled,
+                                  onChanged: widget.state.loading
+                                      ? null
+                                      : (value) => setState(
+                                          () => _externalPurchaseEnabled =
+                                              value == true,
+                                        ),
+                                  contentPadding: EdgeInsets.zero,
+                                  controlAffinity:
+                                      ListTileControlAffinity.leading,
+                                  title: Text(
+                                    l10n.creatorFullVersionExternalPurchase,
+                                  ),
+                                  subtitle: Text(
+                                    l10n.creatorExternalPurchaseDescription,
+                                  ),
+                                ),
+                                if (_externalPurchaseEnabled) ...[
+                                  const SizedBox(height: 8),
+                                  TextField(
+                                    controller: _externalPurchaseLink,
+                                    keyboardType: TextInputType.url,
+                                    onChanged: (_) => setState(() {}),
+                                    decoration: InputDecoration(
+                                      labelText:
+                                          l10n.creatorExternalPurchaseLink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  TextField(
+                                    controller: _externalPurchaseAmount,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                    onChanged: (_) => setState(() {}),
+                                    decoration: InputDecoration(
+                                      labelText:
+                                          l10n.creatorExternalPurchaseAmount,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 20),
+                      ],
+                      if (_editorStage == 2) ...[
+                        if (workspace.publications.isNotEmpty) ...[
+                          CreatorSectionTitle(
+                            icon: Icons.assignment_turned_in_outlined,
+                            title: l10n.creatorPublicationStatus,
+                          ),
+                          const SizedBox(height: 8),
+                          _publicationStatusSection(l10n),
+                          const SizedBox(height: 16),
+                        ],
+                        CreatorSectionTitle(
+                          icon: Icons.publish_outlined,
+                          title: l10n.publishTargets,
+                        ),
+                        const SizedBox(height: 8),
+                        _publicationEditor(l10n),
+                        const SizedBox(height: 16),
+                        AppCheckboxTile(
+                          value: _encryptDownloads,
+                          onChanged: widget.state.loading
+                              ? null
+                              : (value) => _update(
+                                  () => _encryptDownloads = value == true,
+                                ),
+                          title: Text(l10n.creatorEncryptPackages),
+                          subtitle: Text(
+                            l10n.creatorEncryptPackagesDescription,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        CreatorExtensionsEditor(
+                          value: _extensions,
+                          assetBaseUrl: widget.workspace.assetBaseUrl,
+                          loadAsset: (path) async {
+                            if (_extensionAssets[path] case final bytes?) {
+                              return bytes;
+                            }
+                            final key = widget.workspace.extensionAssets[path];
+                            if (key == null) return null;
+                            return _extensionAssets[path] = await widget
+                                .controller
+                                .blob(widget.workspace.resource.id, key);
+                          },
+                          devices: widget.state.devices,
+                          resourceKind: widget.workspace.resource.kind,
+                          analyzePayload:
+                              ({
+                                required String fileName,
+                                required Uint8List bytes,
+                              }) => widget.ref
+                                  .read(resourceInstallServiceProvider)
+                                  .analyzePayload(
+                                    fileName: fileName,
+                                    bytes: bytes,
+                                    source: 'creator-trial',
+                                  ),
+                          onInvalidPackage: () => _showFailure(
+                            AppLocalizations.of(context)!.creatorInvalidPackage,
+                          ),
+                          onChanged: (value) =>
+                              _update(() => _extensions = value),
+                          onAsset: (path, bytes) =>
+                              _extensionAssets[path] = bytes,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -1032,12 +1073,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     if (_editorStage >= 2) {
       return FilledButton.icon(
         onPressed: onPressed,
-        icon: widget.state.loading
-            ? const SizedBox.square(
-                dimension: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(Icons.send_outlined),
+        icon: const Icon(Icons.send_outlined),
         label: Text(
           widget.state.loading
               ? creatorOperationLabel(l10n, widget.state.operation)
@@ -1634,14 +1670,21 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
         ],
       ),
     );
-    if (accepted != true) return;
+    if (accepted != true || !mounted) return;
+    FocusScope.of(context).unfocus();
     await _run(() async {
       final bundle = await _prepareBundle(plans);
       if (bundle == null) return;
       if (mounted) setState(() => _publishStage = '');
       try {
+        final uploadedState = _editableSubmissionState();
         await widget.controller.publish(bundle: bundle, uploadOnly: true);
-        if (mounted) setState(() => _editorStage = 3);
+        if (mounted) {
+          setState(() {
+            _uploadedEditorState = uploadedState;
+            _editorStage = 3;
+          });
+        }
         if (mounted) {
           final next = widget.controller.currentState.selected?.resource.id;
           if (next != null && next != widget.workspace.resource.id) {
@@ -1660,6 +1703,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   }
 
   Future<void> _submitPrepared() async {
+    if (!_requireFreshUpload()) return;
     final l10n = AppLocalizations.of(context)!;
     final accepted = await OronBoxDialog.show<bool>(
       context: context,
@@ -1680,6 +1724,7 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
     );
     if (accepted != true || !mounted) return;
     await _run(() async {
+      if (!_requireFreshUpload()) return;
       await widget.controller.submitPrepared();
     });
   }
@@ -1917,6 +1962,10 @@ class _CreatorEditorViewState extends State<CreatorEditorView> {
   }
 
   Future<void> _authorizeBandBbs() async {
+    if (!await ensureOfficialFeature(context, OfficialFeature.bandBbsPublish)) {
+      return;
+    }
+    if (!mounted) return;
     await _run(() async {
       await widget.ref
           .read(hostAccountsProvider.notifier)

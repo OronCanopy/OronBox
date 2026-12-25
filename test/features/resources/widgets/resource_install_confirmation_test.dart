@@ -47,7 +47,7 @@ class _FakeInstallQueueNotifier extends InstallQueueNotifier {
 
 class _TestDeviceManager extends LocalDeviceManager {
   _TestDeviceManager({this.device});
-  final MiWearState? device;
+  final DeviceRecord? device;
 
   @override
   DeviceManagerState build() => DeviceManagerState(currentDevice: device);
@@ -59,7 +59,7 @@ void main() {
     (tester) async {
       final fakeQueue = _FakeInstallQueueNotifier();
       final deviceManager = _TestDeviceManager(
-        device: const MiWearState(
+        device: const DeviceRecord(
           name: 'Xiaomi Smart Band 8 Pro',
           codename: 'm2302b1',
           addr: '00:11:22:33:44:55',
@@ -154,7 +154,7 @@ void main() {
     (tester) async {
       final fakeQueue = _FakeInstallQueueNotifier();
       final deviceManager = _TestDeviceManager(
-        device: const MiWearState(
+        device: const DeviceRecord(
           name: 'Xiaomi Smart Band 8 Pro',
           codename: 'm2302b1',
           addr: '00:11:22:33:44:55',
@@ -253,7 +253,7 @@ void main() {
     (tester) async {
       final fakeQueue = _FakeInstallQueueNotifier();
       final deviceManager = _TestDeviceManager(
-        device: const MiWearState(
+        device: const DeviceRecord(
           name: 'Xiaomi Smart Band 8 Pro',
           codename: 'm2302b1',
           addr: '00:11:22:33:44:55',

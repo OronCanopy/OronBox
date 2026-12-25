@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:oronbox/src/app/utils/byte_size.dart';
+import 'package:oronbox/src/device/oplus/protocol/oplus_ota.dart';
+
 import 'package:cross_file/cross_file.dart';
 import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,8 +14,6 @@ import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/core/models/device.dart';
-import 'package:oronbox/src/device/core/device_kind.dart';
-import 'package:oronbox/src/device/core/device_profile.dart';
 import 'package:oronbox/src/device/core/watchface_install_policy.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/resources/services/install_queue_notifier.dart';
@@ -42,7 +43,7 @@ Future<bool> confirmAndEnqueueResourceFile({
             String.fromCharCodes(probe.sublist(257, 262)) == 'ustar') ||
         fileName.endsWith('.canopus') ||
         fileName.endsWith('.tar');
-    var bytes = (isZip || isTar)
+    var bytes = (isZip || isTar || OPlusFirmware.matches(probe))
         ? await file.readAsBytes()
         : Uint8List.fromList(probe);
     final service = ResourceInstallService();
@@ -83,7 +84,7 @@ Future<bool> confirmAndEnqueueResourceFile({
       analysis,
       selectedType: selectedType,
       fileName: fileName,
-      fileSize: _formatFileSize(fileLength),
+      fileSize: formatBytes(fileLength),
     );
     if (!context.mounted ||
         decision == _InstallDecision.cancel ||
@@ -147,20 +148,15 @@ Future<_InstallDecision> _confirmInstall(
 }) async {
   final l10n = AppLocalizations.of(context)!;
   final device = ref.read(deviceManagerProvider).currentDevice;
-  final deviceKind = device == null
-      ? null
-      : DeviceRegistry.resolveIdentity(
-          name: device.name,
-          codename: device.codename,
-        ).kind;
+  final deviceKind = device?.profile.kind;
   final selectedLabel = selectedType == null
       ? ''
       : _typeLabel(
           l10n,
           selectedType,
-          platform: deviceKind == DeviceKind.zepp
-              ? ResourcePlatform.zeppOs
-              : ResourcePlatform.vela,
+          platform: deviceKind == null
+              ? analysis?.platform
+              : ResourcePlatform.forDevice(deviceKind),
         );
   if (analysis == null) {
     if (selectedType == null) {
@@ -208,20 +204,18 @@ Future<_InstallDecision> _confirmInstall(
         _InstallDecision.cancel;
   }
 
-  final resourceKind = analysis.platform == ResourcePlatform.zeppOs
-      ? DeviceKind.zepp
-      : DeviceKind.xiaomi;
-  if (device != null && deviceKind != resourceKind) {
+  final resourceKind = analysis.platform.kind;
+  if (device != null && deviceKind != null && deviceKind != resourceKind) {
     return await showDialog<_InstallDecision>(
           context: context,
           builder: (context) => AlertDialog(
             title: Text(l10n.resourceTypeErrorTitle),
             content: Text(
               l10n.resourcePlatformMismatchMessage(
-                _platformLabel(analysis.platform),
+                analysis.platform.label,
                 _typeLabel(l10n, analysis.type, platform: analysis.platform),
                 device.localizedName(Localizations.localeOf(context)),
-                deviceKind == DeviceKind.zepp ? 'ZeppOS' : 'VelaOS',
+                ResourcePlatform.forDevice(deviceKind).label,
               ),
             ),
             actions: [
@@ -309,22 +303,10 @@ Future<_InstallDecision> _confirmInstall(
       _InstallDecision.cancel;
 }
 
-String _formatFileSize(int bytes) {
-  if (bytes >= 1024 * 1024) {
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(2)} MB';
-  }
-  return '${(bytes / 1024).toStringAsFixed(1)} KB';
-}
-
-String _platformLabel(ResourcePlatform platform) => switch (platform) {
-  ResourcePlatform.vela => 'VelaOS',
-  ResourcePlatform.zeppOs => 'ZeppOS',
-};
-
 String _typeLabel(
   AppLocalizations l10n,
   LocalDeviceInstallType type, {
-  required ResourcePlatform platform,
+  required ResourcePlatform? platform,
 }) => switch (type) {
   LocalDeviceInstallType.app =>
     platform == ResourcePlatform.vela

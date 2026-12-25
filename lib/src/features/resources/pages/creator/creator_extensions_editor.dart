@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -6,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/utils/picked_file.dart';
-import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/features/resources/domain/creator_workspace.dart';
@@ -14,6 +12,8 @@ import 'package:oronbox/src/features/resources/services/resource_image_processor
 import 'package:oronbox/src/host/application_host_provider.dart';
 
 import 'creator_shared.dart';
+import 'creator_extension_media_card.dart';
+import 'creator_recommendation_picker.dart';
 
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/services/resource_payload_analyzer.dart';
@@ -33,6 +33,8 @@ class CreatorExtensionsEditor extends ConsumerStatefulWidget {
     required this.onInvalidPackage,
     required this.onChanged,
     required this.onAsset,
+    this.loadAsset,
+    this.assetBaseUrl = '',
   });
   final Map<String, dynamic> value;
   final List<CreatorDevice> devices;
@@ -45,6 +47,8 @@ class CreatorExtensionsEditor extends ConsumerStatefulWidget {
   final VoidCallback onInvalidPackage;
   final ValueChanged<Map<String, dynamic>> onChanged;
   final void Function(String, Uint8List) onAsset;
+  final Future<Uint8List?> Function(String path)? loadAsset;
+  final String assetBaseUrl;
   @override
   ConsumerState<CreatorExtensionsEditor> createState() =>
       _CreatorExtensionsEditorState();
@@ -52,6 +56,8 @@ class CreatorExtensionsEditor extends ConsumerStatefulWidget {
 
 class _CreatorExtensionsEditorState
     extends ConsumerState<CreatorExtensionsEditor> {
+  bool _choosingRecommendation = false;
+  final _pickedImages = <String, Uint8List>{};
   void _set(String key, Object? value) {
     final next = {...widget.value};
     if (value == null || value is Map && value.isEmpty) {
@@ -82,9 +88,17 @@ class _CreatorExtensionsEditorState
     if (!RegExp(r'^[a-z0-9]+$').hasMatch(extension)) extension = 'bin';
     final path = 'extensions/${sha256.convert(bytes)}.$extension';
     if (!mounted) return null;
+    _pickedImages[path] = bytes;
     widget.onAsset(path, bytes);
     return path;
   }
+
+  Future<Uint8List?> _loadImage(String path) async =>
+      _pickedImages[path] ?? await widget.loadAsset?.call(path);
+
+  String _imageUrl(String path) => widget.assetBaseUrl.isEmpty
+      ? path
+      : Uri.parse(widget.assetBaseUrl).resolve(path).toString();
 
   bool _validateTrialPackage(Uint8List bytes, String fileName) {
     final analysis = widget.analyzePayload(fileName: fileName, bytes: bytes);

@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:oronbox/src/device/oplus/protocol/oplus_ota.dart';
+
 import 'package:archive/archive.dart';
 import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/core/storage/data_archive.dart';
+import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/device/core/watchface_install_policy.dart';
+import 'package:oronbox/src/device/oplus/protocol/oplus_package.dart';
 import 'package:oronbox/src/device/xiaomi/protocol/canopus/corona_package.dart';
 import 'package:oronbox/src/device/zeppos/install/zeppos_package_parser.dart';
 
@@ -13,7 +17,18 @@ enum LocalDeviceInstallType { app, watchface, firmware, canopus, resPack }
 
 enum ResourceInstallMode { automatic, forceType, forcePlatform }
 
-enum ResourcePlatform { vela, zeppOs }
+enum ResourcePlatform {
+  vela(DeviceKind.xiaomi, 'VelaOS'),
+  zeppOs(DeviceKind.zepp, 'ZeppOS'),
+  oplus(DeviceKind.oplus, 'OPPO');
+
+  const ResourcePlatform(this.kind, this.label);
+  final DeviceKind kind;
+  final String label;
+
+  static ResourcePlatform forDevice(DeviceKind kind) =>
+      values.firstWhere((platform) => platform.kind == kind);
+}
 
 enum ResourcePackageKind {
   rawPayload,
@@ -83,10 +98,10 @@ class ResourcePayloadAnalyzer {
     ResourcePayloadAnalysis? result;
     Object? failure;
     try {
-      result = _looksLikeCanopus(bytes)
-          ? _canopusPackage(bytes)
-          : _looksLikeZip(bytes)
+      result = _looksLikeZip(bytes)
           ? _analyzeZip(fileName, bytes)
+          : _looksLikeCanopus(bytes)
+          ? _canopusPackage(bytes)
           : _analyzeRaw(bytes);
     } catch (error) {
       failure = error;
@@ -174,6 +189,8 @@ class ResourcePayloadAnalyzer {
 
   ResourcePayloadAnalysis? _analyzeZip(String fileName, Uint8List bytes) {
     final archive = ZipDecoder().decodeBytes(bytes, throwOnError: true);
+    final ota = OPlusFirmware.archiveInfo(archive);
+    if (ota != null) return _oplusFirmware(bytes, ota.version);
     final coronaManifests = archive.where(CoronaPackageManifest.isManifest);
     if (coronaManifests.isNotEmpty) {
       validateDataArchive(
@@ -221,19 +238,8 @@ class ResourcePayloadAnalyzer {
       );
     }
 
-    if (bytes.length > 128 * 1024 * 1024 ||
-        archive.fold<int>(0, (total, entry) => total + entry.size) >
-            128 * 1024 * 1024) {
-      throw const ResourcePayloadException('resource_archive_too_large');
-    }
-    validateDataArchive(bytes, maxBytes: 128 * 1024 * 1024, maxFiles: 4096);
-
-    if (names.contains('description.xml') &&
-        names.contains('capability.json') &&
-        names.contains('resource.bin')) {
-      return _velaWatchfaceProject(archive);
-    }
-
+    // Let the platform parser identify Zepp firmware before generic archive
+    // safeguards are applied. Its limits remain parser implementation details.
     try {
       final package = const ZeppOsPackageParser().parse(bytes);
       return ResourcePayloadAnalysis(
@@ -261,7 +267,55 @@ class ResourcePayloadAnalyzer {
         ],
       );
     } catch (_) {
-      // Continue with Vela and generic quick-app containers.
+      // Continue with the remaining resource formats.
+    }
+
+    if (bytes.length > 128 * 1024 * 1024 ||
+        archive.fold<int>(0, (total, entry) => total + entry.size) >
+            128 * 1024 * 1024) {
+      throw const ResourcePayloadException('resource_archive_too_large');
+    }
+    if (names.any((name) => name.endsWith('.pkg')) && archive.length <= 4) {
+      final bundle = parseOPlusBundle(bytes);
+      if (bundle != null) {
+        return ResourcePayloadAnalysis(
+          type: LocalDeviceInstallType.app,
+          platform: ResourcePlatform.oplus,
+          packageKind: ResourcePackageKind.rawPayload,
+          payload: bytes,
+          identifier: bundle.id,
+          name: bundle.id,
+          evidence: const ['OPlus application archive'],
+        );
+      }
+    }
+    validateDataArchive(bytes, maxBytes: 128 * 1024 * 1024, maxFiles: 4096);
+
+    final bin = archive
+        .where((f) => f.isFile && f.name.toLowerCase().endsWith('.bin'))
+        .singleOrNull;
+    if (bin != null && bin.size <= _maxExtractedWatchfaceBytes) {
+      final content = bin.content;
+      final face =
+          content.length >= 4 && String.fromCharCodes(content, 0, 4) == 'oppo'
+          ? parseOPlusPackage(content)
+          : null;
+      if (face?.facePackage != null) {
+        return ResourcePayloadAnalysis(
+          type: LocalDeviceInstallType.watchface,
+          platform: ResourcePlatform.oplus,
+          packageKind: ResourcePackageKind.rawPayload,
+          payload: content,
+          identifier: face!.id,
+          name: face.facePackage,
+          evidence: const ['OPlus watchface archive'],
+        );
+      }
+    }
+    if (names.contains('description.xml') &&
+        names.contains('capability.json') &&
+        names.contains('resource.bin')) {
+      return _velaWatchfaceProject(archive);
     }
 
     final manifest = _jsonFile(archive, 'manifest.json');
@@ -332,7 +386,35 @@ class ResourcePayloadAnalyzer {
     );
   }
 
+  ResourcePayloadAnalysis _oplusFirmware(Uint8List bytes, String version) =>
+      ResourcePayloadAnalysis(
+        type: LocalDeviceInstallType.firmware,
+        platform: ResourcePlatform.oplus,
+        packageKind: ResourcePackageKind.rawPayload,
+        payload: bytes,
+        version: version,
+        target: version.split('_').first,
+        evidence: const ['OPlus OTA'],
+      );
+
   ResourcePayloadAnalysis? _analyzeRaw(Uint8List bytes) {
+    final oplus = parseOPlusPackage(bytes);
+    if (oplus != null) {
+      return ResourcePayloadAnalysis(
+        type: oplus.facePackage == null
+            ? LocalDeviceInstallType.app
+            : LocalDeviceInstallType.watchface,
+        platform: ResourcePlatform.oplus,
+        packageKind: ResourcePackageKind.rawPayload,
+        payload: bytes,
+        identifier: oplus.id,
+        name: oplus.facePackage ?? oplus.id,
+        evidence: const ['OPlus package metadata'],
+      );
+    }
+    if (OPlusFirmware.matches(bytes)) {
+      return _oplusFirmware(bytes, OPlusFirmware.parse(bytes).version);
+    }
     if (_isVelaWatchface(bytes)) {
       final identifier = extractVelaWatchfaceId(bytes);
       return ResourcePayloadAnalysis(

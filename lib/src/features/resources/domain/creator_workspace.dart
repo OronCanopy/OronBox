@@ -60,6 +60,7 @@ class CreatorWorkspace {
     this.publications = const [],
     this.bindings = const [],
     this.sourceManifest = const {},
+    this.assetBaseUrl = '',
     this.preparedSubmission = const {},
     this.extensionAssets = const {},
     this.copublication = const {},
@@ -80,6 +81,7 @@ class CreatorWorkspace {
   /// External identities this resource is bound to (BandBBS / AstroBox).
   final List<Map<String, Object?>> bindings;
   final Map<String, dynamic> sourceManifest;
+  final String assetBaseUrl;
   final Map<String, dynamic> preparedSubmission;
   final Map<String, String> extensionAssets;
   final Map<String, dynamic> copublication;
@@ -122,11 +124,27 @@ class CreatorWorkspace {
                 .entries)
           entry.key.toString(): entry.value.toString(),
       },
+      assetBaseUrl: _assetBaseUrl(json['catalog_entry']),
       sourceManifest:
           (json['source_manifest'] as Map?)?.cast<String, dynamic>() ??
           const {},
     );
   }
+}
+
+String _assetBaseUrl(Object? entry) {
+  if (entry is! Map) return '';
+  final owner = entry['repo_owner'], repo = entry['repo_name'];
+  final commit = entry['repo_commit_hash'];
+  if (owner is! String ||
+      repo is! String ||
+      commit is! String ||
+      owner.isEmpty ||
+      repo.isEmpty ||
+      commit.isEmpty) {
+    return '';
+  }
+  return 'https://raw.githubusercontent.com/$owner/$repo/$commit/';
 }
 
 class CreatorLink {

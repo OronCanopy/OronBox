@@ -46,6 +46,15 @@ class _CreatorResourceListState extends State<CreatorResourceList> {
   @override
   void didUpdateWidget(covariant CreatorResourceList oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.state.loading &&
+        !widget.state.loading &&
+        widget.state.error != null &&
+        widget.state.resources.isNotEmpty) {
+      final error = widget.state.error!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showCreatorFailure(context, error);
+      });
+    }
     if (oldWidget.refreshRevision != widget.refreshRevision) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !widget.state.loading) _refreshKey.currentState?.show();

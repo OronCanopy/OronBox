@@ -1,3 +1,7 @@
+import 'package:oronbox/src/core/services/oauth_credential_store.dart';
+
+import '../../../../support/test_credential_files.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -37,6 +41,7 @@ class _Storage implements CreatorDraftStorage {
 }
 
 void main() {
+  setUp(useTestCredentialFiles);
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory credentialRoot;
   setUp(() async {
@@ -125,7 +130,7 @@ void main() {
           } else {
             await client.execute('creator.astrobox.disconnect', {});
           }
-          const secure = FlutterSecureStorage();
+          const secure = ProviderCredentialStore();
           final replacement = jsonEncode({
             'token': 'new-account',
             'login': 'new',
@@ -194,7 +199,7 @@ void main() {
         } else {
           await client.execute('creator.astrobox.disconnect', {});
         }
-        const secure = FlutterSecureStorage();
+        const secure = ProviderCredentialStore();
         final replacement = jsonEncode({
           'token': 'new',
           'login': 'new',
@@ -335,9 +340,11 @@ void main() {
           ),
         );
         reject(0);
-        await first;
+        // Filesystem scheduling does not guarantee request arrival order.
+        // Finish the rejected request before releasing the stale second response.
+        await Future.any([first, second]);
         reject(1);
-        await second;
+        await Future.wait([first, second]);
         expect(refreshes, 1);
       },
     );
@@ -1040,11 +1047,12 @@ void main() {
           {'version': '1.0', 'content': 'Updated playback'},
         ]);
         expect(manifest['item']['name'], 'After');
-        if (scenario == 'canopus')
+        if (scenario == 'canopus') {
           expect(manifest['downloads']['device']['canopus'], {
             'abi': 2,
             'targets': ['new_target'],
           });
+        }
         final request = uploaded.firstWhere(
           (value) => value['schema_version'] == 1,
         );
@@ -1148,7 +1156,7 @@ void main() {
         }
         expect(refreshes, 1);
         expect((await client.account())['token'], 'github-token');
-        const secure = FlutterSecureStorage();
+        const secure = ProviderCredentialStore();
         final credentials = jsonDecode(
           (await secure.read(key: 'oronbox.astrobox-creator.account'))!,
         ) as Map;

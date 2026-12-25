@@ -198,7 +198,7 @@ class _CreatorCreateWizardState extends ConsumerState<CreatorCreateWizard> {
               )
             else
               DropdownButtonFormField<String>(
-                value: _selectedRepository,
+                initialValue: _selectedRepository,
                 decoration: InputDecoration(
                   labelText: l10n.creatorRepositoryName,
                 ),

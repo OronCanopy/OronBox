@@ -52,23 +52,30 @@ class InstalledResourceUpdates {
 
   Future<({List<ResourceUpdateCandidate> items, bool complete})> find(
     String device,
-    List<InstalledResourceVersion> installed,
-  ) async {
+    List<InstalledResourceVersion> installed, {
+    String? legacyKey,
+  }) async {
     if (device.isEmpty || installed.isEmpty) {
       return (items: const <ResourceUpdateCandidate>[], complete: true);
     }
     var complete = true;
     final sources = await Future.wait(
-      [_astrobox(device, installed, onFailure: () => complete = false)]
-          .map((request) async {
-            try {
-              return await request;
-            } catch (error, stack) {
-              complete = false;
-              _log.warning('Unable to check resource source', error, stack);
-              return const <ResourceUpdateCandidate>[];
-            }
-          }),
+      [
+        _astrobox(
+          device,
+          installed,
+          legacyKey: legacyKey,
+          onFailure: () => complete = false,
+        ),
+      ].map((request) async {
+        try {
+          return await request;
+        } catch (error, stack) {
+          complete = false;
+          _log.warning('Unable to check resource source', error, stack);
+          return const <ResourceUpdateCandidate>[];
+        }
+      }),
     );
     return (
       items: sources.expand((items) => items).toList(),
@@ -79,6 +86,7 @@ class InstalledResourceUpdates {
   Future<List<ResourceUpdateCandidate>> _astrobox(
     String device,
     List<InstalledResourceVersion> installed, {
+    String? legacyKey,
     required void Function() onFailure,
   }) async {
     await astrobox.refreshUpdateIndex();
@@ -96,7 +104,11 @@ class InstalledResourceUpdates {
             continue;
           }
           final downloads = manifest.downloads;
-          final key = downloads.containsKey(device) ? device : 'default';
+          final key = downloads.containsKey(device)
+              ? device
+              : legacyKey != null && downloads.containsKey(legacyKey)
+              ? legacyKey
+              : 'default';
           final file = downloads[key];
           final version = file?.versionCode;
           if (file == null ||
