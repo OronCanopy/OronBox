@@ -111,7 +111,10 @@ class AppStoragePaths {
       webviews: webviews,
       runtimeCaches: runtimeCaches,
       webviewsComplete: complete,
-      temporaryShared: Platform.isWindows || Platform.isLinux,
+      // Must agree with the layout chosen above, not with the test host.
+      temporaryShared:
+          defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux,
     );
   }
 }
