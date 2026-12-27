@@ -217,8 +217,10 @@ class MiAccountService {
   ]) => 'https://${region.hostPrefix}account.xiaomi.com/pass/serviceLoginAuth2';
   static String deviceListUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
       'https://${region.dataHostPrefix}hlth.io.mi.com/app/v1/source/get_source_list';
+  /// Unlike the other hlth.io.mi.com hosts, sts-hlth.io.mi.com has no
+  /// per-region subdomains — only the bare host resolves, for every region.
   static String stsCallbackUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
-      'https://${region.dataHostPrefix}sts-hlth.io.mi.com/healthapp/sts';
+      'https://sts-hlth.io.mi.com/healthapp/sts';
   static String agpsUrl(MiAccountRegion region, {required bool online}) =>
       'https://${region.dataHostPrefix}hlth.io.mi.com/healthapp/agps/${online ? 'get_online_file' : 'get_offline_file'}';
 
