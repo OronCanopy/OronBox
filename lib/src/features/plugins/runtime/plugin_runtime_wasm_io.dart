@@ -95,7 +95,7 @@ final class WasmPluginRuntime implements PluginRuntime {
             onFailure: (error) {
               if (_closed || generation != _generation) return;
               unawaited(
-                Future.sync(() => hostCall('runtime.error', [error.toString()]))
+                Future.sync(() => hostCall('runtime.error', [error]))
                     .catchError((Object failure) {
                       _log.warning('Plugin failure reporting failed', failure);
                       return null;

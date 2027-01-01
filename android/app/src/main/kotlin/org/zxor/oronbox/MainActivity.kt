@@ -79,8 +79,7 @@ class MainActivity : FlutterActivity() {
     private var lastTaskLabel: String? = null
     private var xmsWearableChannel: MethodChannel? = null
     private var notificationChannels: NotificationChannels? = null
-    private var fileOpenChannel: MethodChannel? = null
-    private var pendingOpenFilePath: String? = null
+    private var fileImports: FileImports? = null
     private var pendingWearableLogResult: MethodChannel.Result? = null
     private var pendingWearableLogPermissionResult: MethodChannel.Result? = null
     private var pendingScreenshotSave: PendingScreenshotSave? = null
@@ -300,24 +299,8 @@ class MainActivity : FlutterActivity() {
         notificationChannels = NotificationChannels(
             this, flutterEngine.dartExecutor.binaryMessenger,
         )
-        fileOpenChannel = MethodChannel(
-            flutterEngine.dartExecutor.binaryMessenger,
-            PlatformChannelNames.FILE_OPEN,
-        ).also { channel ->
-            channel.setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "getInitialFile" -> {
-                        val path = pendingOpenFilePath
-                        pendingOpenFilePath = null
-                        result.success(path)
-                    }
-                    else -> result.notImplemented()
-                }
-            }
-            resolveOpenIntent(intent)?.let { path ->
-                pendingOpenFilePath = path
-                channel.invokeMethod("openFile", path)
-            }
+        fileImports = FileImports(applicationContext, flutterEngine.dartExecutor.binaryMessenger).also {
+            it.receive(intent)
         }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -1559,6 +1542,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        fileImports?.close()
+        fileImports = null
         notificationChannels?.dispose()
         notificationChannels = null
         super.cleanUpFlutterEngine(flutterEngine)
@@ -1568,37 +1553,7 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         notificationChannels?.onNewIntent(intent)
-        val path = resolveOpenIntent(intent) ?: return
-        pendingOpenFilePath = path
-        // Warm start: the Dart handler is already listening; push directly.
-        fileOpenChannel?.invokeMethod("openFile", path)
-    }
-
-    /** Copies an "open with" content/file URI into the cache and returns the
-     *  local path, or null when the intent carries no openable file. */
-    private fun resolveOpenIntent(intent: Intent?): String? {
-        val uri = intent?.data ?: return null
-        val scheme = uri.scheme
-        if (scheme != "content" && scheme != "file") return null
-        var directory: java.io.File? = null
-        return try {
-            val displayName = if (scheme == "content") {
-                contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                    if (cursor.moveToFirst()) cursor.getString(0) else null
-                }
-            } else uri.lastPathSegment
-            val name = displayName?.substringAfterLast('/')?.substringAfterLast('\\')
-                ?.takeIf { it.isNotBlank() && it != "." && it != ".." } ?: "opened-file"
-            val dir = java.io.File(cacheDir, "file_open/${java.util.UUID.randomUUID()}").apply { mkdirs() }
-            directory = dir
-            val target = java.io.File(dir, name)
-            val input = contentResolver.openInputStream(uri) ?: throw java.io.IOException("Unable to open file")
-            input.use { source -> target.outputStream().use { output -> source.copyTo(output) } }
-            target.absolutePath
-        } catch (_: Exception) {
-            directory?.deleteRecursively()
-            null
-        }
+        fileImports?.receive(intent)
     }
 
     @SuppressLint("MissingPermission")
@@ -2550,7 +2505,6 @@ class MainActivity : FlutterActivity() {
         sessionMarker = null
         XmsWearableBridge.detach(xmsWearableChannel)
         xmsWearableChannel = null
-        fileOpenChannel = null
         stopSppScan()
         wearableLogExecutor.shutdownNow()
         pendingWearableLogResult?.error("CANCELLED", "Activity destroyed", null)

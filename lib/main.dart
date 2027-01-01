@@ -90,7 +90,9 @@ void main(List<String> args) async {
   runApp(
     ProviderScope(
       overrides: [
-        ...guiHostOverrides(),
+        ...guiHostOverrides(
+          secondary: window.isSecondary ? secondaryWindowBus(window) : null,
+        ),
         initialDeepLinksProvider.overrideWithValue(args),
       ],
       child: PrivateStateGate(
@@ -128,15 +130,5 @@ void main(List<String> args) async {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(notifySecondaryWindowReady());
     });
-  }
-  if (window.role == OronBoxWindowRole.main &&
-      !args.contains('--nogui') &&
-      supportsSecondaryWindows &&
-      isDebugWindowEnabled()) {
-    unawaited(() async {
-      if (!await openDebugWindow()) {
-        await setDebugWindowEnabled(false);
-      }
-    }());
   }
 }

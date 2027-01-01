@@ -92,7 +92,7 @@ void main() {
       await tester.pumpWidget(_wrapPage(const DeviceRecordingsPage(), manager));
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LoadingIndicator), findsOneWidget);
       expect(find.byType(SegmentedList), findsNothing);
 
       completer.complete(const []);
@@ -175,10 +175,8 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      final loadingCenter = tester.getCenter(
-        find.byType(CircularProgressIndicator),
-      );
+      expect(find.byType(LoadingIndicator), findsOneWidget);
+      final loadingCenter = tester.getCenter(find.byType(LoadingIndicator));
 
       // 2. Empty state
       completer.complete(const []);

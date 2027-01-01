@@ -89,6 +89,8 @@ Uint8List _makeCqd1Payload({
   required int size,
   String? targetId,
   int moduleCount = 3,
+  int requestSlots = 0,
+  int maxL2Payload = 0,
 }) {
   final payload = Uint8List(size);
   final data = ByteData.sublistView(payload);
@@ -104,6 +106,12 @@ Uint8List _makeCqd1Payload({
   if (targetId != null && size >= 84) {
     final targetBytes = utf8.encode(targetId);
     payload.setRange(36, 36 + targetBytes.length, targetBytes);
+  }
+  if (size >= 88) {
+    data.setUint32(84, requestSlots, Endian.little);
+  }
+  if (size >= 92) {
+    data.setUint32(88, maxL2Payload, Endian.little);
   }
   return payload;
 }
@@ -410,6 +418,36 @@ void main() {
     },
   );
 
+  test('Connect sends keep the request window concurrent', () async {
+    final frames = <Uint8List>[];
+    component.onSend = (channel, frame) {
+      frames.add(frame);
+      if (frames.length != 2) return;
+      scheduleMicrotask(() {
+        for (final request in frames) {
+          system.onLayer2Packet(
+            channel,
+            L2OpCode.writeEnc,
+            _makeCpcResponse(
+              request,
+              result: 5,
+              payload: Uint8List(0),
+            ),
+          );
+        }
+      });
+    };
+
+    await expectLater(
+      Future.wait([
+        system.sendConnect('demo', Uint8List(480), isText: false),
+        system.sendConnect('demo', Uint8List(480), isText: false),
+      ]).timeout(const Duration(seconds: 1)),
+      completes,
+    );
+    expect(frames, hasLength(2));
+  });
+
   test('parses standard little-endian CQD1 device info (0x43514431) with target_id', () async {
     component.onSend = (channel, frame) {
       final cqd1 = _makeCqd1Payload(
@@ -655,6 +693,169 @@ void main() {
     expect(info.moduleCount, 2);
     expect(info.targetId, 'xiaomi-band-10-3.1.28');
     expect(info.safeMode, false);
+  });
+
+  test(
+    'queryDeviceInfo reads the negotiated L2 payload limit when present',
+    () {
+      final info = XiaomiCanopusSystem.parseDeviceInfo(
+        _makeCqd1Payload(
+          magic: 0x43514431,
+          size: 92,
+          targetId: 'xiaomi-band-11-1.1.139',
+          requestSlots: 16,
+          maxL2Payload: 2048,
+        ),
+      );
+      expect(info.requestSlots, 16);
+      expect(info.maxL2Payload, 2048);
+
+      final legacy = XiaomiCanopusSystem.parseDeviceInfo(
+        _makeCqd1Payload(
+          magic: 0x43514431,
+          size: 84,
+          targetId: 'xiaomi-band-10-3.1.28',
+        ),
+      );
+      expect(legacy.maxL2Payload, isNull);
+    },
+  );
+
+  test(
+    'CanopusConnect discovers and sends payloads above the legacy limit',
+    () async {
+      final sentLengths = <int>[];
+      final opcodes = <int>[];
+      component.onSend = (channel, frame) {
+        final data = ByteData.sublistView(frame);
+        final opcode = data.getUint32(16, Endian.little);
+        opcodes.add(opcode);
+        if (opcode == 19) sentLengths.add(data.getUint32(32, Endian.little));
+        final response = _makeCpcResponse(
+          frame,
+          result: 5,
+          payload: opcode == 9
+              ? _makeCqd1Payload(
+                  magic: 0x43514431,
+                  size: 92,
+                  targetId: 'xiaomi-band-11-1.1.139',
+                  requestSlots: 4,
+                  maxL2Payload: 2048,
+                )
+              : Uint8List(0),
+        );
+        scheduleMicrotask(() {
+          system.onLayer2Packet(channel, L2OpCode.writeEnc, response);
+        });
+      };
+
+      await system.sendConnect('demo', Uint8List(600), isText: false);
+
+      expect(opcodes, [9, 19]);
+      expect(sentLengths.single, 606);
+      expect(
+        ByteData.sublistView(component.sentL2Frames.last)
+            .getUint32(24, Endian.little),
+        0,
+      );
+    },
+  );
+
+  test(
+    'CanopusConnect batch uses no-reply frames and ordered checkpoints',
+    () async {
+      final flags = <int>[];
+      var infoQueries = 0;
+      component.onSend = (channel, frame) {
+        final data = ByteData.sublistView(frame);
+        final opcode = data.getUint32(16, Endian.little);
+        if (opcode == 9) infoQueries++;
+        if (opcode == 19) flags.add(data.getUint32(24, Endian.little));
+        if (opcode == 19 && data.getUint32(24, Endian.little) != 0) return;
+        final response = _makeCpcResponse(
+          frame,
+          result: 5,
+          payload: opcode == 9
+              ? _makeCqd1Payload(
+                  magic: 0x43514431,
+                  size: 92,
+                  targetId: 'xiaomi-band-11-1.1.139',
+                  requestSlots: 4,
+                  maxL2Payload: 2048,
+                )
+              : Uint8List(0),
+        );
+        scheduleMicrotask(() {
+          system.onLayer2Packet(channel, L2OpCode.writeEnc, response);
+        });
+      };
+
+      await system.sendConnectBatch('demo', [
+        for (var index = 0; index < 5; index++)
+          (bytes: Uint8List.fromList([index]), isText: false),
+      ]);
+      await system.sendConnectBatch('demo', [
+        (bytes: Uint8List.fromList([9]), isText: false),
+      ]);
+
+      expect(flags, [1, 1, 0, 1, 0, 0]);
+      expect(infoQueries, 1);
+    },
+  );
+
+  test('maxConnectBinaryPayloadBytes uses the negotiated frame size', () async {
+    var infoQueries = 0;
+    component.onSend = (channel, frame) {
+      infoQueries++;
+      final response = _makeCpcResponse(
+        frame,
+        result: 5,
+        payload: _makeCqd1Payload(
+          magic: 0x43514431,
+          size: 92,
+          targetId: 'xiaomi-band-11-1.1.139',
+          requestSlots: 4,
+          maxL2Payload: 2048,
+        ),
+      );
+      scheduleMicrotask(() {
+        system.onLayer2Packet(channel, L2OpCode.writeEnc, response);
+      });
+    };
+
+    expect(await system.maxConnectBinaryPayloadBytes('demo'), 2042);
+    expect(await system.maxConnectBinaryPayloadBytes('module_id'), 2037);
+    expect(infoQueries, 1);
+  });
+
+  test('legacy CanopusConnect batch waits for every reply', () async {
+    final flags = <int>[];
+    component.onSend = (channel, frame) {
+      final data = ByteData.sublistView(frame);
+      final opcode = data.getUint32(16, Endian.little);
+      if (opcode == 19) flags.add(data.getUint32(24, Endian.little));
+      final response = _makeCpcResponse(
+        frame,
+        result: 5,
+        payload: opcode == 9
+            ? _makeCqd1Payload(
+                magic: 0x43514431,
+                size: 84,
+                targetId: 'xiaomi-band-10-3.1.28',
+              )
+            : Uint8List(0),
+      );
+      scheduleMicrotask(() {
+        system.onLayer2Packet(channel, L2OpCode.writeEnc, response);
+      });
+    };
+
+    await system.sendConnectBatch('demo', [
+      (bytes: Uint8List.fromList([1]), isText: false),
+      (bytes: Uint8List.fromList([2]), isText: false),
+    ]);
+
+    expect(flags, [0, 0]);
   });
 
   test(

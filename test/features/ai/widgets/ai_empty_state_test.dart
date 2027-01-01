@@ -50,6 +50,37 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('context presets wrap on a narrow screen with large text', (
+    tester,
+  ) async {
+    AiSettingsStore.providers = [
+      const AiProviderConfig(
+        id: 'model',
+        name: 'Provider',
+        baseUrl: 'https://example.com',
+        credentialRef: '',
+        models: [AiModelConfig(modelId: 'fixture')],
+      ),
+    ];
+    await tester.binding.setSurfaceSize(const Size(320, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: const Scaffold(body: ProviderManagementDialog()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('1M'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('provider settings separate the empty title and guidance', (
     tester,
   ) async {

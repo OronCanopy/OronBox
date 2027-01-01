@@ -48,6 +48,7 @@ class ActivityOverviewCard extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final colors = theme.colorScheme;
+    final accents = context.appColors;
     final value = summary;
     final steps = value?.steps;
     // `totalCalories` is basal + active energy. It must not be presented as
@@ -68,7 +69,11 @@ class ActivityOverviewCard extends StatelessWidget {
             child: CustomPaint(
               painter: _ActivityRingsPainter(
                 trackColor: colors.outlineVariant,
-                colors: [colors.primary, colors.tertiary, colors.secondary],
+                colors: [
+                  accents.healthActiveCalories,
+                  accents.healthSteps,
+                  accents.healthStanding,
+                ],
                 progress: [
                   _progress(calories, 500),
                   _progress(steps, 10000),
@@ -84,17 +89,17 @@ class ActivityOverviewCard extends StatelessWidget {
               _ActivityValue(
                 label: l10n.deviceHealthActiveCalories,
                 value: calories == null ? '—' : '$calories kcal',
-                color: colors.primary,
+                color: accents.healthActiveCalories,
               ),
               _ActivityValue(
                 label: l10n.deviceHealthSteps,
                 value: steps == null ? '—' : '$steps',
-                color: colors.tertiary,
+                color: accents.healthSteps,
               ),
               _ActivityValue(
                 label: l10n.deviceHealthStanding,
                 value: standing == null ? '—' : '$standing h',
-                color: colors.secondary,
+                color: accents.healthStanding,
               ),
             ],
           ),
@@ -138,7 +143,9 @@ class ActivityTimelineChart extends StatelessWidget {
       ),
       start: start,
       end: end,
-      color: useCalories ? colors.primary : colors.tertiary,
+      color: useCalories
+          ? context.appColors.healthActiveCalories
+          : context.appColors.healthSteps,
       gridColor: colors.outlineVariant,
       height: height,
     );
@@ -192,7 +199,7 @@ class ActivityHourlyChart extends StatelessWidget {
                     labelColor: Theme.of(context).colorScheme.onSurfaceVariant,
                     showYAxis: showYAxis,
                   ),
-                  duration: const Duration(milliseconds: 180),
+                  duration: Durations.short4,
                   curve: Curves.linear,
                 );
               },

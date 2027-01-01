@@ -311,7 +311,6 @@ class InstallQueueNotifier extends Notifier<InstallQueueState> {
       ),
       held: false,
     );
-    await ManagedTemporaryFiles.releaseImport(file.path);
   }
 
   Future<String> _stage(String name, Uint8List bytes) async {

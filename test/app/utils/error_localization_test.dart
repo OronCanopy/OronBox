@@ -7,6 +7,7 @@ import 'package:oronbox/src/app/generated/app_localizations_ja.dart';
 import 'package:oronbox/src/app/generated/app_localizations_ru.dart';
 import 'package:oronbox/src/app/generated/app_localizations_zh.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
+import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/core/wasm/wasm_compatibility.dart';
 import 'package:oronbox/src/core/errors/platform_capability_error.dart';
@@ -240,7 +241,7 @@ void main() {
       expect(
         localizedErrorMessage(
           en,
-          const _TestCodedError(
+          const _ServerError(
             'invalid_refresh_token',
             'refresh token is invalid or expired',
           ),
@@ -250,7 +251,7 @@ void main() {
       expect(
         localizedErrorMessage(
           zh,
-          const _TestCodedError(
+          const _ServerError(
             'unauthorized',
             'OronBox access token is invalid or expired',
           ),
@@ -312,6 +313,20 @@ void main() {
       );
     });
 
+    test('plugin errors use the reported code, even with opaque details', () {
+      const failure = PluginExecutionException(
+        'id',
+        'Plugin',
+        'detail',
+        code: 'permission_denied',
+      );
+      expect(localizedErrorMessage(zh, failure), zh.pluginPermissionDenied);
+      expect(
+        localizedErrorMessage(en, const CommandError('plugin_error', 'detail')),
+        en.pluginRunFailed,
+      );
+    });
+
     test('explains requests blocked by an unofficial build', () {
       expect(
         localizedErrorMessage(
@@ -330,7 +345,7 @@ void main() {
         expect(
           localizedErrorMessage(
             en,
-            _TestCodedError(code, 'actual backend message'),
+            _ServerError(code, 'actual backend message'),
           ),
           switch (code) {
             'unofficial_build' => en.errorUnofficialBuild,
@@ -341,6 +356,21 @@ void main() {
             'canopus_module_mismatch' => en.canopusModuleMismatch,
             'canopus_timeout' => en.canopusTransferTimeout,
             'canopus_command_rejected' => en.canopusRejected,
+            'canopus_invalid_response' ||
+            'canopus_module_list_incomplete' ||
+            'canopus_target_missing' => en.canopusResponseInvalid,
+            'canopus_transport_unavailable' => en.errorDeviceFeatureUnsupported,
+            'astrobox_creator_login_required' =>
+              en.creatorAstroBoxLoginRequired,
+            'engineering_busy' => en.engineeringBusyError,
+            'engineering_checksum' => en.engineeringChecksumError,
+            'engineering_device' ||
+            'engineering_disconnected' => en.engineeringConnectionError,
+            'engineering_firmware' => en.engineeringFirmwareError,
+            'engineering_mtu' => en.engineeringMtuError,
+            'engineering_psn' => en.engineeringPsnError,
+            'engineering_response' => en.engineeringResponseError,
+            'engineering_timeout' => en.engineeringTimeout,
             'device_not_connected' => en.errorDeviceNotReady,
             'resource_archive_invalid' => en.resourceArchiveInvalid,
             'resource_archive_too_large' => en.resourceArchiveTooLarge,
@@ -349,8 +379,6 @@ void main() {
               en.resourceAstroBoxAccessCheckFailed,
             'astrobox_decryption_failed' => en.resourceAstroBoxDecryptionFailed,
             'astrobox_purchase_required' => en.resourceAstroBoxPurchaseMessage,
-            'github_device_flow_unavailable_web' =>
-              en.githubDeviceFlowUnavailableWeb,
             'wasm_compatibility_required' => en.wasmCompatibilityRequired,
             'plugin_python_runtime_missing' => en.pluginPythonRuntimeMissing,
             'plugin_runtime_checksum_failed' => en.pluginRuntimeChecksumFailed,
@@ -367,18 +395,58 @@ void main() {
       }
     });
 
+    test('app-authored errors read the same as objects and as stored text', () {
+      for (final (code, message, expected) in [
+        ('cancelled', 'Operation was cancelled', zh.errorOperationCancelled),
+        ('not_found', 'App not found: demo', zh.errorContentNotFound),
+        ('forbidden', 'Device is not authorized', zh.errorPermissionDenied),
+        ('no_device', 'No paired devices found', zh.errorDeviceNotReady),
+        (
+          'xiaomi_account_session_expired',
+          'Xiaomi account session expired; sign in again',
+          zh.errorXiaomiAccountSessionExpired,
+        ),
+      ]) {
+        final error = CommandError(code, message);
+        expect(localizedErrorMessage(zh, error), expected, reason: code);
+        expect(localizedErrorMessage(zh, '$error'), expected, reason: code);
+      }
+      expect(localizedErrorMessage(zh, 'banned'), zh.errorPermissionDenied);
+    });
+
+    test('catch-all codes explain the cause carried by the message', () {
+      expect(
+        localizedErrorMessage(
+          zh,
+          const CommandError('internal', 'BLE write timed out for x'),
+        ),
+        zh.errorBluetoothDisconnected,
+      );
+    });
+
+    test('server messages survive the host boundary', () {
+      final error = CommandError.fromJson(
+        const CommandError(
+          'conflict',
+          'Release 2 is under review',
+          serverAuthored: true,
+        ).toJson(),
+      );
+      expect(localizedErrorMessage(zh, error), 'Release 2 is under review');
+    });
+
     test('shows only the first line of backend messages', () {
       expect(
         localizedErrorMessage(
           en,
-          const _TestCodedError('new_server_code', 'actual backend message'),
+          const _ServerError('new_server_code', 'actual backend message'),
         ),
         'actual backend message',
       );
       expect(
         localizedErrorMessage(
           en,
-          const _TestCodedError(
+          const _ServerError(
             'internal',
             'actual backend message',
             '#0 LocalCommandBus._execute (package:oronbox/command_bus.dart:1:1)\n'
@@ -390,7 +458,7 @@ void main() {
       expect(
         localizedErrorMessage(
           en,
-          const _TestCodedError('internal', 'actual backend message', {
+          const _ServerError('internal', 'actual backend message', {
             'stage': 'publish',
             'stackTrace': '#0 ignored',
           }),
@@ -519,6 +587,13 @@ void main() {
       );
     });
   });
+}
+
+class _ServerError extends _TestCodedError implements ServerAuthoredError {
+  const _ServerError(super.code, super.message, [super.details]);
+
+  @override
+  bool get serverAuthored => true;
 }
 
 class _TestCodedError implements CodedError {

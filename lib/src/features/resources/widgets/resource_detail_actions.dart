@@ -222,6 +222,15 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
         unawaited(showAstroBoxResourcePurchaseDialog(context, detail.ref));
         return;
       }
+      if (detail.ref.source == CommunitySourceId.astroboxRepo &&
+          detail.extensions['enableAstroBoxCreatorFeatures'] == true) {
+        final continueInstall = await showAstroBoxResourceCompatibilityDialog(
+          context,
+          detail.ref,
+        );
+        if (!continueInstall) return;
+      }
+      if (!mounted || !context.mounted) return;
       final target = choice.codename.isNotEmpty
           ? choice.codename
           : currentCodename;
@@ -335,13 +344,6 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                backgroundColor: context.appSelectionContainer,
-                foregroundColor: context.appSelectionForeground,
-                disabledBackgroundColor: color.onSurface.withValues(alpha: .08),
-                disabledForegroundColor: color.onSurface.withValues(alpha: .38),
               ),
               child: Row(
                 children: [
@@ -385,7 +387,7 @@ class _ResourceDetailActionsState extends ConsumerState<ResourceDetailActions> {
                           fontWeight: FontWeight.w500,
                           color:
                               (canInstall
-                                      ? context.appSelectionForeground
+                                      ? color.onPrimary
                                       : color.onSurface.withValues(alpha: .38))
                                   .withValues(alpha: .72),
                         ),

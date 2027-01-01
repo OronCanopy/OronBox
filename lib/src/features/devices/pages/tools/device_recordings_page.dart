@@ -300,7 +300,7 @@ class _DeviceRecordingsPageState extends ConsumerState<DeviceRecordingsPage> {
       );
     }
     if (_loadingList) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: LoadingIndicator());
     }
     if (_error != null) {
       return ErrorStateView(message: _error!, onRetry: _loadList);

@@ -257,7 +257,7 @@ extension _HealthDetailSleepSection on _HealthDetailPageState {
         _WorkoutChartSeries(
           label: l10n.deviceHealthChartHeartRate,
           unit: 'bpm',
-          color: Theme.of(context).colorScheme.error,
+          color: context.appColors.healthHeartRate,
           axis: _WorkoutChartAxis.left,
           points: heartRatePoints
               .map((point) => (point.timestamp, point.value.toDouble()))
@@ -270,7 +270,7 @@ extension _HealthDetailSleepSection on _HealthDetailPageState {
         _WorkoutChartSeries(
           label: l10n.deviceHealthChartBloodOxygen,
           unit: '%',
-          color: Theme.of(context).colorScheme.primary,
+          color: context.appColors.healthBloodOxygen,
           axis: hasHeartRate ? _WorkoutChartAxis.right : _WorkoutChartAxis.left,
           points: bloodOxygenPoints
               .map((point) => (point.timestamp, point.value.toDouble()))

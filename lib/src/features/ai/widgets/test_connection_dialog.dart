@@ -6,6 +6,7 @@ import 'package:oronbox/src/core/ai/ai_models.dart';
 import 'package:oronbox/src/core/ai/ai_secret_store.dart';
 import 'package:oronbox/src/core/ai/ai_settings_store.dart';
 import 'package:oronbox/src/core/ai/openai_compatible_client.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 class TestConnectionDialog extends StatefulWidget {
   const TestConnectionDialog({super.key});
@@ -169,7 +170,6 @@ class _TestConnectionDialogState extends State<TestConnectionDialog> {
         : '-';
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500, maxHeight: 600),
         child: Padding(
@@ -208,7 +208,9 @@ class _TestConnectionDialogState extends State<TestConnectionDialog> {
                   color: theme.colorScheme.surfaceContainerHighest.withValues(
                     alpha: 0.35,
                   ),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(
+                    StyleConstants.radiusSmall,
+                  ),
                 ),
                 child: TextField(
                   controller: _requestController,
@@ -243,7 +245,9 @@ class _TestConnectionDialogState extends State<TestConnectionDialog> {
                     color: theme.colorScheme.surfaceContainerHighest.withValues(
                       alpha: 0.35,
                     ),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(
+                      StyleConstants.radiusSmall,
+                    ),
                   ),
                   child: SingleChildScrollView(
                     child: SelectableText(

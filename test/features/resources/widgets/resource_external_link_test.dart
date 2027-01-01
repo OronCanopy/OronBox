@@ -82,4 +82,63 @@ void main() {
       expect(find.text('无法打开浏览器'), findsOneWidget);
     },
   );
+
+  testWidgets('compatibility notice keeps cancel and AstroBox actions', (
+    tester,
+  ) async {
+    final launches = <Map<Object?, Object?>>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      if (call.method == 'launch') {
+        launches.add(Map<Object?, Object?>.from(call.arguments as Map));
+        return true;
+      }
+      return true;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    var shouldContinue = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                shouldContinue = await showAstroBoxResourceCompatibilityDialog(
+                  context,
+                  const ResourceRef(
+                    source: CommunitySourceId.astroboxRepo,
+                    id: 'sample',
+                  ),
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('取消'), findsOneWidget);
+    expect(find.text('继续安装'), findsOneWidget);
+    expect(find.text('外部打开'), findsOneWidget);
+    expect(shouldContinue, isFalse);
+    await tester.tap(find.text('外部打开'));
+    await tester.pumpAndSettle();
+    expect(shouldContinue, isFalse);
+    expect(
+      launches.single['url'],
+      'https://astrobox.online/open?source=resv2&id=sample&provider=OfficialV2',
+    );
+  });
 }

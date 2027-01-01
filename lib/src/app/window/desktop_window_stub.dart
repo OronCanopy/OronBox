@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:oronbox/src/commands/command_protocol.dart';
 import 'package:oronbox/src/app/window/window_launch_spec.dart';
 
 Future<void> initializeDesktopWindow({
@@ -29,6 +30,9 @@ class SecondaryWindowHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) => child;
 }
+
+OronBoxCommandBus secondaryWindowBus(WindowLaunchSpec spec) =>
+    throw UnsupportedError('Desktop windows are unavailable');
 
 bool get supportsSecondaryWindows => false;
 Stream<List<String>> get primaryLaunchArguments => const Stream.empty();

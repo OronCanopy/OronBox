@@ -1,12 +1,13 @@
 import 'package:segmented_list/segmented_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
+import 'package:oronbox/src/data/community/community_source.dart';
+import 'package:oronbox/src/features/resources/widgets/community_source_icon.dart';
 
 class CleanModePage extends ConsumerWidget {
   const CleanModePage({super.key});
@@ -65,13 +66,6 @@ class CleanModePage extends ConsumerWidget {
                 enabled: exploreOn,
                 icon: Icons.create_outlined,
               ),
-              _switch(
-                l10n.cleanInbox,
-                exploreOn && value.inbox,
-                (enabled) => update(value.copyWith(inbox: enabled)),
-                enabled: exploreOn,
-                icon: Icons.notifications_outlined,
-              ),
             ],
           ),
           SegmentedSection(
@@ -82,24 +76,21 @@ class CleanModePage extends ConsumerWidget {
                 value.bandBbs,
                 libraryOn,
                 (enabled) => update(value.copyWith(bandBbs: enabled)),
-                brandAsset: 'assets/images/brands/bandbbs.svg',
-                brandLabel: 'BandBBS',
+                CommunitySourceId.bandbbs,
               ),
               _sourceSwitch(
                 l10n.cleanSourceAstroBox,
                 value.astroBox,
                 libraryOn,
                 (enabled) => update(value.copyWith(astroBox: enabled)),
-                brandAsset: 'assets/images/brands/astrobox.svg',
-                brandLabel: 'AstroBox',
+                CommunitySourceId.astroboxRepo,
               ),
               _sourceSwitch(
                 l10n.cleanSourceHuamiAppStore,
                 value.huamiAppStore,
                 libraryOn,
                 (enabled) => update(value.copyWith(huamiAppStore: enabled)),
-                brandLabel: 'Amazfit',
-                leading: const Icon(Icons.functions),
+                CommunitySourceId.huamiAppStore,
               ),
             ],
           ),
@@ -117,12 +108,6 @@ class CleanModePage extends ConsumerWidget {
                 value.bandBbsLogin,
                 (enabled) => update(value.copyWith(bandBbsLogin: enabled)),
                 icon: Icons.login,
-              ),
-              _switch(
-                l10n.cleanGitHubLogin,
-                value.githubLogin,
-                (enabled) => update(value.copyWith(githubLogin: enabled)),
-                icon: Icons.code,
               ),
             ],
           ),
@@ -148,16 +133,14 @@ class CleanModePage extends ConsumerWidget {
     String title,
     bool storedValue,
     bool libraryOn,
-    ValueChanged<bool> onChanged, {
-    String? brandAsset,
-    required String brandLabel,
-    Widget? leading,
-  }) => _switch(
+    ValueChanged<bool> onChanged,
+    CommunitySourceId source,
+  ) => _switch(
     title,
     libraryOn && storedValue,
     onChanged,
     enabled: libraryOn,
-    leading: leading ?? _SourceBrandIcon(asset: brandAsset, label: brandLabel),
+    leading: CommunitySourceIcon(source),
   );
 
   AbstractSegmentedTile _switch(
@@ -173,37 +156,4 @@ class CleanModePage extends ConsumerWidget {
     leading: leading ?? Icon(icon),
     title: Text(title),
   );
-}
-
-class _SourceBrandIcon extends StatelessWidget {
-  const _SourceBrandIcon({this.asset, required this.label});
-
-  final String? asset;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.onSurface;
-    return SizedBox.square(
-      dimension: 24,
-      child: asset == null
-          ? Center(
-              child: Text(
-                'A',
-                semanticsLabel: label,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                  fontStyle: FontStyle.italic,
-                  fontSize: 19,
-                ),
-              ),
-            )
-          : SvgPicture.asset(
-              asset!,
-              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-              semanticsLabel: label,
-            ),
-    );
-  }
 }

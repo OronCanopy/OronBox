@@ -138,7 +138,7 @@ class _DeviceWatchfacesPageState extends ConsumerState<DeviceWatchfacesPage> {
               title: l10n.deviceNotConnected,
             )
           : _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: LoadingIndicator())
           : _error != null
           ? ErrorStateView(
               message: localizedErrorMessage(l10n, _error),

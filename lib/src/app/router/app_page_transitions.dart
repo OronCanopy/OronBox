@@ -17,10 +17,10 @@ class AppSlidePageTransitionsBuilder extends PageTransitionsBuilder {
   const AppSlidePageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 350);
+  Duration get transitionDuration => Durations.medium3;
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 250);
+  Duration get reverseTransitionDuration => Durations.medium1;
 
   @override
   Widget buildTransitions<T>(

@@ -44,6 +44,8 @@ class XiaomiCanopusSystem extends XiaomiSystem {
   static const _abiMajor = 2;
   static const _abiMinor = 0;
   static const _maxPayload = 512;
+  static const _maxNegotiatedPayload = 2048;
+  static const _noReplyFlag = 1;
   static const _chunkSize = _maxPayload - 4;
   static const maxConnectPayloadBytes = 480;
 
@@ -68,17 +70,33 @@ class XiaomiCanopusSystem extends XiaomiSystem {
   final _activeConnectModules = <String>{};
   Future<void> _installTail = Future<void>.value();
   Future<void> _connectListenTail = Future<void>.value();
+  Future<void> _connectSendTail = Future<void>.value();
+  int _negotiatedMaxPayload = _maxPayload;
+  int _requestSlots = 4;
+  bool _supportsNoReply = false;
+  bool _deviceInfoKnown = false;
   bool _coronaListening = false;
   CoronaInstallSession? _coronaSession;
   int _nextRequestId = 1;
   bool _disposed = false;
 
-  Uint8List _connectPayload(String module, int kind, Uint8List bytes) {
+  Uint8List _connectPayload(
+    String module,
+    int kind,
+    Uint8List bytes, {
+    int maxL2Payload = _maxPayload,
+  }) {
     if (!isValidModuleId(module)) {
       throw const FormatException('Invalid Canopus module id');
     }
-    if (bytes.length > maxConnectPayloadBytes) {
-      throw const FormatException('CanopusConnect payload exceeds 480 bytes');
+    if (kind != 1 && kind != 2) {
+      throw const FormatException('Invalid CanopusConnect payload kind');
+    }
+    final maxBytes = kind == 1
+        ? maxConnectPayloadBytes
+        : _binaryConnectPayloadLimit(module, maxL2Payload);
+    if (bytes.length > maxBytes) {
+      throw FormatException('CanopusConnect payload exceeds $maxBytes bytes');
     }
     return Uint8List.fromList([
       kind,
@@ -92,8 +110,85 @@ class XiaomiCanopusSystem extends XiaomiSystem {
     String module,
     Uint8List bytes, {
     required bool isText,
+  }) => _sendConnect(module, bytes, isText: isText);
+
+  Future<void> _sendConnect(
+    String module,
+    Uint8List bytes, {
+    required bool isText,
   }) async {
-    final payload = _connectPayload(module, isText ? 1 : 2, bytes);
+    var maxL2Payload = _negotiatedMaxPayload;
+    final kind = isText ? 1 : 2;
+    if (!isText && bytes.length > maxConnectPayloadBytes && !_deviceInfoKnown) {
+      await _ensureDeviceInfo();
+      maxL2Payload = _negotiatedMaxPayload;
+    }
+    final payload = _connectPayload(
+      module,
+      kind,
+      bytes,
+      maxL2Payload: maxL2Payload,
+    );
+    await _ensureConnectListening(module);
+    final response = await _request(19, payload, maxPayload: maxL2Payload);
+    _requireConnectCompleted(response, module);
+  }
+
+  Future<int> maxConnectBinaryPayloadBytes(String module) async {
+    if (!isValidModuleId(module)) {
+      throw const FormatException('Invalid Canopus module id');
+    }
+    await _ensureDeviceInfo();
+    return _binaryConnectPayloadLimit(module, _negotiatedMaxPayload);
+  }
+
+  Future<void> sendConnectBatch(
+    String module,
+    List<({Uint8List bytes, bool isText})> payloads,
+  ) => _withConnectSendLock(() async {
+    if (payloads.isEmpty) return;
+    if (!isValidModuleId(module)) {
+      throw const FormatException('Invalid Canopus module id');
+    }
+    await _ensureDeviceInfo();
+    final maxL2Payload = _negotiatedMaxPayload;
+    final frames = payloads
+        .map(
+          (payload) => _connectPayload(
+            module,
+            payload.isText ? 1 : 2,
+            payload.bytes,
+            maxL2Payload: maxL2Payload,
+          ),
+        )
+        .toList(growable: false);
+    await _ensureConnectListening(module);
+    if (!_supportsNoReply) {
+      for (final frame in frames) {
+        final response = await _request(19, frame, maxPayload: maxL2Payload);
+        _requireConnectCompleted(response, module);
+      }
+      return;
+    }
+    final stride = _batchCheckpointStride(_requestSlots);
+    for (var start = 0; start < frames.length; start += stride) {
+      final end = min(start + stride, frames.length);
+      for (var index = start; index < end; index++) {
+        if (index + 1 < end) {
+          await _sendConnectNoReply(frames[index], maxL2Payload);
+        } else {
+          final response = await _request(
+            19,
+            frames[index],
+            maxPayload: maxL2Payload,
+          );
+          _requireConnectCompleted(response, module);
+        }
+      }
+    }
+  });
+
+  Future<void> _ensureConnectListening(String module) async {
     if (_pluginConnectModules.contains(module) &&
         !_activeConnectModules.contains(module)) {
       await _updateConnectSubscription(() async {
@@ -102,8 +197,58 @@ class XiaomiCanopusSystem extends XiaomiSystem {
         }
       });
     }
-    final response = await _request(19, payload);
-    _requireConnectCompleted(response, module);
+  }
+
+  Future<void> _ensureDeviceInfo() async {
+    if (!_deviceInfoKnown) await queryDeviceInfo();
+  }
+
+  Future<T> _withConnectSendLock<T>(Future<T> Function() action) {
+    final previous = _connectSendTail;
+    final done = Completer<void>();
+    _connectSendTail = done.future;
+    return () async {
+      await previous;
+      try {
+        return await action();
+      } finally {
+        if (!done.isCompleted) done.complete();
+      }
+    }();
+  }
+
+  Future<void> _sendConnectNoReply(Uint8List payload, int maxL2Payload) async {
+    if (_disposed) throw StateError('Canopus system is disposed');
+    await component.sendL2Data(
+      L2Channel.canopus,
+      _encodeRequest(
+        19,
+        _allocateRequestId(),
+        payload,
+        flags: _noReplyFlag,
+        maxPayload: maxL2Payload,
+      ),
+    );
+  }
+
+  static int _effectiveMaxL2Payload(int? value) => value == null
+      ? _maxPayload
+      : value.clamp(_maxPayload, _maxNegotiatedPayload).toInt();
+
+  static int _binaryConnectPayloadLimit(String module, int maxL2Payload) {
+    if (maxL2Payload <= _maxPayload) return maxConnectPayloadBytes;
+    return max(
+      0,
+      min(maxL2Payload, _maxNegotiatedPayload) - 2 - utf8.encode(module).length,
+    ).toInt();
+  }
+
+  static int _batchCheckpointStride(int requestSlots) {
+    final window = max(1, requestSlots - 1).toInt();
+    if (window == 1) return 1;
+    if (window <= 3) return window;
+    if (window <= 7) return 3;
+    return 4;
   }
 
   Future<void> listenConnect(
@@ -503,7 +648,12 @@ class XiaomiCanopusSystem extends XiaomiSystem {
     );
     _requireCompleted(response, _queryDevice);
     try {
-      return parseDeviceInfo(response.payload);
+      final info = parseDeviceInfo(response.payload);
+      _negotiatedMaxPayload = _effectiveMaxL2Payload(info.maxL2Payload);
+      _requestSlots = info.requestSlots ?? 4;
+      _supportsNoReply = info.maxL2Payload != null;
+      _deviceInfoKnown = true;
+      return info;
     } on FormatException catch (error) {
       throw CanopusException('canopus_invalid_response', error.message);
     }
@@ -633,6 +783,7 @@ class XiaomiCanopusSystem extends XiaomiSystem {
     final flags = _readU32(payload, 28);
     final scanSummary = _readU32(payload, 32);
     final requestSlots = payload.length >= 88 ? _readU32(payload, 84) : null;
+    final maxL2Payload = payload.length >= 92 ? _readU32(payload, 88) : null;
 
     return CanopusDeviceInfo(
       frameworkRevision: frameworkRevision,
@@ -645,6 +796,9 @@ class XiaomiCanopusSystem extends XiaomiSystem {
       targetId: targetId,
       requestSlots: (requestSlots != null && requestSlots != 0)
           ? requestSlots
+          : null,
+      maxL2Payload: (maxL2Payload != null && maxL2Payload != 0)
+          ? maxL2Payload
           : null,
     );
   }
@@ -766,15 +920,22 @@ class XiaomiCanopusSystem extends XiaomiSystem {
     int command,
     Uint8List payload, {
     Duration timeout = const Duration(seconds: 10),
+    int flags = 0,
+    int maxPayload = _maxPayload,
   }) async {
     if (_disposed) throw StateError('Canopus system is disposed');
-    final requestId = _nextRequestId++;
-    if (_nextRequestId == 0) _nextRequestId = 1;
+    final requestId = _allocateRequestId();
     final completer = Completer<_CpcResponse>();
     _pending[requestId] = (command, completer);
     unawaited(completer.future.then<void>((_) {}, onError: (Object _) {}));
     try {
-      final frame = _encodeRequest(command, requestId, payload);
+      final frame = _encodeRequest(
+        command,
+        requestId,
+        payload,
+        flags: flags,
+        maxPayload: maxPayload,
+      );
       await component.sendL2Data(L2Channel.canopus, frame);
       return await completer.future.timeout(timeout);
     } on TimeoutException {
@@ -854,9 +1015,11 @@ class XiaomiCanopusSystem extends XiaomiSystem {
   static Uint8List _encodeRequest(
     int command,
     int requestId,
-    Uint8List payload,
-  ) {
-    if (payload.length > _maxPayload) {
+    Uint8List payload, {
+    int flags = 0,
+    int maxPayload = _maxPayload,
+  }) {
+    if (payload.length > maxPayload || maxPayload > _maxNegotiatedPayload) {
       throw ArgumentError('Canopus CPC2 payload is too large');
     }
     final output = Uint8List(_headerSize + payload.length);
@@ -869,11 +1032,17 @@ class XiaomiCanopusSystem extends XiaomiSystem {
     data.setUint32(12, output.length, Endian.little);
     data.setUint32(16, command, Endian.little);
     data.setUint32(20, requestId, Endian.little);
-    data.setUint32(24, 0, Endian.little);
+    data.setUint32(24, flags, Endian.little);
     data.setUint32(28, 0, Endian.little);
     data.setUint32(32, payload.length, Endian.little);
     output.setRange(_headerSize, output.length, payload);
     return output;
+  }
+
+  int _allocateRequestId() {
+    final requestId = _nextRequestId++;
+    if (_nextRequestId == 0) _nextRequestId = 1;
+    return requestId;
   }
 
   static _CpcResponse _decodeResponse(Uint8List payload) {
@@ -976,6 +1145,7 @@ class CanopusDeviceInfo {
     required this.scanSummary,
     this.targetId,
     this.requestSlots,
+    this.maxL2Payload,
   });
 
   final int frameworkRevision;
@@ -987,6 +1157,7 @@ class CanopusDeviceInfo {
   final int scanSummary;
   final String? targetId;
   final int? requestSlots;
+  final int? maxL2Payload;
 }
 
 class CanopusModuleInfo {

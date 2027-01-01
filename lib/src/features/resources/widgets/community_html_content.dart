@@ -5,6 +5,7 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:oronbox/src/app/widgets/horizontal_scroller.dart';
 import 'package:oronbox/src/app/widgets/network_img_layer.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 /// Renders the safe, presentation-only subset of XenForo HTML as Flutter
 /// widgets.
@@ -265,7 +266,7 @@ class CommunityHtmlContent extends StatelessWidget {
           margin: EdgeInsets.zero,
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
           ),
           child: SelectableText(element.text),
@@ -284,7 +285,10 @@ class CommunityHtmlContent extends StatelessWidget {
         if (text.isEmpty) return null;
         return Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.titleMediumEmphasized,
+          ),
         );
       case 'table':
         return _table(context, element);
@@ -309,7 +313,7 @@ class CommunityHtmlContent extends StatelessWidget {
         .firstOrNull;
     if (uri != null && image != null && _visibleText(element).isEmpty) {
       return InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
         onTap: () => _launch(uri),
         child: _imageBox(context, image),
       );
@@ -509,7 +513,7 @@ class CommunityHtmlContent extends StatelessWidget {
         return Align(
           alignment: Alignment.centerLeft,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
             child: SizedBox(
               width: displayWidth,
               height: displayHeight,
@@ -549,7 +553,7 @@ class CommunityHtmlContent extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Material(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: uri == null ? null : () => _launch(uri),
@@ -560,7 +564,9 @@ class CommunityHtmlContent extends StatelessWidget {
               children: [
                 if (imageUri != null) ...[
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(
+                      StyleConstants.radiusSmall,
+                    ),
                     child: NetworkImgLayer(
                       src: imageUri.toString(),
                       width: 42,

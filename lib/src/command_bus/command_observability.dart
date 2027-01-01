@@ -5,7 +5,6 @@ bool isObservableCommand(String method) {
     'device.snapshot',
     'device.status',
     'device.refresh.battery',
-    'creator.github.status',
   }.contains(method);
 }
 

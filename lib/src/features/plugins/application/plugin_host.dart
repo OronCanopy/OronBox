@@ -545,6 +545,27 @@ extension _PluginHost on PluginManager {
           isText: payload['case'] == 'text',
         );
         return null;
+      case 'canopusconnect.send-batch':
+        final transition = _canopusTransitions[(text(0), text(1))];
+        if (transition != null) await transition.catchError((Object _) {});
+        final payloads = (args[2] as List)
+            .map((raw) {
+              final payload = _jsonMap(raw);
+              final isText = payload['case'] == 'text';
+              return (
+                bytes: isText
+                    ? Uint8List.fromList(
+                        utf8.encode(payload['value'].toString()),
+                      )
+                    : _bytes(payload['value']),
+                isText: isText,
+              );
+            })
+            .toList(growable: false);
+        await deviceManager.sendPluginCanopusBatch(text(0), text(1), payloads);
+        return null;
+      case 'canopusconnect.max-payload-bytes':
+        return deviceManager.maxPluginCanopusPayloadBytes(text(0), text(1));
       case 'canopusconnect.listen':
         await _listenCanopus(id, text(0), text(1), true);
         return null;

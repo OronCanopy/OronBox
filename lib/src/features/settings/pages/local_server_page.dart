@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:segmented_list/segmented_list.dart';
 
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
@@ -57,7 +58,7 @@ class LocalServerPage extends ConsumerWidget {
                 SegmentedTile(
                   leading: const Icon(Icons.error_outline),
                   title: Text(l10n.localServerStartFailed),
-                  description: Text(value.error!),
+                  description: Text(localizedErrorMessage(l10n, value.error)),
                   enabled: false,
                 ),
               ],

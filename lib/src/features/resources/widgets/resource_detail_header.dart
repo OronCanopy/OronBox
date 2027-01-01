@@ -39,8 +39,8 @@ class ResourceDetailHeader extends ConsumerWidget {
         iconUrl;
     final icon = NetworkImgLayer(
       src: iconUrl?.toString() ?? '',
-      width: 76,
-      height: 76,
+      width: 88,
+      height: 88,
     );
     return _Hero(
       image: backdropUrl,
@@ -60,10 +60,12 @@ class ResourceDetailHeader extends ConsumerWidget {
               ResourceMediaHero(
                 tag: resourceMediaHeroTag(resource.ref, 'icon'),
                 url: iconUrl?.toString() ?? '',
-                width: 76,
-                height: 76,
+                width: 88,
+                height: 88,
                 style: const ResourceMediaHeroStyle(
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(StyleConstants.radiusLargeIncreased),
+                  ),
                 ),
               )
             else
@@ -76,9 +78,7 @@ class ResourceDetailHeader extends ConsumerWidget {
                   if (resource.name.trim().isNotEmpty)
                     Text(
                       resource.name,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: theme.textTheme.headlineSmallEmphasized,
                     ),
                   const SizedBox(height: 4),
                   _Authors(resource: resource),
@@ -164,7 +164,9 @@ class _Hero extends StatelessWidget {
                   height: double.infinity,
                   style: const ResourceMediaHeroStyle(
                     opacity: .16,
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(StyleConstants.radiusMedium),
+                    ),
                   ),
                 )
               : Opacity(
@@ -203,7 +205,7 @@ class _Authors extends StatelessWidget {
       children: resource.authors
           .map(
             (author) => InkWell(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(StyleConstants.radiusLarge),
               onTap: () => _openAuthor(context, resource, author),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
@@ -260,14 +262,15 @@ class _Chip extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(12),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    decoration: ShapeDecoration(
+      shape: const StadiumBorder(),
       color: color.withValues(alpha: .12),
     ),
     child: Text(
       label,
-      style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      style: Theme.of(context).textTheme.labelLargeEmphasized
+          ?.copyWith(color: color),
     ),
   );
 }

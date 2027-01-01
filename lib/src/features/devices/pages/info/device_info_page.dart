@@ -8,6 +8,7 @@ import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/models/device.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
+import 'package:segmented_list/segmented_list.dart';
 
 class DeviceInfoPage extends ConsumerStatefulWidget {
   const DeviceInfoPage({super.key});
@@ -40,38 +41,53 @@ class _DeviceInfoPageState extends ConsumerState<DeviceInfoPage> {
     final code = device?.codename?.trim();
     final model = state.systemInfo?.model.trim();
 
-    final items = <Widget>[
+    final sections = <AbstractSegmentedSection>[
       if (device != null)
-        _InfoGroup(
+        _infoSection(
           title: l10n.deviceInfoGroupDevice,
-          children: [
-            _InfoRow(
+          tiles: [
+            _infoTile(
+              context,
               label: l10n.fieldName,
               value: device.localizedName(Localizations.localeOf(context)),
             ),
-            _InfoRow(label: l10n.fieldAddress, value: device.addr),
-            _InfoRow(label: l10n.fieldAuthkey, value: device.authkey ?? '-'),
-            _InfoRow(
+            _infoTile(context, label: l10n.fieldAddress, value: device.addr),
+            _infoTile(
+              context,
+              label: l10n.fieldAuthkey,
+              value: device.authkey ?? '-',
+            ),
+            _infoTile(
+              context,
+
               label: l10n.fieldConnectionType,
               value: device.connectType,
             ),
             if (code != null &&
                 code.isNotEmpty &&
                 code.toLowerCase() != model?.toLowerCase())
-              _InfoRow(label: l10n.fieldCodename, value: code),
+              _infoTile(context, label: l10n.fieldCodename, value: code),
           ],
         ),
       if (state.systemInfo != null)
-        _InfoGroup(
+        _infoSection(
           title: l10n.deviceInfoGroupSystem,
-          children: [
-            _InfoRow(
+          tiles: [
+            _infoTile(
+              context,
+
               label: l10n.fieldModel,
               value: shown(state.systemInfo!.model),
             ),
             if (state.systemInfo!.imei.trim().isNotEmpty)
-              _InfoRow(label: l10n.fieldImei, value: state.systemInfo!.imei),
-            _InfoRow(
+              _infoTile(
+                context,
+                label: l10n.fieldImei,
+                value: state.systemInfo!.imei,
+              ),
+            _infoTile(
+              context,
+
               label: l10n.fieldSerial,
               value: shown(state.systemInfo!.serialNumber),
             ),
@@ -84,94 +100,32 @@ class _DeviceInfoPageState extends ConsumerState<DeviceInfoPage> {
         secondary: true,
         title: Text(AppLocalizations.of(context)!.deviceAboutTitle),
       ),
-      body: ListView.separated(
-        padding: EdgeInsets.zero,
-        itemCount: items.length,
-        separatorBuilder: (context, index) =>
-            const SizedBox(height: StyleConstants.sectionSpacing),
-        itemBuilder: (context, index) => PageContainer(
-          safeArea: false,
-          padding: EdgeInsets.fromLTRB(
-            StyleConstants.pagePadding,
-            index == 0 ? 8 : 0,
-            StyleConstants.pagePadding,
-            index == items.length - 1
-                ? bottomContentPadding(context, extra: 0)
-                : 0,
-          ),
-          child: items[index],
-        ),
+      body: SegmentedList(
+        maxWidth: StyleConstants.pageMaxWidth,
+        contentPadding: EdgeInsets.only(bottom: bottomContentPadding(context)),
+        sections: sections,
       ),
     );
   }
-}
 
-class _InfoGroup extends StatelessWidget {
-  const _InfoGroup({required this.title, required this.children});
+  SegmentedSection _infoSection({
+    required String title,
+    required List<AbstractSegmentedTile> tiles,
+  }) => SegmentedSection(title: Text(title), tiles: tiles);
 
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return SectionCard(
-      margin: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionHeader(title: title),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 96,
-              child: Text(
-                label,
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: value));
-                  appScaffoldMessengerOf(context).showSnackBar(
-                    SnackBar(
-                      content: Text(AppLocalizations.of(context)!.copied),
-                    ),
-                  );
-                },
-                child: Text(
-                  value,
-                  textAlign: TextAlign.start,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  SegmentedTile<void> _infoTile(
+    BuildContext context, {
+    required String label,
+    required String value,
+  }) => SegmentedTile(
+    title: Text(label),
+    description: Text(value, maxLines: 3, overflow: TextOverflow.ellipsis),
+    trailing: const Icon(Icons.copy_outlined, size: 18),
+    onPressed: (_) {
+      Clipboard.setData(ClipboardData(text: value));
+      appScaffoldMessengerOf(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.copied)),
+      );
+    },
+  );
 }

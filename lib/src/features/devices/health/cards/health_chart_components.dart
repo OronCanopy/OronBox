@@ -292,7 +292,7 @@ class _HealthHomeTimelineChart extends StatelessWidget {
           chartWidth: constraints.maxWidth,
           labelColor: theme.colorScheme.onSurfaceVariant,
         ),
-        duration: const Duration(milliseconds: 180),
+        duration: Durations.short4,
         curve: Curves.linear,
       ),
     );
@@ -465,7 +465,7 @@ class _HealthExactLineChart extends StatelessWidget {
         axis: _adaptiveHealthAxis(metric, bars.map((sample) => sample.value)),
         context: context,
       ),
-      duration: const Duration(milliseconds: 180),
+      duration: Durations.short4,
       curve: Curves.linear,
     );
   }
@@ -505,7 +505,7 @@ class _HealthRangeLineChart extends StatelessWidget {
       axis: axis,
       context: context,
     ),
-    duration: const Duration(milliseconds: 180),
+    duration: Durations.short4,
     curve: Curves.linear,
   );
 }
@@ -1080,7 +1080,7 @@ class _HealthCard extends StatelessWidget {
           child: InkWell(
             onTap: onPressed,
             child: Padding(
-              padding: EdgeInsets.all(constraints.maxWidth < 190 ? 12 : 18),
+              padding: EdgeInsets.all(constraints.maxWidth < 190 ? 12 : 16),
               child: child,
             ),
           ),
@@ -1266,36 +1266,6 @@ String _formatHealthTime(DateTime value) {
   final local = value.toLocal();
   return '${local.hour.toString().padLeft(2, '0')}:'
       '${local.minute.toString().padLeft(2, '0')}';
-}
-
-String _workoutCardName(BuildContext context, HealthWorkoutSummary workout) {
-  final zh = Localizations.localeOf(context).languageCode == 'zh';
-  String name(String chinese, String fallback) => zh ? chinese : fallback;
-  if (workout.activityType == 22) {
-    return switch (workout.subSportType) {
-      2 || 207 => name('户外健走', 'Outdoor walking'),
-      4 => name('登山', 'Mountaineering'),
-      5 => name('越野跑', 'Trail running'),
-      15 => name('徒步', 'Hiking'),
-      _ => name('户外跑步', 'Outdoor running'),
-    };
-  }
-  return switch (workout.activityType) {
-    1 => name('户外跑步', 'Outdoor running'),
-    2 => name('户外健走', 'Outdoor walking'),
-    3 => name('室内跑步', 'Indoor running'),
-    4 => name('登山', 'Mountaineering'),
-    5 => name('越野跑', 'Trail running'),
-    6 || 23 => name('户外骑行', 'Outdoor cycling'),
-    7 => name('室内骑行', 'Indoor cycling'),
-    8 => name('自由训练', 'Free training'),
-    9 || 10 => name('游泳', 'Swimming'),
-    11 => name('椭圆机', 'Elliptical'),
-    13 => name('划船机', 'Rowing'),
-    14 => name('跳绳', 'Jump rope'),
-    15 => name('徒步', 'Hiking'),
-    _ => name('运动', 'Workout'),
-  };
 }
 
 String _formatSleepDuration(int seconds) =>

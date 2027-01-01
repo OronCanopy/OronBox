@@ -50,13 +50,9 @@ import 'package:oronbox/src/features/devices/pages/watchfaces/device_watchfaces_
 import 'package:oronbox/src/features/devices/pages/modules/device_modules_page.dart';
 import 'package:oronbox/src/features/devices/providers/pending_shared_device_provider.dart';
 import 'package:oronbox/src/features/devices/services/device_share_link.dart';
-import 'package:oronbox/src/features/resources/pages/creator/creator_center_page.dart';
-import 'package:oronbox/src/features/resources/pages/creator/creator_resource_page.dart';
-import 'package:oronbox/src/features/resources/pages/creator/creator_review_status_page.dart';
 import 'package:oronbox/src/features/resources/pages/huami_publisher_page.dart';
 import 'package:oronbox/src/features/resources/pages/queue_page.dart';
 import 'package:oronbox/src/features/resources/pages/resource_detail_page.dart';
-import 'package:oronbox/src/features/resources/pages/creator/creator_create_wizard.dart';
 import 'package:oronbox/src/features/resources/pages/resources_page.dart';
 import 'package:oronbox/src/features/settings/pages/acknowledgements_page.dart';
 import 'package:oronbox/src/features/settings/pages/about_software_page.dart';
@@ -71,7 +67,6 @@ import 'package:oronbox/src/features/plugins/pages/plugin_management_page.dart';
 import 'package:oronbox/src/features/plugins/pages/plugins_page.dart';
 import 'package:oronbox/src/features/plugins/widgets/plugin_browser_sessions.dart';
 import 'package:oronbox/src/features/accounts/pages/mi_account_two_factor_page.dart';
-import 'package:oronbox/src/features/messages/pages/inbox_page.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -94,23 +89,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return '/resources';
       }
       final clean = ref.read(appSettingsProvider).clean;
-      if (uri.path == '/inbox' && !clean.inboxEnabled) {
-        return clean.exploreEnabled ? '/resources' : '/devices';
-      }
       if (uri.path.startsWith('/plugins') && !clean.pluginsEnabled) {
         return clean.exploreEnabled ? '/resources' : '/devices';
       }
       if (uri.path.startsWith('/resources')) {
         if (!clean.exploreEnabled) return '/devices';
-        if (uri.path == '/resources' &&
-            !clean.resourceLibraryEnabled &&
-            clean.creatorEnabled) {
-          return '/resources/creator';
-        }
-        if (uri.path.startsWith('/resources/creator') &&
-            !clean.creatorEnabled) {
-          return '/resources';
-        }
         if (uri.path.startsWith('/resources/detail') &&
             !clean.resourceLibraryEnabled) {
           return '/resources';
@@ -132,6 +115,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             MiAccountTwoFactorPage(initialUrl: state.extra as Uri),
       ),
+      GoRoute(
+        path: '/resources/creator',
+        redirect: (_, _) => '/resources?tab=creator',
+      ),
       GoRoute(path: '/home', redirect: (context, state) => '/resources'),
       GoRoute(path: '/oobe', builder: (context, state) => const OobePage()),
       GoRoute(
@@ -148,8 +135,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/resources',
-                builder: (context, state) =>
-                    const PrimaryBranchScaffold(child: ResourcesPage()),
+                builder: (context, state) => PrimaryBranchScaffold(
+                  child: ResourcesPage(
+                    creator: state.uri.queryParameters['tab'] == 'creator',
+                  ),
+                ),
                 routes: [
                   GoRoute(
                     path: 'detail/:id',
@@ -187,62 +177,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       publisherName: state.uri.queryParameters['name'] ?? '',
                     ),
                   ),
-                  GoRoute(
-                    path: 'creator',
-                    builder: (context, state) => const CreatorCenterPage(),
-                    routes: [
-                      GoRoute(
-                        path: 'inbox',
-                        builder: (context, state) =>
-                            const InboxPage(creator: true),
-                      ),
-                      GoRoute(
-                        path: 'resources',
-                        builder: (context, state) =>
-                            const CreatorCenterPage(initialTab: 1),
-                        routes: [
-                          GoRoute(
-                            path: 'create',
-                            builder: (context, state) =>
-                                const CreatorCreateWizard(),
-                          ),
-                          GoRoute(
-                            path: ':resourceId',
-                            builder: (context, state) => CreatorResourcePage(
-                              resourceId: state.pathParameters['resourceId'],
-                            ),
-                          ),
-                        ],
-                      ),
-                      GoRoute(
-                        path: 'reviews',
-                        builder: (context, state) => CreatorCenterPage(
-                          initialTab: 2,
-                          initialReviewFilter:
-                              state.uri.queryParameters['filter'],
-                        ),
-                        routes: [
-                          GoRoute(
-                            path: ':reviewId',
-                            builder: (context, state) =>
-                                CreatorReviewStatusPage(
-                                  reviewId: state.pathParameters['reviewId']!,
-                                ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
                 ],
               ),
               GoRoute(
                 path: '/accounts/authorize',
                 builder: (context, state) =>
                     AppWebViewPage(session: state.extra! as AppWebViewSession),
-              ),
-              GoRoute(
-                path: '/inbox',
-                builder: (context, state) => const InboxPage(),
               ),
             ],
           ),

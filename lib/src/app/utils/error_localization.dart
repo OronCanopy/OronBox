@@ -20,15 +20,20 @@ const oronBoxKnownErrorCodes = <String>{
   'canopus_module_mismatch',
   'canopus_timeout',
   'canopus_command_rejected',
+  'canopus_invalid_response',
+  'canopus_module_list_incomplete',
+  'canopus_target_missing',
+  'canopus_transport_unavailable',
 
+  'no_device',
   'device_not_connected',
   'resource_archive_invalid',
   'resource_archive_too_large',
   'mass_transfer_too_many_parts',
   'astrobox_access_check_failed',
+  'astrobox_creator_login_required',
   'astrobox_decryption_failed',
   'astrobox_purchase_required',
-  'github_device_flow_unavailable_web',
   'wasm_compatibility_required',
   UnofficialBuildException.errorCode,
   'plugin_python_runtime_missing',
@@ -45,8 +50,6 @@ const oronBoxKnownErrorCodes = <String>{
   'bandbbs_refresh_failed',
   'bandbbs_reauthorization_required',
   'bandbbs_refresh_unavailable',
-  'github_reauthorization_required',
-  'github_revoke_unavailable',
   'session_unavailable',
   'refresh_unavailable',
   'revoke_unavailable',
@@ -69,14 +72,10 @@ const oronBoxKnownErrorCodes = <String>{
   'document_read_failed',
   'file_too_large',
   'forbidden',
-  'github_not_configured',
-  'github_oauth_failed',
   'grants_failed',
   'home_failed',
   'host_unavailable',
   'import_failed',
-  'image_read_failed',
-  'image_process_failed',
   'internal',
   'invalid_app',
   'invalid_argument',
@@ -95,9 +94,6 @@ const oronBoxKnownErrorCodes = <String>{
   'invalid_url',
   'list_failed',
   'legal_document_unavailable',
-  'message_read_failed',
-  'messages_clear_failed',
-  'messages_read_failed',
   'moderation_settings_failed',
   'network_error',
   'request_timeout',
@@ -160,6 +156,15 @@ const oronBoxKnownErrorCodes = <String>{
   'install_low_battery',
   'install_quantity_limit',
   'certificate_error',
+  'engineering_busy',
+  'engineering_checksum',
+  'engineering_device',
+  'engineering_disconnected',
+  'engineering_firmware',
+  'engineering_mtu',
+  'engineering_psn',
+  'engineering_response',
+  'engineering_timeout',
 };
 
 const _browserErrorCodes = <String>{
@@ -168,8 +173,25 @@ const _browserErrorCodes = <String>{
   'oauth_callback_failed',
 };
 
+/// Host tasks carry the code apart from an untranslated message. The code wins
+/// when its translation names a cause; catch-all codes defer to the message.
+String? taskErrorText(AppLocalizations l10n, String? code, String? message) {
+  if (message == null || message.isEmpty) return code;
+  if (!oronBoxKnownErrorCodes.contains(code) &&
+      code?.startsWith('http_') != true) {
+    return message;
+  }
+  final text = localizedErrorMessage(l10n, code);
+  return text == l10n.errorOperationFailed || text == l10n.errorInvalidRequest
+      ? message
+      : code;
+}
+
 String localizedErrorMessage(AppLocalizations l10n, Object? error) {
-  if (error case PluginExecutionException(:final message)) {
+  if (error case PluginExecutionException(
+    code: 'plugin_error',
+    :final message,
+  )) {
     return localizedErrorMessage(l10n, message);
   }
   if (error is String) {
@@ -221,6 +243,12 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.canopusTransferTimeout;
     case 'canopus_command_rejected':
       return l10n.canopusRejected;
+    case 'canopus_invalid_response':
+    case 'canopus_module_list_incomplete':
+    case 'canopus_target_missing':
+      return l10n.canopusResponseInvalid;
+    case 'canopus_transport_unavailable':
+      return l10n.errorDeviceFeatureUnsupported;
 
     case 'device_not_connected':
       return l10n.errorDeviceNotReady;
@@ -253,8 +281,6 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.resourceAstroBoxDecryptionFailed;
     case 'astrobox_creator_login_required':
       return l10n.creatorAstroBoxLoginRequired;
-    case 'github_device_flow_unavailable_web':
-      return l10n.githubDeviceFlowUnavailableWeb;
     case 'astrobox_purchase_required':
       return l10n.resourceAstroBoxPurchaseMessage;
     case 'watchface_downgrade':
@@ -270,8 +296,35 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
   }
   final backendMessage = _backendMessage(error);
   if (backendMessage != null) return backendMessage;
+  switch (code) {
+    case 'plugin_error':
+      return l10n.pluginRunFailed;
+    case 'plugin_disabled':
+      return l10n.pluginDisabled;
+    case 'plugin_stopped':
+      return l10n.pluginStopped;
+    case 'plugin_invalid':
+      return l10n.pluginPackageCorruptedMessage;
+    case 'plugin_format_retired':
+      return l10n.pluginRetiredInstallNotice;
+    case 'permission_denied':
+    case 'permission_changed':
+    case 'permission_not_declared':
+      return l10n.pluginPermissionDenied;
+  }
+  if (error is CodedError) {
+    final message = _firstErrorLine(error.message);
+    if (message != error.code &&
+        message.isNotEmpty &&
+        !_isGenericAuthOrSessionMessage(message) &&
+        taskErrorText(l10n, error.code, message) == message) {
+      return localizedErrorMessage(l10n, message);
+    }
+  }
 
   switch (code) {
+    case 'no_device':
+      return l10n.errorDeviceNotReady;
     case 'device_busy':
       return l10n.errorDeviceBusy;
     case 'file_already_exists':
@@ -284,10 +337,6 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.privateStateSaveFailed;
     case 'legal_document_unavailable':
       return l10n.legalDocumentUnavailable;
-    case 'image_read_failed':
-      return l10n.creatorImageReadFailed;
-    case 'image_process_failed':
-      return l10n.creatorImageProcessFailed;
     case 'request_timeout':
       return l10n.errorRequestTimeout;
     case 'watchface_install_blocked':
@@ -336,19 +385,17 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     case 'bandbbs_grant_invalid':
     case 'bandbbs_reauthorization_required':
       return l10n.settingsBandBbsAccountRequired;
-    case 'github_reauthorization_required':
-      return l10n.creatorImportGitHubConnect;
     case 'unauthorized':
     case 'http_401':
     case 'forbidden':
     case 'banned':
     case 'creator_frozen':
     case 'bandbbs_scope_forbidden':
-    case 'plugin_provider_unavailable':
-      return l10n.pluginProviderUnavailable;
     case 'plugin_not_owned':
     case 'http_403':
       return l10n.errorPermissionDenied;
+    case 'plugin_provider_unavailable':
+      return l10n.pluginProviderUnavailable;
     case 'not_found':
     case 'resource_not_found':
     case 'document_not_found':
@@ -360,7 +407,6 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.errorContentNotFound;
     case 'conflict':
     case 'already_exists':
-    case 'creator_repository_contains_another_resource':
     case 'http_409':
       return l10n.errorRequestConflict;
     case 'rate_limited':
@@ -426,7 +472,6 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     case 'grants_failed':
     case 'r2_unavailable':
     case 'bandbbs_refresh_unavailable':
-    case 'github_revoke_unavailable':
     case 'session_unavailable':
     case 'refresh_unavailable':
     case 'revoke_unavailable':
@@ -437,21 +482,13 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
       return l10n.errorServiceUnavailable;
     case 'cancelled':
       return l10n.errorOperationCancelled;
-    case 'github_not_configured':
-      return l10n.errorGitHubNotConfigured;
     case 'moderation_settings_failed':
     case 'bandbbs_refresh_failed':
     case 'blob_failed':
     case 'collaborations_failed':
-    case 'github_oauth_failed':
-    case 'messages_clear_failed':
-    case 'message_read_failed':
-    case 'messages_read_failed':
     case 'oauth_start_failed':
     case 'plugin_delete_failed':
     case 'plugin_hook_failed':
-    case 'plugin_invalid':
-    case 'plugin_error':
     case 'plugin_save_failed':
     case 'target_lookup_failed':
     case 'token_create_failed':
@@ -491,8 +528,7 @@ String localizedErrorMessage(AppLocalizations l10n, Object? error) {
     };
   }
 
-  // A coded error reaches this branch only when both message and details are
-  // empty. Non-empty backend diagnostics return before code localization.
+  // Only a code without a translation or a useful message gets here.
   if (error is CodedError) {
     return l10n.errorUnknown;
   }
@@ -727,6 +763,8 @@ bool _isGenericAuthOrSessionMessage(String message) {
   final lower = message.trim().toLowerCase();
   return lower == 'the server could not complete the request' ||
       lower == 'http request failed' ||
+      lower == 'the selected file is too large' ||
+      lower == 'the server rejected the selected file' ||
       lower == 'the request to the oronbox server failed' ||
       lower.startsWith('the oronbox server returned http ') ||
       lower == 'moderation service is unavailable' ||
@@ -751,10 +789,7 @@ bool _isGenericAuthOrSessionMessage(String message) {
 String? _backendMessage(Object? error) {
   String? message;
   if (error is CodedError) {
-    if (error.message == error.code &&
-        oronBoxKnownErrorCodes.contains(error.code)) {
-      return null;
-    }
+    if (!isServerAuthored(error)) return null;
     message = error.message;
   } else if (error is DioException) {
     final data = error.response?.data;

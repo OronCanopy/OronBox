@@ -146,8 +146,8 @@ Widget queueNavIcon(
       children: [
         TweenAnimationBuilder<double>(
           tween: Tween<double>(end: queue.progress),
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
+          duration: Durations.short4,
+          curve: Easing.standardDecelerate,
           builder: (_, v, _) => CircularProgressIndicator(
             value: v > 0 ? v : null,
             strokeWidth: 2.5,

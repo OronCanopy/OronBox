@@ -9,12 +9,10 @@ void main() {
         exploreEntry: false,
         explore: true,
         creator: true,
-        inbox: true,
       );
 
       expect(clean.exploreEnabled, isFalse);
       expect(clean.creatorEnabled, isFalse);
-      expect(clean.inboxEnabled, isFalse);
       expect(clean.explore, isTrue);
     },
   );
@@ -28,14 +26,6 @@ void main() {
 
     expect(clean.exploreEnabled, isTrue);
     expect(clean.bandBbsSourceEnabled, isFalse);
-  });
-
-  test('GitHub login is independent from BandBBS', () {
-    const clean = CleanSettings(bandBbsLogin: false, githubLogin: true);
-
-    expect(clean.bandBbsLoginEnabled, isFalse);
-    expect(clean.githubLoginEnabled, isTrue);
-    expect(clean.githubLogin, isTrue);
   });
 
   test('all resource sources may be disabled', () {

@@ -9,6 +9,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/utils/error_localization.dart';
+import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:dio/dio.dart';
@@ -116,7 +118,7 @@ class _HealthWorkoutPageState extends ConsumerState<HealthWorkoutPage> {
       appBar: SysAppBar(secondary: true, title: Text(l10n.deviceHealthWorkout)),
       body: Center(
         child: _loading
-            ? const CircularProgressIndicator()
+            ? const LoadingIndicator()
             : Text(
                 _error == null
                     ? l10n.deviceHealthNoWorkouts
@@ -140,7 +142,7 @@ class WorkoutDetailPage extends StatelessWidget {
     return Scaffold(
       appBar: SysAppBar(
         secondary: true,
-        title: Text(workoutName(context, workout)),
+        title: Text(healthWorkoutName(context, workout)),
         actions: [
           IconButton(
             icon: const Icon(Icons.file_upload_outlined),
@@ -182,8 +184,9 @@ class WorkoutDetailPage extends StatelessWidget {
                                   .difference(workout.startedAt)
                                   .inSeconds,
                         ),
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineMediumEmphasized,
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -312,7 +315,11 @@ Future<void> _exportWorkout(
     if (!context.mounted) return;
     appScaffoldMessengerOf(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.deviceHealthWorkoutExportFailed(error.toString())),
+        content: Text(
+          l10n.deviceHealthWorkoutExportFailed(
+            localizedErrorMessage(l10n, error),
+          ),
+        ),
       ),
     );
   }
@@ -484,7 +491,7 @@ List<HealthChartSeries> _workoutChartSeries(
   BuildContext context,
   HealthWorkoutSummary workout,
 ) {
-  final scheme = Theme.of(context).colorScheme;
+  final accents = context.appColors;
   List<(DateTime, double)> points(double? Function(HealthWorkoutSample) read) {
     final result =
         workout.samples
@@ -524,7 +531,7 @@ List<HealthChartSeries> _workoutChartSeries(
   final heartRate = make(
     label: AppLocalizations.of(context)!.deviceHealthChartHeartRate,
     unit: 'bpm',
-    color: scheme.error,
+    color: accents.healthHeartRate,
     axis: HealthChartAxis.left,
     read: (sample) => sample.heartRate?.toDouble(),
   );
@@ -534,56 +541,56 @@ List<HealthChartSeries> _workoutChartSeries(
     make(
       label: AppLocalizations.of(context)!.deviceHealthChartCadence,
       unit: '/min',
-      color: scheme.tertiary,
+      color: accents.healthSteps,
       axis: HealthChartAxis.right,
       read: (sample) => sample.cadence?.toDouble(),
     ),
     make(
       label: AppLocalizations.of(context)!.deviceHealthChartPace,
       unit: '',
-      color: scheme.primary,
+      color: accents.healthPace,
       axis: HealthChartAxis.right,
       read: (sample) => sample.paceSecondsPerKilometer?.toDouble(),
     ),
     make(
       label: AppLocalizations.of(context)!.deviceHealthChartSpeed,
       unit: 'km/h',
-      color: scheme.secondary,
+      color: accents.healthPace,
       axis: HealthChartAxis.right,
       read: (sample) => sample.speedKph,
     ),
     make(
       label: AppLocalizations.of(context)!.deviceHealthChartPower,
       unit: 'W',
-      color: scheme.tertiary,
+      color: accents.healthPower,
       axis: HealthChartAxis.right,
       read: (sample) => sample.powerWatts?.toDouble(),
     ),
     make(
       label: AppLocalizations.of(context)!.deviceHealthChartStrokeRate,
       unit: '/min',
-      color: scheme.primary,
+      color: accents.healthSteps,
       axis: HealthChartAxis.right,
       read: (sample) => sample.strokeFrequency?.toDouble(),
     ),
     make(
       label: AppLocalizations.of(context)!.deviceHealthChartJumpRate,
       unit: '/min',
-      color: scheme.secondary,
+      color: accents.healthSteps,
       axis: HealthChartAxis.right,
       read: (sample) => sample.jumpFrequency?.toDouble(),
     ),
     make(
       label: AppLocalizations.of(context)!.deviceHealthChartBloodOxygen,
       unit: '%',
-      color: scheme.primary,
+      color: accents.healthBloodOxygen,
       axis: HealthChartAxis.right,
       read: (sample) => sample.bloodOxygen?.toDouble(),
     ),
     make(
       label: AppLocalizations.of(context)!.deviceHealthChartStress,
       unit: '',
-      color: scheme.secondary,
+      color: accents.healthStress,
       axis: HealthChartAxis.right,
       read: (sample) => sample.stress?.toDouble(),
     ),
@@ -650,9 +657,12 @@ class _WorkoutHeartRateZonesCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(
+                      StyleConstants.radiusExtraSmall,
+                    ),
                     child: LinearProgressIndicator(
                       minHeight: 8,
+                      stopIndicatorRadius: 0,
                       value: zone.durationSeconds / maximum,
                       color: colors[(zone.zone - 1).clamp(0, 4)],
                       backgroundColor: Theme.of(context)
@@ -897,13 +907,16 @@ class _WorkoutRouteCardState extends State<WorkoutRouteCard> {
                   _showOsmMap ? Icons.map_outlined : Icons.gesture_outlined,
                   size: 20,
                 ),
-                tooltip: _showOsmMap ? '切换至矢量简图' : '切换至街道底图',
+                tooltip: _showOsmMap
+                    ? AppLocalizations.of(context)!.deviceHealthRouteShowSketch
+                    : AppLocalizations.of(context)!.deviceHealthRouteShowMap,
                 onPressed: () => setState(() => _showOsmMap = !_showOsmMap),
               ),
               if (_showOsmMap)
                 IconButton(
                   icon: const Icon(Icons.my_location_outlined, size: 20),
-                  tooltip: '重新居中',
+                  tooltip: AppLocalizations.of(context)!
+                      .deviceHealthRouteRecenter,
                   onPressed: () {
                     _mapController.fitCamera(
                       CameraFit.bounds(
@@ -917,7 +930,7 @@ class _WorkoutRouteCardState extends State<WorkoutRouteCard> {
           ),
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(StyleConstants.radiusMedium),
             child: SizedBox(
               height: 280,
               child: _showOsmMap
@@ -996,10 +1009,11 @@ class _WorkoutRouteCardState extends State<WorkoutRouteCard> {
                                       ),
                                     ],
                                   ),
-                                  child: const Center(
+                                  child: Center(
                                     child: Text(
-                                      '起',
-                                      style: TextStyle(
+                                      AppLocalizations.of(context)!
+                                          .deviceHealthRouteStartMark,
+                                      style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -1028,10 +1042,11 @@ class _WorkoutRouteCardState extends State<WorkoutRouteCard> {
                                       ),
                                     ],
                                   ),
-                                  child: const Center(
+                                  child: Center(
                                     child: Text(
-                                      '终',
-                                      style: TextStyle(
+                                      AppLocalizations.of(context)!
+                                          .deviceHealthRouteFinishMark,
+                                      style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 11,
                                         fontWeight: FontWeight.bold,
@@ -1119,40 +1134,6 @@ class _WorkoutRoutePainter extends CustomPainter {
 
 String workoutDistance(int meters) =>
     meters >= 1000 ? '${(meters / 1000).toStringAsFixed(2)} km' : '$meters m';
-
-String workoutName(BuildContext context, HealthWorkoutSummary workout) {
-  final type = workout.activityType;
-  final subType = workout.subSportType;
-  if (type == 22) {
-    return switch (subType) {
-      2 ||
-      207 => AppLocalizations.of(context)!.deviceHealthWorkoutOutdoorWalking,
-      4 => AppLocalizations.of(context)!.deviceHealthWorkoutMountaineering,
-      5 => AppLocalizations.of(context)!.deviceHealthWorkoutTrailRunning,
-      15 => AppLocalizations.of(context)!.deviceHealthWorkoutHiking,
-      _ => AppLocalizations.of(context)!.deviceHealthWorkoutOutdoorRunning,
-    };
-  }
-  if (type == 23) {
-    return AppLocalizations.of(context)!.deviceHealthWorkoutOutdoorCycling;
-  }
-  return switch (type) {
-    1 => AppLocalizations.of(context)!.deviceHealthWorkoutOutdoorRunning,
-    2 => AppLocalizations.of(context)!.deviceHealthWorkoutOutdoorWalking,
-    3 => AppLocalizations.of(context)!.deviceHealthWorkoutIndoorRunning,
-    4 => AppLocalizations.of(context)!.deviceHealthWorkoutMountaineering,
-    5 => AppLocalizations.of(context)!.deviceHealthWorkoutTrailRunning,
-    6 => AppLocalizations.of(context)!.deviceHealthWorkoutOutdoorCycling,
-    7 => AppLocalizations.of(context)!.deviceHealthWorkoutIndoorCycling,
-    8 => AppLocalizations.of(context)!.deviceHealthWorkoutFreeTraining,
-    9 || 10 => AppLocalizations.of(context)!.deviceHealthWorkoutSwimming,
-    11 => AppLocalizations.of(context)!.deviceHealthWorkoutElliptical,
-    13 => AppLocalizations.of(context)!.deviceHealthWorkoutRowing,
-    14 => AppLocalizations.of(context)!.deviceHealthWorkoutJumpRope,
-    15 => AppLocalizations.of(context)!.deviceHealthWorkoutHiking,
-    _ => AppLocalizations.of(context)!.deviceHealthWorkoutGeneric,
-  };
-}
 
 IconData workoutIcon(HealthWorkoutSummary workout) =>
     switch (workout.activityType) {

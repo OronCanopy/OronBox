@@ -4,6 +4,10 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../support/test_credential_files.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oronbox/src/app/generated/app_localizations_en.dart';
@@ -26,6 +30,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   test('resource transport failures retain usable errors across the command boundary', () async {
+    await useTestCredentialFiles();
+    FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     await SharedPrefsService.instance.init();
     final root = await Directory.systemTemp.createTemp(

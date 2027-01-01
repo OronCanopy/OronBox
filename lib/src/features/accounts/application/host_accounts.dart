@@ -10,25 +10,6 @@ import 'package:oronbox/src/features/accounts/models/oplus_account_session.dart'
 import 'package:flutter/foundation.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 
-final accountGrantsProvider = FutureProvider.autoDispose<Map<String, Object?>>((
-  ref,
-) async {
-  ref.watch(hostAccountsProvider);
-  final result = await ref
-      .watch(applicationHostProvider)
-      .execute(const OronBoxCommand(method: 'account.grants'));
-  if (!result.ok) throw result.error!;
-  return (result.value as Map).cast<String, Object?>();
-});
-
-final currentUserRoleProvider = FutureProvider<String>((ref) async {
-  final result = await ref
-      .watch(applicationHostProvider)
-      .execute(const OronBoxCommand(method: 'account.grants'));
-  if (!result.ok || result.value is! Map) return 'user';
-  return (result.value as Map)['role']?.toString() ?? 'user';
-});
-
 class HostAccount {
   const HostAccount({
     required this.provider,
@@ -333,19 +314,6 @@ class HostAccountsNotifier extends Notifier<HostAccountsState> {
     }
   }
 
-  Future<void> startBandBbsPublishingAuthorization() async {
-    reserveBandBbsAuthorization();
-    state = state.copyWith(busyProvider: 'bandbbs', clearError: true);
-    try {
-      await _execute(const OronBoxCommand(method: 'account.bandbbs.publish'));
-      state = state.copyWith(clearBusy: true);
-    } catch (error) {
-      cancelBandBbsAuthorization();
-      state = state.copyWith(clearBusy: true, error: error.toString());
-      rethrow;
-    }
-  }
-
   Future<bool> handleBandBbsCallback(Uri uri) async {
     if (!isBandBbsOAuthCallback(uri, webLocation: kIsWeb ? Uri.base : null)) {
       return false;
@@ -432,11 +400,12 @@ class HostAccountsNotifier extends Notifier<HostAccountsState> {
   }
 }
 
-class HostCommandException implements CodedError {
+class HostCommandException implements ServerAuthoredError {
   const HostCommandException({
     required this.code,
     required this.message,
     this.details,
+    this.serverAuthored = false,
   });
 
   factory HostCommandException.fromCommand(CommandError error) =>
@@ -444,7 +413,11 @@ class HostCommandException implements CodedError {
         code: error.code,
         message: error.message,
         details: error.details,
+        serverAuthored: error.serverAuthored,
       );
+
+  @override
+  final bool serverAuthored;
 
   @override
   final String code;

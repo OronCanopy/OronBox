@@ -4,7 +4,6 @@ import 'package:oronbox/src/device/core/device_kind.dart';
 import 'package:oronbox/src/device/oplus/oplus_device_store.dart';
 import 'package:oronbox/src/features/accounts/services/oplus_health_cloud_client.dart';
 import 'package:oronbox/src/core/errors/coded_error.dart';
-import 'package:oronbox/src/features/resources/application/creator/creator_copublication_client.dart';
 import 'package:oronbox/src/features/resources/application/creator/astrobox_creator_client.dart';
 import 'package:oronbox/src/core/network/dio_provider.dart';
 import 'package:oronbox/src/device/xiaomi/systems/canopus_system.dart'
@@ -216,13 +215,7 @@ class LocalCommandBus
         );
       }
       if (event is XiaomiGnssAccountRequired) {
-        _markXiaomiAccountSignedOut();
-        _events.add(
-          CommandEvent(
-            XiaomiGnssAccountRequired.commandEvent,
-            data: {'deviceId': event.deviceId},
-          ),
-        );
+        unawaited(_handleGnssAccountRequired(event));
       }
       if (event is XiaomiWifiPasswordRequested) {
         _events.add(
@@ -334,14 +327,9 @@ class LocalCommandBus
   DeviceManager get _manager => container.read(deviceManagerProvider.notifier);
   DeviceManagerState get _state => container.read(deviceManagerProvider);
   late final _astroCreator = AstroBoxCreatorClient(
-    dio: container.read(appDioProvider),
+    container.read(appDioProvider),
   );
 
-  late final _creatorClient = CreatorCopublicationClient(
-    creator: _astroCreator,
-    sessions: container.read(bandBbsAuthProvider.notifier),
-    dio: container.read(appDioProvider),
-  );
   OronBoxApiClient get _serverApi =>
       OronBoxApiClient(sessions: container.read(bandBbsAuthProvider.notifier));
 
@@ -501,6 +489,7 @@ class LocalCommandBus
     }
     if (method.startsWith('plugin.')) {
       const blockedPluginMethods = {
+        'plugin.resourceInstall',
         'plugin.install',
         'plugin.remove',
         'plugin.data.clear',
@@ -583,21 +572,14 @@ class LocalCommandBus
       return CommandResult.failure(
         CommandError(error.code, error.message, details: error.details),
       );
-    } on PluginExecutionException catch (error) {
-      return CommandResult.failure(
-        CommandError(
-          'plugin_error',
-          error.message,
-          details: {'pluginId': error.pluginId, 'pluginName': error.pluginName},
-        ),
-      );
-    } on OronBoxApiException catch (error) {
-      return CommandResult.failure(
-        CommandError(error.code, error.message, details: error.details),
-      );
     } on CodedError catch (error) {
       return CommandResult.failure(
-        CommandError(error.code, error.message, details: error.details),
+        CommandError(
+          error.code,
+          error.message,
+          details: error.details,
+          serverAuthored: isServerAuthored(error),
+        ),
       );
     } on DioException catch (error) {
       final summary = safeHttpErrorSummary(error.response?.data);
@@ -622,6 +604,7 @@ class LocalCommandBus
         CommandError(
           code,
           summary['serverMessage'] as String? ?? '',
+          serverAuthored: true,
           details: {
             'errorType': error.type.name,
             'endpoint': safeHttpEndpoint(error.requestOptions.uri),
@@ -659,9 +642,8 @@ class LocalCommandBus
   }
 
   Future<Object?> _dispatch(OronBoxCommand command) async {
-    if (command.method.startsWith('creator.') &&
-        command.method != 'creator.bandbbs.categories') {
-      return _creatorClient.execute(command.method, command.params);
+    if (command.method.startsWith('creator.')) {
+      return _astroCreator.execute(command.method, command.params);
     }
     return _dispatchLocal(command);
   }
@@ -819,27 +801,15 @@ class LocalCommandBus
     'resource.devices' => _resourceDevices(command.params),
     'resource.probe' => _resourceProbe(command.params),
     'resource.bandbbs.categories' => _bandBbsCategories(),
-    'creator.bandbbs.categories' => _bandBbsPublicationCategories(),
     'resource.huami.publisher' => _huamiPublisher(command.params),
     'resource.download' => _resourceDownload(command.params, install: false),
     'resource.install' => _resourceDownload(command.params, install: true),
-    'account.grants' => _serverRequest('GET', '/api/v1/me/grants'),
     'account.credentials.reload' =>
       container
           .read(bandBbsAuthProvider.notifier)
           .reloadCredentials(clearWhenMissing: true),
     'account.session.expire' =>
       container.read(bandBbsAuthProvider.notifier).expireSession(),
-    'message.list' => _serverRequest(
-      'GET',
-      '/api/v1/messages',
-      query: command.params,
-    ),
-    'message.clear' => _serverRequest('DELETE', '/api/v1/messages'),
-    'message.read' => _serverRequest(
-      'POST',
-      '/api/v1/messages/${_requiredCreatorId(command.params, 'message')}/read',
-    ),
     'announcement.unread' => _serverRequest(
       'GET',
       '/api/v1/announcements/unread',
@@ -849,8 +819,8 @@ class LocalCommandBus
     'account.status' => _freshAccountStatus(
       command.params['provider']?.toString(),
     ),
-    'account.credentials.get' => Future.value(
-      _accountCredentials(command.params['provider']?.toString()),
+    'account.credentials.get' => _accountCredentials(
+      command.params['provider']?.toString(),
     ),
     'account.credentials.set' => _setAccountCredentials(command.params),
     'account.login' => _withStateEvent(
@@ -879,7 +849,6 @@ class LocalCommandBus
       () => _bandBbsCallback(command.params),
       () => _accountList(),
     ),
-    'account.bandbbs.publish' => _startBandBbsPublishingAuthorization(),
     'account.logout' => _withStateEvent(
       'account.state',
       () => _accountLogout(command.params['provider']?.toString()),
@@ -998,6 +967,9 @@ class LocalCommandBus
       cacheOnly: command.params['cacheOnly'] == true,
     ),
     'plugin.provider.list' => _pluginManager.providers(),
+    'plugin.fileHandlers' => _pluginManager.fileHandlers(
+      command.params['name'] as String,
+    ),
     'plugin.resourceInstall' => _pluginManager.installResource(command.params),
     'plugin.provider.call' => _pluginManager.callProvider(
       (command.params['id'] ?? command.params['provider'])?.toString() ?? '',
@@ -1044,12 +1016,6 @@ class LocalCommandBus
           },
         )
         .toList(growable: false);
-  }
-
-  String _requiredCreatorId(Map<String, Object?> params, String key) {
-    final value = params[key]?.toString().trim() ?? '';
-    if (value.isEmpty) throw CommandFailure('usage', 'Missing $key');
-    return Uri.encodeComponent(value);
   }
 
   Future<Object?> _installPlugin(Map<String, Object?> params) async {
@@ -2881,21 +2847,6 @@ class LocalCommandBus
     return tree.map(encode).toList(growable: false);
   }
 
-  Future<Object?> _bandBbsPublicationCategories() async {
-    await _ensureAccountsRestored();
-    final catalog = container.read(
-      localCommunityCatalogProviderForSource(CommunitySourceId.bandbbs),
-    ) as BandBbsCatalog;
-    final tree = await catalog.getPublicationCategories();
-    Map<String, Object?> encode(BandBbsCategoryNode node) => {
-      'id': node.id,
-      'title': node.title,
-      'resourceCount': node.resourceCount,
-      'children': node.children.map(encode).toList(growable: false),
-    };
-    return tree.map(encode).toList(growable: false);
-  }
-
   Future<Object?> _huamiPublisher(Map<String, Object?> params) async {
     await _ensureAccountsRestored();
     final catalog = container.read(
@@ -3147,12 +3098,36 @@ class LocalCommandBus
   Future<void> _ensureAccountsRestored() =>
       container.read(bandBbsAuthProvider.notifier).restoreCredentials();
 
-  Future<void> _restoreXiaomiAccountSession() async {
-    if (_xiaomiAccountSessionLoaded) return;
-    _xiaomiAccountToken = await container
+  Future<void> _restoreXiaomiAccountSession({bool reload = false}) async {
+    if (!reload && _xiaomiAccountSessionLoaded) return;
+    final previous = _xiaomiAccountToken;
+    final token = await container
         .read(miAccountServiceProvider)
         .loadStoredToken();
+    if (!identical(previous, _xiaomiAccountToken)) return;
+    _xiaomiAccountToken = token;
     _xiaomiAccountSessionLoaded = true;
+  }
+
+  Future<void> _handleGnssAccountRequired(
+    XiaomiGnssAccountRequired event,
+  ) async {
+    final previous = _xiaomiAccountToken;
+    final stored = await container
+        .read(miAccountServiceProvider)
+        .loadStoredToken();
+    if (_events.isClosed ||
+        stored != null ||
+        !identical(previous, _xiaomiAccountToken)) {
+      return;
+    }
+    _markXiaomiAccountSignedOut();
+    _events.add(
+      CommandEvent(
+        XiaomiGnssAccountRequired.commandEvent,
+        data: {'deviceId': event.deviceId},
+      ),
+    );
   }
 
   void _markXiaomiAccountSignedOut() {
@@ -3182,24 +3157,7 @@ class LocalCommandBus
     try {
       return await service.fetchBoundDevices(token: token);
     } on MiAccountSessionExpired catch (error) {
-      if (token.passToken.isNotEmpty) {
-        try {
-          _log.info(
-            'Xiaomi session expired, attempting refresh with passToken',
-          );
-          final refreshed = await service.refreshToken(token: token);
-          await service.persistToken(refreshed);
-          _xiaomiAccountToken = refreshed;
-          _xiaomiAccountSessionLoaded = true;
-          return await service.fetchBoundDevices(token: refreshed);
-        } on MiAccountSessionExpired {
-          // passToken refresh also expired, proceed to sign out
-        } catch (refreshErr) {
-          _log.warning('Xiaomi session refresh failed: $refreshErr');
-        }
-      }
-      _log.warning('Xiaomi account session expired while fetching devices');
-      _markXiaomiAccountSignedOut();
+      if (identical(_xiaomiAccountToken, token)) _markXiaomiAccountSignedOut();
       throw CommandFailure(
         'xiaomi_account_session_expired',
         'Xiaomi account session expired; sign in again',
@@ -3243,7 +3201,8 @@ class LocalCommandBus
     };
   }
 
-  Map<String, Object?> _accountCredentials(String? provider) {
+  Future<Map<String, Object?>> _accountCredentials(String? provider) async {
+    if (provider == 'xiaomi') await _restoreXiaomiAccountSession();
     final normalized = provider == 'huami' ? 'amazfit' : provider;
     if (normalized != 'xiaomi' && normalized != 'amazfit') {
       throw CommandFailure(
@@ -3259,8 +3218,10 @@ class LocalCommandBus
       'remember': remember,
       if (remember) 'username': prefs.getString('$prefix.username') ?? '',
       if (remember) 'password': prefs.getString('$prefix.password') ?? '',
-      if (normalized == 'xiaomi')
+      if (normalized == 'xiaomi') ...{
         'userId': prefs.getString('mi_account.user_id') ?? '',
+        if (_xiaomiAccountToken case final token?) 'region': token.region.tag,
+      },
     };
   }
 
@@ -3297,6 +3258,14 @@ class LocalCommandBus
     return _accountCredentials(normalized);
   }
 
+  MiAccountRegion _xiaomiRegion(Map<String, Object?> params) {
+    try {
+      return MiAccountRegion.fromTag(params['region']?.toString());
+    } on FormatException {
+      throw const CommandFailure('usage', 'Unknown Xiaomi health region');
+    }
+  }
+
   Future<Object?> _accountLogin(Map<String, Object?> params) async {
     final provider = params['provider']?.toString();
     final username = params['username']?.toString() ?? '';
@@ -3320,8 +3289,7 @@ class LocalCommandBus
             .login(username: username, password: password);
         return _accountStatus('amazfit');
       case 'xiaomi':
-        final regionTag = params['region']?.toString();
-        final region = MiAccountRegion.fromTag(regionTag);
+        final region = _xiaomiRegion(params);
         final service = container.read(miAccountServiceProvider);
         await _restoreXiaomiAccountSession();
         final currentToken = _xiaomiAccountToken;
@@ -3385,8 +3353,7 @@ class LocalCommandBus
 
   Future<Object?> _completeXiaomiLogin(Map<String, Object?> params) async {
     final service = container.read(miAccountServiceProvider);
-    final regionTag = params['region']?.toString();
-    final region = MiAccountRegion.fromTag(regionTag);
+    final region = _xiaomiRegion(params);
     final token = await service.completeTwoFactorLogin(
       challenge: MiAccountTwoFactorRequired(
         url: params['url']?.toString() ?? '',
@@ -3418,7 +3385,7 @@ class LocalCommandBus
     if (provider != 'xiaomi') {
       throw const CommandFailure('usage', 'Unsupported device import provider');
     }
-    await _restoreXiaomiAccountSession();
+    await _restoreXiaomiAccountSession(reload: true);
     final token = _xiaomiAccountToken;
     if (token == null) {
       throw const CommandFailure(
@@ -3430,11 +3397,14 @@ class LocalCommandBus
       container.read(miAccountServiceProvider),
       token,
     );
+    if (!identical(_xiaomiAccountToken, token)) {
+      throw const CommandFailure('cancelled', 'Xiaomi account changed');
+    }
     final imported = await _manager.importMiCloudDevices(devices);
     return {
       'provider': 'xiaomi',
       'signedIn': true,
-      'userId': _xiaomiAccountToken?.userId ?? token.userId,
+      'userId': token.userId,
       'importedDevices': imported,
     };
   }
@@ -3496,15 +3466,6 @@ class LocalCommandBus
       throw const CommandFailure('usage', 'Unsupported BandBBS callback URI');
     }
     return _accountStatus('bandbbs');
-  }
-
-  Future<Object?> _startBandBbsPublishingAuthorization() async {
-    await container.read(bandBbsAuthProvider.notifier).authorizePublishing();
-    return const {
-      'provider': 'bandbbs',
-      'authorizationStarted': true,
-      'purpose': 'publish',
-    };
   }
 
   Future<Object?> _accountLogout(String? provider) async {

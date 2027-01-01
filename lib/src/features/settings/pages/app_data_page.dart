@@ -622,7 +622,7 @@ class _AppDataPageState extends ConsumerState<AppDataPage> {
           if (_inventoryLoading && _usage.isEmpty)
             const SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: LoadingIndicator()),
             ),
           SliverPadding(
             padding: EdgeInsets.only(top: dataSections.isEmpty ? 8 : 0),

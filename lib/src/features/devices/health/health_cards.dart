@@ -46,14 +46,14 @@ class HealthMetricCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: color),
+              HealthMetricBadge(icon: icon, color: color),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
               Icon(Icons.chevron_right, color: theme.hintColor),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(value, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 4),
+          Text(value, style: theme.textTheme.headlineSmallEmphasized),
           const SizedBox(height: 2),
           Text(detail, style: theme.textTheme.bodySmall),
           const SizedBox(height: 12),
@@ -126,14 +126,14 @@ class HealthDailyMetricCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: color),
+              HealthMetricBadge(icon: icon, color: color),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
               Icon(Icons.chevron_right, color: theme.hintColor),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(value, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 4),
+          Text(value, style: theme.textTheme.headlineSmallEmphasized),
           const SizedBox(height: 2),
           Text(detail, style: theme.textTheme.bodySmall),
           const SizedBox(height: 8),
@@ -191,8 +191,8 @@ class HealthAbnormalHeartRateCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.warning_amber_outlined,
+              HealthMetricBadge(
+                icon: Icons.warning_amber_outlined,
                 color: context.appColors.healthHeartRate,
               ),
               const SizedBox(width: 8),
@@ -203,7 +203,7 @@ class HealthAbnormalHeartRateCard extends StatelessWidget {
           const Spacer(),
           Text(
             latest == null ? '—' : '${latest.value} bpm',
-            style: theme.textTheme.headlineSmall,
+            style: theme.textTheme.headlineSmallEmphasized,
           ),
           const SizedBox(height: 4),
           Text(
@@ -255,7 +255,7 @@ class HealthAbnormalHealthCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: indicatorColor),
+              HealthMetricBadge(icon: icon, color: indicatorColor),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
               Icon(Icons.chevron_right, color: theme.hintColor),
@@ -264,7 +264,7 @@ class HealthAbnormalHealthCard extends StatelessWidget {
           const Spacer(),
           Text(
             latest == null ? '—' : valueFor(latest),
-            style: theme.textTheme.headlineSmall,
+            style: theme.textTheme.headlineSmallEmphasized,
           ),
           const SizedBox(height: 4),
           Text(
@@ -321,12 +321,8 @@ class HealthVitalityCard extends StatelessWidget {
         ),
       if (day?.vitalityNextTargetMinutes != null)
         (
-          _localizedVitality(context, '下一目标', 'Next target'),
-          _localizedVitality(
-            context,
-            '${day!.vitalityNextTargetMinutes} 分钟',
-            '${day.vitalityNextTargetMinutes} min',
-          ),
+          l10n.deviceHealthVitalityNextTarget,
+          l10n.deviceHealthMinutes(day!.vitalityNextTargetMinutes!),
         ),
     ];
     return _HealthCard(
@@ -338,22 +334,20 @@ class HealthVitalityCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: color),
+              HealthMetricBadge(icon: icon, color: color),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
               Icon(Icons.chevron_right, color: theme.hintColor),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           Text(
             score == null ? '—' : '$score',
-            style: theme.textTheme.headlineSmall,
+            style: theme.textTheme.headlineSmallEmphasized,
           ),
           const SizedBox(height: 2),
           Text(
-            day == null
-                ? noDataLabel
-                : _localizedVitality(context, '近 7 日累计', '7-day total'),
+            day == null ? noDataLabel : l10n.deviceHealthVitalitySevenDayTotal,
             style: theme.textTheme.bodySmall,
           ),
           if (entries.isNotEmpty) ...[
@@ -366,8 +360,34 @@ class HealthVitalityCard extends StatelessWidget {
   }
 }
 
-String _localizedVitality(BuildContext context, String zh, String fallback) =>
-    Localizations.localeOf(context).languageCode == 'zh' ? zh : fallback;
+String healthWorkoutName(BuildContext context, HealthWorkoutSummary workout) {
+  final l10n = AppLocalizations.of(context)!;
+  if (workout.activityType == 22) {
+    return switch (workout.subSportType) {
+      2 || 207 => l10n.deviceHealthWorkoutOutdoorWalking,
+      4 => l10n.deviceHealthWorkoutMountaineering,
+      5 => l10n.deviceHealthWorkoutTrailRunning,
+      15 => l10n.deviceHealthWorkoutHiking,
+      _ => l10n.deviceHealthWorkoutOutdoorRunning,
+    };
+  }
+  return switch (workout.activityType) {
+    1 => l10n.deviceHealthWorkoutOutdoorRunning,
+    2 => l10n.deviceHealthWorkoutOutdoorWalking,
+    3 => l10n.deviceHealthWorkoutIndoorRunning,
+    4 => l10n.deviceHealthWorkoutMountaineering,
+    5 => l10n.deviceHealthWorkoutTrailRunning,
+    6 || 23 => l10n.deviceHealthWorkoutOutdoorCycling,
+    7 => l10n.deviceHealthWorkoutIndoorCycling,
+    8 => l10n.deviceHealthWorkoutFreeTraining,
+    9 || 10 => l10n.deviceHealthWorkoutSwimming,
+    11 => l10n.deviceHealthWorkoutElliptical,
+    13 => l10n.deviceHealthWorkoutRowing,
+    14 => l10n.deviceHealthWorkoutJumpRope,
+    15 => l10n.deviceHealthWorkoutHiking,
+    _ => l10n.deviceHealthWorkoutGeneric,
+  };
+}
 
 class HealthWorkoutCard extends StatelessWidget {
   const HealthWorkoutCard({
@@ -421,7 +441,10 @@ class HealthWorkoutCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.directions_run_outlined, color: iconColor),
+              HealthMetricBadge(
+                icon: Icons.directions_run_outlined,
+                color: iconColor,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -432,10 +455,10 @@ class HealthWorkoutCard extends StatelessWidget {
               Icon(Icons.chevron_right, color: theme.hintColor),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           Text(
-            workout == null ? '—' : _workoutCardName(context, workout),
-            style: theme.textTheme.headlineSmall,
+            workout == null ? '—' : healthWorkoutName(context, workout),
+            style: theme.textTheme.headlineSmallEmphasized,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -458,8 +481,47 @@ class HealthWorkoutCard extends StatelessWidget {
   }
 }
 
+/// A metric's icon on a soft shape in the metric's own accent.
+class HealthMetricBadge extends StatelessWidget {
+  const HealthMetricBadge({required this.icon, required this.color, super.key});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 32,
+    height: 32,
+    alignment: Alignment.center,
+    decoration: ShapeDecoration(
+      color: color.withValues(alpha: .16),
+      shape: MaterialShapeBorder(shape: MaterialShapes.cookie9Sided),
+    ),
+    child: Icon(icon, size: 20, color: color),
+  );
+}
+
 Color healthWorkoutVisualColor(BuildContext context) =>
     Theme.of(context).colorScheme.onSurfaceVariant;
+
+Color healthMetricColor(BuildContext context, HealthMetric metric) {
+  final colors = context.appColors;
+  return switch (metric) {
+    HealthMetric.activity => colors.healthSteps,
+    HealthMetric.activeCalories => colors.healthActiveCalories,
+    HealthMetric.heartRate => colors.healthHeartRate,
+    HealthMetric.restingHeartRate => colors.healthRestingHeartRate,
+    HealthMetric.bloodOxygen => colors.healthBloodOxygen,
+    HealthMetric.stress => colors.healthStress,
+    HealthMetric.hrv => colors.healthHrv,
+    HealthMetric.wristTemperature => colors.healthWristTemperature,
+    HealthMetric.sunlight => colors.healthSunlight,
+    HealthMetric.respiration => colors.healthRespiration,
+    HealthMetric.vitality => colors.healthVitality,
+    HealthMetric.sleep => colors.healthSleep,
+    HealthMetric.workout => healthWorkoutVisualColor(context),
+  };
+}
 
 List<Color> healthHeartRateZoneColors(BuildContext context) {
   final scheme = Theme.of(context).colorScheme;

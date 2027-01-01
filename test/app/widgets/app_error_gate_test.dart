@@ -17,7 +17,12 @@ class _Installs extends InstallQueueNotifier {
   @override
   InstallQueueState build() => const InstallQueueState();
 
-  void update(ResourceTaskStatus status, {bool loaded = true}) {
+  void update(
+    ResourceTaskStatus status, {
+    bool loaded = true,
+    String error = 'install_quantity_limit',
+    String? errorCode,
+  }) {
     state = InstallQueueState(
       loaded: loaded,
       tasks: [
@@ -28,9 +33,8 @@ class _Installs extends InstallQueueNotifier {
           type: LocalDeviceInstallType.app,
           filePath: '/resource.bin',
           status: status,
-          error: status == ResourceTaskStatus.failed
-              ? 'install_quantity_limit'
-              : null,
+          error: status == ResourceTaskStatus.failed ? error : null,
+          errorCode: status == ResourceTaskStatus.failed ? errorCode : null,
         ),
       ],
     );
@@ -149,4 +153,51 @@ void main() {
       );
     },
   );
+
+  testWidgets('a coded failure is shown in the app language', (tester) async {
+    final installs = _Installs();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          hostAccountsProvider.overrideWith(_Accounts.new),
+          installQueueProvider.overrideWith(() => installs),
+        ],
+        child: MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const OronBoxScaffoldMessenger(
+            child: AppErrorGate(child: Scaffold(body: SizedBox())),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    installs.update(ResourceTaskStatus.installing);
+    installs.update(
+      ResourceTaskStatus.failed,
+      error: 'Canopus target mismatch',
+      errorCode: 'canopus_target_mismatch',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('此模块没有适用于当前设备目标的安装文件'), findsOneWidget);
+
+    installs.update(ResourceTaskStatus.installing);
+    installs.update(
+      ResourceTaskStatus.failed,
+      error: 'Supervisor has no free slot',
+      errorCode: 'future_code',
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Supervisor has no free slot'), findsOneWidget);
+
+    installs.update(ResourceTaskStatus.installing);
+    installs.update(
+      ResourceTaskStatus.failed,
+      error: 'TimeoutException after 0:00:05: BLE write timed out',
+      errorCode: 'internal',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('蓝牙连接已断开，请重新连接设备'), findsOneWidget);
+  });
 }

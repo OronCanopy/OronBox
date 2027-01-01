@@ -151,6 +151,10 @@ Future<void> registerImport(String path) async {
   }
 }
 
+Future<bool> isRegularImport(String path) async =>
+    await FileSystemEntity.type(path, followLinks: false) ==
+    FileSystemEntityType.file;
+
 Future<void> releaseImport(String path) async {
   if (path.isEmpty) return;
   try {

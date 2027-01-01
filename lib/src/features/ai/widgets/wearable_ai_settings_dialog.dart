@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/core/ai/ai_settings_store.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 class WearableAiSettingsDialog extends StatefulWidget {
   const WearableAiSettingsDialog({super.key});
@@ -36,7 +37,6 @@ class _WearableAiSettingsDialogState extends State<WearableAiSettingsDialog> {
     final theme = Theme.of(context);
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480, maxHeight: 600),
         child: Padding(
@@ -192,7 +192,7 @@ class _WearableAiSettingsDialogState extends State<WearableAiSettingsDialog> {
     required ThemeData theme,
   }) {
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
       onTap: () {
         if (value is WearableReplyLength) {
           setState(() => _replyLength = value as WearableReplyLength);

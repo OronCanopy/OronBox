@@ -39,19 +39,17 @@ class NetworkImgLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     final imageUrl = src ?? '';
 
-    return imageUrl.isNotEmpty
-        ? ClipRRect(
-            clipBehavior: Clip.antiAlias,
-            borderRadius:
-                borderRadius ??
-                BorderRadius.circular(
-                  type == 'avatar'
-                      ? 50
-                      : type == 'emote'
-                      ? 0
-                      : style.StyleConstants.imgRadius.x,
-                ),
-            child: _candidateImage(
+    return ClipRRect(
+      borderRadius:
+          borderRadius ??
+          switch (type) {
+            'avatar' => BorderRadius.circular(50),
+            'emote' => BorderRadius.zero,
+            _ => style.StyleConstants.imageCorners,
+          },
+      child: imageUrl.isEmpty
+          ? _placeholder(context)
+          : _candidateImage(
               context,
               {
                 imageUrl,
@@ -61,8 +59,7 @@ class NetworkImgLayer extends StatelessWidget {
               }.toList(),
               0,
             ),
-          )
-        : _placeholder(context);
+    );
   }
 
   Widget _candidateImage(
@@ -74,8 +71,8 @@ class NetworkImgLayer extends StatelessWidget {
     width: width,
     height: height,
     fit: fit,
-    fadeOutDuration: fadeOutDuration ?? const Duration(milliseconds: 120),
-    fadeInDuration: fadeInDuration ?? const Duration(milliseconds: 120),
+    fadeOutDuration: fadeOutDuration ?? Durations.short3,
+    fadeInDuration: fadeInDuration ?? Durations.short3,
     filterQuality: filterQuality,
     color: color,
     colorBlendMode: colorBlendMode,
@@ -91,20 +88,8 @@ class NetworkImgLayer extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onInverseSurface
-            .withValues(alpha: 0.4),
-        borderRadius:
-            borderRadius ??
-            BorderRadius.circular(
-              type == 'avatar'
-                  ? 50
-                  : type == 'emote'
-                  ? 0
-                  : style.StyleConstants.imgRadius.x,
-            ),
-      ),
+      color: Theme.of(context).colorScheme.onInverseSurface
+          .withValues(alpha: 0.4),
       child: const Center(child: Icon(Icons.image_outlined)),
     );
   }
@@ -135,15 +120,15 @@ class NetworkImgAutoWidth extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       clipBehavior: Clip.antiAlias,
-      borderRadius: BorderRadius.circular(style.StyleConstants.imgRadius.x),
+      borderRadius: style.StyleConstants.imageCorners,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: height),
         child: CachedNetworkImage(
           imageUrl: src,
           height: height,
           fit: fit,
-          fadeOutDuration: const Duration(milliseconds: 120),
-          fadeInDuration: const Duration(milliseconds: 120),
+          fadeOutDuration: Durations.short3,
+          fadeInDuration: Durations.short3,
           filterQuality: FilterQuality.high,
           memCacheWidth: memCacheWidth,
           memCacheHeight: memCacheHeight,

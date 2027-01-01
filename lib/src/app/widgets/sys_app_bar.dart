@@ -90,6 +90,7 @@ class SysAppBar extends ConsumerWidget implements PreferredSizeWidget {
         routePath != '/debug';
     final appBar = AppBar(
       title: resolvedTitle,
+      titleTextStyle: Theme.of(context).textTheme.titleLargeEmphasized,
       leading: resolvedLeading,
       leadingWidth: macOSSecondary ? 68 : null,
       titleSpacing: macOSSecondary ? 16 : null,

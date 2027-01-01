@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:segmented_list/segmented_list.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
@@ -88,68 +89,29 @@ class AcknowledgementsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: SysAppBar(secondary: true, title: Text(l10n.acknowledgements)),
-      body: ListView.separated(
-        padding: EdgeInsets.only(
-          top: StyleConstants.pagePadding,
-          bottom: bottomContentPadding(
-            context,
-            extra: StyleConstants.pagePadding,
-          ),
+      body: SegmentedList(
+        maxWidth: StyleConstants.pageMaxWidth,
+        contentPadding: EdgeInsets.only(
+          top: 8,
+          bottom: bottomContentPadding(context),
         ),
-        itemCount: items.length,
-        separatorBuilder: (_, _) =>
-            const SizedBox(height: StyleConstants.cardSpace),
-        itemBuilder: (context, index) {
-          final item = items[index];
-          return PageContainer(
-            safeArea: false,
-            padding: const EdgeInsets.symmetric(
-              horizontal: StyleConstants.pagePadding,
-            ),
-            child: Card(
-              margin: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(StyleConstants.cardRadius),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: item.url == null
-                    ? null
-                    : () => _launchUrl(context, item.url!),
-                borderRadius: BorderRadius.circular(StyleConstants.cardRadius),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              item.name,
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ),
-                          if (item.url != null)
-                            const Icon(
-                              Icons.open_in_new,
-                              size: 16,
-                              color: Colors.grey,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        item.description,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
-                  ),
+        sections: [
+          SegmentedSection(
+            tiles: [
+              for (final item in items)
+                SegmentedTile(
+                  title: Text(item.name),
+                  description: Text(item.description),
+                  trailing: item.url == null
+                      ? null
+                      : const Icon(Icons.open_in_new, size: 18),
+                  onPressed: item.url == null
+                      ? null
+                      : (context) => _launchUrl(context, item.url!),
                 ),
-              ),
-            ),
-          );
-        },
+            ],
+          ),
+        ],
       ),
     );
   }

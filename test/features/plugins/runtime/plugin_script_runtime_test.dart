@@ -222,6 +222,8 @@ export function onCanopusMessage(addr, module, payload, host) {
         utf8.encode('''def on_load(host):
     with open('/data/state.txt', 'w') as file:
         file.write(host.os.platform())
+def on_resource_install(request, host):
+    return {'tag': 'redeem', 'val': request['resourceName']}
 def on_web_request(method, payload, host):
     result = host.transport.request('fixture', bytes([1, 2]))
     return {'payload': payload, 'binary': list(result), 'typed': isinstance(result, bytes)}
@@ -265,6 +267,15 @@ def on_web_request(method, payload, host):
           }
           throw StateError('Unexpected method $method');
         },
+      );
+      expect(await runtime.callExport('has-export', ['on-install']), 'true');
+      expect(
+        jsonDecode(
+          await runtime.callExport('on-install', [
+            {'resourceName': 'test.xyz'},
+          ]),
+        ),
+        {'case': 'redeem', 'value': 'test.xyz'},
       );
       expect(
         jsonDecode(

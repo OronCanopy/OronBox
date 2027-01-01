@@ -106,24 +106,6 @@ class BandBbsCatalog implements CommunityResourceCatalog {
     );
   }
 
-  /// Resources published by the given bandbbs user, newest first.
-  Future<List<CommunityResource>> myResources(String creatorId) async {
-    final resources = <CommunityResource>[];
-    final seen = <String>{};
-    for (var page = 1; page <= 10; page++) {
-      final batch = await _api.getMyResources(creatorId: creatorId, page: page);
-      if (batch.isEmpty) break;
-      for (final value in batch) {
-        final resource = _summaryFromResource(value);
-        if (resource != null && seen.add(resource.ref.key)) {
-          resources.add(resource);
-        }
-      }
-      if (batch.length < 20) break;
-    }
-    return resources;
-  }
-
   @override
   Future<CommunityResourceDetail> getDetail(ResourceRef ref) async {
     _requireSource(ref);
@@ -308,18 +290,6 @@ class BandBbsCatalog implements CommunityResourceCatalog {
   }
 
   void clearCategoryCache() => _categoryRequest = null;
-
-  /// Full category catalog used for publication routing. Unlike the browsing
-  /// tree, this intentionally keeps empty categories so a creator can publish
-  /// the first resource into a newly-created device section.
-  Future<List<BandBbsCategoryNode>> getPublicationCategories() async => [
-    for (final category in await _categories())
-      BandBbsCategoryNode(
-        id: category.id,
-        title: category.title,
-        resourceCount: category.resourceCount,
-      ),
-  ];
 
   Future<List<_BandBbsCategory>> _loadCategories() async {
     final root = await _api.getFlattenedCategories();

@@ -5,6 +5,7 @@ import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/data/bandbbs/bandbbs_resource_provider.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/controllers/resource_filter_controller.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 /// Responsive category sidebar for the BandBBS source, modeled after the
 /// bandbbs.cn category tree: expandable groups with aggregate resource
@@ -41,11 +42,11 @@ class _BandBbsCategorySidebarState
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
       child: Material(
-        color: theme.colorScheme.surfaceContainerLow.withValues(alpha: .5),
-        borderRadius: BorderRadius.circular(16),
+        color: theme.colorScheme.surfaceBright,
+        borderRadius: BorderRadius.circular(StyleConstants.radiusLarge),
         clipBehavior: Clip.antiAlias,
         child: tree.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(child: LoadingIndicator()),
           error: (_, _) => const SizedBox.shrink(),
           data: (roots) {
             _initExpanded(roots);
@@ -166,7 +167,7 @@ class _CategoryTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
         color: selected ? context.appSelectionContainer : Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -177,7 +178,9 @@ class _CategoryTile extends StatelessWidget {
                 if (onExpandTap != null)
                   InkWell(
                     onTap: onExpandTap,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(
+                      StyleConstants.radiusMedium,
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.only(right: 4),
                       child: Icon(

@@ -67,7 +67,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text(l10n.unofficialFeatureOPlus), findsOneWidget);
-    expect(find.text(l10n.unofficialFeatureBandBbs), findsNothing);
+    expect(find.text(l10n.unofficialFeatureBandBbsLogin), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text(l10n.unofficialBuildTitle), findsOneWidget);

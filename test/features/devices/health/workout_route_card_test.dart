@@ -9,6 +9,7 @@ import 'package:oronbox/src/features/devices/health/pages/xiaomi_health_workout_
 void main() {
   Widget buildTestWidget(Widget child) {
     return MaterialApp(
+      locale: const Locale('zh'),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SingleChildScrollView(child: child)),

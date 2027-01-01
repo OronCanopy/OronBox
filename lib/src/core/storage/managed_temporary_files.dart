@@ -13,6 +13,8 @@ class ManagedTemporaryFiles {
   ) => platform.create(purpose, name, write);
   static Future<void> release(String path, {bool delete = true}) =>
       platform.release(path, delete: delete);
+  static Future<bool> isRegularImport(String path) =>
+      platform.isRegularImport(path);
   static Future<void> releaseImport(String path) =>
       platform.releaseImport(path);
   static Future<void> registerImport(String path) =>

@@ -7,22 +7,20 @@ extension _PluginManagement on PluginManager {
   });
 
   void _checkActivation(String id) {
-    if (!_settings(id).enabled) throw StateError('plugin_disabled');
+    if (!_settings(id).enabled) {
+      throw const PluginRuntimeException(
+        'Plugin disabled',
+        code: 'plugin_disabled',
+      );
+    }
     if (!_foreground &&
         _settings(id).background == PluginBackgroundMode.forbidden) {
-      throw StateError('plugin_in_background');
+      throw const PluginRuntimeException(
+        'Plugin in background',
+        code: 'cancelled',
+      );
     }
   }
-
-  bool _isPermissionError(Object? error) =>
-      error is PluginPermissionException ||
-      RegExp(
-        r'PluginPermissionException\((permission_denied|permission_changed|permission_not_declared|plugin_stopped),',
-      ).hasMatch(error.toString());
-
-  bool _isCapabilityError(Object? error) =>
-      error.toString().contains('wasm_compatibility_required') ||
-      error.toString().contains('platform_capability_unavailable:');
 
   Future<T> _withManagement<T>(String id, Future<T> Function() action) {
     final previous = _managementOperations[id] ?? Future<void>.value();
@@ -108,16 +106,10 @@ extension PluginManagement on PluginManager {
     if (view.isEmpty) throw ArgumentError('Missing plugin view identity');
     await initialize();
     _requirePlugin(id);
+    _checkActivation(id);
     (_views[id] ??= {})[view] = visible;
     _sessions[id]?.idleTimer?.cancel();
-    try {
-      return await open(id, interactive: visible);
-    } catch (_) {
-      _views[id]?.remove(view);
-      if (_views[id]?.isEmpty == true) _views.remove(id);
-      await _applyBackgroundPolicy(id);
-      rethrow;
-    }
+    return open(id, interactive: visible);
   }
 
   Future<void> detachView(String id, String view) async {
@@ -130,7 +122,7 @@ extension PluginManagement on PluginManager {
     await initialize();
     if (_views[id]?.containsKey(view) != true) return;
     _views[id]![view] = visible;
-    if (visible && _foreground && _settings(id).enabled) {
+    if (visible && _foreground && _runtimeState(id) == 'suspended') {
       await open(id, interactive: true);
     } else {
       await _applyBackgroundPolicy(id);

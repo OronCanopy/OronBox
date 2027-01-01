@@ -128,89 +128,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorCenter => '创作者中心';
 
   @override
-  String get creatorNewResource => '新建资源';
-
-  @override
-  String get creatorResourceName => '资源名称';
-
-  @override
-  String get creatorCreateRepository => '创建新仓库';
-
-  @override
-  String get creatorSelectRepository => '选择已有仓库';
-
-  @override
-  String get creatorRepositoryName => 'GitHub 仓库名';
-
-  @override
-  String get creatorNoRepositories => '没有可用的仓库';
-
-  @override
-  String get creatorResourceSummary => '资源简介';
-
-  @override
-  String get creatorSummaryHint => '一两句话简单介绍，单行纯文本';
-
-  @override
-  String get creatorDescriptionHint => '详细描述，可使用多行 Markdown';
-
-  @override
-  String get creatorResourceMetadataRequired => '请输入资源名称';
-
-  @override
-  String get creatorSubmitValidationFailed => '提交前请先处理以下问题';
-
-  @override
   String get creatorPaidType => '付费类型';
-
-  @override
-  String get creatorSaveDraft => '保存草稿';
-
-  @override
-  String get creatorAddArtifact => '添加资源文件';
-
-  @override
-  String get creatorBindDevices => '绑定设备';
-
-  @override
-  String get creatorDeleteResource => '删除';
-
-  @override
-  String get creatorIconCover => '图标与封面';
-
-  @override
-  String get creatorInvalidImage => '无法解码该图片，请使用 PNG/JPEG/WebP';
-
-  @override
-  String get creatorInvalidPackage => '该文件不是 Vela 快应用或表盘';
-
-  @override
-  String creatorPublishPreparing(Object done, Object total) {
-    return '正在处理文件 $done/$total';
-  }
-
-  @override
-  String creatorPublishUploading(Object percent) {
-    return '正在上传 $percent%';
-  }
-
-  @override
-  String get creatorPublishServer => '服务器处理中…';
-
-  @override
-  String get creatorAstroBoxItemId => '资源 ID';
-
-  @override
-  String get creatorAstroBoxRepository => '仓库名';
-
-  @override
-  String get creatorAstroBoxTags => '标签';
-
-  @override
-  String get creatorAstroBoxAuthor => '作者（确保与你的AstroBox用户名一致）';
-
-  @override
-  String get creatorAstroBoxBindAccount => '绑定 AstroBox 账号';
 
   @override
   String get replace => '更换';
@@ -219,55 +137,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get delete => '删除';
 
   @override
-  String get creatorSubmitReview => '提交';
-
-  @override
-  String get creatorArchiveAction => '下架';
-
-  @override
-  String get creatorArchiveConfirm => '下架后该资源将从商店隐藏，可随时恢复';
-
-  @override
-  String get creatorRestoreAction => '恢复上架';
-
-  @override
-  String get creatorDeleteConfirm => '将永久删除该草稿资源，无法恢复';
-
-  @override
-  String get creatorDeletePublishedConfirm =>
-      '将向 AstroBox-Repo 提交下架申请，审核通过后资源会从目录移除\n米坛联发将在确认下架后停止，米坛资源会保留';
-
-  @override
-  String creatorArtifactCount(Object count) {
-    return '$count 个安装包';
-  }
-
-  @override
-  String creatorKindMismatchMessage(Object detected, Object expected) {
-    return '这似乎是一个$detected文件，而你正在创建$expected资源\n可以继续保留，但提交审核前请确认';
-  }
-
-  @override
-  String creatorDeviceMoveBlocked(Object name) {
-    return '「$name」仅剩这一台绑定设备，无法移动';
-  }
-
-  @override
-  String get creatorSelectDevices => '选择支持的设备';
-
-  @override
-  String creatorSelectedDeviceCount(Object count) {
-    return '已选择 $count 台设备';
-  }
-
-  @override
-  String get creatorNoDevicesSelected => '尚未选择设备';
-
-  @override
   String get creatorDeviceSelectionDone => '完成';
-
-  @override
-  String get creatorAtLeastOneDevice => '每个资源文件至少要绑定一台设备';
 
   @override
   String get resourceAstroBoxPurchaseAction => '知道了';
@@ -301,9 +171,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get firmwareTools => '固件 / 工具';
-
-  @override
-  String get oronBox => 'OronBox';
 
   @override
   String get bandbbs => 'BandBBS';
@@ -359,125 +226,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get myResources => '我的资源';
 
   @override
-  String get drafts => '草稿';
-
-  @override
-  String get pendingReview => '审核中';
-
-  @override
-  String get published => '已发布';
-
-  @override
-  String get creatorStateSuspended => '已下架';
-
-  @override
-  String get creatorStateFrozen => '已冻结';
-
-  @override
-  String get creatorSuspendedByOwnerNotice => '资源已下架，可继续编辑并重新提交审核，或直接恢复上架';
-
-  @override
-  String get creatorSuspendedByAdminNotice =>
-      '资源已被管理员下架，可修改后重新提交审核，审核通过后自动恢复上架';
-
-  @override
-  String get creatorFrozenNotice => '资源已被管理员冻结，内容不可修改，仅管理员可解除';
-
-  @override
-  String creatorModerationReason(Object reason) {
-    return '原因：$reason';
-  }
-
-  @override
-  String get creatorBannedTitle => '账号已被封禁';
-
-  @override
-  String get creatorBannedDescription => '你的账号已被管理员封禁，无法使用创作者中心';
-
-  @override
-  String get creatorFrozenTitle => '创作者功能已被冻结';
-
-  @override
-  String get creatorFrozenDescription =>
-      '你的创作者功能已被管理员冻结，暂时无法提交或管理资源\n账号的其它功能不受影响';
-
-  @override
-  String get creatorBandBbsNoDevices => '请先为资源文件选择支持的设备';
-
-  @override
-  String creatorBandBbsUnmappedDevices(Object devices) {
-    return '无法确定以下设备对应的米坛资源分区：$devices';
-  }
-
-  @override
-  String get creatorBandBbsSharedCategory => '请选择每个米坛分区要发布的文件';
-
-  @override
-  String get creatorBandBbsUnresolved => '无法自动确定米坛分区';
-
-  @override
-  String get creatorOptionalIcon => '图标（可选，1:1）';
-
-  @override
-  String get creatorOptionalCover => '封面（可选，3:2）';
-
-  @override
-  String get creatorRequiredIcon => '图标（AstroBox 必选，1:1）';
-
-  @override
-  String get creatorRequiredCover => '封面（AstroBox 必选，3:2）';
-
-  @override
-  String get creatorIconShapeHint => '当前图标不是方形，在 AstroBox 中可能显示异常';
-
-  @override
-  String get creatorCoverShapeHint => '当前封面不是 3:2，在 AstroBox 中可能显示异常';
-
-  @override
-  String get creatorTermsBandBbs => '米坛社区条款和规则';
-
-  @override
-  String get creatorTermsAstroBox => 'AstroBox-Repo 投稿规范';
-
-  @override
-  String get creatorTermsAccept => '我已阅读并同意上述发布协议';
-
-  @override
-  String get creatorTermsContinue => '进入创作者中心';
-
-  @override
   String get agree => '同意';
-
-  @override
-  String get creatorRulesAccept => '我已阅读并同意上述审核标准';
-
-  @override
-  String get creatorBandBbsTermsNotice =>
-      '资源在 AstroBox-Repo 发布后，按联发配置同步到米坛\n资源下架后停止联发，可选择解绑或删除米坛资源';
-
-  @override
-  String get creatorBandBbsLimitsNotice =>
-      '一键发布米坛存在以下限制，发布后需手动处理：\n1. 米坛未提供资源 icon 上传接口，资源 icon 会显示为空白，需前往米坛社区手动修改\n2. 米坛未提供讨论区 tag 接口，资源的讨论区属性不会被设置，可能导致资源被删除，需前往米坛社区手动设置正确讨论区';
-
-  @override
-  String get creatorAstroBoxTermsNotice =>
-      '文件提交到你的 GitHub 仓库，目录变更交由 AstroBox-Repo 维护者审核\n可在创作者中心查看和修改提交';
-
-  @override
-  String get creatorAstroBoxReviewNotice =>
-      '发布到 AstroBox-Repo 的资源需满足以下要求：\n1. 资源本体不得包含色情低俗、政治敏感等不良内容或违反法律法规的内容\n2. 资源质量不得过低，例如仅模板换图制作的表盘、功能过于简陋的快应用\n3. 头图应美观且符合大众审美，比例 3:2（推荐 1200x800），图标推荐 192x192\n4. 资源在支持的设备上应能正常运行基本功能\n5. 禁止未经原作者授权盗传他人资源\n6. 使用知名 IP 素材时，preview 中必须包含版权声明图（声明素材与 AstroBox 及小米无关）';
 
   @override
   String get failed => '失败 / 需处理';
 
   @override
   String get basicInfo => '基本信息';
-
-  @override
-  String get packageFiles => '资源文件';
-
-  @override
-  String get publishTargets => '发布目标';
 
   @override
   String get scan => '扫描';
@@ -574,9 +329,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorDownloadQuotaExceeded => '已达到今日下载次数限制';
 
   @override
-  String get errorGitHubNotConfigured => 'GitHub 发布尚未配置';
-
-  @override
   String get errorRateLimited => '操作过于频繁，请稍后重试';
 
   @override
@@ -625,7 +377,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resources => '资源';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox 资源源';
+  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
 
   @override
   String get communitySourceBandBbs => '米坛社区';
@@ -635,11 +387,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get devices => '设备';
-
-  @override
-  String creatorCompatibleDeviceCount(int count) {
-    return '$count 个设备';
-  }
 
   @override
   String get categories => '分区';
@@ -1595,6 +1342,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scanAndAdd => '扫描并添加';
 
   @override
+  String get deviceScanEmpty => '未发现设备';
+
+  @override
   String get authkey => '认证密钥';
 
   @override
@@ -1951,14 +1701,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bandBbsLoggedOut => '已退出登录';
-
-  @override
-  String accountSignOutTitle(Object accountName) {
-    return '退出 $accountName？';
-  }
-
-  @override
-  String get accountSignOutMessage => '退出后，如需继续使用相关功能，需要重新登录';
 
   @override
   String get bandBbsLoadPreviews => '加载资源帖预览图';
@@ -2392,18 +2134,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAccountBandBbsAccount => '米坛账号';
 
   @override
-  String get settingsAccountGitHub => 'GitHub 账号';
-
-  @override
-  String get settingsAccountGitHubDesc => '连接以用自己的账号发布 AstroBox-Repo 资源';
-
-  @override
-  String get githubAccountNeedsBandBbs => '登录米坛账号后可连接';
-
-  @override
-  String get bandBbsPublishAuthTitle => '发布授权';
-
-  @override
   String get bandBbsResourceQueryTitle => '安装已购付费资源';
 
   @override
@@ -2550,24 +2280,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginPermissionOperateAppSide => '管理 AppSide 会话';
 
   @override
-  String get pluginErrorTitle => '插件损坏';
+  String get pluginErrorTitle => '插件安装失败';
 
   @override
-  String pluginErrorMessage(Object plugin, Object error) {
-    return '“$plugin”无法正常运行，可能已损坏\n\n错误：$error\n\n是否卸载此插件？';
-  }
+  String get pluginRunFailed => '插件运行失败';
+
+  @override
+  String get pluginPermissionDenied => '插件没有执行此操作的权限';
+
+  @override
+  String get pluginUpdating => '正在更新';
+
+  @override
+  String get pluginPaused => '已暂停';
 
   @override
   String get pluginPackageCorruptedMessage => '所选插件包无法读取，可能已损坏\n请重新获取后再导入';
-
-  @override
-  String get pluginErrorClearData => '清除插件数据';
-
-  @override
-  String get pluginErrorUninstall => '卸载插件';
-
-  @override
-  String get pluginErrorSafeMode => '进入安全模式';
 
   @override
   String get pluginSafeModeTitle => '插件安全模式已启用';
@@ -2674,6 +2402,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resourceTypeFirmware => '固件';
 
   @override
+  String get installFilesTitle => '安装文件';
+
+  @override
+  String get chooseFilePlugin => '选择处理插件';
+
+  @override
   String resourceInstallConfirmTitle(Object type) {
     return '安装$type';
   }
@@ -2696,158 +2430,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get submit => '提交';
 
   @override
-  String get creatorConfirmTitle => '确认提交';
-
-  @override
-  String get creatorConfirmOronBox => '提交至 AstroBox-Repo';
-
-  @override
-  String creatorConfirmBandBbs(Object category) {
-    return '同步至米坛：$category';
-  }
-
-  @override
-  String creatorConfirmAstroBox(Object owner, Object repository) {
-    return '同步至 AstroBox-Repo：$owner/$repository';
-  }
-
-  @override
-  String get creatorBandBbsDirectPublish => '同步到米坛';
-
-  @override
-  String get creatorBandBbsBoundUpdate => '已关联 · 同步到米坛';
-
-  @override
-  String get creatorBandBbsVersionTitle => '版本标题';
-
-  @override
-  String get creatorBandBbsVersionMessage => '更新说明';
-
-  @override
-  String get creatorBandBbsVersionPairRequired => '版本标题和更新说明需要同时填写，或同时留空';
-
-  @override
-  String creatorLinkedSections(int count) {
-    return '已关联 $count 个分区';
-  }
-
-  @override
-  String creatorBandBbsBindingIds(Object categoryId, Object resourceId) {
-    return '分区 $categoryId · 资源 $resourceId';
-  }
-
-  @override
-  String get creatorAstroBoxBoundSync => '已关联 · 同步到 AstroBox-Repo';
-
-  @override
-  String get creatorThisCommit => '本次提交';
-
-  @override
-  String creatorAstroBoxPrPublish(Object repository) {
-    return '同步到 AstroBox-Repo · $repository';
-  }
-
-  @override
-  String get creatorOronBoxRequired => '必选，资源需经过 OronBox 审核';
-
-  @override
-  String get creatorOpenInOronBox => '在 OronBox 中查看';
-
-  @override
-  String get creatorAstroTagsHint => '多个标签使用英文分号 ; 分隔';
-
-  @override
   String get retry => '重试';
-
-  @override
-  String get reviewNote => '审核意见';
-
-  @override
-  String get creatorReviewRejected => '资源已被打回';
-
-  @override
-  String creatorReviewState(Object state) {
-    return '审核状态：$state';
-  }
-
-  @override
-  String get creatorOperationWorking => '正在处理';
-
-  @override
-  String get creatorProcessingImage => '正在处理图片';
-
-  @override
-  String get creatorOperationRefreshing => '正在刷新创作者数据';
-
-  @override
-  String get creatorOperationCreating => '正在创建资源';
-
-  @override
-  String get creatorOperationCreatingCollection => '正在创建合集';
-
-  @override
-  String get creatorOperationSaving => '正在保存更改';
-
-  @override
-  String get creatorOperationDeleting => '正在删除';
-
-  @override
-  String get creatorOperationSubmitting => '正在提交审核';
-
-  @override
-  String get creatorOperationAuthorizing => '正在等待授权';
-
-  @override
-  String get creatorResolvingPublicationTarget => '正在识别发布分区';
-
-  @override
-  String get creatorStateApproved => '审核通过';
-
-  @override
-  String get creatorStateReviewing => '审核中';
-
-  @override
-  String get creatorStatePublishing => '发布中';
-
-  @override
-  String get creatorStateExternalReview => '外部审核中';
-
-  @override
-  String get creatorStateFailed => '发布失败';
-
-  @override
-  String get creatorStateSuperseded => '已被新版本取代';
-
-  @override
-  String get creatorStateCancelled => '已取消';
-
-  @override
-  String get creatorNoResources => '还没有创建资源';
-
-  @override
-  String get creatorLoginRequiredTitle => '登录后使用创作者中心';
-
-  @override
-  String get creatorLoginRequiredDescription =>
-      '需要登录米坛并连接 OronBox 账号，才能创建、编辑和提交资源';
-
-  @override
-  String get creatorLoginAction => '登录米坛';
-
-  @override
-  String get creatorBandBbsWriteReady => '米坛发布已授权';
-
-  @override
-  String get creatorBandBbsWriteMissing => '未授权米坛发布';
-
-  @override
-  String get creatorGitHubOwnPublishReady => '已连接 GitHub';
-
-  @override
-  String get creatorGitHubOwnPublishMissing => '未连接 GitHub';
-
-  @override
-  String get creatorAuthorize => '授权';
 
   @override
   String get installQueueFixWatchfaceId => '修改表盘 ID';
@@ -2894,28 +2477,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authorize => '授权';
 
   @override
-  String get creatorBandBbsAuthorized => '已获得米坛资源发布授权';
-
-  @override
-  String get creatorBandBbsAuthorizationRequired => '需要单独授权 OronBox 代表您发布米坛资源';
-
-  @override
   String get connect => '连接';
 
   @override
   String get legalAndPrivacy => '协议与隐私';
 
   @override
-  String get termsTitle => '用户协议与免责声明';
+  String get termsTitle => '用户协议';
 
   @override
   String get privacyTitle => '隐私说明';
 
   @override
   String get resourcePublishingTitle => '资源发布协议';
-
-  @override
-  String get reviewRulesTitle => '资源审核规则';
 
   @override
   String get joinQqGroup => '加入 QQ 群';
@@ -2996,7 +2570,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get oobeLoginTitle => '登录账号';
 
   @override
-  String get oobeLoginBandBbsDesc => '登录米坛账号以访问米坛资源并准备使用创作者服务';
+  String get oobeLoginBandBbsDesc => '登录米坛账号以访问米坛资源';
 
   @override
   String get oobeLoginLocalNote => '小米和华米账号登录均在本地完成\n相关数据不会被发送给小米/华米以外的第三方';
@@ -3038,15 +2612,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsReplayOobeDesc => '再次查看欢迎向导与初始设置';
 
   @override
-  String get creatorConnect => '连接';
-
-  @override
-  String get commentEmpty => '还没有评论';
-
-  @override
-  String get comments => '评论';
-
-  @override
   String get loadMore => '加载更多';
 
   @override
@@ -3054,108 +2619,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reply => '回复';
-
-  @override
-  String get inbox => '消息箱';
-
-  @override
-  String get inboxLoading => '正在加载消息';
-
-  @override
-  String get inboxEmpty => '暂无消息';
-
-  @override
-  String get inboxClear => '清空消息';
-
-  @override
-  String get inboxClearFailed => '清空消息失败，请稍后重试';
-
-  @override
-  String get messageUnknownTitle => '通知';
-
-  @override
-  String get messageUnknownBody => '无法获取此通知的详细数据';
-
-  @override
-  String get messageReviewApprovedTitle => '资源审核已通过';
-
-  @override
-  String get messageReviewRejectedTitle => '资源需要修改';
-
-  @override
-  String get messageResourceSuspendedTitle => '资源已下架';
-
-  @override
-  String get messageResourceFrozenTitle => '资源已冻结';
-
-  @override
-  String get messageResourceDeletedTitle => '资源已删除';
-
-  @override
-  String get messageResourceRestoredTitle => '资源已恢复';
-
-  @override
-  String get messageAccountBannedTitle => '账号已被停用';
-
-  @override
-  String get messageAccountUnbannedTitle => '账号已解除停用';
-
-  @override
-  String get messageCreatorFrozenTitle => '创作者权限已冻结';
-
-  @override
-  String get messageCreatorUnfrozenTitle => '创作者权限已恢复';
-
-  @override
-  String get messageRoleChangedTitle => '账号角色已变更';
-
-  @override
-  String get messageRoleUser => '普通用户';
-
-  @override
-  String get messageRoleReviewer => '审核员';
-
-  @override
-  String get messageRoleAdministrator => '管理员';
-
-  @override
-  String get messageApprovedBody => '你的提交已通过审核';
-
-  @override
-  String get messageNeedsChangesBody => '审核发现需要修改的问题';
-
-  @override
-  String messageReasonBody(String reason) {
-    return '原因：$reason';
-  }
-
-  @override
-  String messageReviewNoteBody(String note) {
-    return '审核意见：$note';
-  }
-
-  @override
-  String messageReviewerPrefix(String reviewer) {
-    return '审核员：$reviewer';
-  }
-
-  @override
-  String messageOperatorPrefix(String operator) {
-    return '操作人：$operator';
-  }
-
-  @override
-  String messageReferencePrefix(String reference) {
-    return '关联：$reference';
-  }
-
-  @override
-  String get messageStatusChangedBody => '该项目的状态已发生变化';
-
-  @override
-  String messageRoleChangedBody(String role) {
-    return '你的账号角色已变更为 $role';
-  }
 
   @override
   String get cleanMode => '功能开关';
@@ -3176,9 +2639,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cleanExplore => '资源库';
 
   @override
-  String get cleanInbox => '消息箱';
-
-  @override
   String get cleanAnnouncements => '公告弹窗';
 
   @override
@@ -3191,16 +2651,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cleanBandBbsLogin => '米坛登录';
 
   @override
-  String get cleanGitHubLogin => 'GitHub 登录';
-
-  @override
   String get cleanSourceOronBox => 'OronBox 资源源';
 
   @override
-  String get cleanSourceBandBbs => '米坛资源源';
+  String get cleanSourceBandBbs => '米坛社区';
 
   @override
-  String get cleanSourceAstroBox => 'AstroBox 资源源';
+  String get cleanSourceAstroBox => 'AstroBox-Repo';
 
   @override
   String get cleanExploreEntry => '探索主入口';
@@ -3338,175 +2795,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get creatorCollections => '资源合集';
-
-  @override
-  String get creatorCollectionTag => '合集';
-
-  @override
-  String get creatorNewCollection => '新建合集';
-
-  @override
-  String get creatorMoveToCollection => '移入合集';
-
-  @override
-  String creatorMoveToCollectionConfirm(int count) {
-    return '确认将选中的 $count 个资源移入这个合集吗';
-  }
-
-  @override
-  String get creatorDissolveCollection => '拆散合集';
-
-  @override
-  String get creatorResourceList => '资源列表';
-
-  @override
-  String get creatorAdditionalLinks => '附加链接';
-
-  @override
-  String get creatorAddLink => '添加链接';
-
-  @override
-  String get creatorLinkTitle => '链接名称';
-
-  @override
-  String get creatorLinkUrl => '链接地址';
-
-  @override
-  String get creatorCollectionName => '合集名称';
-
-  @override
-  String get creatorCollectionSummary => '合集简介';
-
-  @override
-  String get creatorCollectionRepresentative => '代表资源';
-
-  @override
-  String get creatorCollectionDeleteConfirm => '删除合集？资源不会被删除，只会解除归属';
-
-  @override
-  String get creatorContentAttributes => '内容属性';
-
-  @override
   String get creatorConfirm => '确定';
-
-  @override
-  String get creatorCollectionAddResource => '加入合集';
-
-  @override
-  String creatorCollectionResourceCount(int count) {
-    return '$count 个资源';
-  }
-
-  @override
-  String communityImportSelected(int count) {
-    return '已选择 $count 项';
-  }
-
-  @override
-  String get communityImportResultCreated => '已创建草稿';
-
-  @override
-  String get communityImportResultFailed => '失败';
-
-  @override
-  String get communityImportUnsupported => '该类型暂不支持导入';
-
-  @override
-  String get communityImportDuplicate => '创作者中心已存在同名资源';
-
-  @override
-  String get communityImportNoArtifacts => '没有可导入的资源文件';
-
-  @override
-  String get creatorImportExternal => '导入外部平台已有资源';
-
-  @override
-  String get creatorNewResourceDescription => '从 OronBox 开始创建并维护一个资源';
-
-  @override
-  String get creatorNewCollectionDescription => '创建合集并集中整理同类资源';
-
-  @override
-  String get creatorImportExternalDescription =>
-      '实验性，从 米坛社区/ AstroBox-Repo 导入您的已有资源';
-
-  @override
-  String get creatorImportAlreadyImported => '已导入并绑定';
-
-  @override
-  String get creatorImportReviewNotice =>
-      '导入内容可能存在缺失或识别偏差\n请逐项检查并手动调整，确认无误后再提交';
-
-  @override
-  String get creatorImportLogTitle => '处理日志';
-
-  @override
-  String get communityImportPickerEmpty => '暂无资源';
-
-  @override
-  String get creatorWizardChooseAction => '新建';
-
-  @override
-  String get creatorImportSelectTitle => '选择资源';
-
-  @override
-  String get creatorImportProgressTitle => '正在导入';
-
-  @override
-  String get creatorImportResultTitle => '导入结果';
-
-  @override
-  String get creatorImportGitHubHint => '连接 GitHub 后列出你在 AstroBox-Repo 的资源';
-
-  @override
-  String get creatorImportGitHubConnect => '连接 GitHub';
-
-  @override
-  String get creatorImportStageDetails => '获取详情';
-
-  @override
-  String get creatorImportStageDownloading => '下载文件';
-
-  @override
-  String get creatorImportStageMedia => '处理图片';
-
-  @override
-  String get creatorImportStageUploading => '创建草稿';
-
-  @override
-  String get creatorImportContinue => '继续导入';
-
-  @override
-  String get creatorImportPartialFailureTitle => '部分资源读取失败';
-
-  @override
-  String creatorImportPartialFailureMessage(int count) {
-    return '有 $count 个资源读取失败\n可以重试失败项，也可以继续导入已成功读取的资源';
-  }
-
-  @override
-  String get creatorImportRetryFailed => '重试失败项';
-
-  @override
-  String get creatorImportContinuePartial => '仍然继续';
-
-  @override
-  String creatorImportWarnings(int count) {
-    return '$count 条警告';
-  }
-
-  @override
-  String get creatorDeleteExternalBandbbs => '同时删除米坛资源';
-
-  @override
-  String get creatorDeleteExternalAstrobox => '同时向 AstroBox-Repo 提交资源删除 PR';
-
-  @override
-  String get creatorDeleteExternalWarning => '外部平台的删除操作不可撤销';
-
-  @override
-  String get creatorDeletePrSubmitted => '删除 PR 已提交';
 
   @override
   String githubCdnFallback(Object cdn) {
@@ -3566,45 +2855,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateDownloadFromOfficial => '官网下载';
 
   @override
-  String get creatorImportNoticeTitle => '导入已有资源';
-
-  @override
-  String get creatorImportNoticeMessage =>
-      '考虑到多设备适配的资源可能被发布到米坛的多个分区\n导入时支持多选米坛资源项，但请只选择同一个资源\n选择完毕后点击导入会把这些资源合并为同一个\n如果导入出错，可以进入对应草稿进行删除\n删除草稿不会删除关联的其它平台资源';
-
-  @override
-  String get creatorImportNoticeConfirm => '继续导入';
-
-  @override
-  String get creatorImportSameResourceHint => '每次导入请只选择同一个资源';
-
-  @override
-  String get creatorFullVersionExternalPurchase => '需要外部购买';
-
-  @override
-  String get creatorExternalPurchaseDescription =>
-      '为资源添加购买链接\n米坛联发使用“第三方购买”，支付相关事务由你自行处理';
-
-  @override
-  String get creatorExternalPurchaseLink => '购买链接';
-
-  @override
-  String get creatorExternalPurchaseAmount => '金额（CNY）';
-
-  @override
-  String get creatorExternalPurchaseLinkRequired => '请输入有效的外部购买链接';
-
-  @override
-  String get creatorExternalPurchaseAmountRequired => '请输入有效的 CNY 金额';
-
-  @override
   String get resourcePurchaseFullVersion => '外部购买';
-
-  @override
-  String get creatorBandBbsOverwritePrevious => '覆盖上次提交';
-
-  @override
-  String get creatorBandBbsOverwritePreviousDescription => '创建新版本后删除米坛上一次提交的版本';
 
   @override
   String get deviceAboutTitle => '关于设备';
@@ -4367,6 +3618,62 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthVitalitySevenDayTotal => '近 7 日累计';
+
+  @override
+  String get deviceHealthVitalityNextTarget => '下一目标';
+
+  @override
+  String deviceHealthMinutes(Object minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String deviceHealthDurationHoursMinutes(Object hours, Object minutes) {
+    return '$hours小时$minutes分';
+  }
+
+  @override
+  String deviceHealthDurationHours(Object hours) {
+    return '$hours小时';
+  }
+
+  @override
+  String deviceHealthDurationMinutes(Object minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String deviceHealthPeriodDay(Object year, Object month, Object day) {
+    return '$year年$month月$day日';
+  }
+
+  @override
+  String deviceHealthPeriodWeek(Object year, Object week) {
+    return '$year年$week周';
+  }
+
+  @override
+  String deviceHealthPeriodMonth(Object year, Object month) {
+    return '$year年$month月';
+  }
+
+  @override
+  String get deviceHealthRouteShowSketch => '切换至矢量简图';
+
+  @override
+  String get deviceHealthRouteShowMap => '切换至街道底图';
+
+  @override
+  String get deviceHealthRouteRecenter => '重新居中';
+
+  @override
+  String get deviceHealthRouteStartMark => '起';
+
+  @override
+  String get deviceHealthRouteFinishMark => '终';
+
+  @override
   String get deviceHealthLatestHeartRate => '最近心率';
 
   @override
@@ -4409,151 +3716,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String deviceHealthDebugFiles(Object count) {
     return '$count 个文件';
   }
-
-  @override
-  String get creatorAccounts => '账号';
-
-  @override
-  String get creatorPendingItems => '待处理事项';
-
-  @override
-  String get creatorResourceStatus => '资源状态';
-
-  @override
-  String get creatorOverview => '概览';
-
-  @override
-  String get creatorManage => '管理';
-
-  @override
-  String get creatorManageUnavailable => '管理功能暂不可用';
-
-  @override
-  String get creatorReviewTab => '审核';
-
-  @override
-  String get creatorReviewQueue => '审核列表';
-
-  @override
-  String get creatorReviewStatus => '审核状态';
-
-  @override
-  String get creatorReviewActive => '进行中';
-
-  @override
-  String get creatorReviewChangesRequested => '需要修改';
-
-  @override
-  String get creatorReviewDeclined => '已拒绝';
-
-  @override
-  String get creatorReviewClosed => '已关闭';
-
-  @override
-  String get creatorReviewFixedPending => '已修复待复核';
-
-  @override
-  String get creatorNoPendingReviews => '暂无待审核';
-
-  @override
-  String get creatorNoReviews => '暂无审核';
-
-  @override
-  String get creatorNeedsChanges => '需要修改';
-
-  @override
-  String get creatorConnected => '已连接';
-
-  @override
-  String get creatorNotConnected => '未连接';
-
-  @override
-  String get creatorCenterExitTitle => '退出创作者中心';
-
-  @override
-  String get creatorCenterExitMessage => '确定要退出创作者中心吗？';
-
-  @override
-  String get creatorEditComment => '编辑评论';
-
-  @override
-  String get creatorReply => '回复';
-
-  @override
-  String creatorReplyingTo(Object id) {
-    return '正在回复 #$id';
-  }
-
-  @override
-  String creatorReplyPrefix(Object id) {
-    return '回复 #$id：';
-  }
-
-  @override
-  String get creatorSupplement => '补充说明';
-
-  @override
-  String get creatorModifyResource => '修改资源';
-
-  @override
-  String get creatorAstroBoxReview => 'AstroBox-Repo 审核';
-
-  @override
-  String get creatorGithubPr => 'GitHub 仓库与 PR';
-
-  @override
-  String get creatorApplyChanges => '应用修改';
-
-  @override
-  String get creatorUpdatedAt => '更新时间';
-
-  @override
-  String get creatorSubmittedAt => '提交时间';
-
-  @override
-  String get creatorPublicationStatus => '发布状态';
-
-  @override
-  String get creatorStageInfo => '编辑信息';
-
-  @override
-  String get creatorStageFiles => '文件绑定';
-
-  @override
-  String get creatorStagePublish => '发布配置';
-
-  @override
-  String get creatorNextStep => '下一步';
-
-  @override
-  String get creatorWatchfaceMissingId => '表盘识别失败或全零：表盘缺少 ID，无法上传';
-
-  @override
-  String get creatorWatchfaceZeroIdTitle => '识别到表盘 ID 为全零，请修改后上传';
-
-  @override
-  String get creatorWatchfacePayloadTooShort => '表盘文件过小，无法写入 ID 字段';
-
-  @override
-  String get creatorQuickAppMissingPackage => '快应用识别失败：快应用缺少包名，无法上传';
-
-  @override
-  String get creatorVelajsDefaultPackage =>
-      '识别到快应用包名为 com.application.watch.demo，这是 VelaJS 项目默认包名，请先修改后再上传';
-
-  @override
-  String get creatorFilteredSupport => '过滤支持';
-
-  @override
-  String get creatorSkippedPublication => '跳过发布';
-
-  @override
-  String get creatorAstroBoxUnsupportedDevicesNotice =>
-      '勾选的部分支持设备暂不支持同步发布到 AstroBox-Repo，将会过滤这部分设备的支持声明';
-
-  @override
-  String get creatorBandBbsUnsupportedDevicesNotice =>
-      '勾选的部分支持设备暂不支持同步发布到米坛社区，将会跳过这部分设备的发布';
 
   @override
   String get errorSppBondRemovalFailed => '无法移除设备的蓝牙配对\n请在手机蓝牙设置中取消配对后重试';
@@ -4615,96 +3777,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deviceSwitchQrImport => '扫描分享二维码导入已有设备';
 
   @override
-  String get creatorCollectionReplacePendingDescription =>
-      '提交后将替换待审版本\n已上线版本不受影响';
-
-  @override
-  String get creatorCollectionNoMatchingResources => '暂无同类型资源\n请先在创作者中心创建资源';
-
-  @override
   String get errorRequestTimeout => '请求超时，请重试';
-
-  @override
-  String get creatorCollectionReplacePendingTitle => '替换待审版本？';
-
-  @override
-  String get creatorCollectionReplaceAndSubmit => '替换并提审';
-
-  @override
-  String get creatorCollectionCreateTitle => '创建合集';
-
-  @override
-  String get creatorCollectionEditTitle => '编辑合集';
-
-  @override
-  String creatorCollectionCurrentRevision(String number) {
-    return '线上版本：$number';
-  }
-
-  @override
-  String creatorCollectionPendingRevision(String number) {
-    return '待审版本：$number';
-  }
-
-  @override
-  String get creatorCollectionHistory => '查看／参考历史版本';
-
-  @override
-  String get creatorCollectionBody => '正文（Markdown）';
-
-  @override
-  String get creatorMediaIcon => '图标';
-
-  @override
-  String get creatorMediaCover => '封面';
-
-  @override
-  String get creatorMediaUnset => '未设置';
-
-  @override
-  String get creatorMediaSet => '已设置';
-
-  @override
-  String get creatorCollectionMemberOrder => '成员顺序与代表资源';
-
-  @override
-  String get creatorCollectionMemberUnavailable => '资源不可用，请移除';
-
-  @override
-  String get creatorCollectionSetRepresentative => '设为代表资源';
-
-  @override
-  String get creatorCollectionAddMember => '添加成员';
-
-  @override
-  String get creatorImageReadFailed => '无法读取图片';
-
-  @override
-  String get creatorImageProcessFailed => '无法处理图片';
-
-  @override
-  String get creatorPublicationRetry => '重试发布';
-
-  @override
-  String get creatorTermsLoadFailed => '发布条款加载失败';
-
-  @override
-  String get creatorReviewItems => '整改项';
-
-  @override
-  String get creatorReviewFixReplied => '已回复修正';
-
-  @override
-  String get creatorReviewReplyFix => '回复修正';
-
-  @override
-  String get creatorTermsUpdated => '资源发布条款已更新';
-
-  @override
-  String get creatorPublishingLater => '暂不发布';
-
-  @override
-  String get creatorTermsAgree => '已阅读并同意';
 
   @override
   String get updateAssetUnavailable => '此版本没有适用于当前平台的安装包';
@@ -5279,64 +4352,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privateStateAccessPromptLinux => '若出现系统解锁弹窗，请输入用户密码解锁密钥环';
 
   @override
-  String get creatorSubmissionPreview => '查看提交预览';
-
-  @override
-  String get creatorResourceBinding => '资源关联';
-
-  @override
-  String get creatorPublicationIdentity => '发布账号';
-
-  @override
-  String get creatorPublicationRange => '本次发布';
-
-  @override
-  String get creatorNewPublication => '首次发布';
-
-  @override
-  String get creatorUpdatePublication => '更新已有资源';
-
-  @override
-  String creatorAppendSubmission(String number) {
-    return '追加至 PR #$number';
-  }
-
-  @override
-  String creatorPublicationExcludedDevices(String devices) {
-    return '暂不发布到这些设备：$devices';
-  }
-
-  @override
-  String get creatorBackToEdit => '返回修改';
-
-  @override
-  String get creatorPackageVersionCodeMissing => '安装包缺少有效的版本代码，请重新打包后上传';
-
-  @override
-  String get creatorReopenSubmission => '请求重新审核';
-
-  @override
-  String get creatorReopenRequested => '已请求重新审核';
-
-  @override
-  String get creatorFixesForSubmission => '本次已修复的问题';
-
-  @override
-  String get creatorFixNote => '修复说明';
-
-  @override
-  String get creatorNameRequired => '请填写资源名称';
-
-  @override
-  String get creatorSummaryRequired => '请填写资源简介';
-
-  @override
-  String get creatorSubmitForReview => '提交审核';
-
-  @override
-  String get creatorAstroBoxPRBody => 'PR 说明（选填）';
-
-  @override
   String get autoBackupTitle => '定时备份';
 
   @override
@@ -5828,7 +4843,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get globalAiTestStart => '开始测试';
 
   @override
-  String get settingsMiAccountRegion => '服务器区域';
+  String get settingsMiAccountRegion => '小米运动健康地区';
 
   @override
   String get settingsMiAccountRegionCn => '中国大陆 (CN)';
@@ -5840,7 +4855,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMiAccountRegionRu => '俄罗斯 (RU)';
 
   @override
-  String get settingsMiAccountRegionSg => '全球 / 新加坡 (SG)';
+  String get settingsMiAccountRegionSg => '全球 / 新加坡（含港澳台）';
 
   @override
   String get settingsMiAccountRegionUs => '美洲 (US)';
@@ -5999,6 +5014,16 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get resourceAstroBoxPurchaseMessage =>
       '此资源通过 AstroBox Creator Console 加密上传\n需购买或获得授权后才能解密\n请改用 AstroBox 打开';
+
+  @override
+  String get resourceAstroBoxCompatibilityTitle => '加密资源兼容提示';
+
+  @override
+  String get resourceAstroBoxCompatibilityMessage =>
+      '暂不支持 AstroBox 新版加密资源\n如安装失败，可尝试使用 AstroBox';
+
+  @override
+  String get resourceAstroBoxCompatibilityContinue => '继续安装';
 
   @override
   String get resourceAstroBoxAccessCheckFailed => '无法确认此文件的访问状态\n请重试';
@@ -6225,12 +5250,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deviceNotificationAppsEmpty => '未找到应用';
-
-  @override
-  String get updateReminderInbox => '消息箱通知';
-
-  @override
-  String get inboxNotificationUnread => '您有未读消息';
 
   @override
   String get notificationPermissionsSection => '通知权限';
@@ -7223,28 +6242,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resourceSensitiveContinue => '继续查看';
 
   @override
-  String get resourceUnlink => '解绑';
-
-  @override
-  String get resourceDelisted => '已下架';
-
-  @override
-  String get resourceUnlinkConfirm => '解绑后停止联发\n米坛已发布的资源会保留';
-
-  @override
-  String get resourceDeleteLinkedConfirm => '将删除米坛已发布的资源并解除关联\n此操作无法撤销';
-
-  @override
   String get resourceExtensionSettings => '扩展配置';
 
   @override
   String get resourceExtensionInvalid => '请输入有效的 JSON 对象';
-
-  @override
-  String get creatorGitHubDeviceCode => 'GitHub 授权码';
-
-  @override
-  String get creatorCopyAndContinue => '复制并继续';
 
   @override
   String get pluginPermissionTcp => '建立 TCP 连接';
@@ -7262,35 +6263,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginRetiredFormat => '格式已停用';
 
   @override
-  String get creatorRequestDelisting => '提交下架申请';
-
-  @override
-  String get creatorSubmitPlugin => '提交插件';
-
-  @override
-  String get creatorPluginSubmitted => '插件已提交';
-
-  @override
-  String get creatorNoPlugins => '暂无已上架的插件';
-
-  @override
   String get creatorAstroBoxAccount => 'AstroBox';
-
-  @override
-  String get creatorAstroBoxAccountDescription => '未登录';
-
-  @override
-  String get creatorAccountName => '用户名';
-
-  @override
-  String get creatorAccountPassword => '密码';
-
-  @override
-  String get creatorEncryptPackages => '加密新上传的文件';
-
-  @override
-  String get creatorEncryptPackagesDescription =>
-      '需要 AstroBox Creator Plus 或 Creator Pro 权益';
 
   @override
   String get creatorAstroBoxLoginRequired => '请先登录 AstroBox';
@@ -7317,9 +6290,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorWeekDownloads => '本周下载';
 
   @override
-  String get creatorPublishedCount => '已发布资源';
-
-  @override
   String get creatorTopResource => '下载最多的资源';
 
   @override
@@ -7335,10 +6305,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorStatisticsUnavailable => '此账号暂不可查看分布统计';
 
   @override
-  String get creatorGitHubLogin => 'GitHub 登录';
+  String get creatorAstroBoxLogout => '退出 AstroBox 登录';
 
   @override
-  String get creatorChooseLoginMethod => '请选择登录方式';
+  String get creatorAstroBoxSigningIn => '正在登录';
 
   @override
   String get creatorAstroBoxLogin => '登录 AstroBox';
@@ -7353,15 +6323,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resourceContinue => '继续';
 
   @override
-  String get creatorAddRecommendation => '添加推荐';
-
-  @override
-  String get creatorTranslations => '多语言资料';
-
-  @override
-  String get creatorTrialFiles => '试用文件';
-
-  @override
   String get creatorUnsupportedInstall => '暂不支持此安装方式';
 
   @override
@@ -7374,23 +6335,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creatorLocalDraftsDescription => '本地保存的草稿和相关文件';
 
   @override
-  String get creatorUploadRepository => '上传文件';
-
-  @override
-  String get creatorUploadComplete => '文件已上传';
-
-  @override
-  String get creatorUploadConfirm => '将文件上传至你的 GitHub 仓库\n上传完成后可提交审核';
-
-  @override
-  String get creatorAuthorizationWaiting => '请在网页完成登录';
-
-  @override
   String get creatorDayChange => '较昨日变化';
-
-  @override
-  String get githubDeviceFlowUnavailableWeb =>
-      '当前浏览器不支持 Device Flow\n请选择 OAuth 登录';
 
   @override
   String get resourceUpdateLogs => '更新说明';
@@ -7469,16 +6414,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get canopusRestartTitle => '需要重启设备';
 
   @override
-  String canopusRestartEnabled(String name) {
-    return '模块 $name 已启用\n请重启设备，使更改生效';
-  }
-
-  @override
-  String canopusRestartInstalled(String name) {
-    return '已安装 $name\n请重启设备，使更改生效';
-  }
-
-  @override
   String canopusManualRestartEnabled(String name) {
     return '模块 $name 已启用\n请手动重启设备，使更改生效';
   }
@@ -7504,27 +6439,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get canopusRejected => '设备未能安装此模块';
 
   @override
+  String get canopusResponseInvalid => 'Canopus 返回的数据异常\n请重启设备后重试';
+
+  @override
   String canopusTargetDetails(String target, String targets) {
     return '当前设备目标：$target\n模块支持的设备目标：$targets';
   }
 
   @override
   String get canopusIncompatible => '此模块与设备的 Canopus 不兼容';
-
-  @override
-  String get canopusRestartDevice => '重启设备';
-
-  @override
-  String get creatorMetadataUnavailable => '资源详情加载失败，点击重试';
-
-  @override
-  String get creatorUploadChanged => '内容已修改\n请重新上传后再提交审核';
-
-  @override
-  String get creatorRecommendationsEmpty => '暂无匹配内容';
-
-  @override
-  String get creatorTrialFileSelected => '已选择文件';
 
   @override
   String get pluginPythonDownloadTitle => '下载 Python 运行时';
@@ -7713,13 +6636,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unofficialBuildUnavailable => '以下功能不可用';
 
   @override
-  String get unofficialFeatureBandBbs => '米坛账号登录与联发';
-
-  @override
   String get unofficialFeatureBandBbsLogin => '米坛账号登录';
-
-  @override
-  String get unofficialFeatureBandBbsPublish => '米坛联发';
 
   @override
   String get unofficialFeatureFirmware => '小米固件在线目录';
@@ -7862,89 +6779,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get creatorCenter => '創作者中心';
 
   @override
-  String get creatorNewResource => '新增資源';
-
-  @override
-  String get creatorResourceName => '資源名稱';
-
-  @override
-  String get creatorCreateRepository => '建立新儲存庫';
-
-  @override
-  String get creatorSelectRepository => '選擇現有儲存庫';
-
-  @override
-  String get creatorRepositoryName => 'GitHub 儲存庫名稱';
-
-  @override
-  String get creatorNoRepositories => '沒有可用的儲存庫';
-
-  @override
-  String get creatorResourceSummary => '資源簡介';
-
-  @override
-  String get creatorSummaryHint => '一兩句話簡單介紹，單行純文字';
-
-  @override
-  String get creatorDescriptionHint => '詳細描述，可使用多行 Markdown';
-
-  @override
-  String get creatorResourceMetadataRequired => '請輸入資源名稱';
-
-  @override
-  String get creatorSubmitValidationFailed => '提交前請先處理以下問題';
-
-  @override
   String get creatorPaidType => '付費類型';
-
-  @override
-  String get creatorSaveDraft => '儲存草稿';
-
-  @override
-  String get creatorAddArtifact => '新增資源檔案';
-
-  @override
-  String get creatorBindDevices => '繫結裝置';
-
-  @override
-  String get creatorDeleteResource => '刪除';
-
-  @override
-  String get creatorIconCover => '圖示與封面';
-
-  @override
-  String get creatorInvalidImage => '無法讀取圖片，請使用 PNG/JPEG/WebP';
-
-  @override
-  String get creatorInvalidPackage => '此檔案不是 Vela 快應用或錶盤';
-
-  @override
-  String creatorPublishPreparing(Object done, Object total) {
-    return '正在處理檔案 $done/$total';
-  }
-
-  @override
-  String creatorPublishUploading(Object percent) {
-    return '正在上傳 $percent%';
-  }
-
-  @override
-  String get creatorPublishServer => '伺服器處理中…';
-
-  @override
-  String get creatorAstroBoxItemId => '項目 ID';
-
-  @override
-  String get creatorAstroBoxRepository => '儲存庫名稱';
-
-  @override
-  String get creatorAstroBoxTags => '標籤';
-
-  @override
-  String get creatorAstroBoxAuthor => '作者（需與 AstroBox 使用者名稱相同）';
-
-  @override
-  String get creatorAstroBoxBindAccount => '繫結 AstroBox 帳戶';
 
   @override
   String get replace => '取代';
@@ -7953,55 +6788,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get delete => '刪除';
 
   @override
-  String get creatorSubmitReview => '提交';
-
-  @override
-  String get creatorArchiveAction => '下架';
-
-  @override
-  String get creatorArchiveConfirm => '下架後，這項資源會從商店隱藏\n你可以隨時重新上架';
-
-  @override
-  String get creatorRestoreAction => '重新上架';
-
-  @override
-  String get creatorDeleteConfirm => '這項草稿資源將永久刪除';
-
-  @override
-  String get creatorDeletePublishedConfirm =>
-      '將向 AstroBox-Repo 提交下架申請，審核通過後資源會從目錄移除\n米壇聯發將在確認下架後停止，米壇資源會保留';
-
-  @override
-  String creatorArtifactCount(Object count) {
-    return '$count 個套件';
-  }
-
-  @override
-  String creatorKindMismatchMessage(Object detected, Object expected) {
-    return '這似乎是一個$detected檔案，而你正在建立$expected資源\n可以繼續保留，但提交審核前請確認';
-  }
-
-  @override
-  String creatorDeviceMoveBlocked(Object name) {
-    return '「$name」只繫結了這部裝置，無法移動';
-  }
-
-  @override
-  String get creatorSelectDevices => '選擇支援的裝置';
-
-  @override
-  String creatorSelectedDeviceCount(Object count) {
-    return '已選擇 $count 部裝置';
-  }
-
-  @override
-  String get creatorNoDevicesSelected => '尚未選擇裝置';
-
-  @override
   String get creatorDeviceSelectionDone => '完成';
-
-  @override
-  String get creatorAtLeastOneDevice => '每個資源檔案至少要繫結一部裝置';
 
   @override
   String get resourceAstroBoxPurchaseAction => '知道了';
@@ -8035,9 +6822,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get firmwareTools => '韌體 / 工具';
-
-  @override
-  String get oronBox => 'OronBox';
 
   @override
   String get bandbbs => 'BandBBS';
@@ -8093,126 +6877,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get myResources => '我的資源';
 
   @override
-  String get drafts => '草稿';
-
-  @override
-  String get pendingReview => '審核中';
-
-  @override
-  String get published => '已發佈';
-
-  @override
-  String get creatorStateSuspended => '已下架';
-
-  @override
-  String get creatorStateFrozen => '已凍結';
-
-  @override
-  String get creatorSuspendedByOwnerNotice =>
-      '此資源已下架\n你可以繼續編輯並重新提交審核，也可以直接重新上架';
-
-  @override
-  String get creatorSuspendedByAdminNotice =>
-      '管理員已將此資源下架\n編輯後重新提交審核，審核通過後即可重新上架';
-
-  @override
-  String get creatorFrozenNotice => '管理員已凍結此資源\n你目前無法繼續編輯，只有管理員可以解除凍結';
-
-  @override
-  String creatorModerationReason(Object reason) {
-    return '原因：$reason';
-  }
-
-  @override
-  String get creatorBannedTitle => '帳號已被封禁';
-
-  @override
-  String get creatorBannedDescription => '你的帳號已被管理員封禁，無法使用創作者中心';
-
-  @override
-  String get creatorFrozenTitle => '創作者功能已凍結';
-
-  @override
-  String get creatorFrozenDescription =>
-      '你的創作者功能已被管理員凍結，暫時無法提交或管理資源\n帳號的其它功能不受影響';
-
-  @override
-  String get creatorBandBbsNoDevices => '請先為資源檔案選擇支援的裝置';
-
-  @override
-  String creatorBandBbsUnmappedDevices(Object devices) {
-    return '找不到對應的 BandBBS 分類：$devices';
-  }
-
-  @override
-  String get creatorBandBbsSharedCategory => '請選擇每個米壇分區要發布的檔案';
-
-  @override
-  String get creatorBandBbsUnresolved => '找不到對應的 BandBBS 分類';
-
-  @override
-  String get creatorOptionalIcon => '圖示（選填，1:1）';
-
-  @override
-  String get creatorOptionalCover => '封面（選填，3:2）';
-
-  @override
-  String get creatorRequiredIcon => '圖示（AstroBox 必填，1:1）';
-
-  @override
-  String get creatorRequiredCover => '封面（AstroBox 必填，3:2）';
-
-  @override
-  String get creatorIconShapeHint => '圖示不是正方形，在 AstroBox 中可能顯示異常';
-
-  @override
-  String get creatorCoverShapeHint => '封面不是 3:2，在 AstroBox 中可能顯示異常';
-
-  @override
-  String get creatorTermsBandBbs => 'BandBBS 社群條款與規則';
-
-  @override
-  String get creatorTermsAstroBox => 'AstroBox-Repo 提交規範';
-
-  @override
-  String get creatorTermsAccept => '我已閱讀並接受以上發佈協議';
-
-  @override
-  String get creatorTermsContinue => '進入創作者中心';
-
-  @override
   String get agree => '同意';
-
-  @override
-  String get creatorRulesAccept => '我已閱讀並同意以上審核規則';
-
-  @override
-  String get creatorBandBbsTermsNotice =>
-      '資源在 AstroBox-Repo 發佈後，依聯發設定同步到 BandBBS\n資源下架後停止聯發，可選擇解除綁定或刪除 BandBBS 資源';
-
-  @override
-  String get creatorBandBbsLimitsNotice =>
-      '一鍵發佈至 BandBBS 有以下限制，發佈後需要手動處理：\n1. BandBBS 沒有提供上傳資源圖示的 API，因此資源圖示在 BandBBS 上會留白，請前往 BandBBS 網站手動更新\n2. BandBBS 沒有提供討論區標籤的 API，因此資源的討論區屬性不會自動設定，可能導致資源被移除，請前往 BandBBS 網站手動設定正確的討論區';
-
-  @override
-  String get creatorAstroBoxTermsNotice =>
-      '檔案提交至你的 GitHub 儲存庫，目錄變更交由 AstroBox-Repo 維護者審核\n可在創作者中心查看和修改提交';
-
-  @override
-  String get creatorAstroBoxReviewNotice =>
-      '提交至 AstroBox-Repo 的資源必須符合以下審核要求：\n1. 不得包含色情、政治敏感或其他違法內容\n2. 資源品質不得過低，例如僅替換範本製作的錶盤或過於簡單的快應用\n3. 封面應美觀且具吸引力，比例為 3:2（建議 1200x800）；圖示建議為 192x192\n4. 資源必須能在支援的裝置上正常執行基本功能\n5. 禁止未經授權上傳他人的資源\n6. 使用知名 IP 素材時，預覽圖必須包含版權聲明圖片（說明素材與 AstroBox 及 Xiaomi 無關）';
 
   @override
   String get failed => '失敗 / 需要處理';
 
   @override
   String get basicInfo => '基本資訊';
-
-  @override
-  String get packageFiles => '資源檔案';
-
-  @override
-  String get publishTargets => '發佈目標';
 
   @override
   String get scan => '掃描';
@@ -8309,9 +6980,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get errorDownloadQuotaExceeded => '今日下載次數已達上限';
 
   @override
-  String get errorGitHubNotConfigured => '尚未設定 GitHub 發佈功能';
-
-  @override
   String get errorRateLimited => '請求過於頻繁，請稍候再試';
 
   @override
@@ -8360,7 +7028,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get resources => '資源';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox 資源來源';
+  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
 
   @override
   String get communitySourceBandBbs => 'BandBBS 社群';
@@ -8370,11 +7038,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get devices => '裝置';
-
-  @override
-  String creatorCompatibleDeviceCount(int count) {
-    return '$count 部裝置';
-  }
 
   @override
   String get categories => '分類';
@@ -9328,6 +7991,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get scanAndAdd => '掃描並新增';
 
   @override
+  String get deviceScanEmpty => '未發現裝置';
+
+  @override
   String get authkey => '認證密鑰';
 
   @override
@@ -9684,14 +8350,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get bandBbsLoggedOut => '已登出';
-
-  @override
-  String accountSignOutTitle(Object accountName) {
-    return '要登出 $accountName 嗎？';
-  }
-
-  @override
-  String get accountSignOutMessage => '你需要重新登入才能使用相關功能';
 
   @override
   String get bandBbsLoadPreviews => '載入文章預覽';
@@ -10126,18 +8784,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settingsAccountBandBbsAccount => 'BandBBS帳號';
 
   @override
-  String get settingsAccountGitHub => 'GitHub帳號';
-
-  @override
-  String get settingsAccountGitHubDesc => '連線 GitHub，以你的身分發佈 AstroBox-Repo 資源';
-
-  @override
-  String get githubAccountNeedsBandBbs => '請先登入 BandBBS';
-
-  @override
-  String get bandBbsPublishAuthTitle => '發佈授權';
-
-  @override
   String get bandBbsResourceQueryTitle => '安裝已購買的資源';
 
   @override
@@ -10284,24 +8930,22 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pluginPermissionOperateAppSide => '管理 AppSide 工作階段';
 
   @override
-  String get pluginErrorTitle => '外掛程式已損壞';
+  String get pluginErrorTitle => '外掛程式安裝失敗';
 
   @override
-  String pluginErrorMessage(Object plugin, Object error) {
-    return '「$plugin」無法正常執行，可能已損壞\n\n錯誤：$error\n\n是否解除安裝此外掛程式？';
-  }
+  String get pluginRunFailed => '外掛程式執行失敗';
+
+  @override
+  String get pluginPermissionDenied => '外掛程式沒有執行此操作的權限';
+
+  @override
+  String get pluginUpdating => '正在更新';
+
+  @override
+  String get pluginPaused => '已暫停';
 
   @override
   String get pluginPackageCorruptedMessage => '所選外掛程式套件無法讀取，可能已損壞\n請重新取得後再匯入';
-
-  @override
-  String get pluginErrorClearData => '清除插件資料';
-
-  @override
-  String get pluginErrorUninstall => '解除安裝外掛程式';
-
-  @override
-  String get pluginErrorSafeMode => '進入安全模式';
 
   @override
   String get pluginSafeModeTitle => '外掛程式安全模式已啟用';
@@ -10408,6 +9052,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get resourceTypeFirmware => '韌體';
 
   @override
+  String get installFilesTitle => '安裝檔案';
+
+  @override
+  String get chooseFilePlugin => '選擇處理外掛程式';
+
+  @override
   String resourceInstallConfirmTitle(Object type) {
     return '安裝 $type';
   }
@@ -10430,158 +9080,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get submit => '提交';
 
   @override
-  String get creatorConfirmTitle => '確認提交';
-
-  @override
-  String get creatorConfirmOronBox => '提交至 AstroBox-Repo';
-
-  @override
-  String creatorConfirmBandBbs(Object category) {
-    return '同步至 BandBBS：$category';
-  }
-
-  @override
-  String creatorConfirmAstroBox(Object owner, Object repository) {
-    return '同步至 AstroBox-Repo：$owner/$repository';
-  }
-
-  @override
-  String get creatorBandBbsDirectPublish => '同步至 BandBBS';
-
-  @override
-  String get creatorBandBbsBoundUpdate => '已繫結 · 同步至 BandBBS';
-
-  @override
-  String get creatorBandBbsVersionTitle => '版本標題';
-
-  @override
-  String get creatorBandBbsVersionMessage => '更新說明';
-
-  @override
-  String get creatorBandBbsVersionPairRequired => '版本標題和更新說明需要同時填寫，或同時留白';
-
-  @override
-  String creatorLinkedSections(int count) {
-    return '已繫結 $count 個分區';
-  }
-
-  @override
-  String creatorBandBbsBindingIds(Object categoryId, Object resourceId) {
-    return '分區 $categoryId · 資源 $resourceId';
-  }
-
-  @override
-  String get creatorAstroBoxBoundSync => '已繫結 · 同步至 AstroBox-Repo';
-
-  @override
-  String get creatorThisCommit => '此次提交';
-
-  @override
-  String creatorAstroBoxPrPublish(Object repository) {
-    return '同步至 AstroBox-Repo · $repository';
-  }
-
-  @override
-  String get creatorOronBoxRequired => '必填，資源會由 OronBox 審核';
-
-  @override
-  String get creatorOpenInOronBox => '在 OronBox 中查看';
-
-  @override
-  String get creatorAstroTagsHint => '請使用英文分號 ; 分隔標籤';
-
-  @override
   String get retry => '重試';
-
-  @override
-  String get reviewNote => '審核備註';
-
-  @override
-  String get creatorReviewRejected => '資源變更已被退回';
-
-  @override
-  String creatorReviewState(Object state) {
-    return '審核狀態：$state';
-  }
-
-  @override
-  String get creatorOperationWorking => '處理中';
-
-  @override
-  String get creatorProcessingImage => '正在處理圖片';
-
-  @override
-  String get creatorOperationRefreshing => '正在重新整理創作者資料';
-
-  @override
-  String get creatorOperationCreating => '正在建立資源';
-
-  @override
-  String get creatorOperationCreatingCollection => '正在建立合集';
-
-  @override
-  String get creatorOperationSaving => '正在儲存變更';
-
-  @override
-  String get creatorOperationDeleting => '正在刪除';
-
-  @override
-  String get creatorOperationSubmitting => '正在提交審核';
-
-  @override
-  String get creatorOperationAuthorizing => '等待授權';
-
-  @override
-  String get creatorResolvingPublicationTarget => '正在解析發佈分類';
-
-  @override
-  String get creatorStateApproved => '已通過';
-
-  @override
-  String get creatorStateReviewing => '審核中';
-
-  @override
-  String get creatorStatePublishing => '發布中';
-
-  @override
-  String get creatorStateExternalReview => '外部審核中';
-
-  @override
-  String get creatorStateFailed => '發佈失敗';
-
-  @override
-  String get creatorStateSuperseded => '已由較新的修訂取代';
-
-  @override
-  String get creatorStateCancelled => '已取消';
-
-  @override
-  String get creatorNoResources => '尚未建立資源';
-
-  @override
-  String get creatorLoginRequiredTitle => '登入以使用創作者中心';
-
-  @override
-  String get creatorLoginRequiredDescription =>
-      '請登入 BandBBS 並連線 OronBox 帳號，才能建立、編輯或提交資源';
-
-  @override
-  String get creatorLoginAction => '登入 BandBBS';
-
-  @override
-  String get creatorBandBbsWriteReady => 'BandBBS 發佈已授權';
-
-  @override
-  String get creatorBandBbsWriteMissing => 'BandBBS 發佈尚未授權';
-
-  @override
-  String get creatorGitHubOwnPublishReady => 'GitHub 已連線';
-
-  @override
-  String get creatorGitHubOwnPublishMissing => 'GitHub 尚未連線';
-
-  @override
-  String get creatorAuthorize => '授權';
 
   @override
   String get installQueueFixWatchfaceId => '修正錶盤 ID';
@@ -10628,29 +9127,19 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get authorize => '授權';
 
   @override
-  String get creatorBandBbsAuthorized => 'BandBBS 資源發佈已授權';
-
-  @override
-  String get creatorBandBbsAuthorizationRequired =>
-      '請另外授權 OronBox 代表你發佈 BandBBS 資源';
-
-  @override
   String get connect => '連線';
 
   @override
   String get legalAndPrivacy => '法律與隱私';
 
   @override
-  String get termsTitle => '條款與免責聲明';
+  String get termsTitle => '使用者協議';
 
   @override
   String get privacyTitle => '隱私權聲明';
 
   @override
   String get resourcePublishingTitle => '資源發布協議';
-
-  @override
-  String get reviewRulesTitle => '資源審核規則';
 
   @override
   String get joinQqGroup => '加入 QQ 群';
@@ -10715,7 +9204,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get oobeOpenSourceTitle => '完全開放原始碼';
 
   @override
-  String get oobeOpenSourceBody => 'OronBox 用戶端與伺服器均採用 GNU AGPL-3.0，完整原始碼公開';
+  String get oobeOpenSourceBody => 'OronBox 用戶端與伺服器均採用 AGPL-3.0，完整原始碼公開';
 
   @override
   String get oobeAgreementHint => '請閱讀並捲動至底部';
@@ -10733,7 +9222,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get oobeLoginTitle => '連線你的帳號';
 
   @override
-  String get oobeLoginBandBbsDesc => '登入 BandBBS 帳號以存取 BandBBS 資源並準備創作者服務';
+  String get oobeLoginBandBbsDesc => '登入 BandBBS 帳號以存取社群資源';
 
   @override
   String get oobeLoginLocalNote =>
@@ -10776,15 +9265,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settingsReplayOobeDesc => '再次查看歡迎導覽與初始設定';
 
   @override
-  String get creatorConnect => '連線';
-
-  @override
-  String get commentEmpty => '目前沒有留言';
-
-  @override
-  String get comments => '留言';
-
-  @override
   String get loadMore => '載入更多';
 
   @override
@@ -10792,108 +9272,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get reply => '回覆';
-
-  @override
-  String get inbox => '收件匣';
-
-  @override
-  String get inboxLoading => '正在載入訊息';
-
-  @override
-  String get inboxEmpty => '沒有訊息';
-
-  @override
-  String get inboxClear => '清除訊息';
-
-  @override
-  String get inboxClearFailed => '無法清除訊息，請稍後再試';
-
-  @override
-  String get messageUnknownTitle => '通知';
-
-  @override
-  String get messageUnknownBody => '無法取得此通知的詳細資料';
-
-  @override
-  String get messageReviewApprovedTitle => '資源審核已通過';
-
-  @override
-  String get messageReviewRejectedTitle => '資源需要修改';
-
-  @override
-  String get messageResourceSuspendedTitle => '資源已下架';
-
-  @override
-  String get messageResourceFrozenTitle => '資源已凍結';
-
-  @override
-  String get messageResourceDeletedTitle => '資源已刪除';
-
-  @override
-  String get messageResourceRestoredTitle => '資源已恢復';
-
-  @override
-  String get messageAccountBannedTitle => '帳號已停用';
-
-  @override
-  String get messageAccountUnbannedTitle => '帳號已解除停用';
-
-  @override
-  String get messageCreatorFrozenTitle => '創作者權限已凍結';
-
-  @override
-  String get messageCreatorUnfrozenTitle => '創作者權限已恢復';
-
-  @override
-  String get messageRoleChangedTitle => '帳號角色已變更';
-
-  @override
-  String get messageRoleUser => '一般使用者';
-
-  @override
-  String get messageRoleReviewer => '審核員';
-
-  @override
-  String get messageRoleAdministrator => '管理員';
-
-  @override
-  String get messageApprovedBody => '你的提交已通過審核';
-
-  @override
-  String get messageNeedsChangesBody => '審核發現需要修改的問題';
-
-  @override
-  String messageReasonBody(String reason) {
-    return '原因：$reason';
-  }
-
-  @override
-  String messageReviewNoteBody(String note) {
-    return '審核意見：$note';
-  }
-
-  @override
-  String messageReviewerPrefix(String reviewer) {
-    return '審核員：$reviewer';
-  }
-
-  @override
-  String messageOperatorPrefix(String operator) {
-    return '操作人：$operator';
-  }
-
-  @override
-  String messageReferencePrefix(String reference) {
-    return '關聯：$reference';
-  }
-
-  @override
-  String get messageStatusChangedBody => '該項目的狀態已發生變化';
-
-  @override
-  String messageRoleChangedBody(String role) {
-    return '你的帳號角色已變更為 $role';
-  }
 
   @override
   String get cleanMode => '功能開關';
@@ -10914,9 +9292,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get cleanExplore => '資源庫';
 
   @override
-  String get cleanInbox => '收件匣';
-
-  @override
   String get cleanAnnouncements => '公告彈窗';
 
   @override
@@ -10929,16 +9304,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get cleanBandBbsLogin => 'BandBBS 登入';
 
   @override
-  String get cleanGitHubLogin => 'GitHub 登入';
-
-  @override
   String get cleanSourceOronBox => 'OronBox 來源';
 
   @override
-  String get cleanSourceBandBbs => 'BandBBS 來源';
+  String get cleanSourceBandBbs => 'BandBBS 社群';
 
   @override
-  String get cleanSourceAstroBox => 'AstroBox 資源來源';
+  String get cleanSourceAstroBox => 'AstroBox-Repo';
 
   @override
   String get cleanExploreEntry => '探索入口';
@@ -11076,174 +9448,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get creatorCollections => '資源合集';
-
-  @override
-  String get creatorCollectionTag => '合集';
-
-  @override
-  String get creatorNewCollection => '新增合集';
-
-  @override
-  String get creatorMoveToCollection => '移至合集';
-
-  @override
-  String creatorMoveToCollectionConfirm(int count) {
-    return '要將選取的 $count 項資源移至此合集嗎？';
-  }
-
-  @override
-  String get creatorDissolveCollection => '解散合集';
-
-  @override
-  String get creatorResourceList => '資源';
-
-  @override
-  String get creatorAdditionalLinks => '其他連結';
-
-  @override
-  String get creatorAddLink => '新增連結';
-
-  @override
-  String get creatorLinkTitle => '連結名稱';
-
-  @override
-  String get creatorLinkUrl => '連結 URL';
-
-  @override
-  String get creatorCollectionName => '合集名稱';
-
-  @override
-  String get creatorCollectionSummary => '合集簡介';
-
-  @override
-  String get creatorCollectionRepresentative => '代表資源';
-
-  @override
-  String get creatorCollectionDeleteConfirm => '要刪除此合集嗎？其中的資源只會解除繫結';
-
-  @override
-  String get creatorContentAttributes => '內容屬性';
-
-  @override
   String get creatorConfirm => '確認';
-
-  @override
-  String get creatorCollectionAddResource => '加入合集';
-
-  @override
-  String creatorCollectionResourceCount(int count) {
-    return '$count 項資源';
-  }
-
-  @override
-  String communityImportSelected(int count) {
-    return '已選取 $count 項';
-  }
-
-  @override
-  String get communityImportResultCreated => '已建立草稿';
-
-  @override
-  String get communityImportResultFailed => '失敗';
-
-  @override
-  String get communityImportUnsupported => '目前尚未支援匯入此類型';
-
-  @override
-  String get communityImportDuplicate => '創作者中心中已存在此資源';
-
-  @override
-  String get communityImportNoArtifacts => '沒有可匯入的資源檔案';
-
-  @override
-  String get creatorImportExternal => '從其他平台匯入現有資源';
-
-  @override
-  String get creatorNewResourceDescription => '從 OronBox 建立並維護資源';
-
-  @override
-  String get creatorNewCollectionDescription => '建立合集以整理相關資源';
-
-  @override
-  String get creatorImportExternalDescription =>
-      '實驗功能：從 BandBBS 或 AstroBox-Repo 匯入現有資源';
-
-  @override
-  String get creatorImportAlreadyImported => '已匯入並繫結';
-
-  @override
-  String get creatorImportReviewNotice => '匯入內容可能不完整或辨識錯誤\n提交前請逐一檢查並調整所有欄位';
-
-  @override
-  String get creatorImportLogTitle => '處理日誌';
-
-  @override
-  String get communityImportPickerEmpty => '沒有資源';
-
-  @override
-  String get creatorWizardChooseAction => '建立';
-
-  @override
-  String get creatorImportSelectTitle => '選擇資源';
-
-  @override
-  String get creatorImportProgressTitle => '正在匯入';
-
-  @override
-  String get creatorImportResultTitle => '匯入結果';
-
-  @override
-  String get creatorImportGitHubHint => '連線 GitHub 以列出你的 AstroBox-Repo 資源';
-
-  @override
-  String get creatorImportGitHubConnect => '連線 GitHub';
-
-  @override
-  String get creatorImportStageDetails => '正在取得詳細資料';
-
-  @override
-  String get creatorImportStageDownloading => '正在下載檔案';
-
-  @override
-  String get creatorImportStageMedia => '正在處理圖片';
-
-  @override
-  String get creatorImportStageUploading => '正在建立草稿';
-
-  @override
-  String get creatorImportContinue => '匯入其他資源';
-
-  @override
-  String get creatorImportPartialFailureTitle => '部分資源讀取失敗';
-
-  @override
-  String creatorImportPartialFailureMessage(int count) {
-    return '$count 項資源讀取失敗\n你可以重試失敗項目，或繼續匯入已成功讀取的資源';
-  }
-
-  @override
-  String get creatorImportRetryFailed => '重試失敗項目';
-
-  @override
-  String get creatorImportContinuePartial => '仍然繼續';
-
-  @override
-  String creatorImportWarnings(int count) {
-    return '$count 個警告';
-  }
-
-  @override
-  String get creatorDeleteExternalBandbbs => '同時刪除 BandBBS 資源';
-
-  @override
-  String get creatorDeleteExternalAstrobox => '同時向 AstroBox-Repo 提交刪除 PR';
-
-  @override
-  String get creatorDeleteExternalWarning => '外部刪除無法復原';
-
-  @override
-  String get creatorDeletePrSubmitted => '已提交刪除 PR';
 
   @override
   String githubCdnFallback(Object cdn) {
@@ -11303,45 +9508,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get updateDownloadFromOfficial => '從官方網站下載';
 
   @override
-  String get creatorImportNoticeTitle => '匯入現有資源';
-
-  @override
-  String get creatorImportNoticeMessage =>
-      '支援多部裝置的資源可能已發佈至 BandBBS 的多個分區\n匯入時可以選取多個 BandBBS 項目，但請只選擇同一項資源\n點擊「匯入」會將選取的項目合併為一項資源\n如果匯入失敗，可以開啟對應草稿並刪除\n刪除草稿不會刪除其他平台上已繫結的資源';
-
-  @override
-  String get creatorImportNoticeConfirm => '繼續匯入';
-
-  @override
-  String get creatorImportSameResourceHint => '每次匯入請只選擇同一項資源';
-
-  @override
-  String get creatorFullVersionExternalPurchase => '需要外部購買';
-
-  @override
-  String get creatorExternalPurchaseDescription =>
-      '為資源新增購買連結\nBandBBS 聯發使用「第三方購買」，付款事務由你自行處理';
-
-  @override
-  String get creatorExternalPurchaseLink => '購買連結';
-
-  @override
-  String get creatorExternalPurchaseAmount => '金額（CNY）';
-
-  @override
-  String get creatorExternalPurchaseLinkRequired => '請輸入有效的外部購買連結';
-
-  @override
-  String get creatorExternalPurchaseAmountRequired => '請輸入有效的 CNY 金額';
-
-  @override
   String get resourcePurchaseFullVersion => '外部購買';
-
-  @override
-  String get creatorBandBbsOverwritePrevious => '覆蓋上次提交';
-
-  @override
-  String get creatorBandBbsOverwritePreviousDescription => '建立新版本後刪除米壇上一次提交的版本';
 
   @override
   String get deviceHealthDayView => '日';
@@ -11782,6 +9949,62 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
+  String get deviceHealthVitalitySevenDayTotal => '近 7 日累計';
+
+  @override
+  String get deviceHealthVitalityNextTarget => '下一目標';
+
+  @override
+  String deviceHealthMinutes(Object minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String deviceHealthDurationHoursMinutes(Object hours, Object minutes) {
+    return '$hours小時$minutes分';
+  }
+
+  @override
+  String deviceHealthDurationHours(Object hours) {
+    return '$hours小時';
+  }
+
+  @override
+  String deviceHealthDurationMinutes(Object minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String deviceHealthPeriodDay(Object year, Object month, Object day) {
+    return '$year年$month月$day日';
+  }
+
+  @override
+  String deviceHealthPeriodWeek(Object year, Object week) {
+    return '$year年$week週';
+  }
+
+  @override
+  String deviceHealthPeriodMonth(Object year, Object month) {
+    return '$year年$month月';
+  }
+
+  @override
+  String get deviceHealthRouteShowSketch => '切換至向量簡圖';
+
+  @override
+  String get deviceHealthRouteShowMap => '切換至街道底圖';
+
+  @override
+  String get deviceHealthRouteRecenter => '重新置中';
+
+  @override
+  String get deviceHealthRouteStartMark => '起';
+
+  @override
+  String get deviceHealthRouteFinishMark => '終';
+
+  @override
   String get deviceHealthLatestHeartRate => '最近心率';
 
   @override
@@ -11824,151 +10047,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String deviceHealthDebugFiles(Object count) {
     return '$count 個檔案';
   }
-
-  @override
-  String get creatorAccounts => '帳號';
-
-  @override
-  String get creatorPendingItems => '待處理事項';
-
-  @override
-  String get creatorResourceStatus => '資源狀態';
-
-  @override
-  String get creatorOverview => '概覽';
-
-  @override
-  String get creatorManage => '管理';
-
-  @override
-  String get creatorManageUnavailable => '管理功能暫不可用';
-
-  @override
-  String get creatorReviewTab => '審核';
-
-  @override
-  String get creatorReviewQueue => '審核清單';
-
-  @override
-  String get creatorReviewStatus => '審核狀態';
-
-  @override
-  String get creatorReviewActive => '進行中';
-
-  @override
-  String get creatorReviewChangesRequested => '需要修改';
-
-  @override
-  String get creatorReviewDeclined => '已拒絕';
-
-  @override
-  String get creatorReviewClosed => '已關閉';
-
-  @override
-  String get creatorReviewFixedPending => '已修復待複核';
-
-  @override
-  String get creatorNoPendingReviews => '暫無待審核';
-
-  @override
-  String get creatorNoReviews => '暫無審核';
-
-  @override
-  String get creatorNeedsChanges => '需要修改';
-
-  @override
-  String get creatorConnected => '已連接';
-
-  @override
-  String get creatorNotConnected => '未連接';
-
-  @override
-  String get creatorCenterExitTitle => '結束創作者中心';
-
-  @override
-  String get creatorCenterExitMessage => '確定要結束創作者中心嗎？';
-
-  @override
-  String get creatorEditComment => '編輯評論';
-
-  @override
-  String get creatorReply => '回覆';
-
-  @override
-  String creatorReplyingTo(Object id) {
-    return '正在回覆 #$id';
-  }
-
-  @override
-  String creatorReplyPrefix(Object id) {
-    return '回覆 #$id：';
-  }
-
-  @override
-  String get creatorSupplement => '補充說明';
-
-  @override
-  String get creatorModifyResource => '修改資源';
-
-  @override
-  String get creatorAstroBoxReview => 'AstroBox-Repo 審核';
-
-  @override
-  String get creatorGithubPr => 'GitHub 儲存庫與 PR';
-
-  @override
-  String get creatorApplyChanges => '套用修改';
-
-  @override
-  String get creatorUpdatedAt => '更新時間';
-
-  @override
-  String get creatorSubmittedAt => '提交時間';
-
-  @override
-  String get creatorPublicationStatus => '發佈狀態';
-
-  @override
-  String get creatorStageInfo => '編輯資訊';
-
-  @override
-  String get creatorStageFiles => '檔案綁定';
-
-  @override
-  String get creatorStagePublish => '發佈設定';
-
-  @override
-  String get creatorNextStep => '下一步';
-
-  @override
-  String get creatorWatchfaceMissingId => '錶盤辨識失敗或全為零：錶盤缺少 ID，無法上傳';
-
-  @override
-  String get creatorWatchfaceZeroIdTitle => '偵測到錶盤 ID 全為零，請修改後上傳';
-
-  @override
-  String get creatorWatchfacePayloadTooShort => '錶盤檔案過小，無法寫入 ID 欄位';
-
-  @override
-  String get creatorQuickAppMissingPackage => '快應用辨識失敗：快應用缺少套件名稱，無法上傳';
-
-  @override
-  String get creatorVelajsDefaultPackage =>
-      '偵測到快應用套件名為 com.application.watch.demo，這是 VelaJS 專案預設套件名，請先修改後再上傳';
-
-  @override
-  String get creatorFilteredSupport => '過濾支援';
-
-  @override
-  String get creatorSkippedPublication => '略過發佈';
-
-  @override
-  String get creatorAstroBoxUnsupportedDevicesNotice =>
-      '勾選的部分支援裝置暫不支援同步發佈到 AstroBox-Repo，將會過濾這部分裝置的支援宣告';
-
-  @override
-  String get creatorBandBbsUnsupportedDevicesNotice =>
-      '勾選的部分支援裝置暫不支援同步發佈到米壇社群，將會略過這部分裝置的發佈';
 
   @override
   String get errorSppBondRemovalFailed => '無法移除裝置的藍牙配對\n請在手機藍牙設定中取消配對後再試';
@@ -12030,96 +10108,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get deviceSwitchQrImport => '掃描分享 QR 碼匯入現有裝置';
 
   @override
-  String get creatorCollectionReplacePendingDescription =>
-      '提交後將取代待審版本\n已上線版本不受影響';
-
-  @override
-  String get creatorCollectionNoMatchingResources => '暫無同類型資源\n請先在創作者中心建立資源';
-
-  @override
   String get errorRequestTimeout => '請求逾時，請重試';
-
-  @override
-  String get creatorCollectionReplacePendingTitle => '替換待審版本？';
-
-  @override
-  String get creatorCollectionReplaceAndSubmit => '替換並提審';
-
-  @override
-  String get creatorCollectionCreateTitle => '建立合集';
-
-  @override
-  String get creatorCollectionEditTitle => '編輯合集';
-
-  @override
-  String creatorCollectionCurrentRevision(String number) {
-    return '線上版本：$number';
-  }
-
-  @override
-  String creatorCollectionPendingRevision(String number) {
-    return '待審版本：$number';
-  }
-
-  @override
-  String get creatorCollectionHistory => '查看／參考歷史版本';
-
-  @override
-  String get creatorCollectionBody => '正文（Markdown）';
-
-  @override
-  String get creatorMediaIcon => '圖示';
-
-  @override
-  String get creatorMediaCover => '封面';
-
-  @override
-  String get creatorMediaUnset => '未設定';
-
-  @override
-  String get creatorMediaSet => '已設定';
-
-  @override
-  String get creatorCollectionMemberOrder => '成員順序與代表資源';
-
-  @override
-  String get creatorCollectionMemberUnavailable => '資源無法使用，請移除';
-
-  @override
-  String get creatorCollectionSetRepresentative => '設為代表資源';
-
-  @override
-  String get creatorCollectionAddMember => '新增成員';
-
-  @override
-  String get creatorImageReadFailed => '無法讀取圖片';
-
-  @override
-  String get creatorImageProcessFailed => '無法處理圖片';
-
-  @override
-  String get creatorPublicationRetry => '重試發布';
-
-  @override
-  String get creatorTermsLoadFailed => '發布條款載入失敗';
-
-  @override
-  String get creatorReviewItems => '整改項';
-
-  @override
-  String get creatorReviewFixReplied => '已回覆修正';
-
-  @override
-  String get creatorReviewReplyFix => '回覆修正';
-
-  @override
-  String get creatorTermsUpdated => '資源發布條款已更新';
-
-  @override
-  String get creatorPublishingLater => '暫不發布';
-
-  @override
-  String get creatorTermsAgree => '已閱讀並同意';
 
   @override
   String get updateAssetUnavailable => '此版本沒有適用於目前平台的安裝包';
@@ -12694,64 +10683,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get privateStateAccessPromptLinux => '若出現系統解鎖彈窗，請輸入使用者密碼解鎖金鑰圈';
 
   @override
-  String get creatorSubmissionPreview => '檢視提交預覽';
-
-  @override
-  String get creatorResourceBinding => '資源關聯';
-
-  @override
-  String get creatorPublicationIdentity => '發布帳號';
-
-  @override
-  String get creatorPublicationRange => '本次發布';
-
-  @override
-  String get creatorNewPublication => '首次發布';
-
-  @override
-  String get creatorUpdatePublication => '更新已有資源';
-
-  @override
-  String creatorAppendSubmission(String number) {
-    return '追加至 PR #$number';
-  }
-
-  @override
-  String creatorPublicationExcludedDevices(String devices) {
-    return '暫不發布到這些裝置：$devices';
-  }
-
-  @override
-  String get creatorBackToEdit => '返回修改';
-
-  @override
-  String get creatorPackageVersionCodeMissing => '安裝套件缺少有效的版本代碼，請重新打包後上傳';
-
-  @override
-  String get creatorReopenSubmission => '請求重新審核';
-
-  @override
-  String get creatorReopenRequested => '已請求重新審核';
-
-  @override
-  String get creatorFixesForSubmission => '本次已修復的問題';
-
-  @override
-  String get creatorFixNote => '修復說明';
-
-  @override
-  String get creatorNameRequired => '請填寫資源名稱';
-
-  @override
-  String get creatorSummaryRequired => '請填寫資源簡介';
-
-  @override
-  String get creatorSubmitForReview => '提交審核';
-
-  @override
-  String get creatorAstroBoxPRBody => 'PR 說明（選填）';
-
-  @override
   String get autoBackupTitle => '定時備份';
 
   @override
@@ -12908,7 +10839,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsMiAccountRegion => '伺服器區域';
+  String get settingsMiAccountRegion => '小米運動健康地區';
 
   @override
   String get settingsMiAccountRegionCn => '中國大陸 (CN)';
@@ -12920,7 +10851,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settingsMiAccountRegionRu => '俄羅斯 (RU)';
 
   @override
-  String get settingsMiAccountRegionSg => '全球 / 新加坡 (SG)';
+  String get settingsMiAccountRegionSg => '全球 / 新加坡（含港澳台）';
 
   @override
   String get settingsMiAccountRegionUs => '美洲 (US)';
@@ -13079,6 +11010,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get resourceAstroBoxPurchaseMessage =>
       '此資源透過 AstroBox Creator Console 加密上傳\n需購買或取得授權後才能解密\n請改用 AstroBox 開啟';
+
+  @override
+  String get resourceAstroBoxCompatibilityTitle => '加密資源相容性提示';
+
+  @override
+  String get resourceAstroBoxCompatibilityMessage =>
+      '目前尚未支援 AstroBox 新版加密資源\n若安裝失敗，可嘗試使用 AstroBox';
+
+  @override
+  String get resourceAstroBoxCompatibilityContinue => '繼續安裝';
 
   @override
   String get resourceAstroBoxAccessCheckFailed => '無法確認此檔案的存取狀態\n請重試';
@@ -13305,12 +11246,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get deviceNotificationAppsEmpty => '找不到應用程式';
-
-  @override
-  String get updateReminderInbox => '訊息匣通知';
-
-  @override
-  String get inboxNotificationUnread => '您有未讀訊息';
 
   @override
   String get notificationPermissionsSection => '通知權限';
@@ -14303,28 +12238,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get resourceSensitiveContinue => '繼續查看';
 
   @override
-  String get resourceUnlink => '解除綁定';
-
-  @override
-  String get resourceDelisted => '已下架';
-
-  @override
-  String get resourceUnlinkConfirm => '解除綁定後停止聯發\n米壇已發布的資源會保留';
-
-  @override
-  String get resourceDeleteLinkedConfirm => '將刪除米壇已發布的資源並解除關聯\n此操作無法復原';
-
-  @override
   String get resourceExtensionSettings => '擴充設定';
 
   @override
   String get resourceExtensionInvalid => '請輸入有效的 JSON 物件';
-
-  @override
-  String get creatorGitHubDeviceCode => 'GitHub 授權碼';
-
-  @override
-  String get creatorCopyAndContinue => '複製並繼續';
 
   @override
   String get pluginPermissionTcp => '建立 TCP 連線';
@@ -14342,35 +12259,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pluginRetiredFormat => '格式已停用';
 
   @override
-  String get creatorRequestDelisting => '提交下架申請';
-
-  @override
-  String get creatorSubmitPlugin => '提交外掛';
-
-  @override
-  String get creatorPluginSubmitted => '外掛已提交';
-
-  @override
-  String get creatorNoPlugins => '暫無已上架的外掛';
-
-  @override
   String get creatorAstroBoxAccount => 'AstroBox';
-
-  @override
-  String get creatorAstroBoxAccountDescription => '未登入';
-
-  @override
-  String get creatorAccountName => '使用者名稱';
-
-  @override
-  String get creatorAccountPassword => '密碼';
-
-  @override
-  String get creatorEncryptPackages => '加密新上傳的檔案';
-
-  @override
-  String get creatorEncryptPackagesDescription =>
-      '需要 AstroBox Creator Plus 或 Creator Pro 權益';
 
   @override
   String get creatorAstroBoxLoginRequired => '請先登入 AstroBox';
@@ -14397,9 +12286,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get creatorWeekDownloads => '本週下載';
 
   @override
-  String get creatorPublishedCount => '已發布資源';
-
-  @override
   String get creatorTopResource => '下載最多的資源';
 
   @override
@@ -14415,10 +12301,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get creatorStatisticsUnavailable => '此帳號暫不可查看分布統計';
 
   @override
-  String get creatorGitHubLogin => 'GitHub 登入';
+  String get creatorAstroBoxLogout => '登出 AstroBox';
 
   @override
-  String get creatorChooseLoginMethod => '請選擇登入方式';
+  String get creatorAstroBoxSigningIn => '登入中';
 
   @override
   String get creatorAstroBoxLogin => '登入 AstroBox';
@@ -14433,15 +12319,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get resourceContinue => '繼續';
 
   @override
-  String get creatorAddRecommendation => '新增推薦';
-
-  @override
-  String get creatorTranslations => '多語言資料';
-
-  @override
-  String get creatorTrialFiles => '試用檔案';
-
-  @override
   String get creatorUnsupportedInstall => '暫不支援此安裝方式';
 
   @override
@@ -14454,23 +12331,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get creatorLocalDraftsDescription => '本機儲存的草稿和相關檔案';
 
   @override
-  String get creatorUploadRepository => '上傳檔案';
-
-  @override
-  String get creatorUploadComplete => '檔案已上傳';
-
-  @override
-  String get creatorUploadConfirm => '將檔案上傳至你的 GitHub 倉庫\n上傳完成後可提交審核';
-
-  @override
-  String get creatorAuthorizationWaiting => '請在網頁完成登入';
-
-  @override
   String get creatorDayChange => '較昨日變化';
-
-  @override
-  String get githubDeviceFlowUnavailableWeb =>
-      '目前瀏覽器不支援 Device Flow\n請選擇 OAuth 登入';
 
   @override
   String get resourceUpdateLogs => '更新說明';
@@ -14549,16 +12410,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get canopusRestartTitle => '需要重啟設備';
 
   @override
-  String canopusRestartEnabled(String name) {
-    return '模塊 $name 已啟用\n請重啟設備，使更改生效';
-  }
-
-  @override
-  String canopusRestartInstalled(String name) {
-    return '已安装 $name\n請重啟設備，使更改生效';
-  }
-
-  @override
   String canopusManualRestartEnabled(String name) {
     return '模塊 $name 已啟用\n請手動重新啟動裝置，使更改生效';
   }
@@ -14584,27 +12435,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get canopusRejected => '設備未能安装此模塊';
 
   @override
+  String get canopusResponseInvalid => 'Canopus 傳回的資料異常\n請重新啟動裝置後重試';
+
+  @override
   String canopusTargetDetails(String target, String targets) {
     return '當前設備目標：$target\n模塊支持的設備目標：$targets';
   }
 
   @override
   String get canopusIncompatible => '此模塊與設備的 Canopus 不兼容';
-
-  @override
-  String get canopusRestartDevice => '重新啟動裝置';
-
-  @override
-  String get creatorMetadataUnavailable => '資源詳情載入失敗，點擊重試';
-
-  @override
-  String get creatorUploadChanged => '內容已修改\n請重新上傳後再提交審核';
-
-  @override
-  String get creatorRecommendationsEmpty => '暫無符合的內容';
-
-  @override
-  String get creatorTrialFileSelected => '已選擇檔案';
 
   @override
   String get pluginPythonDownloadTitle => '下載 Python 執行環境';
@@ -14793,13 +12632,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get unofficialBuildUnavailable => '以下功能無法使用';
 
   @override
-  String get unofficialFeatureBandBbs => 'BandBBS 帳號登入與聯合發布';
-
-  @override
   String get unofficialFeatureBandBbsLogin => 'BandBBS 帳號登入';
-
-  @override
-  String get unofficialFeatureBandBbsPublish => 'BandBBS 聯合發布';
 
   @override
   String get unofficialFeatureFirmware => '小米韌體線上目錄';

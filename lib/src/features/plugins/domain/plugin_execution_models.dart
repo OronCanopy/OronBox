@@ -26,6 +26,7 @@ class PluginExecutionFailure {
     required this.pluginId,
     required this.pluginName,
     required this.phase,
+    required this.code,
     required this.message,
     required this.occurredAt,
   });
@@ -33,6 +34,7 @@ class PluginExecutionFailure {
   final String pluginId;
   final String pluginName;
   final String phase;
+  final String code;
   final String message;
   final DateTime occurredAt;
 
@@ -40,13 +42,19 @@ class PluginExecutionFailure {
     'pluginId': pluginId,
     'pluginName': pluginName,
     'phase': phase,
+    'code': code,
     'message': message,
     'occurredAt': occurredAt.toIso8601String(),
   };
 }
 
-class PluginExecutionException implements Exception {
-  const PluginExecutionException(this.pluginId, this.pluginName, this.message);
+class PluginExecutionException implements CodedError {
+  const PluginExecutionException(
+    this.pluginId,
+    this.pluginName,
+    this.message, {
+    this.code = 'plugin_error',
+  });
 
   factory PluginExecutionException.fromFailure(
     PluginExecutionFailure failure,
@@ -54,11 +62,20 @@ class PluginExecutionException implements Exception {
     failure.pluginId,
     failure.pluginName,
     failure.message,
+    code: failure.code,
   );
 
   final String pluginId;
   final String pluginName;
+  @override
+  final String code;
+  @override
   final String message;
+  @override
+  Map<String, Object?> get details => {
+    'pluginId': pluginId,
+    'pluginName': pluginName,
+  };
 
   @override
   String toString() => '$pluginName: $message';

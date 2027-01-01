@@ -1,125 +1,93 @@
 # OronBox Privacy Notice
 
-Version: 1.2.0
-Effective upon publication of this revision
+This notice applies to the OronBox app and the official online service. It does not apply to an OronBox Server hosted by a third party.
 
-## 1. Scope
+The official online service is operated by the OronBox operations team (the "maintainers").
 
-This notice applies to the OronBox client and official online services, but does not apply to self-hosted OronBox Server instances, nor does it replace the privacy policies or terms of third-party platforms.
+## 1. Data stored on your device
 
-## 2. Information processed
+The following data is stored on the user's phone or computer and is not uploaded to the official server:
 
-When logging in or authorizing via third-party accounts, official online services process only user identifiers, usernames, avatars, and authorization credentials necessary to verify identity and maintain sessions.
-When using the creator center, the client submits resource metadata, files and catalog changes directly to GitHub and AstroBox-Repo. Enabling BandBBS cross-publishing allows the OronBox server to process the associated configuration, public resource files and synchronization status.
+- Health and workout records
+- Device connection keys
+- Device screenshots, recordings and plugin data
+- AI service settings and keys
+- Resource drafts
 
-After signing in, the client reports current version and platform info to calculate active usage and version distribution; this report excludes any audio streams, health records, workout routes, or device keys.
+## 2. Data processed by the official server
 
-When running locally on user devices, the client processes wearable connection credentials, health records, workout data, device screenshots, and plugin data.
-All such local data is stored exclusively on the current terminal device (mobile device or computer) and is never uploaded to the server.
+After a user signs in, the official server processes the following data:
 
-When processing complaints or security events, complaint materials, ownership proof, and directly relevant evidence records are processed.
-Except where required by law or specific disputes, official services do not collect personal ID documents, biometrics, bank accounts, or other unrelated data.
+- **Account information**: BandBBS user ID, username, avatar and sign-in credentials, used to identify the user and keep them signed in
+- **Sign-in records**: IP address, client information, app version, system platform and sign-in time, used to protect accounts and troubleshoot problems
+- **Usage statistics**: date of use, app version and system platform, used to count active users and see which versions are in use
+- **Cross-publishing data**: publishing credentials, cross-publishing settings and sync results, stored only after the user enables BandBBS cross-publishing
 
-## 3. Purposes
+BandBBS sign-in and publishing credentials are stored encrypted.
 
-Processed information is used exclusively to:
+When a user authorizes a GitHub account through the web page, access tokens pass through the official server during authorization and renewal and are not kept long term.
 
-- Verify user identity and safeguard account security
-- Store, review, display, and distribute app and watchface resources
-- Synchronize publications to third-party platforms per user instruction
-- Maintain client compatibility and diagnose system issues
-- Resolve intellectual property disputes and policy complaints
+The official server is located in Hong Kong, China, where the data above is stored and processed.
 
-Information is strictly never used for advertising, user profiling, or sale to third parties.
+The maintainers will not use the data above for advertising or user profiling, and will not sell it to third parties.
 
-## 4. System permissions and device interactions
+## 3. Data sent to third parties
 
-The client requests necessary operating system permissions to provide local features; users may revoke permissions in system settings at any time:
+When a user uses the following features, the app sends the required data directly to the corresponding service. The recipient handles it under its own privacy policy:
 
-- Camera: Used exclusively when the user scans QR codes.
-- Bluetooth and nearby devices: Used to discover, connect to wearables, and synchronize data.
-- Location: When assisted positioning is enabled, mobile device positions are sent to wearables in real time during workouts to track exercise routes; the client does not record phone routes or upload positions to the server.
-- Local storage capacity: Checks available space locally before downloading offline resources; capacity data is never uploaded to the server.
+| Feature | Data sent | Recipient |
+|---|---|---|
+| Manufacturer account sign-in | Account sign-in information | Xiaomi, OPPO, Zepp |
+| Weather sync | City selected by the user | Xiaomi, OPPO, Open-Meteo |
+| Firmware update check | Device model and firmware version; some manufacturers also require a device identifier | Device manufacturer |
+| Workout route map | Area covered by the route | OpenStreetMap, CARTO |
+| Online speech recognition | Recordings | WeType, Doubao Input Method |
+| AI assistant | Conversation content and the device information needed to complete the request | AI provider configured by the user |
+| Browsing, downloading and publishing resources | Access requests and content submitted by the user | GitHub, AstroBox, BandBBS |
 
-## 5. Speech recognition and experimental features
+Online speech recognition is enabled only after the user confirms. Offline speech recognition processes recordings only on the device.
 
-Speech experimental features process audio only when actively triggered by the user.
-When using offline local recognition, audio is processed entirely on the local device without network transmission.
-When using third-party online recognition test interfaces, audio is sent directly to third-party providers upon user confirmation to transcribe text; third parties process data under their own rules; online services are not called without user confirmation.
+Third-party plugins may access data within the scope authorized by the user and send it to services chosen by the plugin developer.
 
-Operational client logs never record audio streams, transcribed text, or service credentials.
-Voice data is used only transiently during the current session and is not persisted without explicit user export.
+To handle illegal activity, infringement or security incidents, the maintainers may provide necessary information to the relevant platforms, rights holders or authorities.
 
-## 6. Local app data and backup export
+## 4. System permissions
 
-Users can clear local caches or export data backups via application data management.
-Backup archives contain user-selected local data in plain files saved to user-designated local storage; users must safeguard archives and avoid sharing them with untrusted parties.
-Device pairing and authentication keys are included in backups only when explicitly checked by the user.
+- **Bluetooth and nearby devices**: used to find and connect wearable devices
+- **Location**: used for assisted positioning, which provides the phone's location to the wearable device during workouts; the app does not store this location or upload it to the official server
+- **Camera**: used to scan QR codes
 
-Backups do not contain third-party plugin permissions; restoring backups does not automatically authorize plugins.
-Exported files remain under the management and responsibility of the user.
+Users can turn off these permissions in system settings at any time. Related features may then be unavailable.
 
-## 7. Accounts and authorization credentials
+## 5. Backups
 
-The client stores and manages GitHub and AstroBox access tokens, refresh tokens, and expiry information independently.
+Backup files are not encrypted. Users must keep them safe.
 
-GitHub sign-in uses OronBox's registered OAuth App.
-For Device Flow, the client requests the authorization code and exchanges and refreshes tokens directly with GitHub.
-For OAuth, the OronBox server uses the app secret to exchange and refresh tokens and holds the result briefly for delivery.
-The app secret remains on the server.
+Device connection keys are written to a backup only if the user chooses to include them.
 
-AstroBox sign-in opens in an embedded webpage.
-The client handles the callback and exchanges it for tokens directly with AstroBox.
+## 6. Retention
 
-The client uses the BandBBS read access token. Its refresh token is encrypted and refreshed by the OronBox server. BandBBS publishing access and refresh tokens are encrypted on the server for enabled cross-publishing and confirmed deletion. The client also holds an OronBox session for cross-publishing, messages and activity statistics; the user-facing identity is the BandBBS account.
+- Local data is managed by the user and can be cleared in the app at any time
+- Cross-publishing data is deleted after the user unlinks the BandBBS resource
+- Account information, sign-in records and usage statistics are kept until the user requests their deletion or account deletion by email
 
-Credentials are excluded from logs and ordinary draft backups. Signing out or revoking authorization does not delete previously published third-party resources.
+Content already published to BandBBS, GitHub or AstroBox must be deleted on the corresponding platform.
 
-## 8. Storage and publication
+## 7. User rights
 
-Primary processing and storage for official online services are in Hong Kong, China. The client reads resource descriptions, images and files directly from third-party sources. The server retrieves and stores files locally only for enabled BandBBS cross-publishing and does not use R2. Public catalogs, author repositories, pull requests, resource descriptions, media and versions are processed by the respective third-party platforms under their policies.
+Users have the right to access, correct or delete their personal information, withdraw authorization and delete their account.
 
-Local drafts and files remain on the user's device and can be managed and backed up through application data management. Resource access and cross-publishing do not upload health records.
+To exercise these rights, send an email to the address listed in this notice. The maintainers will reply within 15 working days after verifying the user's identity.
 
-## 9. BandBBS cross-publishing
+Signing out in the app only ends the current sign-in. It does not delete data stored on the official server or stop BandBBS cross-publishing that is already enabled.
 
-When enabled, the server periodically reads public catalogs, author repositories and manifests, retrieves the necessary descriptions, images and files, and submits them to BandBBS. Upstream entitlement requirements remain applicable.
+## 8. Minors
 
-The server stores target categories, device-to-file mappings, upstream versions, BandBBS resource identifiers and synchronization errors. Disabling cross-publishing stops future synchronization. Upstream delisting also stops it. Unlinking removes the association while retaining BandBBS resources. Confirmed deletion requests removal of linked resources. Independently downloaded copies are outside this service's control.
+Minors must use OronBox under the guidance of a guardian. Those under 14 must obtain a guardian's consent beforehand.
 
-## 10. Retention and deletion
+## 9. Changes and contact
 
-Local drafts remain until the user deletes them or clears application data. Files no longer referenced by drafts are reclaimed. Completed or expired temporary login transactions are cleared. Client credentials are managed independently upon logout or invalidation.
+If this notice changes materially, the maintainers will notify users in the app and ask for their consent again.
 
-Cross-publishing records remain while linked; unlinking removes them. Failed remote deletion retains the information required for retry.
-
-The server does not automatically delete historical business data or R2 objects. Requests to access, correct or delete personal information are handled through the user-rights contact below.
-
-## 11. User rights
-
-Users have the right to query, correct account info, revoke authorization, delete drafts, and delete accounts; content published to third-party platforms must be handled according to third-party rules.
-Users can submit rights requests via official email; requests are processed within 15 business days after verification.
-
-## 12. Self-hosted instances
-
-Self-hosted OronBox Server instances are independently controlled by their operators.
-Open-source maintainers cannot access or view data in self-hosted instances and bear no compliance responsibility for them.
-
-## 13. Information security
-
-Official online services implement reasonable security measures including encrypted transit, access controls, and data desensitization.
-In security events, maintainers will execute containment and notify affected parties in accordance with law.
-The internet carries inherent risks; users are responsible for safeguarding devices and accounts.
-
-## 14. Minors
-
-This service is intended for users with full civil capacity.
-Minors must use authorization and publishing features under parental or guardian guidance.
-
-## 15. Changes and contact
-
-Notice updates will be announced via the client or official services; material changes will re-obtain user consent, and dispute resolution follows the Terms of Use and Disclaimer.
-
-- Operator: OronBox Operations Team
-- Inquiries: t3164473115@163.com
-- Public discussions: <https://github.com/OronCanopy/OronBox/discussions>
+- Maintainer: OronBox operations team
+- Email: cpwdxbd@gmail.com

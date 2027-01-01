@@ -81,7 +81,8 @@ extension _NgHost on PluginManager {
       'browser.open' => 'browser',
       'http-server.start' => 'http-server',
       'notification.send' || 'notification.remove' => 'notification',
-      'canopusconnect.send' => 'canopusconnect.send',
+      'canopusconnect.send' ||
+      'canopusconnect.send-batch' => 'canopusconnect.send',
       'canopusconnect.listen' ||
       'canopusconnect.unlisten' => 'canopusconnect.listen',
       'thirdpartyapp.launch-qa' ||
@@ -116,6 +117,7 @@ extension _NgHost on PluginManager {
       'interconnect.send-qaic-message' ||
       'register.register-interconnect-recv' ||
       'canopusconnect.send' ||
+      'canopusconnect.send-batch' ||
       'canopusconnect.listen' => jsonEncode([addr, args.elementAtOrNull(1)]),
       'register.register-transport-recv' => jsonEncode([
         addr,
@@ -159,6 +161,7 @@ extension _NgHost on PluginManager {
       'interconnect.send-qaic-message' ||
       'register.register-interconnect-recv' ||
       'canopusconnect.send' ||
+      'canopusconnect.send-batch' ||
       'canopusconnect.listen' ||
       'watchface.set-current-watchface' => args.elementAtOrNull(1)?.toString(),
       'thirdpartyapp.launch-qa' => _jsonMap(

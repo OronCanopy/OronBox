@@ -226,21 +226,6 @@ void main() {
       expect(account.userId, '191699');
     },
   );
-
-  test('BandBBS publishing authorization runs through the host', () async {
-    final host = _AccountHost();
-    final container = ProviderContainer(
-      overrides: [applicationHostProvider.overrideWithValue(host)],
-    );
-    addTearDown(container.dispose);
-
-    await container
-        .read(hostAccountsProvider.notifier)
-        .startBandBbsPublishingAuthorization();
-
-    expect(host.methods, contains('account.bandbbs.publish'));
-    expect(container.read(hostAccountsProvider).bandbbs.isBusy, false);
-  });
 }
 
 class _AccountHost implements OronBoxCommandBus {

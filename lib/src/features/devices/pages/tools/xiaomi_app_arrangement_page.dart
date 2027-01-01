@@ -423,7 +423,7 @@ class _XiaomiAppArrangementPageState
               title: l10n.deviceNotConnected,
             )
           : _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: LoadingIndicator())
           : _error != null
           ? ErrorStateView(
               message: localizedErrorMessage(l10n, _error),
@@ -551,8 +551,7 @@ class _SectionDividerHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.titleSmallEmphasized?.copyWith(
                   fontSize: 13,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -560,9 +559,8 @@ class _SectionDividerHeader extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 '($count)',
-                style: theme.textTheme.labelMedium?.copyWith(
+                style: theme.textTheme.labelMediumEmphasized?.copyWith(
                   color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
                   fontSize: 12,
                 ),
               ),
@@ -614,8 +612,12 @@ class _ReorderableAppTile extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(isTopTile ? radius : 3),
-                  bottom: Radius.circular(isBottomTile ? radius : 3),
+                  top: Radius.circular(
+                    isTopTile ? radius : StyleConstants.radiusExtraSmall,
+                  ),
+                  bottom: Radius.circular(
+                    isBottomTile ? radius : StyleConstants.radiusExtraSmall,
+                  ),
                 ),
                 child: Material(
                   color:

@@ -74,11 +74,12 @@ class OronBoxApiClient {
   }
 }
 
-class OronBoxApiException implements CodedError {
+class OronBoxApiException implements ServerAuthoredError {
   const OronBoxApiException({
     required this.code,
     required this.message,
     required this.details,
+    this.serverAuthored = false,
   });
 
   factory OronBoxApiException.fromDio(
@@ -120,6 +121,7 @@ class OronBoxApiException implements CodedError {
               ? 'request_timeout'
               : 'network_error'),
       message: message,
+      serverAuthored: serverMessage?.isNotEmpty == true,
       details: {
         'stage': stage,
         'endpoint': safeHttpEndpoint(error.requestOptions.uri),
@@ -131,6 +133,8 @@ class OronBoxApiException implements CodedError {
     );
   }
 
+  @override
+  final bool serverAuthored;
   @override
   final String code;
   @override

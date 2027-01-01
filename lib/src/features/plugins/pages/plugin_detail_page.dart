@@ -63,6 +63,7 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
   int _detailRevision = 0;
   int _uiRevision = 0;
   bool _opening = false;
+  Future<void>? _detailRefresh;
 
   @override
   void initState() {
@@ -104,10 +105,6 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
   }
 
   Future<void> _setViewVisibility(bool visible) async {
-    final resuming = visible && _plugin?['running'] != true;
-    if (mounted && resuming) {
-      setState(() => _loadingFeatures = true);
-    }
     try {
       await _execute(
         OronBoxCommand(
@@ -117,11 +114,8 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
       );
       if (mounted && visible) await _refreshDetail();
     } catch (error) {
+      if (error is CommandError && error.code == 'cancelled') return;
       if (mounted && visible) setState(() => _error = error);
-    } finally {
-      if (mounted && resuming) {
-        setState(() => _loadingFeatures = false);
-      }
     }
   }
 
@@ -148,6 +142,7 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
     if (!mounted ||
         !_viewVisible ||
         _plugin == null ||
+        _plugin!['safeMode'] == true ||
         _plugin!['retired'] == true ||
         _plugin!['enabled'] == false) {
       return;
@@ -155,25 +150,31 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
     await _openFeatures();
   }
 
-  Future<void> _refreshDetail() async {
+  Future<void> _refreshDetail() => _detailRefresh = _fetchDetail();
+
+  Future<void> _fetchDetail() async {
     final revision = ++_detailRevision;
     final uiRevision = _uiRevision;
     try {
       final detail = (await _execute(
         OronBoxCommand(method: 'plugin.get', params: {'id': widget.pluginId}),
       ) as Map).cast<String, Object?>();
-      if (!mounted || revision != _detailRevision) return;
+      if (!mounted) return;
+      // Callers rely on the newest state, not on a superseded response.
+      if (revision != _detailRevision) return await _detailRefresh;
       setState(() {
         _plugin = detail;
-        if (detail['failure'] case final Map failure) {
-          _error = CommandError('plugin_error', failure['message'].toString());
-        } else if (detail['running'] == true) {
-          _error = null;
+        _error = null;
+        if (detail case {'state': 'failed', 'failure': final Map failure}) {
+          _error = CommandError(
+            failure['code'] as String,
+            failure['message'] as String,
+          );
         }
         if (uiRevision == _uiRevision && detail.containsKey('ui')) {
           _nodes = detail['ui'];
         }
-        if (detail['enabled'] == false || detail['running'] == false) {
+        if (detail['enabled'] == false || detail['state'] != 'running') {
           _nodes = null;
           _webTitle = '';
           _webBack = null;
@@ -191,35 +192,35 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
   }
 
   Future<void> _openFeatures() async {
-    if (!mounted || !_viewVisible || _opening || _plugin?['retired'] == true) {
+    if (!mounted ||
+        !_viewVisible ||
+        _opening ||
+        _plugin?['safeMode'] == true ||
+        _plugin?['retired'] == true) {
       return;
     }
     _opening = true;
-    final uiRevision = _uiRevision;
     setState(() {
       _loadingFeatures = true;
       _error = null;
     });
-    _attached = true;
     try {
       if (_plugin?['runtime'] == 'python') {
         if (!await ensurePythonPluginRuntime(context)) {
           if (mounted) {
-            setState(() {
-              _loadingFeatures = false;
-              _error = const CommandError('plugin_python_runtime_missing', '');
-            });
+            setState(
+              () => _error = const CommandError(
+                'plugin_python_runtime_missing',
+                '',
+              ),
+            );
           }
-          _attached = false;
           return;
         }
-        if (!mounted || !_viewVisible) {
-          _attached = false;
-          if (mounted) setState(() => _loadingFeatures = false);
-          return;
-        }
+        if (!mounted || !_viewVisible) return;
       }
-      final nodes = await _execute(
+      _attached = true;
+      await _execute(
         OronBoxCommand(
           method: 'plugin.view.attach',
           params: {
@@ -229,25 +230,30 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
           },
         ),
       );
-      if (mounted) {
-        setState(() {
-          if (uiRevision == _uiRevision) _nodes = nodes;
-          _loadingFeatures = false;
-        });
-      }
+      if (!mounted) return;
+      await _refreshDetail();
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = error;
-          _loadingFeatures = false;
-        });
+      if (!mounted) return;
+      if (error is CommandError && error.code == 'cancelled') {
+        await _refreshDetail();
+      } else {
+        setState(() => _error = error);
       }
     } finally {
       _opening = false;
+      if (mounted) setState(() => _loadingFeatures = false);
     }
   }
 
   void _handleEvent(CommandEvent event) {
+    if (event.event == 'plugin.safeMode') {
+      unawaited(
+        !_attached && event.data['enabled'] == false
+            ? _load()
+            : _refreshDetail(),
+      );
+      return;
+    }
     if (event.data['id']?.toString() != widget.pluginId) return;
     if (event.event == 'plugin.state') {
       unawaited(_refreshDetail());
@@ -262,8 +268,6 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
         _uiRevision++;
         setState(() {
           _nodes = event.data['nodes'];
-          _loadingFeatures = false;
-          _error = null;
         });
       }
     }
@@ -316,9 +320,7 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
       return;
     }
     await _refreshDetail();
-    if (mounted &&
-        _plugin?['enabled'] != false &&
-        _plugin?['running'] != true) {
+    if (mounted && _plugin?['enabled'] != false && !_attached) {
       await _openFeatures();
     }
   }
@@ -348,6 +350,7 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
         ),
       );
     } catch (error) {
+      if (error is CommandError && error.code == 'cancelled') return;
       if (mounted) {
         appScaffoldMessengerOf(context).showSnackBar(
           SnackBar(
@@ -362,6 +365,12 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
 
   Widget _features() {
     final l10n = AppLocalizations.of(context)!;
+    if (_plugin?['safeMode'] == true) {
+      return EmptyStateView(
+        icon: Icons.shield_outlined,
+        title: l10n.pluginSafeModeTitle,
+      );
+    }
     if (_plugin?['enabled'] == false) {
       return EmptyStateView(
         icon: Icons.extension_off_outlined,
@@ -374,10 +383,16 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
         onRetry: _plugin == null ? _load : _openFeatures,
       );
     }
-    if (_loadingFeatures || _plugin == null) {
-      return const Center(child: CircularProgressIndicator());
+    if (_loadingFeatures ||
+        _plugin == null ||
+        const {
+          'updating',
+          'starting',
+          'suspended',
+        }.contains(_plugin?['state'])) {
+      return const Center(child: LoadingIndicator());
     }
-    if (_plugin?['running'] == false) {
+    if (_plugin?['state'] == 'stopped') {
       return EmptyStateView(
         icon: Icons.stop_circle_outlined,
         title: l10n.pluginStopped,
@@ -385,9 +400,7 @@ class _PluginDetailPageState extends ConsumerState<PluginDetailPage> {
     }
     if (_plugin?['apiLevel'] == 5 &&
         _plugin?['webEntry'] != null &&
-        _attached &&
-        !_loadingFeatures &&
-        _error == null) {
+        _attached) {
       return PluginWebContent(
         key: ValueKey('${widget.pluginId}:${_plugin?['webGeneration']}'),
         pluginId: widget.pluginId,
@@ -565,7 +578,8 @@ class _PluginUiPageState extends ConsumerState<PluginUiPage> {
   }
 
   void _handleEvent(CommandEvent event) {
-    if (event.event == 'plugin.state' && event.data['id'] == widget.pluginId) {
+    if (event.event == 'plugin.safeMode' ||
+        event.event == 'plugin.state' && event.data['id'] == widget.pluginId) {
       unawaited(_checkSession());
       return;
     }
@@ -587,14 +601,13 @@ class _PluginUiPageState extends ConsumerState<PluginUiPage> {
     final result = await _host.execute(
       OronBoxCommand(method: 'plugin.get', params: {'id': widget.pluginId}),
     );
-    if (!mounted || result.value is! Map) return;
+    if (!mounted || revision != _uiRevision || result.value is! Map) return;
     final detail = result.value as Map;
-    if (detail['running'] == false ||
-        (detail['running'] == true && detail['page'] == null)) {
+    if (detail['state'] != 'running' || detail['page'] == null) {
       if (ModalRoute.of(context)?.isCurrent == true) {
         await Navigator.of(context).maybePop();
       }
-    } else if (detail['page'] != null && revision == _uiRevision) {
+    } else {
       setState(() => _nodes = detail['page']);
     }
   }
@@ -612,7 +625,9 @@ class _PluginUiPageState extends ConsumerState<PluginUiPage> {
         ),
       );
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || error is CommandError && error.code == 'cancelled') {
+        return;
+      }
       appScaffoldMessengerOf(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -634,7 +649,7 @@ class _PluginUiPageState extends ConsumerState<PluginUiPage> {
     final l10n = AppLocalizations.of(context)!;
     final title = _pluginName ?? l10n.pluginFeatures;
     final body = _nodes == null && _error == null
-        ? const Center(child: CircularProgressIndicator())
+        ? const Center(child: LoadingIndicator())
         : _error != null && _nodes == null
         ? ErrorStateView(
             message: localizedErrorMessage(l10n, _error),

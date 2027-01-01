@@ -1,14 +1,14 @@
+import 'package:oronbox/src/app/integrations/file_open_handler.dart';
+
 import '../widgets/resource_external_link.dart';
 
 import 'dart:async';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
-import 'package:oronbox/src/app/utils/picked_file.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/app/widgets/network_img_layer.dart';
@@ -26,23 +26,10 @@ import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/services/install_queue_notifier.dart';
 import 'package:oronbox/src/features/resources/services/resource_task_status.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_install_confirmation.dart';
+import 'package:oronbox/src/features/resources/widgets/resource_type_icon.dart';
 
 class QueuePage extends ConsumerWidget {
   const QueuePage({super.key});
-
-  Future<void> _pickAndInstall(BuildContext context, WidgetRef ref) async {
-    final file = await pickFileData(
-      type: FileType.any,
-      loadBytes: shouldLoadPickedFileData,
-    );
-    final selected = file?.xFile;
-    if (selected == null || !context.mounted) return;
-    await confirmAndEnqueueResourceFile(
-      context: context,
-      ref: ref,
-      file: selected,
-    );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -55,7 +42,7 @@ class QueuePage extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: l10n.install,
-            onPressed: () => _pickAndInstall(context, ref),
+            onPressed: () => FileOpenHandler.pick(context),
           ),
         ],
       ),
@@ -76,43 +63,21 @@ class QueuePage extends ConsumerWidget {
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: _PanelWrapper(child: downloadList)),
-                      Container(
-                        width: 1,
-                        margin: const EdgeInsets.symmetric(vertical: 12),
-                        color: Theme.of(context).colorScheme.outlineVariant
-                            .withValues(alpha: 0.5),
-                      ),
-                      Expanded(child: _PanelWrapper(child: installList)),
+                      Expanded(child: downloadList),
+                      const SizedBox(width: 12),
+                      Expanded(child: installList),
                     ],
                   )
                 : Column(
                     children: [
                       Expanded(child: downloadList),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Divider(height: 1),
-                      ),
+                      const SizedBox(height: 12),
                       Expanded(child: installList),
                     ],
                   ),
           );
         },
       ),
-    );
-  }
-}
-
-class _PanelWrapper extends StatelessWidget {
-  const _PanelWrapper({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-      child: child,
     );
   }
 }
@@ -208,7 +173,7 @@ class _InstallQueuePanel extends ConsumerWidget {
               tooltip: l10n.queueClear,
             ),
           const SizedBox(width: 8),
-          IconButton(
+          IconButton.filled(
             onPressed: running
                 ? notifier.pause
                 : canStart
@@ -229,7 +194,7 @@ class _InstallQueuePanel extends ConsumerWidget {
             subtitle: 'Host · ${task.method}',
             status: _hostTaskStatus(task),
             progress: task.progress,
-            error: task.error,
+            error: taskErrorText(l10n, task.errorCode, task.error),
             onRemove: () => unawaited(
               task.isTerminal
                   ? removeHostTask(ref.read(applicationHostProvider), task.id)
@@ -244,13 +209,13 @@ class _InstallQueuePanel extends ConsumerWidget {
         for (final task in state.tasks)
           _QueueTile(
             key: ValueKey('install-${task.id}'),
-            icon: _installIcon(task.type),
+            icon: resourceTypeIcon(task.type),
             iconUrl: task.iconUrl ?? task.resource?.iconUrl?.toString(),
             title: task.name,
             subtitle: _installTaskDescription(l10n, task),
             status: task.status,
             progress: task.progress,
-            error: task.errorCode ?? task.error,
+            error: taskErrorText(l10n, task.errorCode, task.error),
             errorDetails: task.errorDetails,
             onRemove: () => notifier.remove(task.id),
             onRetry: task.status == ResourceTaskStatus.failed && task.canRetry
@@ -345,41 +310,47 @@ class _QueuePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-              ),
-              if (action != null) action!,
-            ],
-          ),
-        ),
-        Expanded(
-          child: children.isEmpty
-              ? EmptyStateView(
-                  compact: true,
-                  icon: Icons.checklist_outlined,
-                  title: emptyText,
-                )
-              : ListView.separated(
-                  padding: EdgeInsets.only(
-                    bottom: bottomContentPadding(context, extra: 16),
+    return Material(
+      color: Theme.of(context).colorScheme.surfaceBright,
+      borderRadius: BorderRadius.circular(StyleConstants.radiusLargeIncreased),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMediumEmphasized,
+                    ),
                   ),
-                  itemCount: children.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 8),
-                  itemBuilder: (context, index) => children[index],
-                ),
-        ),
-      ],
+                  if (action != null) action!,
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: children.isEmpty
+                ? EmptyStateView(
+                    compact: true,
+                    icon: Icons.checklist_outlined,
+                    title: emptyText,
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                    itemCount: children.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
+                    itemBuilder: (context, index) => children[index],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -427,35 +398,43 @@ class _QueueTile extends StatelessWidget {
       try {
         final data = UriData.parse(url);
         final bytes = data.contentAsBytes();
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: data.mimeType == 'image/svg+xml'
-              ? SvgPicture.memory(
-                  bytes,
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => fallback(),
-                )
-              : Image.memory(
-                  bytes,
-                  width: 40,
-                  height: 40,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => fallback(),
-                ),
+        return ClipOval(
+          child: SizedBox.square(
+            dimension: 40,
+            child: data.mimeType == 'image/svg+xml'
+                ? SvgPicture.memory(
+                    bytes,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => fallback(),
+                  )
+                : Image.memory(
+                    bytes,
+                    width: 40,
+                    height: 40,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => fallback(),
+                  ),
+          ),
         );
       } on FormatException {
         return fallback();
       }
     }
-    return NetworkImgLayer(
-      src: url,
-      width: 40,
-      height: 40,
-      type: 'resource',
-      memCacheWidth: 96,
-      memCacheHeight: 96,
+    return ClipOval(
+      child: SizedBox.square(
+        dimension: 40,
+        child: NetworkImgLayer(
+          src: url,
+          width: 40,
+          height: 40,
+          type: 'resource',
+          borderRadius: BorderRadius.zero,
+          memCacheWidth: 96,
+          memCacheHeight: 96,
+        ),
+      ),
     );
   }
 
@@ -469,8 +448,8 @@ class _QueueTile extends StatelessWidget {
         status == ResourceTaskStatus.installing;
 
     return Material(
-      color: colorScheme.surface,
-      borderRadius: BorderRadius.circular(12),
+      color: colorScheme.surfaceContainer,
+      borderRadius: BorderRadius.circular(StyleConstants.radiusMedium),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         leading: _artwork(context),
@@ -532,21 +511,11 @@ ResourceTaskStatus _hostTaskStatus(HostTaskView task) =>
       activity: ResourceTaskActivity.install,
     );
 
-IconData _installIcon(LocalDeviceInstallType type) {
-  return switch (type) {
-    LocalDeviceInstallType.app => Icons.apps_outlined,
-    LocalDeviceInstallType.watchface => Icons.watch_outlined,
-    LocalDeviceInstallType.firmware => Icons.memory_outlined,
-    LocalDeviceInstallType.canopus => Icons.extension_outlined,
-    LocalDeviceInstallType.resPack => Icons.inventory_2_outlined,
-  };
-}
-
 IconData _statusIcon(ResourceTaskStatus status, IconData fallback) {
   return switch (status) {
     ResourceTaskStatus.pending => fallback,
     ResourceTaskStatus.downloading => Icons.downloading,
-    ResourceTaskStatus.installing => Icons.memory,
+    ResourceTaskStatus.installing => fallback,
     ResourceTaskStatus.completed => Icons.check_circle_outline,
     ResourceTaskStatus.failed => Icons.error_outline,
   };

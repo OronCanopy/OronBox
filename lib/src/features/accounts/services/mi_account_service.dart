@@ -210,17 +210,10 @@ class MiAccountService {
   static const _sessionKey = PrivateAppState.miToken;
   static const _sdkVersion = 'accountsdk-18.8.15';
   static const _healthSid = 'miothealth';
-  static String serviceLoginUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
-      'https://${region.hostPrefix}account.xiaomi.com/pass/serviceLogin?sid=$_healthSid&_json=true';
-  static String serviceLoginAuthUrl([
-    MiAccountRegion region = MiAccountRegion.cn,
-  ]) => 'https://${region.hostPrefix}account.xiaomi.com/pass/serviceLoginAuth2';
-  static String deviceListUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
-      'https://${region.hostPrefix}hlth.io.mi.com/app/v1/source/get_source_list';
-  static String stsCallbackUrl([MiAccountRegion region = MiAccountRegion.cn]) =>
-      'https://${region.hostPrefix}sts-hlth.io.mi.com/healthapp/sts';
-  static String agpsUrl(MiAccountRegion region, {required bool online}) =>
-      'https://${region.hostPrefix}hlth.io.mi.com/healthapp/agps/${online ? 'get_online_file' : 'get_offline_file'}';
+  static const _serviceLoginUrl =
+      'https://account.xiaomi.com/pass/serviceLogin?sid=$_healthSid&_json=true';
+  static const _serviceLoginAuthUrl =
+      'https://account.xiaomi.com/pass/serviceLoginAuth2';
 
   static const defaultUserAgent =
       'Mozilla/5.0 (Linux; Android 13; OronBox) AppleWebKit/537.36 '
@@ -284,12 +277,9 @@ class MiAccountService {
       ..set('passToken', token.passToken);
     if (token.cUserId.isNotEmpty) cookieJar.set('cUserId', token.cUserId);
 
-    late final Response<String> response;
+    late final Map<String, dynamic> body;
     try {
-      response = await _dio.get<String>(
-        serviceLoginUrl(token.region),
-        options: _requestOptions(userAgent, cookieJar),
-      );
+      body = await _serviceLogin(userAgent, cookieJar);
     } on DioException catch (error) {
       final status = error.response?.statusCode;
       if (_isSessionFailureStatus(status)) {
@@ -298,12 +288,6 @@ class MiAccountService {
       }
       rethrow;
     }
-    cookieJar.mergeSetCookie(response.headers);
-
-    final body = _fillAuthResponseFromHeaders(
-      _decodeJsonBody(response.data),
-      response.headers,
-    );
     final code = _parseCode(body);
     final requiresInteractiveLogin =
         (body['_sign']?.toString() ?? '').isNotEmpty ||
@@ -343,24 +327,27 @@ class MiAccountService {
   /// failed. A login started concurrently must not be removed by an older
   /// request completing later.
   Future<void> invalidateStoredToken(MiAccountToken token) async {
-    final removed = await PrivateAppState.instance.update(
-      {_sessionKey: null},
-      when: (current) {
-        final raw = current[_sessionKey] as String?;
-        if (raw == null) return false;
-        try {
-          final stored = MiAccountToken.fromJson(
-            (jsonDecode(raw) as Map).cast(),
-          );
-          return stored != null && _sameSession(stored, token);
-        } catch (_) {
-          return false;
-        }
-      },
-    );
+    final removed = await PrivateAppState.instance.update({
+      _sessionKey: null,
+    }, when: (current) => _matchesStoredSession(current, token));
     if (!removed) return;
     _log.warning(
       'Xiaomi account session invalidated after authentication failure',
+    );
+  }
+
+  Future<Map<String, dynamic>> _serviceLogin(
+    String userAgent,
+    _CookieJar cookieJar,
+  ) async {
+    final response = await _dio.get<String>(
+      _serviceLoginUrl,
+      options: _requestOptions(userAgent, cookieJar),
+    );
+    cookieJar.mergeSetCookie(response.headers);
+    return _fillAuthResponseFromHeaders(
+      _decodeJsonBody(response.data),
+      response.headers,
     );
   }
 
@@ -375,13 +362,7 @@ class MiAccountService {
       ..set('sdkVersion', _sdkVersion)
       ..set('deviceId', deviceId);
 
-    final step1 = await _dio.get<String>(
-      serviceLoginUrl(region),
-      options: _requestOptions(userAgent, cookieJar),
-    );
-    cookieJar.mergeSetCookie(step1.headers);
-
-    final step1Body = _decodeJsonBody(step1.data);
+    final step1Body = await _serviceLogin(userAgent, cookieJar);
     final sign = step1Body['_sign']?.toString();
     if (sign == null || sign.isEmpty) {
       return _finishLogin(
@@ -393,6 +374,14 @@ class MiAccountService {
       );
     }
 
+    final callback = step1Body['callback'];
+    final qs = step1Body['qs'];
+    if (callback is! String ||
+        callback.isEmpty ||
+        qs is! String ||
+        qs.isEmpty) {
+      throw const FormatException('Missing Xiaomi login metadata');
+    }
     final passwordHash = md5
         .convert(utf8.encode(password))
         .toString()
@@ -400,21 +389,24 @@ class MiAccountService {
     final form = <String, String>{
       'sid': _healthSid,
       'hash': passwordHash,
-      'callback': stsCallbackUrl(region),
-      'qs': '%3Fsid%3Dmiothealth%26_json%3Dtrue',
+      'callback': callback,
+      'qs': qs,
       'user': username,
       '_sign': sign,
       '_json': 'true',
     };
 
     final step2 = await _dio.post<String>(
-      serviceLoginAuthUrl(region),
+      _serviceLoginAuthUrl,
       data: form,
       options: _requestOptions(userAgent, cookieJar),
     );
     cookieJar.mergeSetCookie(step2.headers);
 
-    final step2Body = _decodeJsonBody(step2.data);
+    final step2Body = _fillAuthResponseFromHeaders(
+      _decodeJsonBody(step2.data),
+      step2.headers,
+    );
     if ((step2Body['_sign']?.toString() ?? '').isNotEmpty) {
       throw StateError('Xiaomi account login returned another credential step');
     }
@@ -433,7 +425,7 @@ class MiAccountService {
   }) async {
     final body = await _miServiceCallEncrypted(
       token: token,
-      url: deviceListUrl(token.region),
+      url: 'https://${token.region.healthHost}/app/v1/source/get_source_list',
       paramsPlain: const {'data': '{"page_size":50,"status":1}'},
       userAgent: userAgent,
     );
@@ -468,11 +460,11 @@ class MiAccountService {
     required String model,
     String userAgent = defaultUserAgent,
   }) async {
-    final url = agpsUrl(token.region, online: online);
+    final path = '/agps/${online ? 'get_online_file' : 'get_offline_file'}';
     final body = await _miServiceCallEncrypted(
       token: token,
-      url: url,
-      signaturePath: '/agps/${online ? 'get_online_file' : 'get_offline_file'}',
+      url: 'https://${token.region.healthHost}/healthapp$path',
+      signaturePath: path,
       paramsPlain: {
         'data': jsonEncode({
           'source': source,
@@ -519,33 +511,14 @@ class MiAccountService {
       ..set('deviceId', deviceId)
       ..mergeCookieHeader(cookieHeader);
 
-    Map<String, dynamic>? lastCredentialStepBody;
     for (var attempt = 0; attempt < 3; attempt += 1) {
       if (attempt > 0) {
         await Future<void>.delayed(Duration(milliseconds: 700 * attempt));
       }
 
-      final step1 = await _dio.get<String>(
-        serviceLoginUrl(region),
-        options: _requestOptions(userAgent, cookieJar),
-      );
-      cookieJar.mergeSetCookie(step1.headers);
-
-      final body = _fillAuthResponseFromHeaders(
-        _decodeJsonBody(step1.data),
-        step1.headers,
-      );
+      final body = await _serviceLogin(userAgent, cookieJar);
       if ((body['_sign']?.toString() ?? '').isNotEmpty) {
-        lastCredentialStepBody = body;
         continue;
-      }
-
-      final notificationUrl = body['notificationUrl']?.toString();
-      if (notificationUrl != null && notificationUrl.trim().isNotEmpty) {
-        throw MiAccountTwoFactorRequired(
-          url: notificationUrl,
-          deviceId: deviceId,
-        );
       }
 
       return _finishLogin(
@@ -557,8 +530,7 @@ class MiAccountService {
       );
     }
     throw StateError(
-      'Verified Xiaomi 2FA session still requires account credentials'
-      '${lastCredentialStepBody == null ? '' : ' after retry'}',
+      'Verified Xiaomi 2FA session still requires account credentials',
     );
   }
 
@@ -567,7 +539,7 @@ class MiAccountService {
     required String userAgent,
     required String deviceId,
     required _CookieJar cookieJar,
-    MiAccountRegion region = MiAccountRegion.cn,
+    required MiAccountRegion region,
   }) async {
     final code = _parseCode(authResp);
     final ssecurity = authResp['ssecurity']?.toString() ?? '';
@@ -630,7 +602,7 @@ class MiAccountService {
       throw ArgumentError.value(step, 'step');
     }
     final url = Uri.https(
-      '${token.region.hostPrefix}hlth.io.mi.com',
+      token.region.healthHost,
       '/healthapp/bind/$step',
       locale == null ? null : {'locale': locale},
     );
@@ -652,7 +624,9 @@ class MiAccountService {
     }
     final result = payload['result'];
     if (result is! Map<String, dynamic>) {
-      throw FormatException('Xiaomi binding response is missing result ($step)');
+      throw FormatException(
+        'Xiaomi binding response is missing result ($step)',
+      );
     }
     return result;
   }
@@ -834,6 +808,8 @@ class MiAccountService {
   }
 
   bool _sameSession(MiAccountToken first, MiAccountToken second) =>
+      first.region == second.region &&
+      first.userId == second.userId &&
       first.ssecurity == second.ssecurity &&
       first.serviceToken == second.serviceToken;
 
@@ -841,15 +817,24 @@ class MiAccountService {
     MiAccountToken previous,
     MiAccountToken refreshed,
   ) async {
-    final stored = await loadStoredToken();
-    if (stored == null || !_sameRefreshSource(stored, previous)) return;
-    await persistToken(refreshed);
+    await PrivateAppState.instance.update({
+      _sessionKey: jsonEncode(refreshed.toJson()),
+    }, when: (current) => _matchesStoredSession(current, previous));
   }
 
-  bool _sameRefreshSource(MiAccountToken first, MiAccountToken second) =>
-      first.userId == second.userId &&
-      first.deviceId == second.deviceId &&
-      first.passToken == second.passToken;
+  bool _matchesStoredSession(
+    Map<String, Object?> current,
+    MiAccountToken token,
+  ) {
+    final raw = current[_sessionKey] as String?;
+    if (raw == null) return false;
+    try {
+      final stored = MiAccountToken.fromJson((jsonDecode(raw) as Map).cast());
+      return stored != null && _sameSession(stored, token);
+    } catch (_) {
+      return false;
+    }
+  }
 
   String _generateNonce(int millis) {
     final random = Random.secure();

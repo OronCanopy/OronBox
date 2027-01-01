@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:oronbox/src/core/errors/coded_error.dart';
+
 bool isRetiredPluginPermission(String capability) =>
     capability.trim().toLowerCase() == 'network';
 
@@ -54,11 +56,15 @@ class PluginPermissionRequest {
   };
 }
 
-class PluginPermissionException implements Exception {
+class PluginPermissionException implements CodedError {
   const PluginPermissionException(this.code, this.message);
 
+  @override
   final String code;
+  @override
   final String message;
+  @override
+  Object? get details => null;
 
   @override
   String toString() => 'PluginPermissionException($code, $message)';

@@ -1,28 +1,29 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/widgets/app_state_view.dart';
+import 'package:oronbox/src/app/widgets/page_section_switch.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
 import 'package:oronbox/src/data/bandbbs/bandbbs_resource_provider.dart';
-import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
-import 'package:oronbox/src/features/messages/application/message_center.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/controllers/resource_filter_controller.dart';
 import 'package:oronbox/src/features/resources/pages/resource_library_view.dart';
+
+import 'creator/creator_overview_page.dart';
 
 export 'package:oronbox/src/features/resources/pages/resource_library_view.dart'
     show enabledCommunitySources;
 
 class ResourcesPage extends ConsumerWidget {
-  const ResourcesPage({super.key});
+  const ResourcesPage({super.key, this.creator = false});
+  final bool creator;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final mode = ref.watch(resourceModeControllerProvider);
     final clean = ref.watch(appSettingsProvider).clean;
     final showExplore = clean.resourceLibraryEnabled && clean.hasResourceSource;
     final showCreator = clean.creatorEnabled;
@@ -36,115 +37,68 @@ class ResourcesPage extends ConsumerWidget {
         ),
       );
     }
-    final displayMode = mode == ResourceMode.creator && showCreator
-        ? ResourceMode.creator
-        : showExplore
-        ? ResourceMode.library
-        : ResourceMode.creator;
+    final viewingCreator = showCreator && (creator || !showExplore);
     return Scaffold(
       appBar: SysAppBar(
         title: Text(l10n.exploreTab),
         actions: [
-          if (displayMode == ResourceMode.library) const CommunitySourceMenu(),
-          IconButton(
-            tooltip: l10n.refresh,
-            icon: const Icon(Icons.refresh),
-            onPressed: () {
-              final catalog = ref.read(communityCatalogProvider);
-              if (catalog is BandBbsCatalog) {
-                catalog.clearCategoryCache();
-                ref.invalidate(bandbbsCategoryTreeProvider);
-              }
-              ref.invalidate(communityCatalogDevicesProvider);
-              ref.read(resourceRefreshProvider.notifier).refresh();
-            },
-          ),
-          if (clean.inboxEnabled) ...[
-            if (ref.watch(
-              hostAccountsProvider.select((s) => s.bandbbs.isSignedIn),
-            ))
-              _InboxAction(
-                unread: ref.watch(messageCenterProvider).value?.unread ?? 0,
-              ),
+          if (viewingCreator)
+            const CreatorOverviewActions()
+          else ...[
+            const CommunitySourceMenu(),
+            IconButton(
+              tooltip: l10n.refresh,
+              icon: const Icon(Icons.refresh),
+              onPressed: () {
+                final catalog = ref.read(communityCatalogProvider);
+                if (catalog is BandBbsCatalog) {
+                  catalog.clearCategoryCache();
+                  ref.invalidate(bandbbsCategoryTreeProvider);
+                }
+                ref.invalidate(communityCatalogDevicesProvider);
+                ref.read(resourceRefreshProvider.notifier).refresh();
+              },
+            ),
           ],
         ],
       ),
       body: Column(
         children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: StyleConstants.pageMaxWidth,
-              ),
+          if (showExplore && showCreator)
+            SafeArea(
+              top: false,
+              bottom: false,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: StyleConstants.pagePadding,
-                  vertical: 8,
                 ),
-                child: SegmentedButton<ResourceMode>(
-                  showSelectedIcon: false,
-                  style: ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    side: WidgetStateProperty.all(BorderSide.none),
-                    backgroundColor: WidgetStateProperty.resolveWith((states) {
-                      if (states.contains(WidgetState.selected)) {
-                        return Theme.of(context).colorScheme.secondaryContainer;
-                      }
-                      return Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest
-                          .withValues(alpha: 0.5);
-                    }),
-                  ),
-                  segments: [
-                    if (showExplore)
-                      ButtonSegment(
-                        value: ResourceMode.library,
-                        label: Text(
-                          l10n.resourceLibrary,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        icon: const Icon(Icons.library_books_outlined),
-                      ),
-                    if (showCreator)
-                      ButtonSegment(
-                        value: ResourceMode.creator,
-                        label: Text(
-                          l10n.creatorCenter,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        icon: const Icon(Icons.create_outlined),
-                      ),
-                  ],
-                  selected: {displayMode},
-                  onSelectionChanged: (value) {
-                    final selected = value.first;
-                    if (selected == ResourceMode.creator) {
-                      context.push('/resources/creator');
-                      return;
-                    }
-                    ref
-                        .read(resourceModeControllerProvider.notifier)
-                        .setMode(selected);
+                child: PageSectionSwitch(
+                  labels: (l10n.resourceLibrary, l10n.creatorCenter),
+                  icons: (Icons.library_books_outlined, Icons.create_outlined),
+                  index: viewingCreator ? 1 : 0,
+                  onChanged: (index) {
+                    FocusScope.of(context).unfocus();
+                    context.go(
+                      index == 1 ? '/resources?tab=creator' : '/resources',
+                    );
                   },
                 ),
               ),
-            ),
-          ),
+            )
+          else
+            const SizedBox(height: StyleConstants.cardSpace),
           Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: showExplore
-                  ? const ResourceLibraryView(key: ValueKey('library'))
-                  : EmptyStateView(
-                      icon: Icons.library_books_outlined,
-                      title: l10n.resourceFeaturesDisabledTitle,
-                    ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (showExplore)
+                  Visibility(
+                    visible: !viewingCreator,
+                    maintainState: true,
+                    child: const ResourceLibraryView(),
+                  ),
+                if (viewingCreator) const CreatorOverviewPage(),
+              ],
             ),
           ),
         ],
@@ -172,21 +126,3 @@ class ResourceRouteObserver extends RouteObserver<ModalRoute<dynamic>> {
 }
 
 final resourceRouteObserver = ResourceRouteObserver();
-
-class _InboxAction extends StatelessWidget {
-  const _InboxAction({required this.unread});
-
-  final int unread;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: AppLocalizations.of(context)!.inbox,
-    onPressed: () => context.push('/inbox'),
-    icon: unread > 0
-        ? Badge(
-            label: Text('$unread'),
-            child: const Icon(Icons.notifications_outlined),
-          )
-        : const Icon(Icons.notifications_outlined),
-  );
-}

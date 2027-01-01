@@ -49,8 +49,7 @@ class _HealthTrendSection extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   _formatMetric(headline, unit),
-                  style: Theme.of(context).textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.headlineMediumEmphasized,
                 ),
               ],
             ),
@@ -349,22 +348,22 @@ String _healthPeriodLabel(
   DateTime anchor,
 ) {
   final range = _healthPeriodRange(period, anchor);
-  final locale = Localizations.localeOf(context).languageCode;
-  if (locale == 'zh') {
-    return switch (period) {
-      HealthChartPeriod.day =>
-        '${range.start.year}年${range.start.month}月${range.start.day}日',
-      HealthChartPeriod.week =>
-        '${_isoWeekYear(range.start)}年${_isoWeekNumber(range.start)}周',
-      HealthChartPeriod.month => '${range.start.year}年${range.start.month}月',
-    };
-  }
+  final start = range.start;
+  final l10n = AppLocalizations.of(context)!;
   return switch (period) {
-    HealthChartPeriod.day =>
-      '${range.start.year}/${range.start.month}/${range.start.day}',
-    HealthChartPeriod.week =>
-      'W${_isoWeekNumber(range.start)}, ${_isoWeekYear(range.start)}',
-    HealthChartPeriod.month => '${range.start.year}/${range.start.month}',
+    HealthChartPeriod.day => l10n.deviceHealthPeriodDay(
+      '${start.year}',
+      '${start.month}',
+      '${start.day}',
+    ),
+    HealthChartPeriod.week => l10n.deviceHealthPeriodWeek(
+      '${_isoWeekYear(start)}',
+      '${_isoWeekNumber(start)}',
+    ),
+    HealthChartPeriod.month => l10n.deviceHealthPeriodMonth(
+      '${start.year}',
+      '${start.month}',
+    ),
   };
 }
 
@@ -497,15 +496,6 @@ String _title(AppLocalizations l10n, HealthMetric metric) => switch (metric) {
   HealthMetric.workout => l10n.deviceHealthWorkout,
 };
 
-Color _color(BuildContext context, HealthMetric metric) => switch (metric) {
-  HealthMetric.heartRate => context.appColors.healthHeartRate,
-  HealthMetric.restingHeartRate => context.appColors.healthRestingHeartRate,
-  HealthMetric.bloodOxygen => context.appColors.healthBloodOxygen,
-  HealthMetric.stress => context.appColors.healthStress,
-  HealthMetric.vitality => context.appColors.healthVitality,
-  _ => context.appColors.info,
-};
-
 String _number(num? value) => value == null ? '—' : value.round().toString();
 String _date(DateTime value) {
   final local = value.toLocal();
@@ -535,12 +525,10 @@ String _sleepDuration(BuildContext context, int seconds) {
   final safeSeconds = seconds < 0 ? 0 : seconds;
   final hours = safeSeconds ~/ 3600;
   final minutes = (safeSeconds % 3600) ~/ 60;
-  if (Localizations.localeOf(context).languageCode == 'zh') {
-    if (hours == 0) return '$minutes分';
-    if (minutes == 0) return '$hours小时';
-    return '$hours小时$minutes分';
-  }
-  return '${hours}h ${minutes.toString().padLeft(2, '0')}m';
+  final l10n = AppLocalizations.of(context)!;
+  if (hours == 0) return l10n.deviceHealthDurationMinutes(minutes);
+  if (minutes == 0) return l10n.deviceHealthDurationHours(hours);
+  return l10n.deviceHealthDurationHoursMinutes(hours, minutes);
 }
 
 class _SleepStructureValue {

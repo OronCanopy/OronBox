@@ -4,7 +4,7 @@ class SmoothLinearProgressIndicator extends StatelessWidget {
   const SmoothLinearProgressIndicator({
     super.key,
     required this.value,
-    this.duration = const Duration(milliseconds: 350),
+    this.duration = Durations.medium3,
     this.minHeight,
     this.backgroundColor,
     this.color,

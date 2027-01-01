@@ -15,11 +15,9 @@ class CleanSettings {
     this.exploreEntry = true,
     this.pluginsEntry = true,
     this.explore = true,
-    this.inbox = true,
     this.announcements = true,
     this.creator = true,
     this.bandBbsLogin = true,
-    this.githubLogin = true,
     this.bandBbs = true,
     this.astroBox = true,
     this.huamiAppStore = true,
@@ -27,25 +25,21 @@ class CleanSettings {
   final bool exploreEntry,
       pluginsEntry,
       explore,
-      inbox,
       announcements,
       creator,
       bandBbsLogin,
-      githubLogin,
       bandBbs,
       astroBox,
       huamiAppStore;
   bool get exploreEnabled => exploreEntry;
   bool get pluginsEnabled => pluginsEntry;
   bool get resourceLibraryEnabled => exploreEnabled && explore;
-  bool get inboxEnabled => exploreEnabled && inbox;
   bool get creatorEnabled => exploreEnabled && creator;
   bool get bandBbsSourceEnabled => resourceLibraryEnabled && bandBbs;
   bool get astroBoxSourceEnabled => resourceLibraryEnabled && astroBox;
   bool get huamiAppStoreSourceEnabled =>
       resourceLibraryEnabled && huamiAppStore;
   bool get bandBbsLoginEnabled => bandBbsLogin;
-  bool get githubLoginEnabled => githubLogin;
   bool get announcementsEnabled => announcements;
   bool get hasResourceSource =>
       bandBbsSourceEnabled ||
@@ -59,11 +53,9 @@ class CleanSettings {
     bool? exploreEntry,
     bool? pluginsEntry,
     bool? explore,
-    bool? inbox,
     bool? announcements,
     bool? creator,
     bool? bandBbsLogin,
-    bool? githubLogin,
     bool? bandBbs,
     bool? astroBox,
     bool? huamiAppStore,
@@ -71,11 +63,9 @@ class CleanSettings {
     exploreEntry: exploreEntry ?? this.exploreEntry,
     pluginsEntry: pluginsEntry ?? this.pluginsEntry,
     explore: explore ?? this.explore,
-    inbox: inbox ?? this.inbox,
     announcements: announcements ?? this.announcements,
     creator: creator ?? this.creator,
     bandBbsLogin: bandBbsLogin ?? this.bandBbsLogin,
-    githubLogin: githubLogin ?? this.githubLogin,
     bandBbs: bandBbs ?? this.bandBbs,
     astroBox: astroBox ?? this.astroBox,
     huamiAppStore: huamiAppStore ?? this.huamiAppStore,
@@ -204,11 +194,9 @@ class AppSettings {
         exploreEntry: prefs.getBool('clean_explore_entry') ?? true,
         pluginsEntry: prefs.getBool('clean_plugins_entry') ?? true,
         explore: prefs.getBool('clean_explore') ?? true,
-        inbox: prefs.getBool('clean_inbox') ?? true,
         announcements: prefs.getBool('clean_announcements') ?? true,
         creator: prefs.getBool('clean_creator') ?? true,
         bandBbsLogin: prefs.getBool('clean_bandbbs_login') ?? true,
-        githubLogin: prefs.getBool('clean_github_login') ?? true,
         bandBbs: prefs.getBool('clean_source_bandbbs') ?? true,
         astroBox: prefs.getBool('clean_source_astrobox') ?? true,
         huamiAppStore: prefs.getBool('clean_source_huami_app_store') ?? true,
@@ -258,11 +246,9 @@ class AppSettings {
     await prefs.setBool('clean_explore_entry', clean.exploreEntry);
     await prefs.setBool('clean_plugins_entry', clean.pluginsEntry);
     await prefs.setBool('clean_explore', clean.explore);
-    await prefs.setBool('clean_inbox', clean.inbox);
     await prefs.setBool('clean_announcements', clean.announcements);
     await prefs.setBool('clean_creator', clean.creator);
     await prefs.setBool('clean_bandbbs_login', clean.bandBbsLogin);
-    await prefs.setBool('clean_github_login', clean.githubLogin);
     await prefs.setBool('clean_source_bandbbs', clean.bandBbs);
     await prefs.setBool('clean_source_astrobox', clean.astroBox);
     await prefs.setBool('clean_source_huami_app_store', clean.huamiAppStore);

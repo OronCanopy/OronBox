@@ -258,7 +258,9 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
                   currentVersion.isEmpty
                       ? l10n.firmwareVersionUnknown
                       : currentVersion,
-                  style: Theme.of(context).textTheme.displaySmall,
+                  style: currentVersion.isEmpty
+                      ? Theme.of(context).textTheme.headlineSmall
+                      : Theme.of(context).textTheme.headlineMediumEmphasized,
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -317,7 +319,9 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
                           children: [
                             Text(
                               latest.version,
-                              style: Theme.of(context).textTheme.headlineSmall,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineSmallEmphasized,
                             ),
                             if (hasUpdate) ...[
                               const SizedBox(height: 12),
@@ -372,8 +376,9 @@ class _DeviceFirmwarePageState extends ConsumerState<DeviceFirmwarePage> {
                               Expanded(
                                 child: Text(
                                   release.version,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMediumEmphasized,
                                 ),
                               ),
                               IconButton(

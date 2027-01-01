@@ -1,88 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image/image.dart' as img;
 import 'package:oronbox/src/core/wasm/wasm_opus_decoder.dart';
 import 'package:oronbox/src/core/wasm/wasm_runtime.dart';
-import 'package:oronbox/src/core/wasm/wasm_compilation_cache.dart';
-import 'package:wasm_abp/wasm_abp.dart';
-import 'package:oronbox/src/features/resources/services/resource_image_processor.dart';
 
 void main() {
-  final binding = TestWidgetsFlutterBinding.ensureInitialized();
-
-  test('indexed PNG pixels are expanded to RGBA before WebP encoding', () {
-    final palette = img.PaletteUint8(2, 4)
-      ..setRgba(0, 12, 34, 56, 255)
-      ..setRgba(1, 210, 180, 90, 128);
-    final indexed =
-        img.Image(
-            width: 2,
-            height: 1,
-            numChannels: 1,
-            withPalette: true,
-            palette: palette,
-          )
-          ..setPixelIndex(0, 0, 0)
-          ..setPixelIndex(1, 0, 1);
-    final decoded = img.decodePng(img.encodePng(indexed));
-    expect(decoded, isNotNull);
-
-    expect(
-      materializeResourceImageRgba(decoded!),
-      Uint8List.fromList([12, 34, 56, 255, 210, 180, 90, 128]),
-    );
-  });
-
-  test(
-    'resource image processing starts its worker, caches and encodes WebP',
-    () async {
-      final root = await Directory.systemTemp.createTemp(
-        'oronbox-webp-worker-',
-      );
-      const channel = MethodChannel('plugins.flutter.io/path_provider');
-      binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        channel,
-        (_) async => root.path,
-      );
-      addTearDown(() async {
-        WasmAbpEngine.shared.configureCache(null);
-        binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
-        await root.delete(recursive: true);
-      });
-      final source = img.Image(width: 16, height: 8, numChannels: 4);
-      img.fill(source, color: img.ColorRgba8(200, 80, 40, 255));
-      final png = Uint8List.fromList(img.encodePng(source));
-      for (var request = 0; request < 2; request++) {
-        final result = await processResourceImage(png, maxDimension: 8);
-        expect(result, isNotNull);
-        expect(result!.width, 8);
-        expect(result.height, 4);
-        expect(String.fromCharCodes(result.bytes.sublist(0, 4)), 'RIFF');
-        expect(String.fromCharCodes(result.bytes.sublist(8, 12)), 'WEBP');
-        final decoded = img.decodeWebP(result.bytes);
-        expect(decoded, isNotNull);
-        expect(decoded!.width, 8);
-        expect(decoded.height, 4);
-      }
-      final compiled = Directory.fromUri(root.uri.resolve('wasm/compiled/'));
-      expect(
-        await compiled
-            .list(recursive: true)
-            .where((file) => file.path.endsWith('.cwasm'))
-            .toList(),
-        hasLength(1),
-      );
-      await WasmCompilationCache.clear();
-      expect(await compiled.exists(), isFalse);
-      final afterClearing = await processResourceImage(png, maxDimension: 8);
-      expect(afterClearing!.width, 8);
-      expect(img.decodeWebP(afterClearing.bytes)!.height, 4);
-      expect(await compiled.exists(), isFalse);
-    },
-  );
+  TestWidgetsFlutterBinding.ensureInitialized();
 
   test('libwebp wasm encodes RGBA into a valid WebP payload', () async {
     final bytes = await File('assets/wasm/webp_encoder.wasm').readAsBytes();

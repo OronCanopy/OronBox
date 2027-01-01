@@ -126,9 +126,8 @@ Color? _parseColor(String value) {
     return Color(int.parse('0xFF${hex.group(1)}'));
   }
 
-  final rgb = RegExp(
-    r'^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$',
-  ).firstMatch(value);
+  final rgb = RegExp(r'^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$')
+      .firstMatch(value);
   if (rgb == null) {
     return null;
   }

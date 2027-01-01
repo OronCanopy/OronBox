@@ -59,25 +59,34 @@ class CommandResult {
   }
 }
 
-class CommandError implements CodedError {
-  const CommandError(this.code, this.message, {this.details});
+class CommandError implements ServerAuthoredError {
+  const CommandError(
+    this.code,
+    this.message, {
+    this.details,
+    this.serverAuthored = false,
+  });
   @override
   final String code;
   @override
   final String message;
   @override
   final Object? details;
+  @override
+  final bool serverAuthored;
 
   Map<String, Object?> toJson() => {
     'code': code,
     'message': message,
     if (details != null) 'details': details,
+    if (serverAuthored) 'serverAuthored': true,
   };
 
   factory CommandError.fromJson(Map<String, Object?> json) => CommandError(
     json['code']?.toString() ?? 'unknown',
     json['message']?.toString() ?? 'Unknown error',
     details: json['details'],
+    serverAuthored: json['serverAuthored'] == true,
   );
 
   @override

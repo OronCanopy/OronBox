@@ -12,6 +12,7 @@ import 'package:oronbox/src/features/resources/services/download_queue_notifier.
 import 'package:oronbox/src/features/resources/services/install_queue_notifier.dart';
 import 'package:oronbox/src/features/messages/widgets/announcement_gate.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 bool _hasPending(List<ResourceTask> dl, List<InstallTask> il) =>
     dl.any((t) => t.status != ResourceTaskStatus.completed) ||
@@ -139,14 +140,14 @@ class AppScaffold extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(28),
-                  bottomLeft: Radius.circular(28),
+                  topLeft: Radius.circular(StyleConstants.radiusExtraLarge),
+                  bottomLeft: Radius.circular(StyleConstants.radiusExtraLarge),
                 ),
               ),
               child: ClipRRect(
                 borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(28),
-                  bottomLeft: Radius.circular(28),
+                  topLeft: Radius.circular(StyleConstants.radiusExtraLarge),
+                  bottomLeft: Radius.circular(StyleConstants.radiusExtraLarge),
                 ),
                 child: content,
               ),

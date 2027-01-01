@@ -96,13 +96,7 @@ class _CanopusQueueFeedbackState extends ConsumerState<CanopusQueueFeedback> {
         final name = task.resource?.name ?? id;
         if (result?['rebootRequired'] == true) {
           if (!context.mounted) break;
-          await showCanopusRestart(
-            context,
-            name,
-            installed: true,
-            ref: ref,
-            device: task.deviceId,
-          );
+          await showCanopusRestart(context, name, installed: true);
           continue;
         }
         if (!context.mounted) break;

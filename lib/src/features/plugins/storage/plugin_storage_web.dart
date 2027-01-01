@@ -1,3 +1,5 @@
+import 'package:oronbox/src/core/errors/platform_capability_error.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
@@ -23,18 +25,14 @@ class _WebPluginStorage implements PluginStorage {
     String pluginId,
     PluginStoragePath path,
     String destination,
-  ) async => throw UnsupportedError(
-    'platform_capability_unavailable: Native install files',
-  );
+  ) async => throw const PlatformCapabilityError('Native install files');
 
   @override
   Future<void> restoreFromHost(
     String pluginId,
     PluginStoragePath path,
     String source,
-  ) async => throw UnsupportedError(
-    'platform_capability_unavailable: Native install files',
-  );
+  ) async => throw const PlatformCapabilityError('Native install files');
   static const _databaseName = 'oronbox.plugins';
   static const _databaseVersion = 2;
   static const _filesStore = 'files';

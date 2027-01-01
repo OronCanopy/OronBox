@@ -2,89 +2,141 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
+import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
+import 'package:oronbox/src/app/widgets/page_section_switch.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
+import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 
+import '../../widgets/community_source_icon.dart';
+import '../../widgets/resource_filter_row.dart';
 import 'creator_astrobox_login_dialog.dart';
-import 'creator_shared.dart';
 import 'creator_tab_body.dart';
 
-import 'package:oronbox/src/core/constants/style_constants.dart';
+final _filters =
+    NotifierProvider.autoDispose<_OverviewFilters, (String, String)>(
+      _OverviewFilters.new,
+    );
+
+class _OverviewFilters extends Notifier<(String, String)> {
+  @override
+  (String, String) build() => ('all', '');
+  void select(String period, String resource) => state = (period, resource);
+}
+
+final _overview = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final (period, resource) = ref.watch(_filters);
+  final result = await ref
+      .watch(applicationHostProvider)
+      .execute(
+        OronBoxCommand(
+          method: 'creator.overview',
+          params: {'period': period, 'resourceId': resource},
+        ),
+      );
+  if (result.error?.code == 'astrobox_creator_login_required') {
+    return {'loginRequired': true};
+  }
+  if (!result.ok) throw result.error!;
+  return (result.value as Map).cast<String, dynamic>();
+}, retry: (_, _) => null);
+
+void _showError(BuildContext context, Object error) {
+  appScaffoldMessengerOf(context).showSnackBar(
+    SnackBar(
+      content: Text(
+        localizedErrorMessage(AppLocalizations.of(context)!, error),
+      ),
+    ),
+  );
+}
+
+class CreatorOverviewActions extends ConsumerWidget {
+  const CreatorOverviewActions({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(_overview);
+    final data = state.value;
+    if (data?['loginRequired'] == true || data == null && !state.hasError) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final name = data?['accountName'] as String?;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: l10n.refresh,
+          icon: const Icon(Icons.refresh),
+          onPressed: state.isLoading ? null : () => ref.invalidate(_overview),
+        ),
+        PopupMenuButton<void>(
+          tooltip: l10n.creatorAstroBoxAccount,
+          icon: const Icon(Icons.account_circle_outlined),
+          itemBuilder: (_) => [
+            if (name != null && name.isNotEmpty)
+              PopupMenuItem(enabled: false, child: Text(name)),
+            PopupMenuItem(
+              onTap: () async {
+                final result = await ref
+                    .read(applicationHostProvider)
+                    .execute(
+                      const OronBoxCommand(
+                        method: 'creator.astrobox.disconnect',
+                      ),
+                    );
+                if (!context.mounted) return;
+                if (!result.ok) {
+                  _showError(context, result.error!);
+                  return;
+                }
+                ref.invalidate(_filters);
+                ref.invalidate(_overview);
+              },
+              child: Text(l10n.creatorAstroBoxLogout),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
 
 class CreatorOverviewPage extends ConsumerStatefulWidget {
-  const CreatorOverviewPage({super.key, this.refreshRevision = 0});
-  final int refreshRevision;
+  const CreatorOverviewPage({super.key});
+
   @override
   ConsumerState<CreatorOverviewPage> createState() =>
       _CreatorOverviewPageState();
 }
 
 class _CreatorOverviewPageState extends ConsumerState<CreatorOverviewPage> {
-  final _refreshKey = GlobalKey<RefreshIndicatorState>();
-  String _period = 'all', _resource = '';
-  int _revision = 0;
-  Map<String, dynamic>? _data;
-  Object? _error;
-  bool _loading = true;
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  bool _signingIn = false;
 
-  @override
-  void didUpdateWidget(covariant CreatorOverviewPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.refreshRevision != widget.refreshRevision) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && !_loading) _refreshKey.currentState?.show();
-      });
-    }
-  }
-
-  Future<void> _load() async {
-    final revision = ++_revision;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _login() async {
+    if (_signingIn) return;
+    setState(() => _signingIn = true);
     try {
-      final result = await ref
-          .read(applicationHostProvider)
-          .execute(
-            OronBoxCommand(
-              method: 'creator.overview',
-              params: {'period': _period, 'resourceId': _resource},
-            ),
-          );
-      if (!result.ok) throw result.error!;
-      if (mounted && revision == _revision) {
-        setState(() => _data = (result.value as Map).cast<String, dynamic>());
+      if (await showCreatorAstroBoxLogin(context) == true && mounted) {
+        ref.invalidate(_filters);
+        ref.invalidate(_overview);
       }
     } catch (error) {
-      if (mounted && revision == _revision) {
-        setState(() {
-          _error = error;
-          _data = null;
-        });
-      }
+      if (mounted) _showError(context, error);
     } finally {
-      if (mounted && revision == _revision) setState(() => _loading = false);
+      if (mounted) setState(() => _signingIn = false);
     }
-  }
-
-  @override
-  void dispose() {
-    _revision++;
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final data = _data ?? {};
+    final state = ref.watch(_overview);
+    final (period, resource) = ref.watch(_filters);
+    final data = state.value ?? const <String, dynamic>{};
     final overview = data['overview'] as Map? ?? {};
     final distributions = data['distributions'] as Map? ?? {};
     final top = data['topDownloads'] as Map? ?? {};
@@ -100,48 +152,59 @@ class _CreatorOverviewPageState extends ConsumerState<CreatorOverviewPage> {
       '': l10n.all,
       for (final row in resources) row['id'].toString(): row['name'].toString(),
     };
-    final status = _loading && _data == null
-        ? const Center(child: CircularProgressIndicator())
-        : _error != null
+    final status = state.isLoading && (!state.hasValue || loginRequired)
+        ? const Center(child: LoadingIndicator())
+        : state.hasError
         ? ErrorStateView(
-            message: localizedErrorMessage(l10n, _error),
-            onRetry: _load,
+            message: localizedErrorMessage(l10n, state.error),
+            onRetry: () => ref.invalidate(_overview),
           )
         : loginRequired
         ? EmptyStateView(
-            icon: Icons.account_circle_outlined,
+            badgeIcon: const CommunitySourceIcon(
+              CommunitySourceId.astroboxRepo,
+            ),
             title: l10n.creatorOverviewLogin,
             action: FilledButton.tonal(
-              onPressed: () async {
-                try {
-                  if (await showCreatorAstroBoxLogin(context) == true &&
-                      mounted) {
-                    await _load();
-                  }
-                } catch (error) {
-                  if (context.mounted) showCreatorFailure(context, error);
-                }
-              },
-              child: Text(l10n.creatorConnect),
+              onPressed: _signingIn ? null : _login,
+              child: _signingIn
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: StyleConstants.cardSpace,
+                      children: [
+                        const SizedBox.square(
+                          dimension: 18,
+                          child: LoadingIndicator(),
+                        ),
+                        Flexible(child: Text(l10n.creatorAstroBoxSigningIn)),
+                      ],
+                    )
+                  : Text(l10n.creatorAstroBoxLogin),
             ),
           )
         : null;
     return CreatorTabBody(
-      onRefresh: _load,
-      refreshKey: _refreshKey,
+      onRefresh: () async {
+        await AsyncValue.guard(() => ref.refresh(_overview.future));
+      },
       status: status,
-      header: _data == null || loginRequired
+      header: state.hasError || !state.hasValue || loginRequired
           ? null
-          : CreatorFilters(
+          : ResourceFilterRow(
               children: [
-                _filter(periods, _period, (value) {
-                  setState(() => _period = value);
-                  _refreshKey.currentState?.show();
-                }),
-                _filter(resourceOptions, _resource, (value) {
-                  setState(() => _resource = value);
-                  _refreshKey.currentState?.show();
-                }),
+                _filter(
+                  Icons.date_range_outlined,
+                  periods,
+                  period,
+                  (value) =>
+                      ref.read(_filters.notifier).select(value, resource),
+                ),
+                _filter(
+                  Icons.library_books_outlined,
+                  resourceOptions,
+                  resource,
+                  (value) => ref.read(_filters.notifier).select(period, value),
+                ),
               ],
             ),
       sections: [
@@ -153,8 +216,6 @@ class _CreatorOverviewPageState extends ConsumerState<CreatorOverviewPage> {
                 overview['dayOverDayChangeAccessible'] == true
                 ? overview['dayOverDayChangeValue']
                 : null,
-            if (data['publishedCount'] != null)
-              l10n.creatorPublishedCount: data['publishedCount'],
           },
         ),
         const SizedBox(height: StyleConstants.cardSpace),
@@ -178,35 +239,38 @@ class _CreatorOverviewPageState extends ConsumerState<CreatorOverviewPage> {
             values: distributions['devices'],
           ),
         ] else
-          SectionCard(child: Text(l10n.creatorStatisticsUnavailable)),
+          SectionCard(
+            margin: EdgeInsets.zero,
+            child: Text(l10n.creatorStatisticsUnavailable),
+          ),
       ],
     );
   }
 
   Widget _filter(
+    IconData icon,
     Map<String, String> options,
     String selected,
     ValueChanged<String> onSelected,
   ) => MenuAnchor(
+    alignmentOffset: const Offset(0, 4),
     menuChildren: [
       for (final entry in options.entries)
         MenuItemButton(
-          onPressed: () => onSelected(entry.key),
+          trailingIcon: entry.key == selected
+              ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
+              : null,
+          onPressed: () {
+            if (entry.key != selected) onSelected(entry.key);
+          },
           child: Text(entry.value),
         ),
     ],
-    builder: (context, controller, _) => FilterChip(
-      selected: selected.isNotEmpty && selected != 'all',
-      showCheckmark: false,
-      avatar: const Icon(Icons.arrow_drop_down),
-      label: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 160),
-        child: Text(
-          options[selected] ?? options.values.first,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-      onSelected: _loading ? null : (_) => controller.open(),
+    builder: (_, controller, _) => PageSourceButton(
+      controller: controller,
+      icon: Icon(icon),
+      label: options[selected] ?? options.values.first,
+      collapseLabel: false,
     ),
   );
 
@@ -265,13 +329,14 @@ class _OverviewMetrics extends StatelessWidget {
                             ),
                             Text(
                               entry.value?.toString() ?? '—',
-                              style: Theme.of(context).textTheme.titleLarge,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLargeEmphasized,
                             ),
                           ],
                         ),
                       ),
                     ),
-                  if (count == 2 && entries.length - index == 1) const Spacer(),
                 ],
               ),
             ),

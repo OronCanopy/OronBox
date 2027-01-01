@@ -1,27 +1,29 @@
-import 'package:oronbox/src/host/application_host_provider.dart';
-import 'package:oronbox/src/features/plugins/widgets/plugin_icon.dart';
-import 'package:oronbox/src/features/plugins/widgets/plugin_install_confirmation.dart';
-import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
-import 'package:oronbox/src/commands/command_protocol.dart';
-
-import 'dart:convert';
-
-import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
-
 import 'dart:async';
-
-import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:desktop_drop/desktop_drop.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/router/app_router.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
+import 'package:oronbox/src/app/utils/picked_file.dart';
+import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/app/window/desktop_window.dart';
+import 'package:oronbox/src/commands/command_protocol.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
+import 'package:oronbox/src/core/storage/managed_temporary_files.dart';
+import 'package:oronbox/src/device/core/device_state.dart';
+import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
+import 'package:oronbox/src/features/plugins/widgets/plugin_install_confirmation.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_install_confirmation.dart';
+import 'package:oronbox/src/host/application_host_provider.dart';
 
 /// File extensions the app claims as "open with" targets. Content is still
 /// detected from the package itself before installation.
@@ -39,19 +41,27 @@ const handledFileExtensions = <String>{
   'tar',
 };
 
-const _handledExtensions = handledFileExtensions;
-
-enum _PluginFileResult { notPlugin, handled }
-
-/// Receives files opened with OronBox from the OS file manager. Every native
-/// platform pushes the resolved local path through the `oronbox/file_open`
-/// method channel (cold and warm start alike), so this widget only needs one
-/// listener; it then routes the file through the same confirmation/enqueue
-/// flow used by drag-and-drop.
 class FileOpenHandler extends ConsumerStatefulWidget {
   const FileOpenHandler({super.key, required this.child});
 
   final Widget child;
+
+  static Future<void> pick(
+    BuildContext context, {
+    bool pluginsOnly = false,
+  }) async {
+    final handler = context.findAncestorStateOfType<_FileOpenHandlerState>()!;
+    final files = await pickFilesData(
+      type: pluginsOnly ? FileType.custom : FileType.any,
+      allowedExtensions: pluginsOnly ? const ['abp', 'zip'] : null,
+      allowMultiple: true,
+      loadBytes: shouldLoadPickedFileData,
+    );
+    await handler._schedule(
+      files.map((file) => file.xFile),
+      pluginsOnly: pluginsOnly,
+    );
+  }
 
   @override
   ConsumerState<FileOpenHandler> createState() => _FileOpenHandlerState();
@@ -63,29 +73,31 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
   StreamSubscription<List<String>>? _launchArgumentsSubscription;
   bool _dragging = false;
 
+  Future<void> _tail = Future.value();
+
   @override
   void initState() {
     super.initState();
     _channel.setMethodCallHandler(_handleCall);
-    _launchArgumentsSubscription = primaryLaunchArguments.listen((arguments) {
-      // The stream can replay queued arguments while this widget is still
-      // being mounted, before the root navigator has a context. Wait for the
-      // next frame so the file is not silently dropped.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        for (final argument in arguments) {
-          unawaited(_openFile(argument));
-        }
-      });
+    _launchArgumentsSubscription = primaryLaunchArguments.listen((args) {
+      unawaited(
+        _schedule([
+          for (final path in args)
+            if (!path.startsWith('-') &&
+                !path.contains('://') &&
+                _extensionOf(path).isNotEmpty)
+              XFile(path),
+        ]),
+      );
     });
-    // Cold start: the native side may have received an "open with" intent
-    // before Flutter finished initializing, so it cannot push through the
-    // channel yet; pull the initial file once the first frame is up.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final initial = await _channel.invokeMethod<String?>('getInitialFile');
-      if (initial != null && mounted) {
-        await _openFile(initial);
+      if (!mounted || kIsWeb) return;
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        await _takeFiles();
+        return;
       }
+      final initial = await _channel.invokeMethod<String>('getInitialFile');
+      if (initial != null) await _schedule([XFile(initial)]);
     });
   }
 
@@ -96,121 +108,169 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
     super.dispose();
   }
 
-  Future<Object?> _handleCall(MethodCall call) async {
+  Future<void> _handleCall(MethodCall call) async {
+    if (call.method == 'filesReady') await _takeFiles();
     if (call.method == 'openFile') {
-      final path = call.arguments as String?;
-      if (path != null && mounted) {
-        await _openFile(path);
-      }
-    }
-    return null;
-  }
-
-  Future<void> _openFile(String path) async {
-    if (!_handledExtensions.contains(_extensionOf(path))) return;
-    final file = XFile(path);
-    final navigatorContext = rootNavigatorKey.currentContext;
-    if (navigatorContext == null) return;
-    if (!_activeOpeningPaths.add(path)) return;
-    try {
-      await _installFiles([file], navigatorContext);
-    } finally {
-      _activeOpeningPaths.remove(path);
-      await ManagedTemporaryFiles.releaseImport(path);
+      await _schedule([XFile(call.arguments as String)]);
     }
   }
 
-  Future<_PluginFileResult> _installPlugin(
-    XFile file,
-    BuildContext context,
-  ) async {
-    final extension = _extensionOf(file.name);
-    if (!const {'abp', 'zip'}.contains(extension)) {
-      return _PluginFileResult.notPlugin;
-    }
-    late final Uint8List bytes;
-    late final PluginPackage package;
-    try {
-      bytes = await file.readAsBytes();
-      package = const PluginPackageReader().read(bytes);
-    } catch (error) {
-      if (extension == 'zip' && error is! PluginFormatRetired) {
-        return _PluginFileResult.notPlugin;
-      }
-      rethrow;
-    }
-
-    final host = ref.read(applicationHostProvider);
-    final listResult = await host.execute(
-      const OronBoxCommand(
-        method: 'plugin.list',
-        params: {'includeIcons': false},
-      ),
-    );
-    if (!listResult.ok) {
-      throw listResult.error!;
-    }
-    final manifest = package.manifest;
-    final updating = (listResult.value as List? ?? const [])
-        .whereType<Map>()
-        .any((plugin) => plugin['id']?.toString() == manifest.id);
-    if (!context.mounted ||
-        !await confirmPluginInstall(
-          context: context,
-          name: manifest.name,
-          author: manifest.author,
-          version: manifest.version,
-          description: manifest.description,
-          runtime: manifest.runtime.manifestValue,
-          icon: PluginIcon(
-            base64: manifest.iconPath == null
-                ? null
-                : base64Encode(package.files[manifest.iconPath] ?? const []),
-            size: 56,
-          ),
-          permissions: manifest.permissions,
-          updating: updating,
-        )) {
-      return _PluginFileResult.handled;
-    }
-    final result = await host.execute(
-      OronBoxCommand(
-        method: 'plugin.install',
-        params: {'bytes': base64Encode(bytes), 'includeIcon': false},
-      ),
-    );
-    if (!result.ok) {
-      throw result.error!;
-    }
-    if (context.mounted) {
-      final l10n = AppLocalizations.of(context)!;
-      appScaffoldMessengerOf(context).showSnackBar(
-        SnackBar(content: Text('${manifest.name}: ${l10n.pluginInstalled}')),
+  Future<void> _takeFiles() async {
+    final batches = await _channel.invokeListMethod<List>('takeFiles');
+    for (final batch in batches!) {
+      unawaited(
+        _schedule([
+          for (final path in batch.cast<String?>())
+            path == null ? null : XFile(path),
+        ]),
       );
     }
-    return _PluginFileResult.handled;
+  }
+
+  Future<void> _schedule(Iterable<XFile?> files, {bool pluginsOnly = false}) {
+    final batch = files
+        .where(
+          (file) =>
+              file == null ||
+              file.path.isEmpty ||
+              _activeOpeningPaths.add(file.path),
+        )
+        .toList();
+    if (batch.isEmpty) return _tail;
+    return _tail = _tail.then((_) async {
+      try {
+        if (mounted && rootNavigatorKey.currentContext == null) {
+          await WidgetsBinding.instance.endOfFrame;
+        }
+        if (!mounted) return;
+        final context = rootNavigatorKey.currentContext;
+        if (context == null || !context.mounted) return;
+        if (batch.contains(null)) {
+          _message(AppLocalizations.of(context)!.selectedFileReadFailed);
+        }
+        await _installFiles(batch.nonNulls, context, pluginsOnly);
+      } catch (error) {
+        if (mounted) {
+          _message(localizedErrorMessage(AppLocalizations.of(context)!, error));
+        }
+      } finally {
+        for (final file in batch.nonNulls) {
+          _activeOpeningPaths.remove(file.path);
+          await ManagedTemporaryFiles.releaseImport(file.path);
+        }
+      }
+    });
+  }
+
+  void _message(String message) {
+    if (mounted) {
+      appScaffoldMessengerOf(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<bool> _offerToPlugin(
+    XFile file,
+    BuildContext context,
+    String? device,
+  ) async {
+    final host = ref.read(applicationHostProvider);
+    final list = await host.execute(
+      OronBoxCommand(
+        method: 'plugin.fileHandlers',
+        params: {'name': file.name},
+      ),
+    );
+    if (!list.ok) throw list.error!;
+    final handlers = (list.value as List).cast<Map>();
+    if (handlers.isEmpty) return false;
+    if (!context.mounted) return true;
+    final l10n = AppLocalizations.of(context)!;
+    if (device == null ||
+        ref.read(deviceManagerProvider).protocolState != ProtocolState.ready) {
+      _message(l10n.errorDeviceNotReady);
+      return true;
+    }
+    final id = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.chooseFilePlugin),
+        content: SizedBox(
+          width: 360,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              Text(file.name),
+              for (final handler in handlers)
+                ListTile(
+                  title: Text(handler['name'] as String),
+                  subtitle: Text(handler['id'] as String),
+                  onTap: () => Navigator.pop(context, handler['id']),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.resourceInstallCancel),
+          ),
+        ],
+      ),
+    );
+    if (id == null || !context.mounted) return true;
+    final result = await host.execute(
+      OronBoxCommand(
+        method: 'plugin.resourceInstall',
+        params: {'plugin': id, 'file': file, 'device': device},
+      ),
+    );
+    if (!result.ok) throw result.error!;
+    final outcome = result.value as Map;
+    switch (outcome['kind']) {
+      case 'pass':
+        return false;
+      case 'unavailable':
+        _message(l10n.resourceInstallPluginUnavailable);
+      case 'disconnected':
+        _message(l10n.errorDeviceNotReady);
+      case 'redeem':
+        if (context.mounted) context.go('/plugins/${Uri.encodeComponent(id)}');
+        _message(outcome['message'] as String);
+      case 'failed':
+        _message(outcome['message'] as String);
+    }
+    return true;
   }
 
   Future<void> _installFiles(
     Iterable<XFile> files,
     BuildContext context,
+    bool pluginsOnly,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    var enqueued = 0;
+    final resources = <XFile>[];
+    final device = pluginsOnly
+        ? null
+        : ref.read(deviceManagerProvider).currentDevice?.addr;
     for (final file in files) {
       if (!context.mounted) return;
       try {
-        if (await _installPlugin(file, context) == _PluginFileResult.handled) {
+        final ext = _extensionOf(file.name);
+        if (pluginsOnly || ext == 'zip' || ext == 'abp') {
+          if (await confirmLocalPluginInstall(
+            context,
+            ref.read(applicationHostProvider),
+            file,
+            allowResourceZip: !pluginsOnly && ext == 'zip',
+          )) {
+            continue;
+          }
+        } else if (!handledFileExtensions.contains(ext) &&
+            await _offerToPlugin(file, context, device)) {
           continue;
         }
-        if (context.mounted &&
-            await confirmAndEnqueueResourceFile(
-              context: context,
-              ref: ref,
-              file: file,
-            )) {
-          enqueued++;
-        }
+        resources.add(file);
       } catch (error) {
         if (!context.mounted) return;
         if (error is PluginFormatRetired ||
@@ -230,14 +290,19 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
           );
           continue;
         }
-        appScaffoldMessengerOf(context).showSnackBar(
-          SnackBar(content: Text(localizedErrorMessage(l10n, error))),
-        );
+        _message(localizedErrorMessage(l10n, error));
       }
     }
+    if (!context.mounted || resources.isEmpty) return;
+    final enqueued = await confirmAndEnqueueResourceFiles(
+      context: context,
+      ref: ref,
+      files: resources,
+      deviceId: device,
+      onError: (error) => _message(localizedErrorMessage(l10n, error)),
+    );
     if (!context.mounted || enqueued == 0) return;
-    appScaffoldMessengerOf(context)
-        .showSnackBar(SnackBar(content: Text(l10n.queueAddedFiles(enqueued))));
+    _message(l10n.queueAddedFiles(enqueued));
   }
 
   static String _extensionOf(String path) {
@@ -253,13 +318,7 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
     onDragExited: (_) => setState(() => _dragging = false),
     onDragDone: (detail) async {
       setState(() => _dragging = false);
-      final files = detail.files
-          .where((file) => file.path.isNotEmpty)
-          .toList(growable: false);
-      final navigatorContext = rootNavigatorKey.currentContext;
-      if (files.isNotEmpty && navigatorContext != null) {
-        await _installFiles(files, navigatorContext);
-      }
+      await _schedule(detail.files);
     },
     child: Stack(
       fit: StackFit.expand,
@@ -276,7 +335,9 @@ class _FileOpenHandlerState extends ConsumerState<FileOpenHandler> {
                     color: Theme.of(context).colorScheme.primary,
                     width: 2,
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(
+                    StyleConstants.radiusLarge,
+                  ),
                 ),
                 child: Center(
                   child: Card(

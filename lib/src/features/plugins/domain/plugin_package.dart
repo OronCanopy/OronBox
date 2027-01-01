@@ -10,6 +10,14 @@ import 'plugin_permission.dart';
 
 enum PluginRuntimeType { wasm, javascript, python, js, hybrid }
 
+class PluginPackageInvalid extends FormatException implements CodedError {
+  const PluginPackageInvalid(super.message);
+  @override
+  String get code => 'plugin_invalid';
+  @override
+  Object? get details => null;
+}
+
 class PluginFormatRetired extends FormatException implements CodedError {
   const PluginFormatRetired() : super('This plugin format has been retired');
   @override
@@ -157,7 +165,7 @@ class PluginPackage {
   InstalledPlugin installed({Map<String, Object?> config = const {}}) {
     final sourceBytes = files[manifest.entry];
     if (sourceBytes == null) {
-      throw FormatException('ABP entry is missing: ${manifest.entry}');
+      throw PluginPackageInvalid('ABP entry is missing: ${manifest.entry}');
     }
     final iconBytes = manifest.iconPath == null
         ? null
@@ -174,7 +182,22 @@ class PluginPackage {
 class PluginPackageReader {
   const PluginPackageReader();
 
-  PluginPackage read(Uint8List bytes) {
+  T _parse<T>(T Function() parse) {
+    try {
+      return parse();
+    } on CodedError {
+      rethrow;
+    } catch (error) {
+      if (error is Exception || error is TypeError || error is RangeError) {
+        throw PluginPackageInvalid(error.toString());
+      }
+      rethrow;
+    }
+  }
+
+  PluginPackage read(Uint8List bytes) => _parse(() => _read(bytes));
+
+  PluginPackage _read(Uint8List bytes) {
     if (bytes.isEmpty) {
       throw const FormatException('Empty ABP package');
     }
@@ -194,7 +217,7 @@ class PluginPackageReader {
     if (manifestBytes == null) {
       throw const FormatException('ABP manifest.json is missing');
     }
-    final manifest = readManifest(manifestBytes);
+    final manifest = _readManifest(manifestBytes);
     if (!entries.containsKey(manifest.entry)) {
       throw FormatException('ABP entry is missing: ${manifest.entry}');
     }
@@ -223,6 +246,11 @@ class PluginPackageReader {
   }
 
   PluginManifest readManifest(
+    Uint8List manifestBytes, {
+    bool allowRetired = false,
+  }) => _parse(() => _readManifest(manifestBytes, allowRetired: allowRetired));
+
+  PluginManifest _readManifest(
     Uint8List manifestBytes, {
     bool allowRetired = false,
   }) {

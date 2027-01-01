@@ -145,7 +145,7 @@ class _WindowPageState extends State<_WindowPage> {
     role: 'webview',
     onClose: _release,
     child: _session == null
-        ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+        ? const Scaffold(body: Center(child: LoadingIndicator()))
         : AppWebViewPage(session: _session!, window: true),
   );
 }

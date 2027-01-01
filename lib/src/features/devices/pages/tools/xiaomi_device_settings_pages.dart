@@ -99,7 +99,7 @@ class _XiaomiAppLayoutPageState extends ConsumerState<XiaomiAppLayoutPage> {
             const CustomSegmentedSection(
               child: SizedBox(
                 height: 220,
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: LoadingIndicator()),
               ),
             )
           else if (_error != null)

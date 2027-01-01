@@ -88,7 +88,7 @@ class _AppWebViewPageState extends State<AppWebViewPage> {
                 },
               )
             : !session.ready
-            ? const Center(child: CircularProgressIndicator())
+            ? const Center(child: LoadingIndicator())
             : SafeArea(
                 top: false,
                 child: Column(

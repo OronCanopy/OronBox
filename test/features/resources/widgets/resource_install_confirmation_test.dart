@@ -54,6 +54,60 @@ class _TestDeviceManager extends LocalDeviceManager {
 }
 
 void main() {
+  testWidgets('batch installs only checked resources in input order', (
+    tester,
+  ) async {
+    final queue = _FakeInstallQueueNotifier();
+    late WidgetRef ref;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          installQueueProvider.overrideWith(() => queue),
+          deviceManagerProvider.overrideWith(() => _TestDeviceManager()),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Consumer(
+            builder: (context, r, _) {
+              ref = r;
+              return const Scaffold();
+            },
+          ),
+        ),
+      ),
+    );
+    XFile module(String id) {
+      final archive = Archive()
+        ..addFile(
+          ArchiveFile.string(
+            'manifest.json',
+            jsonEncode({'schema': 1, 'module_id': id, 'canopus_abi': '2'}),
+          ),
+        );
+      return XFile.fromData(
+        Uint8List.fromList(TarEncoder().encode(archive)),
+        path: '$id.canopus',
+      );
+    }
+
+    final result = confirmAndEnqueueResourceFiles(
+      context: tester.element(find.byType(Scaffold)),
+      ref: ref,
+      files: [module('third'), module('first'), module('second')],
+      deviceId: null,
+      onError: (error) => fail(error.toString()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('first.canopus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Install'));
+    await tester.pumpAndSettle();
+    expect(await result, 2);
+    expect(queue.enqueued.map((item) => item.identifier), ['third', 'second']);
+  });
+
   testWidgets(
     'confirmAndEnqueueResourceFile detects Canopus preceded by >4KB data and enqueues cleanly',
     (tester) async {

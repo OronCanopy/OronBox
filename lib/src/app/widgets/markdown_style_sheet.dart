@@ -1,5 +1,6 @@
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 /// Builds the markdown package's stylesheet from the application's Material UI
 /// theme without converting the theme through the legacy Flutter Material API.
@@ -53,7 +54,7 @@ MarkdownStyleSheet markdownStyleSheetFromTheme(ThemeData theme) {
     blockquotePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     blockquoteDecoration: BoxDecoration(
       color: theme.colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(3),
+      borderRadius: BorderRadius.circular(StyleConstants.radiusExtraSmall),
       border: Border(
         left: BorderSide(color: theme.colorScheme.primary, width: 3),
       ),

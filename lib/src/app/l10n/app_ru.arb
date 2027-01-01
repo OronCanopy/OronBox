@@ -38,76 +38,10 @@
   "resourceCollectionDetails": "Сведения о коллекции",
   "resourceArticleDetails": "Сведения о статье",
   "creatorCenter": "Центр автора",
-  "creatorNewResource": "Новый ресурс",
-  "creatorResourceName": "Название ресурса",
-  "creatorCreateRepository": "Создать репозиторий",
-  "creatorSelectRepository": "Выбрать существующий репозиторий",
-  "creatorRepositoryName": "Имя репозитория GitHub",
-  "creatorNoRepositories": "Нет доступных репозиториев",
-  "creatorResourceSummary": "Описание ресурса",
-  "creatorSummaryHint": "Краткое описание в одно-два предложения, одна строка обычного текста",
-  "creatorDescriptionHint": "Подробное описание, поддерживается многострочный Markdown",
-  "creatorResourceMetadataRequired": "Введите название ресурса",
-  "creatorSubmitValidationFailed": "Перед отправкой исправьте следующие пункты",
   "creatorPaidType": "Тип оплаты",
-  "creatorSaveDraft": "Сохранить черновик",
-  "creatorAddArtifact": "Добавить файл ресурса",
-  "creatorBindDevices": "Привязать устройства",
-  "creatorDeleteResource": "Удалить",
-  "creatorIconCover": "Иконка и обложка",
-  "creatorInvalidImage": "Не удалось прочитать изображение. Используйте PNG/JPEG/WebP",
-  "creatorInvalidPackage": "Это не быстрое приложение Vela и не циферблат",
-  "creatorPublishPreparing": "Обработка файла {done}/{total}",
-  "@creatorPublishPreparing": {
-    "placeholders": {
-      "done": {},
-      "total": {}
-    }
-  },
-  "creatorPublishUploading": "Загрузка {percent}%",
-  "@creatorPublishUploading": {
-    "placeholders": {
-      "percent": {}
-    }
-  },
-  "creatorPublishServer": "Обработка на сервере…",
-  "creatorAstroBoxItemId": "ID элемента",
-  "creatorAstroBoxRepository": "Название репозитория",
-  "creatorAstroBoxTags": "Теги",
-  "creatorAstroBoxAuthor": "Автор (должен совпадать с именем пользователя AstroBox)",
-  "creatorAstroBoxBindAccount": "Подключить аккаунт AstroBox",
   "replace": "Заменить",
   "delete": "Удалить",
-  "creatorSubmitReview": "Отправить",
-  "creatorArchiveAction": "Снять с публикации",
-  "creatorArchiveConfirm": "Снятие с публикации скрывает ресурс в магазине. Его можно восстановить в любое время",
-  "creatorRestoreAction": "Опубликовать снова",
-  "creatorDeleteConfirm": "Этот черновик ресурса будет удалён навсегда",
-  "creatorDeletePublishedConfirm": "Отправить запрос на снятие с публикации в AstroBox-Repo\nПосле одобрения ресурс исчезнет из каталога, а синхронизация остановится\nРесурсы на BandBBS сохранятся",
-  "creatorArtifactCount": "Пакетов: {count}",
-  "@creatorArtifactCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "creatorKindMismatchMessage": "Файл похож на ресурс типа {detected}, но выбран тип {expected}. Его можно оставить, однако перед отправкой на проверку подтвердите выбор",
-  "@creatorKindMismatchMessage": {
-    "placeholders": {
-      "detected": {},
-      "expected": {}
-    }
-  },
-  "creatorDeviceMoveBlocked": "Для «{name}» привязано только это устройство, поэтому перемещение невозможно",
-  "@creatorDeviceMoveBlocked": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "creatorSelectDevices": "Выберите поддерживаемые устройства",
-  "creatorSelectedDeviceCount": "Выбрано устройств: {count}",
-  "creatorNoDevicesSelected": "Устройства не выбраны",
   "creatorDeviceSelectionDone": "Готово",
-  "creatorAtLeastOneDevice": "Для каждого файла ресурса нужно выбрать хотя бы одно устройство",
   "resourceAstroBoxPurchaseAction": "Понятно",
   "filter": "Фильтр",
   "resourceTypeFilter": "Тип ресурса",
@@ -119,7 +53,6 @@
   "module": "Модуль",
   "quickApps": "Быстрые приложения",
   "firmwareTools": "Прошивка / инструменты",
-  "oronBox": "OronBox",
   "bandbbs": "BandBBS",
   "astroBox": "AstroBox-Repo",
   "local": "Локальные",
@@ -144,53 +77,9 @@
   "incompatible": "Несовместимо с",
   "incompatibleSuffix": "",
   "myResources": "Мои ресурсы",
-  "drafts": "Черновики",
-  "pendingReview": "На проверке",
-  "published": "Опубликовано",
-  "creatorStateSuspended": "Снято с публикации",
-  "creatorStateFrozen": "Заморожено",
-  "creatorSuspendedByOwnerNotice": "Ресурс снят с публикации. Продолжите редактирование и отправьте его на проверку или восстановите напрямую",
-  "creatorSuspendedByAdminNotice": "Администратор снял ресурс с публикации. Отредактируйте его и отправьте на проверку; после одобрения публикация восстановится",
-  "creatorFrozenNotice": "Администратор заморозил ресурс. Редактирование запрещено, снять заморозку может только администратор",
-  "creatorModerationReason": "Причина: {reason}",
-  "@creatorModerationReason": {
-    "placeholders": {
-      "reason": {}
-    }
-  },
-  "creatorBannedTitle": "Аккаунт заблокирован",
-  "creatorBannedDescription": "Администратор заблокировал ваш аккаунт, поэтому центр автора недоступен",
-  "creatorFrozenTitle": "Возможности автора заморожены",
-  "creatorFrozenDescription": "Администратор заморозил возможности автора, поэтому сейчас нельзя отправлять и управлять ресурсами. Остальные функции аккаунта не затронуты",
-  "creatorBandBbsNoDevices": "Сначала выберите поддерживаемые устройства для файла ресурса",
-  "creatorBandBbsUnmappedDevices": "Не удалось определить категорию BandBBS для: {devices}",
-  "@creatorBandBbsUnmappedDevices": {
-    "placeholders": {
-      "devices": {}
-    }
-  },
-  "creatorBandBbsSharedCategory": "Выберите файл для публикации в каждой категории BandBBS",
-  "creatorBandBbsUnresolved": "Не удалось определить категорию BandBBS",
-  "creatorOptionalIcon": "Иконка (необязательно, 1:1)",
-  "creatorOptionalCover": "Обложка (необязательно, 3:2)",
-  "creatorRequiredIcon": "Иконка (обязательна для AstroBox, 1:1)",
-  "creatorRequiredCover": "Обложка (обязательна для AstroBox, 3:2)",
-  "creatorIconShapeHint": "Иконка не квадратная и может выглядеть неправильно в AstroBox",
-  "creatorCoverShapeHint": "Обложка не имеет соотношение 3:2 и может выглядеть неправильно в AstroBox",
-  "creatorTermsBandBbs": "Условия и правила сообщества BandBBS",
-  "creatorTermsAstroBox": "Правила отправки в AstroBox-Repo",
-  "creatorTermsAccept": "Я прочитал и принимаю указанные соглашения о публикации",
-  "creatorTermsContinue": "Перейти в центр автора",
   "agree": "Согласен",
-  "creatorRulesAccept": "Я прочитал и принимаю указанные правила проверки",
-  "creatorBandBbsTermsNotice": "После публикации в AstroBox-Repo ресурс синхронизируется с BandBBS по вашим настройкам\nСнятие с публикации останавливает синхронизацию; ресурс BandBBS можно отвязать или удалить",
-  "creatorBandBbsLimitsNotice": "Публикация в BandBBS одним нажатием имеет ограничения, которые нужно исправить вручную после публикации:\n1. BandBBS не предоставляет API для загрузки иконки ресурса, поэтому на BandBBS иконка будет пустой; обновите её вручную на сайте BandBBS\n2. BandBBS не предоставляет API для тегов раздела обсуждений, поэтому атрибуты раздела не будут установлены, и ресурс могут удалить; укажите правильный раздел вручную на сайте BandBBS",
-  "creatorAstroBoxTermsNotice": "Файлы записываются в ваш репозиторий GitHub, изменения каталога проверяют сопровождающие AstroBox-Repo\nПросматривайте и изменяйте заявки в центре авторов",
-  "creatorAstroBoxReviewNotice": "Ресурсы, публикуемые в AstroBox-Repo, должны соответствовать требованиям проверки:\n1. Ресурс не должен содержать непристойных, политически чувствительных или иных незаконных материалов\n2. Качество ресурса не должно быть слишком низким: например, циферблатом, где просто заменён шаблон, или чрезмерно простым быстрым приложением\n3. Обложка должна быть привлекательной и эстетичной, с соотношением 3:2 (рекомендуется 1200×800); для иконки рекомендуется 192×192\n4. Ресурс должен корректно выполнять основные функции на поддерживаемых устройствах\n5. Запрещено загружать чужие ресурсы без разрешения\n6. При использовании известных IP-материалов в предпросмотре должно быть изображение с уведомлением об авторских правах (с указанием, что материалы не связаны с AstroBox и Xiaomi)",
   "failed": "Ошибка / требуется действие",
   "basicInfo": "Основная информация",
-  "packageFiles": "Файлы ресурса",
-  "publishTargets": "Цели публикации",
   "scan": "Сканировать",
   "logs": "Журналы",
   "pairedDevices": "Сопряжённые устройства",
@@ -221,7 +110,6 @@
   "errorOperationFailed": "Операция не выполнена. Повторите попытку",
   "errorUnknown": "Что-то пошло не так. Повторите попытку",
   "errorDownloadQuotaExceeded": "Достигнут дневной лимит загрузок",
-  "errorGitHubNotConfigured": "GitHub не настроен",
   "errorRateLimited": "Слишком много запросов. Подождите немного и повторите",
   "errorFileTooLarge": "Выбранный файл слишком большой",
   "errorInvalidRequest": "Некоторые отправленные данные недействительны. Проверьте их и повторите",
@@ -242,18 +130,10 @@
   },
   "appearance": "Внешний вид",
   "resources": "Ресурсы",
-  "communitySourceAstroBoxRepo": "Источник AstroBox",
+  "communitySourceAstroBoxRepo": "AstroBox-Repo",
   "communitySourceBandBbs": "Сообщество BandBBS",
   "communitySourceHuamiAppStore": "Магазин приложений Amazfit",
   "devices": "Устройства",
-  "creatorCompatibleDeviceCount": "Устройств: {count}",
-  "@creatorCompatibleDeviceCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "categories": "Категории",
   "advanced": "Дополнительно",
   "openSourceLicenses": "Лицензии открытого кода",
@@ -629,9 +509,27 @@
   "deviceHealthSleepDeep": "Глубокий сон",
   "deviceHealthSleepRem": "REM",
   "deviceHealthSleepNoStages": "Нет данных о фазах сна",
+  "deviceHealthStepValue": "Шаги: {value}",
+  "@deviceHealthStepValue": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "deviceHealthFeatureDescription": "Просмотр данных об активности, пульсе, кислороде в крови, стрессе и сне",
+  "weatherSyncTitle": "Синхронизация погоды",
+  "weatherSyncDescription": "Выберите город и синхронизируйте текущую погоду и прогноз",
   "deviceHealthDayView": "День",
   "deviceHealthWeekView": "Неделя",
   "deviceHealthMonthView": "Месяц",
+  "deviceHealthLatest": "Последнее",
+  "deviceHealthAverage": "Среднее",
+  "deviceHealthRange": "Диапазон",
+  "deviceHealthNoSamples": "Нет подробных измерений",
+  "deviceHealthCurrentVitality": "Текущий индекс",
+  "deviceHealthLightIntensity": "Низкая",
+  "deviceHealthModerateHighIntensity": "Средняя и высокая",
+  "deviceHealthNoSleep": "Нет данных о сне",
+  "deviceHealthNoWorkouts": "Нет записей тренировок",
   "deviceMusicUpload": "Загрузка музыки на устройство",
   "deviceMusicSyncDescription": "Синхронизация MP3-файлов с устройством",
   "deviceMusicChooseDialog": "Выберите MP3-файлы для синхронизации с устройством",
@@ -820,6 +718,7 @@
   "savedDevices": "Сохранённые устройства",
   "deviceSwitchAddDevice": "Добавить устройство",
   "scanAndAdd": "Сканировать и добавить",
+  "deviceScanEmpty": "Устройства не найдены",
   "authkey": "Ключ авторизации",
   "authkeyPrompt": "Введите ключ авторизации устройства",
   "authkeyPlaceholder": "Ключ authkey",
@@ -977,13 +876,6 @@
   "bandBbsQueryResource": "Найти ресурс BandBBS",
   "bandBbsLogout": "Выйти из BandBBS",
   "bandBbsLoggedOut": "Выход из BandBBS выполнен",
-  "accountSignOutTitle": "Выйти из аккаунта {accountName}?",
-  "@accountSignOutTitle": {
-    "placeholders": {
-      "accountName": {}
-    }
-  },
-  "accountSignOutMessage": "Сохранённые данные этого аккаунта будут удалены",
   "bandBbsLoadPreviews": "Загружать предпросмотры BandBBS",
   "bandBbsLoadPreviewsDesc": "Автоматически загружать предпросмотры вложений в списке ресурсов",
   "bandBbsShowAllCategories": "Показывать все категории BandBBS",
@@ -1176,10 +1068,6 @@
     }
   },
   "settingsAccountBandBbsAccount": "Аккаунт BandBBS",
-  "settingsAccountGitHub": "Аккаунт GitHub",
-  "settingsAccountGitHubDesc": "Подключите аккаунт, чтобы публиковать ресурсы AstroBox-Repo от своего имени",
-  "githubAccountNeedsBandBbs": "Сначала войдите в BandBBS",
-  "bandBbsPublishAuthTitle": "Авторизация публикации",
   "bandBbsResourceQueryTitle": "Установка купленных ресурсов",
   "settingsAboutLogs": "Журналы работы",
   "settingsAboutLogsDescription": "Просмотр, экспорт и управление журналами приложения и подключённых устройств",
@@ -1255,18 +1143,12 @@
   "pluginPermissionSendProtocol": "отправлять необработанные данные протокола на устройство",
   "pluginPermissionReadAppSide": "читать скрипты и события AppSide",
   "pluginPermissionOperateAppSide": "управлять сеансами AppSide",
-  "pluginErrorTitle": "Плагин повреждён",
-  "pluginErrorMessage": "Плагин «{plugin}» не удаётся запустить. Возможно, он повреждён.\\n\\nОшибка: {error}\\n\\nУдалить этот плагин?",
+  "pluginErrorTitle": "Не удалось установить плагин",
+  "pluginRunFailed": "Ошибка выполнения плагина",
+  "pluginPermissionDenied": "У плагина нет разрешения на это действие",
+  "pluginUpdating": "Обновление",
+  "pluginPaused": "Приостановлено",
   "pluginPackageCorruptedMessage": "Не удалось прочитать выбранный пакет плагина. Возможно, он повреждён. Получите пакет заново и повторите импорт.",
-  "@pluginErrorMessage": {
-    "placeholders": {
-      "plugin": {},
-      "error": {}
-    }
-  },
-  "pluginErrorClearData": "Очистить данные плагина",
-  "pluginErrorUninstall": "Удалить плагин",
-  "pluginErrorSafeMode": "Включить безопасный режим",
   "pluginSafeModeTitle": "Безопасный режим плагинов включён",
   "pluginSafeModeDescription": "Все плагины остановлены и перезапустятся после отключения безопасного режима",
   "pluginSafeModeExit": "Выйти из безопасного режима",
@@ -1339,6 +1221,8 @@
   "resourceTypeResPack": "Пакет ресурсов",
   "resourceTypeWatchface": "циферблат",
   "resourceTypeFirmware": "прошивка",
+  "installFilesTitle": "Установка файлов",
+  "chooseFilePlugin": "Выберите плагин",
   "resourceInstallConfirmTitle": "Установить: {type}",
   "@resourceInstallConfirmTitle": {
     "placeholders": {
@@ -1356,87 +1240,7 @@
   "previewImages": "Предпросмотр изображений",
   "add": "Добавить",
   "submit": "Отправить",
-  "creatorConfirmTitle": "Подтвердить публикацию",
-  "creatorConfirmOronBox": "Отправить в AstroBox-Repo",
-  "creatorConfirmBandBbs": "Синхронизировать с BandBBS: {category}",
-  "@creatorConfirmBandBbs": {
-    "placeholders": {
-      "category": {}
-    }
-  },
-  "creatorConfirmAstroBox": "Синхронизировать с AstroBox-Repo: {owner}/{repository}",
-  "@creatorConfirmAstroBox": {
-    "placeholders": {
-      "owner": {},
-      "repository": {}
-    }
-  },
-  "creatorBandBbsDirectPublish": "Синхронизировать с BandBBS",
-  "creatorBandBbsBoundUpdate": "Связано · синхронизировать с BandBBS",
-  "creatorBandBbsVersionTitle": "Название версии",
-  "creatorBandBbsVersionMessage": "Описание обновления",
-  "creatorBandBbsVersionPairRequired": "Укажите и название версии, и описание обновления или оставьте оба поля пустыми",
-  "creatorLinkedSections": "Связанных разделов: {count}",
-  "@creatorLinkedSections": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "creatorBandBbsBindingIds": "Раздел {categoryId} · ресурс {resourceId}",
-  "@creatorBandBbsBindingIds": {
-    "placeholders": {
-      "categoryId": {},
-      "resourceId": {}
-    }
-  },
-  "creatorAstroBoxBoundSync": "Связано · синхронизировать с AstroBox-Repo",
-  "creatorThisCommit": "Этот коммит",
-  "creatorAstroBoxPrPublish": "Синхронизировать с AstroBox-Repo · {repository}",
-  "@creatorAstroBoxPrPublish": {
-    "placeholders": {
-      "repository": {}
-    }
-  },
-  "creatorOronBoxRequired": "Обязательно. Ресурсы проверяются OronBox",
-  "creatorOpenInOronBox": "Открыть в OronBox",
-  "creatorAstroTagsHint": "Разделяйте теги английской точкой с запятой ;",
   "retry": "Повторить",
-  "reviewNote": "Примечание проверки",
-  "creatorReviewRejected": "Запрошены изменения ресурса",
-  "creatorReviewState": "Состояние проверки: {state}",
-  "@creatorReviewState": {
-    "placeholders": {
-      "state": {}
-    }
-  },
-  "creatorOperationWorking": "Выполняется",
-  "creatorProcessingImage": "Обработка изображения",
-  "creatorOperationRefreshing": "Обновление данных автора",
-  "creatorOperationCreating": "Создание ресурса",
-  "creatorOperationCreatingCollection": "Создание подборки",
-  "creatorOperationSaving": "Сохранение изменений",
-  "creatorOperationDeleting": "Удаление",
-  "creatorOperationSubmitting": "Отправка на проверку",
-  "creatorOperationAuthorizing": "Ожидание авторизации",
-  "creatorResolvingPublicationTarget": "Определение категории публикации",
-  "creatorStateApproved": "Одобрено",
-  "creatorStateReviewing": "На проверке",
-  "creatorStatePublishing": "Публикация",
-  "creatorStateExternalReview": "Внешняя проверка",
-  "creatorStateFailed": "Публикация не выполнена",
-  "creatorStateSuperseded": "Заменено новой редакцией",
-  "creatorStateCancelled": "Отменено",
-  "creatorNoResources": "Ресурсы ещё не созданы",
-  "creatorLoginRequiredTitle": "Войдите, чтобы использовать центр автора",
-  "creatorLoginRequiredDescription": "Войдите в BandBBS и подключите аккаунт OronBox перед созданием, редактированием и отправкой ресурсов",
-  "creatorLoginAction": "Войти в BandBBS",
-  "creatorBandBbsWriteReady": "Публикация в BandBBS разрешена",
-  "creatorBandBbsWriteMissing": "Публикация в BandBBS не авторизована",
-  "creatorGitHubOwnPublishReady": "GitHub подключён",
-  "creatorGitHubOwnPublishMissing": "GitHub не подключён",
-  "creatorAuthorize": "Авторизовать",
   "installQueueFixWatchfaceId": "Исправить ID циферблата",
   "installQueueFixWatchfaceIdHint": "Введите новый ID циферблата",
   "installQueueReinstallWatchface": "Переустановить циферблат",
@@ -1458,14 +1262,11 @@
   },
   "watchfaceDowngradeMessage": "На устройстве уже есть циферблат с таким ID, поэтому эту версию нельзя установить напрямую",
   "authorize": "Авторизовать",
-  "creatorBandBbsAuthorized": "Публикация ресурсов BandBBS авторизована",
-  "creatorBandBbsAuthorizationRequired": "Отдельно авторизуйте OronBox для публикации ресурсов BandBBS от вашего имени",
   "connect": "Подключить",
   "legalAndPrivacy": "Правовые вопросы и конфиденциальность",
-  "termsTitle": "Условия и отказ от ответственности",
+  "termsTitle": "Пользовательское соглашение",
   "privacyTitle": "Уведомление о конфиденциальности",
   "resourcePublishingTitle": "Соглашение о публикации ресурсов",
-  "reviewRulesTitle": "Правила проверки ресурсов",
   "joinQqGroup": "Вступить в группу QQ",
   "joinQqGroupDesc": "Общайтесь с разработчиками и пользователями и получайте помощь",
   "checkUpdates": "Проверить обновления",
@@ -1490,13 +1291,13 @@
   "oobeFeaturePlatformsTitle": "Несколько платформ",
   "oobeFeaturePlatformsBody": "Доступно на Android, Windows, macOS, Linux и в веб-версии",
   "oobeOpenSourceTitle": "Полностью открытый код",
-  "oobeOpenSourceBody": "Клиент и сервер OronBox распространяются по GNU AGPL-3.0 с полностью открытым исходным кодом",
+  "oobeOpenSourceBody": "Клиент и сервер OronBox распространяются по AGPL-3.0 с полностью открытым исходным кодом",
   "oobeAgreementHint": "Прочитайте текст и прокрутите его до конца",
   "oobeAgreeCheckbox": "Я прочитал и согласен",
   "oobeDeclineExit": "Выйти",
   "oobeDeclineWebHint": "Для продолжения примите соглашения и закройте эту страницу",
   "oobeLoginTitle": "Подключите аккаунты",
-  "oobeLoginBandBbsDesc": "Войдите в BandBBS, чтобы пользоваться ресурсами сообщества и функциями автора",
+  "oobeLoginBandBbsDesc": "Войдите в BandBBS, чтобы пользоваться ресурсами сообщества",
   "oobeLoginLocalNote": "Вход в Xiaomi и Amazfit выполняется только на этом устройстве\nСоответствующие данные не передаются третьим сторонам, кроме Xiaomi/Amazfit",
   "oobeLoginXiaomiDesc": "Войдите в Xiaomi, чтобы синхронизировать привязанные устройства",
   "oobeLoginHuamiDesc": "Войдите в Amazfit, чтобы пользоваться ресурсами магазина приложений Amazfit",
@@ -1510,57 +1311,22 @@
   "oobeRestoreSuccess": "Резервная копия восстановлена",
   "settingsReplayOobe": "Повторить знакомство",
   "settingsReplayOobeDesc": "Снова открыть приветственное руководство и первоначальную настройку",
-  "creatorConnect": "Подключить",
-  "commentEmpty": "Комментариев пока нет",
-  "comments": "Комментарии",
   "loadMore": "Загрузить ещё",
   "more": "Ещё",
   "reply": "Ответить",
-  "inbox": "Входящие",
-  "inboxLoading": "Загрузка сообщений",
-  "inboxEmpty": "Сообщений нет",
-  "inboxClear": "Очистить сообщения",
-  "inboxClearFailed": "Не удалось очистить сообщения. Повторите позже",
-  "messageUnknownTitle": "Уведомление",
-  "messageUnknownBody": "Данные уведомления недоступны.",
-  "messageReviewApprovedTitle": "Ресурс одобрен",
-  "messageReviewRejectedTitle": "Ресурс требует изменений",
-  "messageResourceSuspendedTitle": "Ресурс снят с публикации",
-  "messageResourceFrozenTitle": "Ресурс заморожен",
-  "messageResourceDeletedTitle": "Ресурс удалён",
-  "messageResourceRestoredTitle": "Ресурс восстановлен",
-  "messageAccountBannedTitle": "Аккаунт заблокирован",
-  "messageAccountUnbannedTitle": "Блокировка аккаунта снята",
-  "messageCreatorFrozenTitle": "Доступ автора заморожен",
-  "messageCreatorUnfrozenTitle": "Доступ автора восстановлен",
-  "messageRoleChangedTitle": "Роль аккаунта изменена",
-  "messageRoleUser": "пользователь",
-  "messageRoleReviewer": "рецензент",
-  "messageRoleAdministrator": "администратор",
-  "messageApprovedBody": "Ваша заявка прошла проверку.",
-  "messageNeedsChangesBody": "При проверке обнаружены проблемы, требующие исправления.",
-  "messageReasonBody": "Причина: {reason}",
-  "messageReviewNoteBody": "Комментарий проверки: {note}",
-  "messageReviewerPrefix": "Проверяющий: {reviewer}",
-  "messageOperatorPrefix": "Оператор: {operator}",
-  "messageReferencePrefix": "Связано: {reference}",
-  "messageStatusChangedBody": "Статус этого объекта изменился.",
-  "messageRoleChangedBody": "Новая роль вашего аккаунта: {role}.",
   "cleanMode": "Переключатели функций",
   "cleanModeDescription": "Управление навигацией, функциями сообщества и источниками ресурсов",
   "cleanPluginsEntry": "Раздел плагинов",
   "cleanSourceHuamiAppStore": "Магазин приложений Amazfit",
   "announcementAcknowledge": "Понятно",
   "cleanExplore": "Библиотека ресурсов",
-  "cleanInbox": "Входящие",
   "cleanAnnouncements": "Всплывающие объявления",
   "cleanComments": "Комментарии",
   "cleanCreator": "Центр автора",
   "cleanBandBbsLogin": "Вход BandBBS",
-  "cleanGitHubLogin": "Вход GitHub",
   "cleanSourceOronBox": "Источник OronBox",
-  "cleanSourceBandBbs": "Источник BandBBS",
-  "cleanSourceAstroBox": "Источник AstroBox",
+  "cleanSourceBandBbs": "Сообщество BandBBS",
+  "cleanSourceAstroBox": "AstroBox-Repo",
   "cleanExploreEntry": "Раздел библиотеки",
   "cleanNavigationGroup": "Основная навигация",
   "cleanExploreContentGroup": "Содержимое библиотеки",
@@ -1625,94 +1391,7 @@
       }
     }
   },
-  "creatorCollections": "Подборки ресурсов",
-  "creatorCollectionTag": "Подборка",
-  "creatorNewCollection": "Новая подборка",
-  "creatorMoveToCollection": "Переместить в подборку",
-  "creatorMoveToCollectionConfirm": "Переместить выбранные ресурсы ({count}) в эту подборку?",
-  "@creatorMoveToCollectionConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "creatorDissolveCollection": "Расформировать подборку",
-  "creatorResourceList": "Ресурсы",
-  "creatorAdditionalLinks": "Дополнительные ссылки",
-  "creatorAddLink": "Добавить ссылку",
-  "creatorLinkTitle": "Название ссылки",
-  "creatorLinkUrl": "URL ссылки",
-  "creatorCollectionName": "Название подборки",
-  "creatorCollectionSummary": "Описание подборки",
-  "creatorCollectionRepresentative": "Представительный ресурс",
-  "creatorCollectionDeleteConfirm": "Удалить эту подборку? Ресурсы будут только отвязаны",
-  "creatorContentAttributes": "Атрибуты содержимого",
   "creatorConfirm": "Подтвердить",
-  "creatorCollectionAddResource": "Добавить в подборку",
-  "creatorCollectionResourceCount": "Ресурсов: {count}",
-  "@creatorCollectionResourceCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityImportSelected": "Выбрано: {count}",
-  "@communityImportSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "communityImportResultCreated": "Черновик создан",
-  "communityImportResultFailed": "Ошибка",
-  "communityImportUnsupported": "Этот тип пока нельзя импортировать",
-  "communityImportDuplicate": "Уже существует в центре автора",
-  "communityImportNoArtifacts": "Нет файлов ресурсов для импорта",
-  "creatorImportExternal": "Импортировать существующие ресурсы с других платформ",
-  "creatorNewResourceDescription": "Создайте и поддерживайте ресурс в OronBox",
-  "creatorNewCollectionDescription": "Создайте подборку связанных ресурсов",
-  "creatorImportExternalDescription": "Эксперимент: импорт существующих ресурсов из BandBBS или AstroBox-Repo",
-  "creatorImportAlreadyImported": "Импортировано и связано",
-  "creatorImportReviewNotice": "Импортированное содержимое может быть неполным или распознано неверно. Проверьте и исправьте каждое поле перед отправкой",
-  "creatorImportLogTitle": "Журнал обработки",
-  "communityImportPickerEmpty": "Ресурсов нет",
-  "creatorWizardChooseAction": "Создать",
-  "creatorImportSelectTitle": "Выберите ресурсы",
-  "creatorImportProgressTitle": "Импорт",
-  "creatorImportResultTitle": "Результат импорта",
-  "creatorImportGitHubHint": "Подключите GitHub, чтобы увидеть ресурсы AstroBox-Repo",
-  "creatorImportGitHubConnect": "Подключить GitHub",
-  "creatorImportStageDetails": "Получение сведений",
-  "creatorImportStageDownloading": "Загрузка файлов",
-  "creatorImportStageMedia": "Обработка изображений",
-  "creatorImportStageUploading": "Создание черновика",
-  "creatorImportContinue": "Импортировать ещё",
-  "creatorImportPartialFailureTitle": "Некоторые ресурсы не удалось прочитать",
-  "creatorImportPartialFailureMessage": "Не удалось прочитать ресурсов: {count}\\nМожно повторить для неудачных элементов или продолжить с успешно прочитанными",
-  "@creatorImportPartialFailureMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "creatorImportRetryFailed": "Повторить неудачные элементы",
-  "creatorImportContinuePartial": "Продолжить всё равно",
-  "creatorImportWarnings": "Предупреждений: {count}",
-  "@creatorImportWarnings": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "creatorDeleteExternalBandbbs": "Также удалить ресурсы BandBBS",
-  "creatorDeleteExternalAstrobox": "Также отправить PR на удаление в AstroBox-Repo",
-  "creatorDeleteExternalWarning": "Удаление на внешних платформах нельзя отменить",
-  "creatorDeletePrSubmitted": "PR на удаление отправлен",
   "githubCdnFallback": "Запрос GitHub не выполнен, повтор через {cdn}",
   "@githubCdnFallback": {
     "placeholders": {
@@ -1747,19 +1426,21 @@
   "updateGoToPage": "Открыть страницу загрузки",
   "updateDownloadFromCloud": "Скачать с облачного диска",
   "updateDownloadFromOfficial": "Скачать с официального сайта",
-  "creatorImportNoticeTitle": "Импорт существующих ресурсов",
-  "creatorImportNoticeMessage": "Ресурсы для нескольких устройств могут публиковаться в нескольких разделах BandBBS\\nПри импорте можно выбрать несколько записей BandBBS, но выбирайте записи одного ресурса\\nНажмите «Импортировать», чтобы объединить их в один ресурс\\nЕсли импорт завершится ошибкой, откройте соответствующий черновик и удалите его\\nУдаление черновика не удаляет связанные ресурсы на других платформах",
-  "creatorImportNoticeConfirm": "Продолжить импорт",
-  "creatorImportSameResourceHint": "При каждом импорте выбирайте только один ресурс",
-  "creatorFullVersionExternalPurchase": "Требуется внешняя покупка",
-  "creatorExternalPurchaseDescription": "Добавьте ссылку для покупки ресурса\nВ BandBBS используется покупка у третьей стороны; платежами управляете вы",
-  "creatorExternalPurchaseLink": "Ссылка для покупки",
-  "creatorExternalPurchaseAmount": "Сумма (CNY)",
-  "creatorExternalPurchaseLinkRequired": "Введите действительную ссылку на внешнюю покупку",
-  "creatorExternalPurchaseAmountRequired": "Введите действительную сумму в CNY",
   "resourcePurchaseFullVersion": "Внешняя покупка",
-  "creatorBandBbsOverwritePrevious": "Перезаписать предыдущую публикацию",
-  "creatorBandBbsOverwritePreviousDescription": "Сначала создать новую версию, затем удалить предыдущую публикацию на BandBBS",
+  "deviceAboutTitle": "Об устройстве",
+  "deviceValueUnavailable": "Не указано",
+  "deviceHealthActivityOverview": "Обзор активности",
+  "deviceHealthActiveCalories": "Активные калории",
+  "deviceHealthStanding": "Стоя",
+  "deviceHealthBloodOxygen": "Кислород в крови",
+  "deviceHealthStress": "Стресс",
+  "deviceHealthVitality": "Индекс активности",
+  "deviceHealthWorkout": "Тренировки",
+  "deviceHealthTodayTotal": "Итого за сегодня",
+  "deviceHealthRecordCount": "записей",
+  "deviceHealthNoDetailedRange": "Нет подробного диапазона",
+  "deviceHealthActivityTrend": "Динамика активности",
+  "deviceHealthTrend": "Динамика",
   "deviceHealthAutoSyncTitle": "Автоматически синхронизировать данные о здоровье",
   "deviceHealthAutoSyncDescription": "Автоматически синхронизировать данные о здоровье при синхронизации данных устройства",
   "weatherAutoSyncTitle": "Автоматически синхронизировать данные о погоде",
@@ -1770,12 +1451,62 @@
   "weatherAqiUnhealthy": "Вредно",
   "weatherAqiVeryUnhealthy": "Очень вредно",
   "weatherAqiHazardous": "Опасно",
+  "weatherUv": "УФ-индекс",
+  "weatherPressure": "Давление",
+  "weatherNext24Hours": "Ближайшие 24 часа",
+  "weatherNext7Days": "Ближайшие 7 дней",
   "weatherDataSource": "Источник данных: {source}",
   "@weatherDataSource": {
     "placeholders": {
       "source": {}
     }
   },
+  "weatherLevelDirection": "{level} балл. · {direction}",
+  "@weatherLevelDirection": {
+    "placeholders": {
+      "level": {},
+      "direction": {}
+    }
+  },
+  "weatherLevelDirectionCompact": "{level} б. {direction}",
+  "@weatherLevelDirectionCompact": {
+    "placeholders": {
+      "level": {},
+      "direction": {}
+    }
+  },
+  "weatherForecastSummary": "{condition} · Восход {sunrise} · Закат {sunset}",
+  "@weatherForecastSummary": {
+    "placeholders": {
+      "condition": {},
+      "sunrise": {},
+      "sunset": {}
+    }
+  },
+  "weatherClear": "Ясно",
+  "weatherPartlyCloudy": "Переменная облачность",
+  "weatherCloudy": "Облачно",
+  "weatherLightRain": "Небольшой дождь",
+  "weatherHeavyRain": "Сильный дождь",
+  "weatherThunderstorm": "Гроза",
+  "weatherSnow": "Снег",
+  "weatherFog": "Туман",
+  "weatherUnknown": "Неизвестно",
+  "weatherUnknownDate": "Дата неизвестна",
+  "weatherUpdatedAt": "Обновлено: {time}",
+  "@weatherUpdatedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "windNorth": "С",
+  "windNorthEast": "СВ",
+  "windEast": "В",
+  "windSouthEast": "ЮВ",
+  "windSouth": "Ю",
+  "windSouthWest": "ЮЗ",
+  "windWest": "З",
+  "windNorthWest": "СЗ",
   "xiaomiScreenshotTitle": "Снимок экрана устройства",
   "xiaomiScreenshotDescription": "Сделайте снимок сочетанием клавиш на устройстве, и он автоматически появится здесь",
   "deviceScreenshotDescription": "Сделать и сохранить снимок экрана устройства",
@@ -1923,6 +1654,60 @@
       "minutes": {}
     }
   },
+  "deviceHealthVitalitySevenDayTotal": "Итого за 7 дней",
+  "deviceHealthVitalityNextTarget": "Следующая цель",
+  "deviceHealthMinutes": "{minutes} мин",
+  "@deviceHealthMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "deviceHealthDurationHoursMinutes": "{hours} ч {minutes} мин",
+  "@deviceHealthDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
+  "deviceHealthDurationHours": "{hours} ч",
+  "@deviceHealthDurationHours": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "deviceHealthDurationMinutes": "{minutes} мин",
+  "@deviceHealthDurationMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "deviceHealthPeriodDay": "{day}.{month}.{year}",
+  "@deviceHealthPeriodDay": {
+    "placeholders": {
+      "year": {},
+      "month": {},
+      "day": {}
+    }
+  },
+  "deviceHealthPeriodWeek": "Неделя {week}, {year}",
+  "@deviceHealthPeriodWeek": {
+    "placeholders": {
+      "year": {},
+      "week": {}
+    }
+  },
+  "deviceHealthPeriodMonth": "{month}.{year}",
+  "@deviceHealthPeriodMonth": {
+    "placeholders": {
+      "year": {},
+      "month": {}
+    }
+  },
+  "deviceHealthRouteShowSketch": "Показать схему маршрута",
+  "deviceHealthRouteShowMap": "Показать карту улиц",
+  "deviceHealthRouteRecenter": "Вернуть в центр",
+  "deviceHealthRouteStartMark": "С",
+  "deviceHealthRouteFinishMark": "Ф",
   "deviceHealthLatestHeartRate": "Последний пульс",
   "deviceHealthLatestBloodOxygen": "Последний SpO2",
   "deviceHealthLatestStress": "Последний стресс",
@@ -1942,62 +1727,6 @@
       "count": {}
     }
   },
-  "creatorAccounts": "Аккаунты",
-  "creatorPendingItems": "Требуют внимания",
-  "creatorResourceStatus": "Статус ресурсов",
-  "creatorOverview": "Обзор",
-  "creatorManage": "Управление",
-  "creatorManageUnavailable": "Управление недоступно",
-  "creatorReviewTab": "Проверка",
-  "creatorReviewQueue": "Очередь проверки",
-  "creatorReviewStatus": "Статус проверки",
-  "creatorReviewActive": "Активные",
-  "creatorReviewChangesRequested": "Требуются изменения",
-  "creatorReviewDeclined": "Отклонено",
-  "creatorReviewClosed": "Закрыто",
-  "creatorReviewFixedPending": "Исправлено, ожидает проверки",
-  "creatorNoPendingReviews": "Нет проверок в ожидании",
-  "creatorNoReviews": "Нет проверок",
-  "creatorNeedsChanges": "Требуются изменения",
-  "creatorConnected": "Подключено",
-  "creatorNotConnected": "Не подключено",
-  "creatorCenterExitTitle": "Выйти из центра авторов",
-  "creatorCenterExitMessage": "Выйти из центра авторов?",
-  "creatorEditComment": "Изменить комментарий",
-  "creatorReply": "Ответить",
-  "creatorReplyingTo": "Ответ на #{id}",
-  "@creatorReplyingTo": {
-    "placeholders": {
-      "id": {}
-    }
-  },
-  "creatorReplyPrefix": "Ответ #{id}: ",
-  "@creatorReplyPrefix": {
-    "placeholders": {
-      "id": {}
-    }
-  },
-  "creatorSupplement": "Дополнительно",
-  "creatorModifyResource": "Изменить ресурс",
-  "creatorAstroBoxReview": "Проверка AstroBox-Repo",
-  "creatorGithubPr": "Репозиторий и PR GitHub",
-  "creatorApplyChanges": "Применить изменения",
-  "creatorUpdatedAt": "Обновлено",
-  "creatorSubmittedAt": "Отправлено",
-  "creatorPublicationStatus": "Статус публикации",
-  "creatorStageInfo": "Редактирование",
-  "creatorStageFiles": "Привязка файлов",
-  "creatorStagePublish": "Публикация",
-  "creatorNextStep": "Далее",
-  "creatorWatchfaceMissingId": "Не удалось распознать циферблат или он нулевой: нет ID, загрузка невозможна",
-  "creatorWatchfaceZeroIdTitle": "Обнаружен нулевой ID циферблата, измените его перед загрузкой",
-  "creatorWatchfacePayloadTooShort": "Файл циферблата слишком мал, чтобы содержать поле ID",
-  "creatorQuickAppMissingPackage": "Не удалось распознать мини-приложение: нет имени пакета, загрузка невозможна",
-  "creatorVelajsDefaultPackage": "Обнаружено имя пакета мини-приложения com.application.watch.demo — это значение по умолчанию проекта VelaJS, измените его перед загрузкой",
-  "creatorFilteredSupport": "Поддержка отфильтрована",
-  "creatorSkippedPublication": "Публикация пропущена",
-  "creatorAstroBoxUnsupportedDevicesNotice": "Некоторые выбранные поддерживаемые устройства пока не поддерживают публикацию в AstroBox-Repo; их заявления о поддержке будут отфильтрованы",
-  "creatorBandBbsUnsupportedDevicesNotice": "Некоторые выбранные поддерживаемые устройства пока не поддерживают публикацию в BandBBS; их публикация будет пропущена",
   "errorSppBondRemovalFailed": "Не удалось отменить сопряжение Bluetooth\nУдалите устройство в настройках Bluetooth телефона и повторите попытку",
   "viewAllResources": "Показать все",
   "deviceHealthMinimum": "Минимум",
@@ -2015,49 +1744,7 @@
   "deviceHealthDebugImportFailed": "Не удалось импортировать файлы активности: {error}",
   "scanQrCode": "Сканировать QR-код",
   "deviceSwitchQrImport": "Импортировать устройство по QR-коду общего доступа",
-  "creatorCollectionReplacePendingDescription": "Ожидающая проверки версия будет заменена\nОпубликованная версия останется доступной",
-  "creatorCollectionNoMatchingResources": "Нет ресурсов этого типа\nСначала создайте ресурс в центре автора",
   "errorRequestTimeout": "Время ожидания запроса истекло, повторите попытку",
-  "creatorCollectionReplacePendingTitle": "Заменить версию на проверке?",
-  "creatorCollectionReplaceAndSubmit": "Заменить и отправить на проверку",
-  "creatorCollectionCreateTitle": "Создать подборку",
-  "creatorCollectionEditTitle": "Изменить подборку",
-  "creatorCollectionCurrentRevision": "Опубликованная версия: {number}",
-  "@creatorCollectionCurrentRevision": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorCollectionPendingRevision": "Версия на проверке: {number}",
-  "@creatorCollectionPendingRevision": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorCollectionHistory": "Просмотр предыдущих версий",
-  "creatorCollectionBody": "Текст (Markdown)",
-  "creatorMediaIcon": "Значок",
-  "creatorMediaCover": "Обложка",
-  "creatorMediaUnset": "Не задано",
-  "creatorMediaSet": "Задано",
-  "creatorCollectionMemberOrder": "Порядок элементов и главный ресурс",
-  "creatorCollectionMemberUnavailable": "Ресурс недоступен, удалите его",
-  "creatorCollectionSetRepresentative": "Сделать главным ресурсом",
-  "creatorCollectionAddMember": "Добавить элементы",
-  "creatorImageReadFailed": "Не удалось прочитать изображение",
-  "creatorImageProcessFailed": "Не удалось обработать изображение",
-  "creatorPublicationRetry": "Повторить публикацию",
-  "creatorTermsLoadFailed": "Не удалось загрузить условия публикации",
-  "creatorReviewItems": "Запрошенные исправления",
-  "creatorReviewFixReplied": "Об исправлении сообщено",
-  "creatorReviewReplyFix": "Сообщить об исправлении",
-  "creatorTermsUpdated": "Условия публикации обновлены",
-  "creatorPublishingLater": "Не сейчас",
-  "creatorTermsAgree": "Прочитано, согласен",
   "updateAssetUnavailable": "В этой версии нет установочного пакета для текущей платформы",
   "legalDocumentUnavailable": "Документ недоступен, повторите попытку",
   "deviceImportTitle": "Импорт устройства",
@@ -2277,38 +1964,6 @@
   "privateStateAccessPromptTitle": "OronBox требуется доступ к учетным данным аккаунта, защищенным безопасным хранилищем",
   "privateStateAccessPromptMacOs": "При появлении системного запроса авторизации введите пароль для входа и нажмите «Разрешать всегда», чтобы избежать повторных запросов",
   "privateStateAccessPromptLinux": "При появлении системного запроса разблокировки введите пароль пользователя для разблокировки связки ключей",
-  "creatorSubmissionPreview": "Проверить отправку",
-  "creatorResourceBinding": "Связанный ресурс",
-  "creatorPublicationIdentity": "Аккаунты публикации",
-  "creatorPublicationRange": "Состав публикации",
-  "creatorNewPublication": "Первая публикация",
-  "creatorUpdatePublication": "Обновить ресурс",
-  "creatorAppendSubmission": "Дополнить PR #{number}",
-  "@creatorAppendSubmission": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorPublicationExcludedDevices": "Исключённые устройства: {devices}",
-  "@creatorPublicationExcludedDevices": {
-    "placeholders": {
-      "devices": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorBackToEdit": "Вернуться к редактированию",
-  "creatorPackageVersionCodeMissing": "В пакете нет корректного кода версии\nПересоберите пакет и загрузите заново",
-  "creatorReopenSubmission": "Запросить повторную проверку",
-  "creatorReopenRequested": "Повторная проверка запрошена",
-  "creatorFixesForSubmission": "Исправлено в этой отправке",
-  "creatorFixNote": "Описание исправления",
-  "creatorNameRequired": "Введите название ресурса",
-  "creatorSummaryRequired": "Введите краткое описание",
-  "creatorSubmitForReview": "Отправить на проверку",
-  "creatorAstroBoxPRBody": "Описание PR (необязательно)",
   "autoBackupTitle": "Резервное копирование по расписанию",
   "autoBackupDescription": "Автоматическое сохранение копий в системную папку документов",
   "autoBackupEnabled": "Включить резервное копирование",
@@ -2389,15 +2044,209 @@
       }
     }
   },
-  "settingsMiAccountRegion": "Регион сервера",
+  "globalAiTitle": "Глобальный ИИ",
+  "globalAiDescription": "Настройка языковой модели и её работы с помощником на устройстве",
+  "globalAiEnableSwitch": "Включить глобальный ИИ",
+  "globalAiEnableSwitchDesc": "Использовать языковую модель и умные функции во всём приложении",
+  "globalAiProviders": "Управление провайдерами",
+  "globalAiProvidersCount": "Настроено провайдеров: {count}",
+  "@globalAiProvidersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalAiModelSettings": "Настройки модели",
+  "globalAiTestConnection": "Проверить подключение",
+  "globalAiStreamResponse": "Потоковый ответ",
+  "globalAiStreamResponseDesc": "Ответ выводится на устройство по мере получения",
+  "globalAiWearableSection": "Носимое устройство",
+  "globalAiWearableEnable": "Включить на устройстве",
+  "globalAiWearableEnableDesc": "На запросы голосового помощника устройства будет отвечать языковая модель",
+  "globalAiWearableAdvancedSettings": "Настройки для устройства",
+  "globalAiToolsScope": "Разрешения инструментов",
+  "globalAiToolDeviceStatus": "Состояние устройства",
+  "globalAiToolDeviceStatusDesc": "Чтение состояния подключения, заряда и основных сведений",
+  "globalAiToolHealthData": "Данные о здоровье",
+  "globalAiToolHealthDataDesc": "Чтение шагов, калорий, расстояния и пульса",
+  "globalAiToolWeather": "Погода",
+  "globalAiToolWeatherDesc": "Запрос текущей погоды и прогноза",
+  "globalAiToolSearchResources": "Поиск ресурсов",
+  "globalAiToolSearchResourcesDesc": "Поиск циферблатов и сторонних приложений",
+  "globalAiToolInstallResources": "Установка ресурсов",
+  "globalAiToolInstallResourcesDesc": "Скачивание и установка циферблатов и приложений на устройство",
+  "globalAiToolDeleteResources": "Удаление ресурсов",
+  "globalAiToolDeleteResourcesDesc": "Удаление ресурсов с устройства",
+  "globalAiToolManageAlarms": "Управление будильниками",
+  "globalAiToolManageAlarmsDesc": "Создание будильников на устройстве и управление ими",
+  "globalAiToolFindDevice": "Поиск устройства",
+  "globalAiToolFindDeviceDesc": "Устройство будет непрерывно вибрировать или звонить",
+  "globalAiToolAppArrangement": "Расположение приложений",
+  "globalAiToolAppArrangementDesc": "Просмотр и изменение порядка приложений на устройстве",
+  "globalAiToolPhoneLocation": "Геолокация телефона",
+  "globalAiToolPhoneLocationDesc": "Только на телефоне\nМестоположение помогает уточнять запросы",
+  "globalAiAddProvider": "Добавить провайдера",
+  "globalAiEditProvider": "Изменить провайдера",
+  "globalAiProviderName": "Название провайдера",
+  "globalAiProviderBaseUrl": "Базовый URL API",
+  "globalAiProviderApiKey": "Ключ API",
+  "globalAiProviderModels": "Список моделей",
+  "globalAiAddModel": "Добавить модель",
+  "globalAiModelId": "ID модели",
+  "globalAiProtocolType": "Тип протокола",
+  "globalAiProtocolCompletions": "Completions",
+  "globalAiProtocolResponses": "Responses",
+  "globalAiMultimodalSupport": "Мультимодальные возможности",
+  "globalAiSupportImages": "Изображения",
+  "globalAiSupportAudio": "Аудио",
+  "globalAiContextLength": "Размер контекста",
+  "globalAiWearableReplyLength": "Длина ответа на устройстве",
+  "globalAiWearableLengthShort": "Короткий (до 50 символов)",
+  "globalAiWearableLengthMedium": "Средний (до 100 символов)",
+  "globalAiWearableLengthLong": "Длинный (до 200 символов)",
+  "globalAiWearableLengthUnlimited": "Без ограничений",
+  "globalAiWearableToolPolicy": "Политика вызова инструментов",
+  "globalAiToolPolicyDisabled": "Отключено",
+  "globalAiToolPolicyReadOnly": "Только чтение",
+  "globalAiToolPolicyReadWrite": "Чтение и запись",
+  "globalAiConfirmationMode": "Подтверждение важных действий",
+  "globalAiConfirmModeWearableVoice": "Голосом на устройстве",
+  "globalAiConfirmModeManual": "Вручную в приложении",
+  "globalAiTesting": "Проверка подключения...",
+  "globalAiTestSuccess": "Подключение установлено",
+  "globalAiTestFailed": "Не удалось подключиться",
+  "globalAiTestDuration": "Задержка {ms} мс",
+  "@globalAiTestDuration": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "globalAiSectionModelAndProvider": "Модель и провайдер",
+  "globalAiTestConnectionDesc": "Проверка связи и задержки для текущего провайдера и модели",
+  "globalAiWearableAdvancedDesc": "Длина ответа, разрешения инструментов и способ подтверждения",
+  "globalAiNoModelSelected": "Модель не настроена или не выбрана",
+  "globalAiSave": "Сохранить",
+  "globalAiCancel": "Отмена",
+  "globalAiClose": "Закрыть",
+  "globalAiBack": "Назад",
+  "globalAiRetry": "Повторить",
+  "globalAiDelete": "Удалить",
+  "globalAiSystemPrompt": "Системный промпт",
+  "globalAiSystemPromptDescription": "Измените инструкции для модели\nПравила безопасности устройства и инструментов добавляются автоматически",
+  "globalAiSystemPromptHint": "Введите шаблон системного промпта",
+  "globalAiSystemPromptPlaceholders": "Доступные подстановки",
+  "globalAiDeleteProvider": "Удалить этого провайдера",
+  "globalAiDeleteModel": "Удалить модель",
+  "globalAiConnecting": "Подключение...",
+  "globalAiReceiving": "Получение ответа...",
+  "globalAiWaitingFirstToken": "Ожидание начала ответа...",
+  "globalAiTargetLabel": "Цель: {provider} / {model}",
+  "@globalAiTargetLabel": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "globalAiNoProviderConfigured": "Не настроен действующий провайдер или модель",
+  "globalAiNoApiKeyConfigured": "Ключ API не найден\nПроверьте настройки провайдера",
+  "globalAiSelectActiveModel": "Выберите активную модель",
+  "globalAiContextLengthHint": "Например: 4096, 8192, 131072",
+  "globalAiModelNameHint": "Например: deepseek-flash, qwen3.8-flash",
+  "globalAiProviderNameHint": "Например: DeepSeek, OpenAI, SiliconFlow",
+  "globalAiBaseUrlHint": "Например: https://api.deepseek.com",
+  "globalAiApiKeyHint": "sk-...",
+  "globalAiConfirmDeleteProvider": "Удалить этого провайдера и все его модели?",
+  "globalAiConfirmDeleteModel": "Удалить эту конфигурацию модели?",
+  "globalAiModelAlreadyExists": "Такой ID модели уже существует",
+  "globalAiModelAdded": "Модель добавлена",
+  "globalAiProviderAdded": "Провайдер добавлен",
+  "globalAiVoiceAssistantProcessing": "ИИ думает и отвечает...",
+  "globalAiVoiceAssistantError": "Ошибка ответа ИИ: {error}",
+  "@globalAiVoiceAssistantError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "globalAiAsrEngine": "Система распознавания речи",
+  "globalAiAsrManual": "Ручной ввод",
+  "globalAiAsrNative": "Локальная офлайн-модель",
+  "globalAiAsrWeType": "WeChat Input",
+  "globalAiAsrDoubao": "Volcengine Doubao",
+  "globalAiTestRequestLabel": "Отправленный запрос",
+  "globalAiTestResponseLabel": "Ответ модели",
+  "globalAiTestStart": "Начать проверку",
+  "settingsMiAccountRegion": "Регион Mi Fitness",
   "settingsMiAccountRegionCn": "Материковый Китай (CN)",
   "settingsMiAccountRegionDe": "Европа (DE)",
   "settingsMiAccountRegionRu": "Россия (RU)",
-  "settingsMiAccountRegionSg": "Глобальный / Сингапур (SG)",
+  "settingsMiAccountRegionSg": "Глобальный / Сингапур (TW, HK, MO)",
   "settingsMiAccountRegionUs": "США (US)",
   "settingsMiAccountRegionIn": "Индия (IN)",
   "alarmManagementTitle": "Управление будильниками",
   "alarmManagementNone": "Будильники не настроены",
+  "alarmManagementDescription": "Добавление, изменение, включение и удаление будильников устройства",
+  "findDeviceDescription": "Устройство будет непрерывно вибрировать или звонить",
+  "appOrderTitle": "Порядок приложений",
+  "appOrderDescription": "Перетащите приложения, чтобы изменить их порядок в меню устройства",
+  "appOrderSaved": "Порядок приложений сохранён",
+  "appOrderReload": "Загрузить заново",
+  "appOrderUndo": "Отменить изменения",
+  "appOrderSaving": "Сохранение…",
+  "appOrderSave": "Сохранить изменения",
+  "appOrderEmpty": "Устройство не вернуло приложений для сортировки",
+  "appLayoutTitle": "Вид списка приложений",
+  "appLayoutDescription": "Выберите, как отображать список приложений на устройстве",
+  "appLayoutLoadFailed": "Не удалось загрузить вид списка приложений",
+  "appLayoutList": "Список",
+  "appLayoutGrid": "Сетка",
+  "appLayoutTextGrid": "Сетка с подписями",
+  "firmwareUpdateDescription": "Проверить обновления или установить прошивку из файла",
+  "deviceAboutDescription": "Модель, версия системы, память и идентификаторы устройства",
+  "alarmAdd": "Добавить будильник",
+  "alarmEdit": "Изменить будильник",
+  "alarmHour": "Часы",
+  "alarmMinute": "Минуты",
+  "alarmRepeat": "Повтор",
+  "alarmOnce": "Один раз",
+  "alarmEveryDay": "Каждый день",
+  "alarmWorkdays": "По рабочим дням",
+  "alarmHolidays": "По выходным и праздникам",
+  "alarmCustom": "Свой вариант",
+  "alarmLabel": "Название",
+  "alarmDeleteTitle": "Удалить будильник?",
+  "alarmWeekly": "Еженедельно",
+  "alarmMonthly": "Ежемесячно",
+  "alarmYearly": "Ежегодно",
+  "alarmNoRepeat": "Без повтора",
+  "alarmCustomDays": "Дни: {days}",
+  "@alarmCustomDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "weekdayMonShort": "Пн",
+  "weekdayTueShort": "Вт",
+  "weekdayWedShort": "Ср",
+  "weekdayThuShort": "Чт",
+  "weekdayFriShort": "Пт",
+  "weekdaySatShort": "Сб",
+  "weekdaySunShort": "Вс",
+  "weatherCityLabel": "Город для синхронизации",
+  "weatherCityHint": "Введите название города",
+  "weatherSyncAction": "Синхронизировать погоду",
+  "weatherSyncing": "Синхронизация…",
+  "weatherHumidity": "Влажность",
+  "weatherWind": "Ветер",
+  "weatherAirQuality": "Качество воздуха",
   "pluginPermissionReadClipboard": "читать буфер обмена",
   "pluginPermissionWriteClipboard": "записывать в буфер обмена",
   "pluginPermissionHostServer": "запустить локальный HTTP-сервер",
@@ -2448,6 +2297,9 @@
   "externalOpenFailed": "Не удалось открыть браузер",
   "resourceAstroBoxPurchaseTitle": "Для этого файла нужна покупка или авторизация",
   "resourceAstroBoxPurchaseMessage": "Этот ресурс зашифрован и загружен через AstroBox Creator Console\nДля расшифровки требуется покупка или разрешение на доступ\nОткройте его в AstroBox",
+  "resourceAstroBoxCompatibilityTitle": "Совместимость зашифрованных ресурсов",
+  "resourceAstroBoxCompatibilityMessage": "Новая схема шифрования ресурсов AstroBox пока не поддерживается\nЕсли установка не удалась, попробуйте AstroBox",
+  "resourceAstroBoxCompatibilityContinue": "Продолжить установку",
   "resourceAstroBoxAccessCheckFailed": "Не удалось проверить доступ к файлу\nПовторите попытку",
   "resourceAstroBoxDecryptionFailed": "Не удалось расшифровать файл\nПовторите попытку",
   "appDataClearPluginCacheDescription": "Удалить кэш и временные файлы плагинов\nПри необходимости они будут созданы заново или загружены",
@@ -2523,8 +2375,6 @@
   "deviceNotificationSyncDescription": "Передавать уведомления выбранных приложений на это устройство",
   "deviceNotificationApps": "Синхронизируемые приложения",
   "deviceNotificationAppsEmpty": "Приложения не найдены",
-  "updateReminderInbox": "Уведомления о сообщениях",
-  "inboxNotificationUnread": "У вас есть непрочитанные сообщения",
   "notificationPermissionsSection": "Разрешения для уведомлений",
   "notificationPermissionDisplay": "Показывать уведомления",
   "notificationPermissionRead": "Читать уведомления",
@@ -2863,29 +2713,14 @@
   "resourceRecommendations": "Рекомендуемые установки",
   "resourceSensitiveContent": "Чувствительный контент",
   "resourceSensitiveContinue": "Продолжить просмотр",
-  "resourceUnlink": "Отвязать",
-  "resourceDelisted": "Снят с публикации",
-  "resourceUnlinkConfirm": "Отвязка остановит совместную публикацию\nРесурсы на BandBBS сохранятся",
-  "resourceDeleteLinkedConfirm": "Опубликованные ресурсы BandBBS будут удалены и отвязаны\nЭто действие нельзя отменить",
   "resourceExtensionSettings": "Настройки расширений",
   "resourceExtensionInvalid": "Введите корректный объект JSON",
-  "creatorGitHubDeviceCode": "Код авторизации GitHub",
-  "creatorCopyAndContinue": "Скопировать и продолжить",
   "pluginPermissionTcp": "Устанавливать TCP-соединения",
   "pluginPermissionTcpListen": "Принимать TCP-соединения",
   "pluginPermissionUdp": "Использовать UDP",
   "pluginPermissionLan": "Доступ к устройству и локальной сети",
   "pluginRetiredFormat": "Формат больше не поддерживается",
-  "creatorRequestDelisting": "Запросить снятие с публикации",
-  "creatorSubmitPlugin": "Отправить плагин",
-  "creatorPluginSubmitted": "Плагин отправлен",
-  "creatorNoPlugins": "Нет опубликованных плагинов",
   "creatorAstroBoxAccount": "AstroBox",
-  "creatorAstroBoxAccountDescription": "Вход не выполнен",
-  "creatorAccountName": "Имя пользователя",
-  "creatorAccountPassword": "Пароль",
-  "creatorEncryptPackages": "Шифровать новые файлы",
-  "creatorEncryptPackagesDescription": "Требуется AstroBox Creator Plus или Creator Pro",
   "creatorAstroBoxLoginRequired": "Сначала войдите в AstroBox",
   "creatorPeriodAll": "За всё время",
   "creatorPeriod7": "Последние 7 дней",
@@ -2894,31 +2729,22 @@
   "creatorOverviewLogin": "Войдите в AstroBox для просмотра статистики",
   "creatorTodayDownloads": "Загрузки сегодня",
   "creatorWeekDownloads": "Загрузки за неделю",
-  "creatorPublishedCount": "Опубликованные ресурсы",
   "creatorTopResource": "Самый загружаемый ресурс",
   "creatorTopDevice": "Устройство с наибольшим числом загрузок",
   "creatorResourceDistribution": "Загрузки по ресурсам",
   "creatorDeviceDistribution": "Загрузки по устройствам",
   "creatorStatisticsUnavailable": "Статистика распределения недоступна для этого аккаунта",
-  "creatorGitHubLogin": "Вход в GitHub",
-  "creatorChooseLoginMethod": "Выберите способ входа",
+  "creatorAstroBoxLogout": "Выйти из AstroBox",
+  "creatorAstroBoxSigningIn": "Выполняется вход",
   "creatorAstroBoxLogin": "Вход в AstroBox",
   "resourceRecommendationsMessage": "Автор этого ресурса указал следующие ресурсы для совместной установки",
   "resourceRequiredInstall": "Обязательные установки",
   "resourceContinue": "Продолжить",
-  "creatorAddRecommendation": "Добавить рекомендацию",
-  "creatorTranslations": "Переводы",
-  "creatorTrialFiles": "Пробные файлы",
   "creatorUnsupportedInstall": "Этот способ установки пока не поддерживается",
   "creatorPluginInstallNotice": "Этот ресурс устанавливается через плагин",
   "creatorLocalDrafts": "Черновики автора",
   "creatorLocalDraftsDescription": "Сохранённые локально черновики и файлы",
-  "creatorUploadRepository": "Загрузить файлы",
-  "creatorUploadComplete": "Файлы загружены",
-  "creatorUploadConfirm": "Файлы будут загружены в ваш репозиторий GitHub\nПосле загрузки можно отправить их на проверку",
-  "creatorAuthorizationWaiting": "Завершите вход на веб-странице",
   "creatorDayChange": "Изменение за день",
-  "githubDeviceFlowUnavailableWeb": "Device Flow недоступен в этом браузере\nВыберите OAuth для входа",
   "resourceUpdateLogs": "Описание обновлений",
   "pluginRetiredInstallNotice": "Этот формат плагинов больше не поддерживается\nУстановка недоступна",
   "canopusManagerTitle": "Менеджер Canopus не отвечает",
@@ -2988,22 +2814,6 @@
   },
   "canopusRetryActivate": "Повторить активацию",
   "canopusRestartTitle": "Требуется перезагрузка",
-  "canopusRestartEnabled": "Модуль {name} включён\nПерезагрузите устройство для применения изменений",
-  "@canopusRestartEnabled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "canopusRestartInstalled": "Установлен {name}\nПерезагрузите устройство для применения изменений",
-  "@canopusRestartInstalled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "canopusManualRestartEnabled": "Модуль {name} включён\nПерезагрузите устройство вручную для применения изменений",
   "@canopusManualRestartEnabled": {
     "placeholders": {
@@ -3025,6 +2835,7 @@
   "canopusTargetMismatch": "В модуле нет установочного файла для текущей цели устройства",
   "canopusTransferTimeout": "Время передачи модуля истекло\nСохраните подключение и повторите попытку",
   "canopusRejected": "Устройству не удалось установить модуль",
+  "canopusResponseInvalid": "Canopus вернул некорректные данные\nПерезапустите устройство и повторите попытку",
   "canopusTargetDetails": "Текущая цель устройства：{target}\nПоддерживаемые цели устройства：{targets}",
   "@canopusTargetDetails": {
     "placeholders": {
@@ -3037,11 +2848,6 @@
     }
   },
   "canopusIncompatible": "Модуль несовместим с Canopus на устройстве",
-  "canopusRestartDevice": "Перезагрузить устройство",
-  "creatorMetadataUnavailable": "Не удалось загрузить сведения о ресурсе. Нажмите для повтора",
-  "creatorUploadChanged": "Содержимое изменено\nЗагрузите файлы повторно перед отправкой на проверку",
-  "creatorRecommendationsEmpty": "Нет подходящих элементов",
-  "creatorTrialFileSelected": "Файл выбран",
   "pluginPythonDownloadTitle": "Загрузить среду Python",
   "pluginPythonDownloadMessage": "Для плагина нужна среда Python\nРазмер загрузки — около 14,8 МиБ\nПосле установки она доступна всем плагинам Python",
   "pluginRuntimeDownloadFailed": "Не удалось подготовить среду выполнения",
@@ -3109,9 +2915,7 @@
   "unofficialBuildTitle": "Неофициальная сборка",
   "unofficialBuildMessage": "Эта версия выпущена не командой OronBox\nУбедитесь, что доверяете её источнику",
   "unofficialBuildUnavailable": "Недоступные функции",
-  "unofficialFeatureBandBbs": "Вход в BandBBS и совместная публикация",
   "unofficialFeatureBandBbsLogin": "Вход в BandBBS",
-  "unofficialFeatureBandBbsPublish": "Совместная публикация в BandBBS",
   "unofficialFeatureFirmware": "Онлайн-каталог прошивок Xiaomi",
   "unofficialFeatureOPlus": "Вход в OPPO и облачная синхронизация устройств",
   "unofficialFeatureOfficialOnly": "Доступно только в официальной версии: {feature}",

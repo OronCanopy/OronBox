@@ -69,8 +69,8 @@ void main() {
         findsWidgets,
       );
 
-      final chooseButton = tester.widget<OutlinedButton>(
-        find.widgetWithText(OutlinedButton, 'Select MP3 file'),
+      final chooseButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Select MP3 file'),
       );
       expect(chooseButton.onPressed, isNull);
 
@@ -95,8 +95,8 @@ void main() {
 
     expect(find.text('Not connected'), findsOneWidget);
 
-    final chooseButton = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Select MP3 file'),
+    final chooseButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Select MP3 file'),
     );
     expect(chooseButton.onPressed, isNull);
 
@@ -141,8 +141,8 @@ void main() {
         findsNothing,
       );
 
-      final chooseButton = tester.widget<OutlinedButton>(
-        find.byType(OutlinedButton),
+      final chooseButton = tester.widget<FilledButton>(
+        find.widgetWithIcon(FilledButton, Icons.audio_file_outlined),
       );
       expect(chooseButton.onPressed, isNotNull);
     },

@@ -14,7 +14,6 @@ import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/window/desktop_window.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
-import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
 import 'package:oronbox/src/core/providers/theme_locale_providers.dart';
@@ -23,8 +22,6 @@ import 'package:oronbox/src/core/services/system_notification_bridge.dart';
 import 'package:oronbox/src/core/utils/layout.dart';
 import 'package:oronbox/src/core/network/github_cdn.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
-import 'package:oronbox/src/features/resources/application/creator/creator_workspace_controller.dart';
-import 'package:oronbox/src/features/resources/pages/creator/creator_shared.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/accounts/widgets/mi_account_login_dialog.dart';
 import 'package:oronbox/src/features/accounts/widgets/oplus_account_login.dart';
@@ -248,61 +245,6 @@ class SettingsPage extends ConsumerWidget {
                         }
                         return Text(
                           account.isSignedIn
-                              ? l10n.settingsConnected
-                              : l10n.settingsTapToSignIn,
-                        );
-                      },
-                    ),
-                  ),
-                if (clean.githubLoginEnabled)
-                  SegmentedTile.navigation(
-                    onPressed: (_) => _connectGitHub(context, ref),
-                    leading: _AccountBrandLogo(
-                      asset: 'assets/images/brands/github.svg',
-                      semanticsLabel: 'GitHub',
-                    ),
-                    title: Text(l10n.settingsAccountGitHub),
-                    description: Consumer(
-                      builder: (context, ref, _) {
-                        final signedIn = ref.watch(
-                          hostAccountsProvider.select(
-                            (value) => value.bandbbs.isSignedIn,
-                          ),
-                        );
-                        if (!signedIn) {
-                          return Text(l10n.githubAccountNeedsBandBbs);
-                        }
-                        final login =
-                            ref
-                                .watch(
-                                  creatorWorkspaceProvider.select(
-                                    (state) => state.grants['github_login'],
-                                  ),
-                                )
-                                ?.toString() ??
-                            '';
-                        return Text(
-                          login.isNotEmpty
-                              ? login
-                              : l10n.settingsAccountGitHubDesc,
-                        );
-                      },
-                    ),
-                    value: Consumer(
-                      builder: (context, ref, _) {
-                        final workspace = ref.watch(creatorWorkspaceProvider);
-                        if (workspace.operation ==
-                            CreatorOperation.authorizing) {
-                          return const SizedBox.square(
-                            dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          );
-                        }
-                        final connected =
-                            (workspace.grants['github_login']?.toString() ?? '')
-                                .isNotEmpty;
-                        return Text(
-                          connected
                               ? l10n.settingsConnected
                               : l10n.settingsTapToSignIn,
                         );
@@ -1224,78 +1166,6 @@ class SettingsPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _connectGitHub(BuildContext context, WidgetRef ref) async {
-    if (!ref.read(hostAccountsProvider).bandbbs.isSignedIn) return;
-    final controller = ref.read(creatorWorkspaceProvider.notifier);
-    final state = ref.read(creatorWorkspaceProvider);
-    final githubLogin = state.grants['github_login']?.toString() ?? '';
-    if (githubLogin.isNotEmpty) {
-      await _confirmAccountLogout(
-        context,
-        accountName: 'GitHub',
-        onLogout: controller.disconnectGitHub,
-      );
-      return;
-    }
-    if (state.operation == CreatorOperation.authorizing || state.loading) {
-      return;
-    }
-    try {
-      final started = await controller.startGitHubAuthorization();
-      final flowId = started['flow_id']?.toString() ?? '';
-      final uri = Uri.tryParse(started['authorization_url']?.toString() ?? '');
-      if (flowId.isEmpty || uri == null || !await launchUrl(uri)) {
-        controller.finishAuthorization();
-        return;
-      }
-      for (var attempt = 0; attempt < 60 && context.mounted; attempt++) {
-        await Future<void>.delayed(const Duration(seconds: 2));
-        if (await controller.pollGitHubAuthorization(flowId)) return;
-      }
-      controller.finishAuthorization();
-    } catch (error) {
-      controller.finishAuthorization();
-      if (context.mounted) showCreatorFailure(context, error);
-    }
-  }
-
-  Future<void> _confirmAccountLogout(
-    BuildContext context, {
-    required String accountName,
-    required Future<void> Function() onLogout,
-  }) async {
-    final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.accountSignOutTitle(accountName)),
-        content: Text(l10n.accountSignOutMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.bandBbsLogout),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      await onLogout();
-      if (context.mounted) {
-        OronBoxDialog.showToast(
-          message: l10n.bandBbsLoggedOut,
-          context: context,
-        );
-      }
-    } catch (error) {
-      if (context.mounted) showCreatorFailure(context, error);
-    }
-  }
-
   Future<void> _showDesktopExitBehaviorMenu(
     BuildContext context,
     WidgetRef ref,
@@ -1356,7 +1226,10 @@ class _AccountLeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(dimension: 24, child: Center(child: child));
+    return SizedBox.square(
+      dimension: StyleConstants.iconSize,
+      child: Center(child: child),
+    );
   }
 }
 
@@ -1393,7 +1266,7 @@ class _SettingsSvgLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
-      dimension: 24,
+      dimension: StyleConstants.iconSize,
       child: SvgPicture.asset(
         asset,
         fit: BoxFit.contain,

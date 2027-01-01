@@ -191,7 +191,7 @@ final class ScriptPluginRuntime implements PluginRuntime {
     await close();
     if (!loaded) return;
     try {
-      await hostCall('runtime.error', [error.toString()]);
+      await hostCall('runtime.error', [error]);
     } catch (_) {
       /* The owner may already have stopped this session. */
     }
@@ -222,12 +222,14 @@ final class ScriptPluginRuntime implements PluginRuntime {
   Future<String> callExport(String name, List<Object?> args) async {
     if (name == 'has-export') {
       return jsonEncode(switch (args.firstOrNull) {
+        'on-install' => _exports['resource'] == true,
         'handle' => _exports['http'] == true,
         'on-message' => _exports['canopus'] == true,
         _ => false,
       });
     }
     final command = switch (name) {
+      'on-install' => {'type': 'resource', 'request': args.single},
       'on-web-request' => {
         'type': 'web',
         'method': args[0],

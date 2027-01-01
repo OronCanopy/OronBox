@@ -25,23 +25,23 @@ const _second = CommunityResourceFile(
   size: 4096,
   supportedDevices: {'n67'},
 );
-CommunityResourceDetail _detail(List<CommunityResourceFile> files) =>
-    CommunityResourceDetail(
-      ref: const ResourceRef(
-        source: CommunitySourceId.astroboxRepo,
-        id: 'test',
-      ),
-      name: 'Test',
-      type: CommunityResourceType.watchface,
-      paidType: CommunityPaidType.free,
-      authors: const [],
-      supportedDevices: const {'n66', 'n67'},
-      content: const CommunityResourceContent(
-        format: ResourceContentFormat.plainText,
-        value: '',
-      ),
-      files: files,
-    );
+CommunityResourceDetail _detail(
+  List<CommunityResourceFile> files, {
+  Map<String, dynamic> extensions = const {},
+}) => CommunityResourceDetail(
+  ref: const ResourceRef(source: CommunitySourceId.astroboxRepo, id: 'test'),
+  name: 'Test',
+  type: CommunityResourceType.watchface,
+  paidType: CommunityPaidType.free,
+  authors: const [],
+  supportedDevices: const {'n66', 'n67'},
+  content: const CommunityResourceContent(
+    format: ResourceContentFormat.plainText,
+    value: '',
+  ),
+  files: files,
+  extensions: extensions,
+);
 
 class _Downloads extends DownloadQueueNotifier {
   _Downloads([this.initial = const []]);
@@ -212,6 +212,33 @@ void main() {
     expect(metadata.dy, closeTo(label.dy, 1));
     expect(metadata.dx, greaterThan(label.dx));
     expect(tester.getSize(find.byType(FilledButton)).height, 48);
+  });
+  testWidgets('compatibility notice can continue into the install queue', (
+    tester,
+  ) async {
+    final detail = _detail(
+      [_first],
+      extensions: const {'enableAstroBoxCreatorFeatures': true},
+    );
+    final downloads = _Downloads();
+    await _pump(tester, detail, downloads);
+    await tester.tap(find.text('安装'));
+    await tester.pumpAndSettle();
+    expect(find.text('加密资源兼容提示'), findsOneWidget);
+    expect(
+      find.text('暂不支持 AstroBox 新版加密资源\n如安装失败，可尝试使用 AstroBox'),
+      findsOneWidget,
+    );
+    expect(downloads.enqueued, isEmpty);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(downloads.enqueued, isEmpty);
+    await tester.tap(find.text('安装'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('继续安装'));
+    await tester.pumpAndSettle();
+    expect(downloads.enqueued, [(file: 'first', target: 'n66')]);
+    expect(tester.takeException(), isNull);
   });
   const width = 320.0;
   testWidgets(

@@ -1,10 +1,10 @@
+import 'package:oronbox/src/core/errors/platform_capability_error.dart';
+
 import 'dart:ui';
 import 'dart:typed_data';
 
 Future<void> writePluginInstallBytes(String path, Uint8List bytes) async =>
-    throw UnsupportedError(
-      'platform_capability_unavailable: Native install files',
-    );
+    throw const PlatformCapabilityError('Native install files');
 
 String pluginHostPlatform() => 'web';
 

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/router/app_router.dart';
 import 'package:oronbox/src/core/constants/app_constants.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
@@ -196,8 +197,9 @@ class UpdateAvailableDialog extends ConsumerWidget {
                 await _openUrl(url);
               } catch (error) {
                 if (navigator.mounted) {
-                  appScaffoldMessengerOf(navigator.context)
-                      .showSnackBar(SnackBar(content: Text(error.toString())));
+                  appScaffoldMessengerOf(navigator.context).showSnackBar(
+                    SnackBar(content: Text(localizedErrorMessage(l10n, error))),
+                  );
                 }
               } finally {
                 dio.close(force: true);

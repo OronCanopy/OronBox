@@ -10,23 +10,6 @@ class BandBbsApiClient {
   static const _baseUrl = 'https://www.bandbbs.cn';
   static const _developerApiBaseUrl = 'https://api.bandbbs.cn';
 
-  Future<List<Map<String, dynamic>>> getMyResources({
-    required String creatorId,
-    int page = 1,
-  }) async {
-    final response = await _send<Object?>(
-      () async => dio.get<Object?>(
-        '$_baseUrl/api/resources/',
-        queryParameters: {'creator_id': creatorId, 'page': page},
-        options: await _authOptions(),
-      ),
-    );
-    return ((_objectMap(response.data)['resources'] as List?) ?? const [])
-        .whereType<Map>()
-        .map((value) => value.cast<String, dynamic>())
-        .toList();
-  }
-
   Future<Map<String, dynamic>> getResource(String resourceId) async {
     final response = await _send<Object?>(
       () async => dio.get<Object?>(

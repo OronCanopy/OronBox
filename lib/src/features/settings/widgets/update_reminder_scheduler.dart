@@ -19,9 +19,7 @@ import 'package:oronbox/src/device/oplus/oplus_device_store.dart';
 import 'package:oronbox/src/core/models/device.dart';
 import 'package:oronbox/src/core/models/bt_models.dart';
 import 'package:oronbox/src/features/devices/utils/device_address.dart';
-import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
-import 'package:oronbox/src/features/messages/application/message_center.dart';
 import 'package:oronbox/src/features/oobe/oobe_state.dart';
 import 'package:oronbox/src/features/resources/services/install_queue_notifier.dart';
 import 'package:oronbox/src/features/resources/services/download_queue_notifier.dart';
@@ -67,7 +65,6 @@ class _UpdateReminderSchedulerState
   bool _foreground = true;
   String? _device;
   int _deviceGeneration = 0;
-  DateTime? _messageCheck;
   ({UpdateReminderKind kind, String? device})? _openedUpdate;
   bool _switchingForUpdate = false;
 
@@ -128,7 +125,9 @@ class _UpdateReminderSchedulerState
       } else if (location == '/resources' ||
           location == '/plugins' ||
           location == '/inbox') {
-        ref.read(appRouterProvider).go(location);
+        ref
+            .read(appRouterProvider)
+            .go(location == '/inbox' ? '/resources' : location);
       }
     }
 
@@ -391,9 +390,6 @@ class _UpdateReminderSchedulerState
           opened: openPlugins,
         );
       }
-      if (mounted && SystemNotificationBridge.isSupported) {
-        await _checkMessages();
-      }
     } finally {
       _running = false;
       if (mounted && _requested) _schedule();
@@ -549,59 +545,6 @@ class _UpdateReminderSchedulerState
     }
   }
 
-  Future<void> _checkMessages() async {
-    final account = ref.read(hostAccountsProvider).bandbbs;
-    if (!account.signedIn || account.userId?.isNotEmpty != true) return;
-    final now = DateTime.now();
-    if (_messageCheck != null &&
-        now.difference(_messageCheck!) < const Duration(minutes: 5)) {
-      return;
-    }
-    _messageCheck = now;
-    try {
-      if (ref.read(messageCenterProvider).isLoading) {
-        await ref.read(messageCenterProvider.future);
-      } else {
-        await ref.read(messageCenterProvider.notifier).refresh();
-      }
-      if (!mounted ||
-          ref.read(hostAccountsProvider).bandbbs.userId != account.userId) {
-        return;
-      }
-      final l10n = AppLocalizations.of(context);
-      if (l10n == null) return;
-      final inbox = ref.read(messageCenterProvider).value;
-      final prefs = SharedPrefsService.instance;
-      final key = 'inbox_notification_seen:${account.userId}';
-      final seen = (prefs.getStringList(key) ?? []).toSet();
-      final messages = (inbox?.messages ?? [])
-          .where(
-            (message) =>
-                !message.read &&
-                message.id.isNotEmpty &&
-                !seen.contains(message.id),
-          )
-          .toList();
-      if (messages.isEmpty ||
-          !await SystemNotificationBridge.show(
-            id: 'inbox',
-            category: 'inbox',
-            title: l10n.updateReminderInbox,
-            body: l10n.inboxNotificationUnread,
-            location: '/inbox',
-          )) {
-        return;
-      }
-      seen.addAll(messages.map((message) => message.id));
-      await prefs.setStringList(
-        key,
-        seen.toList().reversed.take(200).toList().reversed.toList(),
-      );
-    } catch (error, stack) {
-      _log.warning('Unable to check message notifications', error, stack);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     ref.listen(deviceMaintenanceTickProvider, (_, next) {
@@ -677,13 +620,6 @@ class _UpdateReminderSchedulerState
         if (!after.busy && before?.busy == true) _schedule(device: true);
       },
     );
-    ref.listen(hostAccountsProvider.select((state) => state.bandbbs.userId), (
-      _,
-      _,
-    ) {
-      _messageCheck = null;
-      _schedule();
-    });
     return widget.child;
   }
 }

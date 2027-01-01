@@ -226,6 +226,26 @@ extension PluginDeviceOperations on DeviceManager {
     await system.sendConnect(module, bytes, isText: isText);
   }
 
+  Future<int> maxPluginCanopusPayloadBytes(String addr, String module) async {
+    final system = _pluginEntity(addr).system<XiaomiCanopusSystem>();
+    if (system == null) {
+      throw UnsupportedError('Device does not support CanopusConnect');
+    }
+    return system.maxConnectBinaryPayloadBytes(module);
+  }
+
+  Future<void> sendPluginCanopusBatch(
+    String addr,
+    String module,
+    List<({Uint8List bytes, bool isText})> payloads,
+  ) async {
+    final system = _pluginEntity(addr).system<XiaomiCanopusSystem>();
+    if (system == null) {
+      throw UnsupportedError('Device does not support CanopusConnect');
+    }
+    await system.sendConnectBatch(module, payloads);
+  }
+
   Future<void> listenPluginCanopus(
     String addr,
     String module,

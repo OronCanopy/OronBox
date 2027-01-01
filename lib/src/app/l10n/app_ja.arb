@@ -52,42 +52,9 @@
   "newlyPublished": "新着",
   "resourceCollectionDetails": "コレクション詳細",
   "resourceArticleDetails": "記事詳細",
-  "creatorNewResource": "新しいリソース",
-  "creatorResourceName": "リソース名",
-  "creatorCreateRepository": "新しいリポジトリを作成",
-  "creatorSelectRepository": "既存のリポジトリを選択",
-  "creatorRepositoryName": "GitHub リポジトリ名",
-  "creatorNoRepositories": "利用可能なリポジトリがありません",
-  "creatorResourceSummary": "リソース概要",
-  "creatorSummaryHint": "1〜2文の簡単な紹介（1行プレーンテキスト）",
-  "creatorDescriptionHint": "詳細な説明（複数行の Markdown を使用可能）",
-  "creatorResourceMetadataRequired": "リソース名を入力してください",
-  "creatorSubmitValidationFailed": "送信前に次の項目を確認してください",
-  "creatorSaveDraft": "下書きを保存",
-  "creatorAddArtifact": "リソースファイルを追加",
-  "creatorBindDevices": "デバイスを紐付け",
-  "creatorDeleteResource": "削除",
-  "creatorIconCover": "アイコンとカバー",
-  "creatorInvalidImage": "画像を読み込めません。PNG/JPEG/WebPを使用してください",
-  "creatorInvalidPackage": "Velaクイックアプリまたは文字盤ではありません",
-  "creatorPublishPreparing": "ファイルを処理中 {done}/{total}",
-  "creatorPublishUploading": "アップロード中 {percent}%",
-  "creatorPublishServer": "サーバーで処理中…",
-  "creatorAstroBoxItemId": "アイテムID",
-  "creatorAstroBoxRepository": "リポジトリ名",
-  "creatorAstroBoxTags": "タグ",
-  "creatorAstroBoxBindAccount": "AstroBoxアカウントを連携",
   "replace": "置換",
   "delete": "削除",
-  "creatorSubmitReview": "送信",
-  "creatorArchiveAction": "非公開",
-  "creatorRestoreAction": "再公開",
-  "creatorArtifactCount": "{count}個のパッケージ",
-  "creatorSelectDevices": "対応デバイスを選択",
-  "creatorSelectedDeviceCount": "{count}台を選択",
-  "creatorNoDevicesSelected": "デバイスが選択されていません",
   "creatorDeviceSelectionDone": "完了",
-  "creatorAtLeastOneDevice": "各リソースファイルには少なくとも1台のデバイスを紐付けてください",
   "resourceAstroBoxPurchaseAction": "了解",
   "currentDevice": "現在のデバイス",
   "currentWatchface": "現在の文字盤",
@@ -97,13 +64,8 @@
   "notFound": "見つかりません",
   "downloadStarted": "ダウンロードを開始",
   "myResources": "マイリソース",
-  "drafts": "下書き",
-  "pendingReview": "審査中",
-  "published": "公開済み",
   "failed": "失敗 / 要対応",
   "basicInfo": "基本情報",
-  "packageFiles": "リソースファイル",
-  "publishTargets": "公開先",
   "scan": "スキャン",
   "logs": "ログ",
   "pairedDevices": "ペアリング済みデバイス",
@@ -190,13 +152,6 @@
   "updateDownloadFromOfficial": "公式サイトからダウンロード",
   "pluginLegacyWarningTitle": "旧形式のプラグイン",
   "pluginLegacyWarningMessage": "これはAstroBox v1プラグインです。OronBoxは互換モードで実行しますが、問題が発生する可能性があります。\\nOronBoxネイティブ版への更新を確認するか、作者に対応を依頼してください",
-  "creatorAstroBoxAuthor": "作者（AstroBoxユーザー名と一致）",
-  "creatorArchiveConfirm": "非公開にするとストアから隠れます。いつでも再公開できます",
-  "creatorDeleteConfirm": "この下書きリソースを完全に削除します",
-  "creatorDeletePublishedConfirm": "AstroBox-Repo に公開終了を申請します\n承認後にカタログから削除され、同時公開が停止します\nBandBBS のリソースは残ります",
-  "creatorKindMismatchMessage": "このファイルは{detected}のようですが、リソースは{expected}です。保持できますが、審査送信前に確認してください",
-  "creatorDeviceMoveBlocked": "「{name}」にはこのデバイスしか紐付いていないため移動できません",
-  "oronBox": "OronBox",
   "bandbbs": "BandBBS",
   "astroBox": "AstroBox-Repo",
   "local": "ローカル",
@@ -205,36 +160,7 @@
   "compatible": "対応：",
   "incompatible": "非対応：",
   "incompatibleSuffix": "",
-  "creatorStateSuspended": "非公開",
-  "creatorStateFrozen": "凍結",
-  "creatorSuspendedByOwnerNotice": "このリソースは非公開です。編集して審査に再送するか、直接再公開してください",
-  "creatorSuspendedByAdminNotice": "管理者がこのリソースを非公開にしました。編集して審査に再送してください。承認後に再公開されます",
-  "creatorFrozenNotice": "管理者がこのリソースを凍結しました。編集できず、解除できるのは管理者のみです",
-  "creatorModerationReason": "理由：{reason}",
-  "creatorBannedTitle": "アカウント停止",
-  "creatorBannedDescription": "管理者によりアカウントが停止され、クリエイターセンターを利用できません",
-  "creatorFrozenTitle": "クリエイター機能の凍結",
-  "creatorFrozenDescription": "管理者によりクリエイター機能が凍結されているため、現在リソースの送信や管理はできません。その他のアカウント機能には影響しません",
-  "creatorBandBbsNoDevices": "先にリソースファイルへ対応デバイスを選択してください",
-  "creatorBandBbsUnmappedDevices": "対応するBandBBSカテゴリーが見つかりません：{devices}",
-  "creatorBandBbsSharedCategory": "米壇の各カテゴリに公開するファイルを選択",
-  "creatorBandBbsUnresolved": "BandBBSカテゴリーを解決できません",
-  "creatorOptionalIcon": "アイコン（任意、1:1）",
-  "creatorOptionalCover": "カバー（任意、3:2）",
-  "creatorRequiredIcon": "アイコン（AstroBox必須、1:1）",
-  "creatorRequiredCover": "カバー（AstroBox必須、3:2）",
-  "creatorIconShapeHint": "アイコンが正方形ではないため、AstroBoxで正しく表示されない可能性があります",
-  "creatorCoverShapeHint": "カバーが3:2ではないため、AstroBoxで正しく表示されない可能性があります",
-  "creatorTermsBandBbs": "BandBBSコミュニティの利用規約とルール",
-  "creatorTermsAstroBox": "AstroBox-Repo投稿基準",
-  "creatorTermsAccept": "上記の公開規約を読み、同意します",
-  "creatorTermsContinue": "クリエイターセンターへ",
   "agree": "同意する",
-  "creatorRulesAccept": "上記の審査ルールを読み、同意します",
-  "creatorBandBbsTermsNotice": "AstroBox-Repo での公開後、設定に従って BandBBS に同期します\n公開終了後は同期を停止し、連携解除または BandBBS リソースの削除を選べます",
-  "creatorBandBbsLimitsNotice": "BandBBSへのワンクリック公開には次の制限があります。公開後に手動で修正してください：\\n1. BandBBSにはリソースアイコンのアップロードAPIがないため、アイコンが空欄になります。BandBBSサイトで手動更新してください\\n2. BandBBSにはディスカッションフォーラムタグのAPIがないため、フォーラム属性が設定されず削除される可能性があります。BandBBSサイトで正しいフォーラムを手動設定してください",
-  "creatorAstroBoxTermsNotice": "ファイルを自分の GitHub リポジトリにコミットし、カタログ変更は AstroBox-Repo 管理者が審査します\nクリエイターセンターで申請を確認・修正できます",
-  "creatorAstroBoxReviewNotice": "AstroBox-Repoへ公開するリソースは次の審査要件を満たす必要があります：\\n1. わいせつ、政治的に敏感、その他違法な内容を含まないこと\\n2. テンプレートを置き換えただけの文字盤や単純すぎるクイックアプリなど、品質が低すぎないこと\\n3. カバーは魅力的で3:2比率（推奨1200x800）、アイコンは192x192を推奨\\n4. 対応デバイスで基本機能が正常に動作すること\\n5. 許可なく他者のリソースをアップロードしないこと\\n6. 有名IPの素材を使用する場合、AstroBoxおよびXiaomiとは無関係であることを示す著作権表示画像をプレビューに含めること",
   "deviceAppCount": "アプリ数",
   "deviceWatchfaceCount": "文字盤数",
   "deviceModuleCount": "モジュール数",
@@ -258,7 +184,6 @@
   "errorOperationFailed": "操作に失敗しました。再試行してください",
   "errorUnknown": "問題が発生しました。再試行してください",
   "errorDownloadQuotaExceeded": "本日のダウンロード上限に達しました",
-  "errorGitHubNotConfigured": "GitHub公開が設定されていません",
   "errorRateLimited": "リクエストが多すぎます。少し待って再試行してください",
   "errorFileTooLarge": "選択したファイルが大きすぎます",
   "errorInvalidRequest": "入力内容に問題があります。確認して再試行してください",
@@ -272,10 +197,9 @@
   "errorInvalidOperation": "現在の状態ではこの操作を実行できません",
   "errorCertificateVerificationFailed": "証明書の検証に失敗しました。プロキシを使用している場合はHTTPSインターセプトを無効にするか、証明書を信頼してください",
   "errorUnknownWithDetail": "操作に失敗しました：{detail}",
-  "communitySourceAstroBoxRepo": "AstroBox ソース",
+  "communitySourceAstroBoxRepo": "AstroBox-Repo",
   "communitySourceBandBbs": "BandBBSコミュニティ",
   "communitySourceHuamiAppStore": "Amazfitアプリストア",
-  "creatorCompatibleDeviceCount": "{count}台のデバイス",
   "acknowledgements": "謝辞",
   "deviceLastChargedNow": "充電したばかり",
   "deviceLastChargedMinutes": "{count}分前に充電",
@@ -513,9 +437,27 @@
   "deviceHealthSleepDeep": "深い睡眠",
   "deviceHealthSleepRem": "REM",
   "deviceHealthSleepNoStages": "睡眠ステージのデータなし",
+  "deviceHealthStepValue": "{value} 歩",
+  "@deviceHealthStepValue": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "deviceHealthFeatureDescription": "アクティビティ、心拍数、血中酸素、ストレス、睡眠のデータを表示",
+  "weatherSyncTitle": "天気の同期",
+  "weatherSyncDescription": "都市を選んで現在の天気と予報を同期",
   "deviceHealthDayView": "日",
   "deviceHealthWeekView": "週",
   "deviceHealthMonthView": "月",
+  "deviceHealthLatest": "最新",
+  "deviceHealthAverage": "平均",
+  "deviceHealthRange": "範囲",
+  "deviceHealthNoSamples": "詳細な測定データなし",
+  "deviceHealthCurrentVitality": "現在の活力",
+  "deviceHealthLightIntensity": "低強度",
+  "deviceHealthModerateHighIntensity": "中～高強度",
+  "deviceHealthNoSleep": "睡眠データなし",
+  "deviceHealthNoWorkouts": "ワークアウトの記録なし",
   "deviceMusicUpload": "音楽を転送",
   "deviceMusicSyncDescription": "MP3ファイルをデバイスへ同期",
   "deviceMusicChooseDialog": "デバイスへ同期するMP3ファイルを選択",
@@ -588,6 +530,7 @@
   "savedDevices": "保存済みデバイス",
   "deviceSwitchAddDevice": "デバイスを追加",
   "scanAndAdd": "スキャンして追加",
+  "deviceScanEmpty": "デバイスが見つかりません",
   "authkey": "認証キー",
   "authkeyPrompt": "デバイスの認証キーを入力",
   "authkeyPlaceholder": "認証キー",
@@ -713,8 +656,6 @@
   "bandBbsQueryResource": "リソースを検索",
   "bandBbsLogout": "BandBBSからログアウト",
   "bandBbsLoggedOut": "ログアウトしました",
-  "accountSignOutTitle": "{accountName} からサインアウトしますか？",
-  "accountSignOutMessage": "このアカウントからサインアウトしますか？",
   "bandBbsLoadPreviews": "プレビューを読み込む",
   "bandBbsLoadPreviewsDesc": "BandBBSからプレビュー画像を取得",
   "bandBbsShowAllCategories": "すべてのカテゴリーを表示",
@@ -857,10 +798,6 @@
   "timeTodayAt": "今日 {time}",
   "timeYesterdayAt": "昨日 {time}",
   "settingsAccountBandBbsAccount": "BandBBSアカウント",
-  "settingsAccountGitHub": "GitHubアカウント",
-  "settingsAccountGitHubDesc": "GitHubを接続してAstroBox-Repoリソースを自分の名前で公開",
-  "githubAccountNeedsBandBbs": "先にBandBBSへサインインしてください",
-  "bandBbsPublishAuthTitle": "公開の認証",
   "bandBbsResourceQueryTitle": "購入済みリソースをインストール",
   "settingsAboutLogs": "実行ログ",
   "settingsAboutLogsDescription": "アプリと接続デバイスの実行ログを表示、書き出し、管理",
@@ -905,12 +842,12 @@
   "pluginPermissionSendProtocol": "デバイスへ生プロトコルを送信",
   "pluginPermissionReadAppSide": "AppSideスクリプトとイベントを読む",
   "pluginPermissionOperateAppSide": "AppSideセッションを管理",
-  "pluginErrorTitle": "プラグインが破損しています",
-  "pluginErrorMessage": "「{plugin}」を実行できません。破損している可能性があります。\\n\\nエラー：{error}\\n\\nこのプラグインをアンインストールしますか？",
+  "pluginErrorTitle": "プラグインのインストールに失敗しました",
+  "pluginRunFailed": "プラグインの実行に失敗しました",
+  "pluginPermissionDenied": "プラグインにこの操作の権限がありません",
+  "pluginUpdating": "更新中",
+  "pluginPaused": "一時停止中",
   "pluginPackageCorruptedMessage": "選択したプラグインパッケージを読み取れません。破損している可能性があります。再取得してからインポートしてください。",
-  "pluginErrorClearData": "プラグインデータを消去",
-  "pluginErrorUninstall": "プラグインをアンインストール",
-  "pluginErrorSafeMode": "セーフモードに入る",
   "pluginSafeModeTitle": "プラグインセーフモードが有効",
   "pluginSafeModeDescription": "すべてのプラグインを停止しています。セーフモードを無効にすると再読み込みされます",
   "pluginSafeModeExit": "セーフモードを終了",
@@ -939,59 +876,15 @@
   "resourceTypeResPack": "リソースパック",
   "resourceTypeWatchface": "文字盤",
   "resourceTypeFirmware": "ファームウェア",
+  "installFilesTitle": "ファイルをインストール",
+  "chooseFilePlugin": "プラグインを選択",
   "resourceInstallConfirmTitle": "{type}をインストール",
   "resourceInstallConfirmMessage": "{fileName}（{fileSize}）をインストールしますか？",
   "resourceInstallConfirm": "インストール",
   "previewImages": "画像をプレビュー",
   "add": "追加",
   "submit": "送信",
-  "creatorConfirmTitle": "コミットを確認",
-  "creatorConfirmOronBox": "AstroBox-Repo に提出",
-  "creatorConfirmBandBbs": "BandBBSへ同期：{category}",
-  "creatorConfirmAstroBox": "AstroBox-Repoへ同期：{owner}/{repository}",
-  "creatorBandBbsDirectPublish": "BandBBSへ同期",
-  "creatorBandBbsBoundUpdate": "連携済み・BandBBSへ同期",
-  "creatorBandBbsVersionTitle": "バージョンタイトル",
-  "creatorBandBbsVersionMessage": "更新内容",
-  "creatorBandBbsVersionPairRequired": "バージョンタイトルと更新内容は両方入力するか、両方空欄にしてください",
-  "creatorLinkedSections": "{count}セクションを連携",
-  "creatorBandBbsBindingIds": "セクション{categoryId}・リソース{resourceId}",
-  "creatorAstroBoxBoundSync": "連携済み・AstroBox-Repoへ同期",
-  "creatorThisCommit": "このコミット",
-  "creatorAstroBoxPrPublish": "AstroBox-Repoへ同期・{repository}",
-  "creatorOronBoxRequired": "必須。リソースはOronBoxで審査されます",
-  "creatorOpenInOronBox": "OronBoxで表示",
-  "creatorAstroTagsHint": "英語セミコロン ; でタグを区切る",
   "retry": "再試行",
-  "reviewNote": "審査メモ",
-  "creatorReviewRejected": "リソースの修正が必要です",
-  "creatorReviewState": "審査状態：{state}",
-  "creatorOperationWorking": "処理中",
-  "creatorProcessingImage": "画像を処理中",
-  "creatorOperationRefreshing": "クリエイターデータを更新中",
-  "creatorOperationCreating": "リソースを作成中",
-  "creatorOperationCreatingCollection": "コレクションを作成中",
-  "creatorOperationSaving": "変更を保存中",
-  "creatorOperationDeleting": "削除中",
-  "creatorOperationSubmitting": "審査へ送信中",
-  "creatorOperationAuthorizing": "認証を待機中",
-  "creatorResolvingPublicationTarget": "公開カテゴリーを解決中",
-  "creatorStateApproved": "承認済み",
-  "creatorStateReviewing": "審査中",
-  "creatorStatePublishing": "公開中",
-  "creatorStateExternalReview": "外部審査中",
-  "creatorStateFailed": "公開に失敗",
-  "creatorStateSuperseded": "新しい改訂に置き換え済み",
-  "creatorStateCancelled": "キャンセル済み",
-  "creatorNoResources": "作成したリソースはありません",
-  "creatorLoginRequiredTitle": "クリエイターセンターを利用するにはサインインしてください",
-  "creatorLoginRequiredDescription": "リソースの作成、編集、送信を行うにはBandBBSへサインインし、OronBoxアカウントを連携してください",
-  "creatorLoginAction": "BandBBSにサインイン",
-  "creatorBandBbsWriteReady": "BandBBS公開の認証済み",
-  "creatorBandBbsWriteMissing": "BandBBS公開が未認証",
-  "creatorGitHubOwnPublishReady": "GitHub接続済み",
-  "creatorGitHubOwnPublishMissing": "GitHub未接続",
-  "creatorAuthorize": "認証",
   "installQueueFixWatchfaceId": "文字盤IDを修正",
   "installQueueFixWatchfaceIdHint": "新しい文字盤 ID を入力",
   "installQueueReinstallWatchface": "文字盤の再インストール",
@@ -1013,14 +906,11 @@
   },
   "watchfaceDowngradeMessage": "同じ ID の文字盤がデバイスに存在するため、このバージョンを直接インストールできません",
   "authorize": "認証",
-  "creatorBandBbsAuthorized": "BandBBSリソース公開が認証済み",
-  "creatorBandBbsAuthorizationRequired": "BandBBSリソースを代理公開するにはOronBoxを別途認証してください",
   "connect": "接続",
   "legalAndPrivacy": "法務とプライバシー",
-  "termsTitle": "利用規約と免責事項",
+  "termsTitle": "利用規約",
   "privacyTitle": "プライバシー通知",
   "resourcePublishingTitle": "リソース公開規約",
-  "reviewRulesTitle": "リソース審査ルール",
   "joinQqGroup": "QQグループに参加",
   "joinQqGroupDesc": "開発者や他のユーザーと相談できます",
   "oobeWelcomeSlogan": "Flutterで作られた美しく高速なVelaOS / ZeppOS / OPPOウェアラブル管理ツール",
@@ -1033,13 +923,13 @@
   "oobeFeaturePlatformsTitle": "マルチプラットフォーム",
   "oobeFeaturePlatformsBody": "Android、Windows、macOS、Linux、Webで利用可能",
   "oobeOpenSourceTitle": "完全オープンソース",
-  "oobeOpenSourceBody": "OronBoxクライアントとサーバーはGNU AGPL-3.0に従い、ソースコードを公開しています",
+  "oobeOpenSourceBody": "OronBoxクライアントとサーバーはAGPL-3.0に従い、ソースコードを公開しています",
   "oobeAgreementHint": "最後まで読んでスクロールしてください",
   "oobeAgreeCheckbox": "読み、同意します",
   "oobeDeclineExit": "終了",
   "oobeDeclineWebHint": "続行するには規約に同意してください。このページを閉じてください",
   "oobeLoginTitle": "アカウントを接続",
-  "oobeLoginBandBbsDesc": "BandBBSリソースを利用し、クリエイター機能を準備するためBandBBSにサインイン",
+  "oobeLoginBandBbsDesc": "BandBBS にログインしてリソースを利用できます",
   "oobeLoginLocalNote": "XiaomiとAmazfitのサインインはこのデバイス上だけで実行されます\n関連データはXiaomi/Amazfit以外の第三者へ送信されません",
   "oobeLoginXiaomiDesc": "バインド済みXiaomiデバイスを同期するためXiaomiアカウントにサインイン",
   "oobeLoginHuamiDesc": "Amazfitアプリストアのリソースを利用するためAmazfitアカウントにサインイン",
@@ -1050,52 +940,17 @@
   "oobeDoneBody": "OronBoxを探索しましょう",
   "settingsReplayOobe": "ガイドを再表示",
   "settingsReplayOobeDesc": "ようこそガイドと初期設定をもう一度表示",
-  "creatorConnect": "接続",
-  "commentEmpty": "コメントはまだありません",
-  "comments": "コメント",
-  "inbox": "受信箱",
-  "inboxLoading": "メッセージを読み込み中",
-  "inboxEmpty": "メッセージはありません",
-  "inboxClear": "メッセージを消去",
-  "inboxClearFailed": "メッセージを消去できません。後でもう一度お試しください",
-  "messageUnknownTitle": "通知",
-  "messageUnknownBody": "通知の詳細データを取得できません。",
-  "messageReviewApprovedTitle": "リソースが承認されました",
-  "messageReviewRejectedTitle": "リソースの修正が必要です",
-  "messageResourceSuspendedTitle": "リソースが公開停止になりました",
-  "messageResourceFrozenTitle": "リソースが凍結されました",
-  "messageResourceDeletedTitle": "リソースが削除されました",
-  "messageResourceRestoredTitle": "リソースが復元されました",
-  "messageAccountBannedTitle": "アカウントが停止されました",
-  "messageAccountUnbannedTitle": "アカウント停止が解除されました",
-  "messageCreatorFrozenTitle": "クリエイター権限が凍結されました",
-  "messageCreatorUnfrozenTitle": "クリエイター権限が復元されました",
-  "messageRoleChangedTitle": "アカウントの役割が変更されました",
-  "messageRoleUser": "ユーザー",
-  "messageRoleReviewer": "レビュアー",
-  "messageRoleAdministrator": "管理者",
-  "messageApprovedBody": "提出内容は審査に合格しました。",
-  "messageNeedsChangesBody": "審査で修正が必要な問題が見つかりました。",
-  "messageReasonBody": "理由：{reason}",
-  "messageReviewNoteBody": "審査メモ：{note}",
-  "messageReviewerPrefix": "審査員：{reviewer}",
-  "messageOperatorPrefix": "操作者：{operator}",
-  "messageReferencePrefix": "関連：{reference}",
-  "messageStatusChangedBody": "この項目の状態が変更されました。",
-  "messageRoleChangedBody": "アカウントの役割は {role} になりました。",
   "cleanPluginsEntry": "プラグイン入口",
   "cleanSourceHuamiAppStore": "Amazfitアプリストア",
   "announcementAcknowledge": "了解",
   "cleanExplore": "リソースライブラリ",
-  "cleanInbox": "受信箱",
   "cleanAnnouncements": "お知らせポップアップ",
   "cleanComments": "コメント",
   "cleanCreator": "クリエイターセンター",
   "cleanBandBbsLogin": "BandBBSサインイン",
-  "cleanGitHubLogin": "GitHubサインイン",
   "cleanSourceOronBox": "OronBoxソース",
-  "cleanSourceBandBbs": "BandBBSソース",
-  "cleanSourceAstroBox": "AstroBox ソース",
+  "cleanSourceBandBbs": "BandBBSコミュニティ",
+  "cleanSourceAstroBox": "AstroBox-Repo",
   "cleanExploreEntry": "探索入口",
   "cleanNavigationGroup": "メインナビゲーション",
   "cleanExploreContentGroup": "探索コンテンツ",
@@ -1107,59 +962,7 @@
   "resourceFeatured": "注目",
   "resourceCollection": "コレクション",
   "resourceCollectionType": "{type}コレクション",
-  "creatorCollections": "リソースコレクション",
-  "creatorCollectionTag": "コレクション",
-  "creatorNewCollection": "新しいコレクション",
-  "creatorMoveToCollection": "コレクションへ移動",
-  "creatorMoveToCollectionConfirm": "選択した{count}件のリソースをこのコレクションへ移動しますか？",
-  "creatorDissolveCollection": "コレクションを解散",
-  "creatorResourceList": "リソース",
-  "creatorAdditionalLinks": "追加リンク",
-  "creatorAddLink": "リンクを追加",
-  "creatorLinkTitle": "リンク名",
-  "creatorLinkUrl": "リンクURL",
-  "creatorCollectionName": "コレクション名",
-  "creatorCollectionSummary": "コレクション概要",
-  "creatorCollectionRepresentative": "代表リソース",
-  "creatorCollectionDeleteConfirm": "このコレクションを削除しますか？リソースとの紐付けだけ解除されます",
-  "creatorContentAttributes": "コンテンツ属性",
   "creatorConfirm": "確認",
-  "creatorCollectionAddResource": "コレクションに追加",
-  "creatorCollectionResourceCount": "{count}件のリソース",
-  "communityImportSelected": "{count}件を選択",
-  "communityImportResultCreated": "下書きを作成しました",
-  "communityImportResultFailed": "失敗",
-  "communityImportUnsupported": "この種別はまだインポートできません",
-  "communityImportDuplicate": "クリエイターセンターにすでに存在します",
-  "communityImportNoArtifacts": "インポート可能なリソースファイルがありません",
-  "creatorImportExternal": "他のプラットフォームから既存リソースをインポート",
-  "creatorNewResourceDescription": "OronBoxでリソースを作成・管理",
-  "creatorNewCollectionDescription": "関連リソースのコレクションを作成",
-  "creatorImportExternalDescription": "試験的機能：BandBBSまたはAstroBox-Repoから既存リソースをインポート",
-  "creatorImportAlreadyImported": "インポート済み・連携済み",
-  "creatorImportReviewNotice": "インポート内容が不完全または誤認識されている可能性があります。送信前にすべての項目を確認・修正してください",
-  "creatorImportLogTitle": "処理ログ",
-  "communityImportPickerEmpty": "リソースはありません",
-  "creatorWizardChooseAction": "作成",
-  "creatorImportSelectTitle": "リソースを選択",
-  "creatorImportProgressTitle": "インポート中",
-  "creatorImportResultTitle": "インポート結果",
-  "creatorImportGitHubHint": "GitHubを接続してAstroBox-Repoリソースを一覧表示",
-  "creatorImportGitHubConnect": "GitHubを接続",
-  "creatorImportStageDetails": "詳細を取得中",
-  "creatorImportStageDownloading": "ファイルをダウンロード中",
-  "creatorImportStageMedia": "画像を処理中",
-  "creatorImportStageUploading": "下書きを作成中",
-  "creatorImportContinue": "続けてインポート",
-  "creatorImportPartialFailureTitle": "一部のリソースを読み込めませんでした",
-  "creatorImportPartialFailureMessage": "{count}件のリソースを読み込めませんでした\n失敗した項目を再試行するか、正常に読み込めたリソースだけで続行できます",
-  "creatorImportRetryFailed": "失敗した項目を再試行",
-  "creatorImportContinuePartial": "続行",
-  "creatorImportWarnings": "{count}件の警告",
-  "creatorDeleteExternalBandbbs": "BandBBSのリソースも削除",
-  "creatorDeleteExternalAstrobox": "AstroBox-Repoへ削除PRも送信",
-  "creatorDeleteExternalWarning": "外部での削除は取り消せません",
-  "creatorDeletePrSubmitted": "削除PRを送信しました",
   "githubCdnFallback": "GitHubリクエストに失敗。{cdn}経由で再試行中",
   "deviceConnectBle": "BLEで接続",
   "deviceConnectBtClassic": "BT Classicで接続",
@@ -1171,37 +974,6 @@
   "updateNoApkForAbi": "ABI {abi}向けAPKがありません",
   "cleanUpdateGroup": "更新",
   "cleanCheckUpdates": "起動時に更新を確認",
-  "creatorImportNoticeTitle": "既存リソースをインポート",
-  "creatorImportNoticeMessage": "複数デバイスに対応するリソースはBandBBSの複数セクションに公開されている場合があります\nインポート時は複数のBandBBS項目を選択できますが、同じリソースの項目だけを選択してください\nインポートを押すと選択項目を1つのリソースへ統合します\nインポートに失敗した場合は対応する下書きを開いて削除してください\n下書きを削除しても他プラットフォームに連携済みのリソースは削除されません",
-  "creatorImportNoticeConfirm": "インポートを続行",
-  "creatorImportSameResourceHint": "1回のインポートでは同じリソースだけを選択してください",
-  "@creatorPublishPreparing": {
-    "placeholders": {
-      "done": {},
-      "total": {}
-    }
-  },
-  "@creatorPublishUploading": {
-    "placeholders": {
-      "percent": {}
-    }
-  },
-  "@creatorArtifactCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "@creatorKindMismatchMessage": {
-    "placeholders": {
-      "detected": {},
-      "expected": {}
-    }
-  },
-  "@creatorDeviceMoveBlocked": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "@downloadTimes": {
     "placeholders": {
       "count": {
@@ -1209,26 +981,9 @@
       }
     }
   },
-  "@creatorModerationReason": {
-    "placeholders": {
-      "reason": {}
-    }
-  },
-  "@creatorBandBbsUnmappedDevices": {
-    "placeholders": {
-      "devices": {}
-    }
-  },
   "@errorUnknownWithDetail": {
     "placeholders": {
       "detail": {}
-    }
-  },
-  "@creatorCompatibleDeviceCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
     }
   },
   "@deviceLastChargedMinutes": {
@@ -1492,11 +1247,6 @@
       }
     }
   },
-  "@accountSignOutTitle": {
-    "placeholders": {
-      "accountName": {}
-    }
-  },
   "@settingsWearableLogFound": {
     "placeholders": {
       "count": {
@@ -1578,12 +1328,6 @@
       "operation": {}
     }
   },
-  "@pluginErrorMessage": {
-    "placeholders": {
-      "plugin": {},
-      "error": {}
-    }
-  },
   "@resourceTypeMismatchMessage": {
     "placeholders": {
       "detectedType": {},
@@ -1639,40 +1383,6 @@
       "fileSize": {}
     }
   },
-  "@creatorConfirmBandBbs": {
-    "placeholders": {
-      "category": {}
-    }
-  },
-  "@creatorConfirmAstroBox": {
-    "placeholders": {
-      "owner": {},
-      "repository": {}
-    }
-  },
-  "@creatorLinkedSections": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@creatorBandBbsBindingIds": {
-    "placeholders": {
-      "categoryId": {},
-      "resourceId": {}
-    }
-  },
-  "@creatorAstroBoxPrPublish": {
-    "placeholders": {
-      "repository": {}
-    }
-  },
-  "@creatorReviewState": {
-    "placeholders": {
-      "state": {}
-    }
-  },
   "@newVersionAvailable": {
     "placeholders": {
       "version": {}
@@ -1689,41 +1399,6 @@
     "placeholders": {
       "type": {
         "type": "String"
-      }
-    }
-  },
-  "@creatorMoveToCollectionConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@creatorCollectionResourceCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@communityImportSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@creatorImportPartialFailureMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@creatorImportWarnings": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -1744,15 +1419,21 @@
       }
     }
   },
-  "creatorFullVersionExternalPurchase": "外部購入が必要",
-  "creatorExternalPurchaseDescription": "リソースに購入リンクを追加\nBandBBS では「第三者購入」を使用し、決済はご自身で管理してください",
-  "creatorExternalPurchaseLink": "購入リンク",
-  "creatorExternalPurchaseAmount": "金額（CNY）",
-  "creatorExternalPurchaseLinkRequired": "有効な外部購入リンクを入力してください",
-  "creatorExternalPurchaseAmountRequired": "有効な CNY 金額を入力してください",
   "resourcePurchaseFullVersion": "外部購入",
-  "creatorBandBbsOverwritePrevious": "前回の投稿を上書き",
-  "creatorBandBbsOverwritePreviousDescription": "新しいバージョンを作成してから、BandBBS の前回の投稿を削除します",
+  "deviceAboutTitle": "デバイスについて",
+  "deviceValueUnavailable": "情報なし",
+  "deviceHealthActivityOverview": "アクティビティ概要",
+  "deviceHealthActiveCalories": "アクティブカロリー",
+  "deviceHealthStanding": "スタンド",
+  "deviceHealthBloodOxygen": "血中酸素",
+  "deviceHealthStress": "ストレス",
+  "deviceHealthVitality": "活力",
+  "deviceHealthWorkout": "ワークアウト",
+  "deviceHealthTodayTotal": "今日の合計",
+  "deviceHealthRecordCount": "件の記録",
+  "deviceHealthNoDetailedRange": "詳細な範囲データなし",
+  "deviceHealthActivityTrend": "アクティビティの推移",
+  "deviceHealthTrend": "推移",
   "deviceHealthAutoSyncTitle": "ヘルスデータを自動同期",
   "deviceHealthAutoSyncDescription": "デバイスデータの同期時にヘルスデータを自動同期",
   "weatherAutoSyncTitle": "天気データを自動同期",
@@ -1763,12 +1444,62 @@
   "weatherAqiUnhealthy": "不健康",
   "weatherAqiVeryUnhealthy": "非常に不健康",
   "weatherAqiHazardous": "危険",
+  "weatherUv": "UV 指数",
+  "weatherPressure": "気圧",
+  "weatherNext24Hours": "今後 24 時間",
+  "weatherNext7Days": "今後 7 日間",
   "weatherDataSource": "データソース：{source}",
   "@weatherDataSource": {
     "placeholders": {
       "source": {}
     }
   },
+  "weatherLevelDirection": "風力 {level} · {direction}",
+  "@weatherLevelDirection": {
+    "placeholders": {
+      "level": {},
+      "direction": {}
+    }
+  },
+  "weatherLevelDirectionCompact": "{level} {direction}",
+  "@weatherLevelDirectionCompact": {
+    "placeholders": {
+      "level": {},
+      "direction": {}
+    }
+  },
+  "weatherForecastSummary": "{condition} · 日の出 {sunrise} · 日の入り {sunset}",
+  "@weatherForecastSummary": {
+    "placeholders": {
+      "condition": {},
+      "sunrise": {},
+      "sunset": {}
+    }
+  },
+  "weatherClear": "晴れ",
+  "weatherPartlyCloudy": "晴れ時々曇り",
+  "weatherCloudy": "曇り",
+  "weatherLightRain": "小雨",
+  "weatherHeavyRain": "大雨",
+  "weatherThunderstorm": "雷雨",
+  "weatherSnow": "雪",
+  "weatherFog": "霧",
+  "weatherUnknown": "不明",
+  "weatherUnknownDate": "日付不明",
+  "weatherUpdatedAt": "{time} 更新",
+  "@weatherUpdatedAt": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "windNorth": "北",
+  "windNorthEast": "北東",
+  "windEast": "東",
+  "windSouthEast": "南東",
+  "windSouth": "南",
+  "windSouthWest": "南西",
+  "windWest": "西",
+  "windNorthWest": "北西",
   "xiaomiScreenshotTitle": "デバイスのスクリーンショット",
   "xiaomiScreenshotDescription": "デバイスのキー操作でスクリーンショットを撮ると、ここに自動同期されます",
   "deviceScreenshotDescription": "デバイスの現在の画面を撮影して保存",
@@ -1916,6 +1647,60 @@
       "minutes": {}
     }
   },
+  "deviceHealthVitalitySevenDayTotal": "直近7日間の合計",
+  "deviceHealthVitalityNextTarget": "次の目標",
+  "deviceHealthMinutes": "{minutes} 分",
+  "@deviceHealthMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "deviceHealthDurationHoursMinutes": "{hours}時間{minutes}分",
+  "@deviceHealthDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
+  "deviceHealthDurationHours": "{hours}時間",
+  "@deviceHealthDurationHours": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "deviceHealthDurationMinutes": "{minutes}分",
+  "@deviceHealthDurationMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "deviceHealthPeriodDay": "{year}年{month}月{day}日",
+  "@deviceHealthPeriodDay": {
+    "placeholders": {
+      "year": {},
+      "month": {},
+      "day": {}
+    }
+  },
+  "deviceHealthPeriodWeek": "{year}年第{week}週",
+  "@deviceHealthPeriodWeek": {
+    "placeholders": {
+      "year": {},
+      "week": {}
+    }
+  },
+  "deviceHealthPeriodMonth": "{year}年{month}月",
+  "@deviceHealthPeriodMonth": {
+    "placeholders": {
+      "year": {},
+      "month": {}
+    }
+  },
+  "deviceHealthRouteShowSketch": "ルート略図に切り替え",
+  "deviceHealthRouteShowMap": "地図に切り替え",
+  "deviceHealthRouteRecenter": "中央に戻す",
+  "deviceHealthRouteStartMark": "始",
+  "deviceHealthRouteFinishMark": "終",
   "deviceHealthLatestHeartRate": "最新の心拍数",
   "deviceHealthLatestBloodOxygen": "最新の血中酸素",
   "deviceHealthLatestStress": "最新のストレス",
@@ -1935,62 +1720,6 @@
       "count": {}
     }
   },
-  "creatorAccounts": "アカウント",
-  "creatorPendingItems": "対応が必要な項目",
-  "creatorResourceStatus": "リソースの状態",
-  "creatorOverview": "概要",
-  "creatorManage": "管理",
-  "creatorManageUnavailable": "管理機能は現在利用できません",
-  "creatorReviewTab": "審査",
-  "creatorReviewQueue": "審査キュー",
-  "creatorReviewStatus": "審査状態",
-  "creatorReviewActive": "進行中",
-  "creatorReviewChangesRequested": "修正が必要",
-  "creatorReviewDeclined": "拒否済み",
-  "creatorReviewClosed": "クローズ済み",
-  "creatorReviewFixedPending": "修正済み・再審査待ち",
-  "creatorNoPendingReviews": "保留中の審査はありません",
-  "creatorNoReviews": "審査はありません",
-  "creatorNeedsChanges": "修正が必要",
-  "creatorConnected": "接続済み",
-  "creatorNotConnected": "未接続",
-  "creatorCenterExitTitle": "クリエイターセンターを終了",
-  "creatorCenterExitMessage": "クリエイターセンターを終了してもよろしいですか？",
-  "creatorEditComment": "コメントを編集",
-  "creatorReply": "返信",
-  "creatorReplyingTo": "#{id} に返信中",
-  "@creatorReplyingTo": {
-    "placeholders": {
-      "id": {}
-    }
-  },
-  "creatorReplyPrefix": "返信 #{id}: ",
-  "@creatorReplyPrefix": {
-    "placeholders": {
-      "id": {}
-    }
-  },
-  "creatorSupplement": "補足",
-  "creatorModifyResource": "リソースを修正",
-  "creatorAstroBoxReview": "AstroBox-Repo 審査",
-  "creatorGithubPr": "GitHub リポジトリと PR",
-  "creatorApplyChanges": "変更を適用",
-  "creatorUpdatedAt": "更新日時",
-  "creatorSubmittedAt": "提出日時",
-  "creatorPublicationStatus": "公開状態",
-  "creatorStageInfo": "情報の編集",
-  "creatorStageFiles": "ファイルの紐付け",
-  "creatorStagePublish": "公開設定",
-  "creatorNextStep": "次へ",
-  "creatorWatchfaceMissingId": "ウォッチフェイスの認識に失敗、または全てゼロ：ID がないためアップロードできません",
-  "creatorWatchfaceZeroIdTitle": "ウォッチフェイス ID が全てゼロです。修正してからアップロードしてください",
-  "creatorWatchfacePayloadTooShort": "このウォッチフェイスファイルは小さすぎて ID フィールドを含できません",
-  "creatorQuickAppMissingPackage": "クイックアプリの認識に失敗：パッケージ名がないためアップロードできません",
-  "creatorVelajsDefaultPackage": "クイックアプリのパッケージ名が com.application.watch.demo です。これは VelaJS プロジェクトの既定値なので、変更してからアップロードしてください",
-  "creatorFilteredSupport": "サポートを絞り込み",
-  "creatorSkippedPublication": "公開をスキップ",
-  "creatorAstroBoxUnsupportedDevicesNotice": "選択した一部の対応デバイスは AstroBox-Repo への同期公開に未対応のため、これらのサポート宣言を除外します",
-  "creatorBandBbsUnsupportedDevicesNotice": "選択した一部の対応デバイスは BandBBS への同期公開に未対応のため、これらの公開をスキップします",
   "errorSppBondRemovalFailed": "Bluetooth のペアリングを解除できませんでした\nスマートフォンの Bluetooth 設定で解除してから再試行してください",
   "viewAllResources": "すべて表示",
   "deviceHealthMinimum": "最低",
@@ -2008,49 +1737,7 @@
   "deviceHealthDebugImportFailed": "活動ファイルをインポートできませんでした: {error}",
   "scanQrCode": "QR コードをスキャン",
   "deviceSwitchQrImport": "共有 QR コードをスキャンして既存のデバイスを追加",
-  "creatorCollectionReplacePendingDescription": "審査待ちのバージョンを置き換えます\n公開済みのバージョンは引き続き利用できます",
-  "creatorCollectionNoMatchingResources": "同じ種類のリソースがありません\n先にクリエイターセンターで作成してください",
   "errorRequestTimeout": "リクエストがタイムアウトしました 再試行してください",
-  "creatorCollectionReplacePendingTitle": "審査待ちのバージョンを置き換えますか？",
-  "creatorCollectionReplaceAndSubmit": "置き換えて審査に提出",
-  "creatorCollectionCreateTitle": "コレクションを作成",
-  "creatorCollectionEditTitle": "コレクションを編集",
-  "creatorCollectionCurrentRevision": "公開中のバージョン：{number}",
-  "@creatorCollectionCurrentRevision": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorCollectionPendingRevision": "審査待ちのバージョン：{number}",
-  "@creatorCollectionPendingRevision": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorCollectionHistory": "過去のバージョンを表示",
-  "creatorCollectionBody": "本文（Markdown）",
-  "creatorMediaIcon": "アイコン",
-  "creatorMediaCover": "カバー",
-  "creatorMediaUnset": "未設定",
-  "creatorMediaSet": "設定済み",
-  "creatorCollectionMemberOrder": "メンバーの順序と代表リソース",
-  "creatorCollectionMemberUnavailable": "リソースを利用できません 削除してください",
-  "creatorCollectionSetRepresentative": "代表リソースに設定",
-  "creatorCollectionAddMember": "メンバーを追加",
-  "creatorImageReadFailed": "画像を読み込めません",
-  "creatorImageProcessFailed": "画像を処理できません",
-  "creatorPublicationRetry": "公開を再試行",
-  "creatorTermsLoadFailed": "公開条件を読み込めません",
-  "creatorReviewItems": "修正項目",
-  "creatorReviewFixReplied": "修正を報告済み",
-  "creatorReviewReplyFix": "修正を報告",
-  "creatorTermsUpdated": "公開条件が更新されました",
-  "creatorPublishingLater": "今は公開しない",
-  "creatorTermsAgree": "確認して同意",
   "updateAssetUnavailable": "このバージョンには現在の環境用のインストーラーがありません",
   "legalDocumentUnavailable": "文書を利用できません 再試行してください",
   "deviceImportTitle": "デバイスをインポート",
@@ -2270,38 +1957,6 @@
   "privateStateAccessPromptTitle": "OronBox は安全なストレージで保護されたアカウント資格情報へのアクセスが必要です",
   "privateStateAccessPromptMacOs": "システム認証ダイアログが表示された場合は、ログインパスワードを入力し、プロンプトが繰り返されないよう「常に許可」をクリックしてください",
   "privateStateAccessPromptLinux": "システムロック解除ダイアログが表示された場合は、ユーザーパスワードを入力してキーリングを解除してください",
-  "creatorSubmissionPreview": "送信内容を確認",
-  "creatorResourceBinding": "リソースの関連付け",
-  "creatorPublicationIdentity": "公開アカウント",
-  "creatorPublicationRange": "今回の公開内容",
-  "creatorNewPublication": "初回公開",
-  "creatorUpdatePublication": "既存のリソースを更新",
-  "creatorAppendSubmission": "PR #{number} に追加",
-  "@creatorAppendSubmission": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorPublicationExcludedDevices": "公開対象外のデバイス：{devices}",
-  "@creatorPublicationExcludedDevices": {
-    "placeholders": {
-      "devices": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorBackToEdit": "編集に戻る",
-  "creatorPackageVersionCodeMissing": "パッケージに有効なバージョンコードがありません\n再ビルドしてアップロードしてください",
-  "creatorReopenSubmission": "再審査を申請",
-  "creatorReopenRequested": "再審査を申請しました",
-  "creatorFixesForSubmission": "今回修正した項目",
-  "creatorFixNote": "修正内容",
-  "creatorNameRequired": "リソース名を入力してください",
-  "creatorSummaryRequired": "リソースの概要を入力してください",
-  "creatorSubmitForReview": "審査に提出",
-  "creatorAstroBoxPRBody": "PR の説明（任意）",
   "autoBackupTitle": "定期バックアップ",
   "autoBackupDescription": "定期的にアプリデータをシステムドキュメントへバックアップ",
   "autoBackupEnabled": "定期バックアップを有効化",
@@ -2382,15 +2037,209 @@
       }
     }
   },
-  "settingsMiAccountRegion": "サーバー地域",
+  "globalAiTitle": "グローバル AI",
+  "globalAiDescription": "LLM とウェアラブルのアシスタント連携を設定",
+  "globalAiEnableSwitch": "グローバル AI を有効化",
+  "globalAiEnableSwitchDesc": "アプリ全体で LLM とインテリジェント機能を利用",
+  "globalAiProviders": "プロバイダー管理",
+  "globalAiProvidersCount": "{count} 件のプロバイダーを設定済み",
+  "@globalAiProvidersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalAiModelSettings": "モデル設定",
+  "globalAiTestConnection": "接続テスト",
+  "globalAiStreamResponse": "ストリーミング応答",
+  "globalAiStreamResponseDesc": "応答を少しずつデバイスに表示",
+  "globalAiWearableSection": "ウェアラブルデバイス",
+  "globalAiWearableEnable": "ウェアラブルで有効化",
+  "globalAiWearableEnableDesc": "デバイスの音声アシスタントに LLM が応答します",
+  "globalAiWearableAdvancedSettings": "ウェアラブルの設定",
+  "globalAiToolsScope": "ツールの権限範囲",
+  "globalAiToolDeviceStatus": "デバイスの状態",
+  "globalAiToolDeviceStatusDesc": "接続状態、バッテリー残量、基本情報を読み取り",
+  "globalAiToolHealthData": "ヘルスデータ",
+  "globalAiToolHealthDataDesc": "歩数、カロリー、距離、心拍数を読み取り",
+  "globalAiToolWeather": "天気の確認",
+  "globalAiToolWeatherDesc": "現在の天気と予報を確認",
+  "globalAiToolSearchResources": "リソースの検索",
+  "globalAiToolSearchResourcesDesc": "文字盤とサードパーティ製アプリを検索",
+  "globalAiToolInstallResources": "リソースのインストール",
+  "globalAiToolInstallResourcesDesc": "文字盤やアプリをダウンロードしてデバイスにインストール",
+  "globalAiToolDeleteResources": "リソースの削除",
+  "globalAiToolDeleteResourcesDesc": "デバイス上のリソースをアンインストールまたは削除",
+  "globalAiToolManageAlarms": "アラーム管理",
+  "globalAiToolManageAlarmsDesc": "デバイスのアラームを作成、管理",
+  "globalAiToolFindDevice": "デバイスを探す",
+  "globalAiToolFindDeviceDesc": "デバイスを振動または鳴動させ続けます",
+  "globalAiToolAppArrangement": "アプリの配置",
+  "globalAiToolAppArrangementDesc": "デバイスのアプリの並び順を確認、変更",
+  "globalAiToolPhoneLocation": "スマートフォンの位置情報",
+  "globalAiToolPhoneLocationDesc": "スマートフォンのみ対応\n位置情報を検索の補助に使用",
+  "globalAiAddProvider": "プロバイダーを追加",
+  "globalAiEditProvider": "プロバイダーを編集",
+  "globalAiProviderName": "プロバイダー名",
+  "globalAiProviderBaseUrl": "API ベース URL",
+  "globalAiProviderApiKey": "API キー",
+  "globalAiProviderModels": "モデル一覧",
+  "globalAiAddModel": "モデルを追加",
+  "globalAiModelId": "モデル ID",
+  "globalAiProtocolType": "プロトコルの種類",
+  "globalAiProtocolCompletions": "Completions",
+  "globalAiProtocolResponses": "Responses",
+  "globalAiMultimodalSupport": "マルチモーダル機能",
+  "globalAiSupportImages": "画像",
+  "globalAiSupportAudio": "音声",
+  "globalAiContextLength": "コンテキスト長",
+  "globalAiWearableReplyLength": "ウェアラブルでの返信の長さ",
+  "globalAiWearableLengthShort": "短い（50 文字以内）",
+  "globalAiWearableLengthMedium": "普通（100 文字以内）",
+  "globalAiWearableLengthLong": "長い（200 文字以内）",
+  "globalAiWearableLengthUnlimited": "制限なし",
+  "globalAiWearableToolPolicy": "ツール呼び出しポリシー",
+  "globalAiToolPolicyDisabled": "無効",
+  "globalAiToolPolicyReadOnly": "読み取り専用",
+  "globalAiToolPolicyReadWrite": "読み取りと書き込み",
+  "globalAiConfirmationMode": "重要な操作の確認方法",
+  "globalAiConfirmModeWearableVoice": "ウェアラブルで音声確認",
+  "globalAiConfirmModeManual": "アプリで手動確認",
+  "globalAiTesting": "接続中...",
+  "globalAiTestSuccess": "接続に成功しました",
+  "globalAiTestFailed": "接続テストに失敗しました",
+  "globalAiTestDuration": "所要時間 {ms} ミリ秒",
+  "@globalAiTestDuration": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "globalAiSectionModelAndProvider": "モデルとプロバイダー",
+  "globalAiTestConnectionDesc": "現在のプロバイダーとモデルの接続と遅延を確認",
+  "globalAiWearableAdvancedDesc": "返信の長さ、ツールの権限、操作の確認方法",
+  "globalAiNoModelSelected": "モデルが未設定または未選択です",
+  "globalAiSave": "保存",
+  "globalAiCancel": "キャンセル",
+  "globalAiClose": "閉じる",
+  "globalAiBack": "戻る",
+  "globalAiRetry": "再試行",
+  "globalAiDelete": "削除",
+  "globalAiSystemPrompt": "システムプロンプト",
+  "globalAiSystemPromptDescription": "モデルへの指示を編集\nデバイスとツールの安全ルールは自動で追加されます",
+  "globalAiSystemPromptHint": "システムプロンプトのテンプレートを入力",
+  "globalAiSystemPromptPlaceholders": "使用できるプレースホルダー",
+  "globalAiDeleteProvider": "このプロバイダーを削除",
+  "globalAiDeleteModel": "モデルを削除",
+  "globalAiConnecting": "接続しています...",
+  "globalAiReceiving": "応答を受信中...",
+  "globalAiWaitingFirstToken": "最初の応答を待機中...",
+  "globalAiTargetLabel": "対象 {provider} / {model}",
+  "@globalAiTargetLabel": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "globalAiNoProviderConfigured": "有効なプロバイダーまたはモデルが設定されていません",
+  "globalAiNoApiKeyConfigured": "API キーがありません\nプロバイダー設定を確認してください",
+  "globalAiSelectActiveModel": "使用するモデルを選択",
+  "globalAiContextLengthHint": "例：4096、8192、131072",
+  "globalAiModelNameHint": "例：deepseek-flash、qwen3.8-flash",
+  "globalAiProviderNameHint": "例：DeepSeek、OpenAI、SiliconFlow",
+  "globalAiBaseUrlHint": "例：https://api.deepseek.com",
+  "globalAiApiKeyHint": "sk-...",
+  "globalAiConfirmDeleteProvider": "このプロバイダーとすべてのモデルを削除しますか？",
+  "globalAiConfirmDeleteModel": "このモデル設定を削除しますか？",
+  "globalAiModelAlreadyExists": "このモデル ID はすでに存在します",
+  "globalAiModelAdded": "モデルを追加しました",
+  "globalAiProviderAdded": "プロバイダーを追加しました",
+  "globalAiVoiceAssistantProcessing": "AI が考えながら返信中...",
+  "globalAiVoiceAssistantError": "AI の返信エラー：{error}",
+  "@globalAiVoiceAssistantError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "globalAiAsrEngine": "音声認識エンジン",
+  "globalAiAsrManual": "手動入力",
+  "globalAiAsrNative": "ローカルのオフラインモデル",
+  "globalAiAsrWeType": "WeChat 入力",
+  "globalAiAsrDoubao": "Volcengine Doubao",
+  "globalAiTestRequestLabel": "送信したリクエスト",
+  "globalAiTestResponseLabel": "モデルの応答",
+  "globalAiTestStart": "テストを開始",
+  "settingsMiAccountRegion": "Mi Fitness の地域",
   "settingsMiAccountRegionCn": "中国本土 (CN)",
   "settingsMiAccountRegionDe": "ヨーロッパ (DE)",
   "settingsMiAccountRegionRu": "ロシア (RU)",
-  "settingsMiAccountRegionSg": "グローバル / シンガポール (SG)",
+  "settingsMiAccountRegionSg": "グローバル / シンガポール（台湾・香港・マカオを含む）",
   "settingsMiAccountRegionUs": "アメリカ (US)",
   "settingsMiAccountRegionIn": "インド (IN)",
   "alarmManagementTitle": "アラーム管理",
   "alarmManagementNone": "設定されたアラームはありません",
+  "alarmManagementDescription": "デバイスのアラームを追加、編集、有効化、削除",
+  "findDeviceDescription": "デバイスを振動または鳴動させ続けます",
+  "appOrderTitle": "アプリの並び順",
+  "appOrderDescription": "ドラッグしてランチャーのアプリを並べ替え",
+  "appOrderSaved": "アプリの並び順を保存しました",
+  "appOrderReload": "再読み込み",
+  "appOrderUndo": "変更を元に戻す",
+  "appOrderSaving": "保存中…",
+  "appOrderSave": "変更を保存",
+  "appOrderEmpty": "並べ替えできるアプリがデバイスから返されませんでした",
+  "appLayoutTitle": "アプリのレイアウト",
+  "appLayoutDescription": "デバイスのアプリ一覧の表示方法を選択",
+  "appLayoutLoadFailed": "アプリのレイアウトを読み込めません",
+  "appLayoutList": "リスト",
+  "appLayoutGrid": "グリッド",
+  "appLayoutTextGrid": "ラベル付きグリッド",
+  "firmwareUpdateDescription": "更新を確認するか、ローカルファームウェアをインストール",
+  "deviceAboutDescription": "モデル、システムバージョン、ストレージ、デバイス識別子を表示",
+  "alarmAdd": "アラームを追加",
+  "alarmEdit": "アラームを編集",
+  "alarmHour": "時",
+  "alarmMinute": "分",
+  "alarmRepeat": "繰り返し",
+  "alarmOnce": "1 回のみ",
+  "alarmEveryDay": "毎日",
+  "alarmWorkdays": "平日",
+  "alarmHolidays": "休日",
+  "alarmCustom": "カスタム",
+  "alarmLabel": "ラベル",
+  "alarmDeleteTitle": "アラームを削除しますか？",
+  "alarmWeekly": "毎週",
+  "alarmMonthly": "毎月",
+  "alarmYearly": "毎年",
+  "alarmNoRepeat": "繰り返しなし",
+  "alarmCustomDays": "毎週 {days}",
+  "@alarmCustomDays": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "weekdayMonShort": "月",
+  "weekdayTueShort": "火",
+  "weekdayWedShort": "水",
+  "weekdayThuShort": "木",
+  "weekdayFriShort": "金",
+  "weekdaySatShort": "土",
+  "weekdaySunShort": "日",
+  "weatherCityLabel": "同期する都市",
+  "weatherCityHint": "都市名を入力",
+  "weatherSyncAction": "天気を同期",
+  "weatherSyncing": "同期中…",
+  "weatherHumidity": "湿度",
+  "weatherWind": "風",
+  "weatherAirQuality": "大気質",
   "pluginPermissionReadClipboard": "クリップボードを読み取る",
   "pluginPermissionWriteClipboard": "クリップボードに書き込む",
   "pluginPermissionHostServer": "ローカル HTTP サーバーを起動する",
@@ -2441,6 +2290,9 @@
   "externalOpenFailed": "ブラウザーを開けません",
   "resourceAstroBoxPurchaseTitle": "このファイルには購入または認証が必要です",
   "resourceAstroBoxPurchaseMessage": "このリソースは AstroBox Creator Console で暗号化してアップロードされています\n復号には購入または利用許可が必要です\nAstroBox で開いてください",
+  "resourceAstroBoxCompatibilityTitle": "暗号化リソースの互換性について",
+  "resourceAstroBoxCompatibilityMessage": "AstroBox の新しいリソース暗号化方式にはまだ対応していません\nインストールに失敗した場合は AstroBox をお試しください",
+  "resourceAstroBoxCompatibilityContinue": "インストールを続行",
   "resourceAstroBoxAccessCheckFailed": "ファイルへのアクセス権を確認できません\nもう一度お試しください",
   "resourceAstroBoxDecryptionFailed": "ファイルを復号できませんでした\nもう一度お試しください",
   "appDataClearPluginCacheDescription": "プラグインのキャッシュと一時ファイルを削除\n必要に応じて再生成またはダウンロードされます",
@@ -2516,8 +2368,6 @@
   "deviceNotificationSyncDescription": "選択したアプリの通知をこのデバイスに送信します",
   "deviceNotificationApps": "同期するアプリ",
   "deviceNotificationAppsEmpty": "アプリが見つかりません",
-  "updateReminderInbox": "受信トレイの通知",
-  "inboxNotificationUnread": "未読のメッセージがあります",
   "notificationPermissionsSection": "通知の権限",
   "notificationPermissionDisplay": "通知を表示",
   "notificationPermissionRead": "通知を読み取る",
@@ -2856,29 +2706,14 @@
   "resourceRecommendations": "推奨インストール",
   "resourceSensitiveContent": "センシティブな内容",
   "resourceSensitiveContinue": "表示を続ける",
-  "resourceUnlink": "連携を解除",
-  "resourceDelisted": "公開終了",
-  "resourceUnlinkConfirm": "連携を解除すると同時公開を停止します\n米壇の公開済みリソースは残ります",
-  "resourceDeleteLinkedConfirm": "米壇の公開済みリソースを削除して連携を解除します\nこの操作は元に戻せません",
   "resourceExtensionSettings": "拡張設定",
   "resourceExtensionInvalid": "有効な JSON オブジェクトを入力してください",
-  "creatorGitHubDeviceCode": "GitHub 認証コード",
-  "creatorCopyAndContinue": "コピーして続行",
   "pluginPermissionTcp": "TCP 接続の確立",
   "pluginPermissionTcpListen": "TCP 接続の待受",
   "pluginPermissionUdp": "UDP の使用",
   "pluginPermissionLan": "この端末とローカルネットワークへのアクセス",
   "pluginRetiredFormat": "形式の提供終了",
-  "creatorRequestDelisting": "公開終了を申請",
-  "creatorSubmitPlugin": "プラグインを投稿",
-  "creatorPluginSubmitted": "プラグインを送信しました",
-  "creatorNoPlugins": "公開済みのプラグインはありません",
   "creatorAstroBoxAccount": "AstroBox",
-  "creatorAstroBoxAccountDescription": "未ログイン",
-  "creatorAccountName": "ユーザー名",
-  "creatorAccountPassword": "パスワード",
-  "creatorEncryptPackages": "新規アップロードファイルを暗号化",
-  "creatorEncryptPackagesDescription": "AstroBox Creator Plus または Creator Pro が必要です",
   "creatorAstroBoxLoginRequired": "先に AstroBox にログインしてください",
   "creatorPeriodAll": "全期間",
   "creatorPeriod7": "過去7日間",
@@ -2887,31 +2722,22 @@
   "creatorOverviewLogin": "AstroBox にログインして統計を表示",
   "creatorTodayDownloads": "今日のダウンロード",
   "creatorWeekDownloads": "今週のダウンロード",
-  "creatorPublishedCount": "公開済みリソース",
   "creatorTopResource": "最多ダウンロードのリソース",
   "creatorTopDevice": "ダウンロード最多のデバイス",
   "creatorResourceDistribution": "リソース別ダウンロード",
   "creatorDeviceDistribution": "デバイス別ダウンロード",
   "creatorStatisticsUnavailable": "このアカウントでは分布統計を利用できません",
-  "creatorGitHubLogin": "GitHub ログイン",
-  "creatorChooseLoginMethod": "ログイン方法を選択",
+  "creatorAstroBoxLogout": "AstroBox からログアウト",
+  "creatorAstroBoxSigningIn": "ログイン中",
   "creatorAstroBoxLogin": "AstroBox にログイン",
   "resourceRecommendationsMessage": "作者は以下のリソースの同時インストールを指定しています",
   "resourceRequiredInstall": "必須インストール",
   "resourceContinue": "続ける",
-  "creatorAddRecommendation": "推奨項目を追加",
-  "creatorTranslations": "多言語情報",
-  "creatorTrialFiles": "試用ファイル",
   "creatorUnsupportedInstall": "このインストール方法は未対応です",
   "creatorPluginInstallNotice": "このリソースはプラグイン経由のインストールが必要です",
   "creatorLocalDrafts": "クリエイターの下書き",
   "creatorLocalDraftsDescription": "ローカルに保存した下書きと関連ファイル",
-  "creatorUploadRepository": "ファイルをアップロード",
-  "creatorUploadComplete": "ファイルをアップロードしました",
-  "creatorUploadConfirm": "GitHub リポジトリにファイルをアップロードします\n完了後に審査へ提出できます",
-  "creatorAuthorizationWaiting": "Web ページでログインを完了してください",
   "creatorDayChange": "前日からの変化",
-  "githubDeviceFlowUnavailableWeb": "このブラウザでは Device Flow を利用できません\nOAuth でログインしてください",
   "resourceUpdateLogs": "更新内容",
   "pluginRetiredInstallNotice": "このプラグイン形式は提供を終了しました\nインストールできません",
   "canopusManagerTitle": "Canopus マネージャーが応答しません",
@@ -2981,22 +2807,6 @@
   },
   "canopusRetryActivate": "起動を再試行",
   "canopusRestartTitle": "デバイスの再起動が必要です",
-  "canopusRestartEnabled": "モジュール {name} を有効化しました\n変更を適用するにはデバイスを再起動してください",
-  "@canopusRestartEnabled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "canopusRestartInstalled": "{name} をインストールしました\n変更を適用するにはデバイスを再起動してください",
-  "@canopusRestartInstalled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "canopusManualRestartEnabled": "モジュール {name} を有効化しました\n変更を適用するにはデバイスを手動で再起動してください",
   "@canopusManualRestartEnabled": {
     "placeholders": {
@@ -3018,6 +2828,7 @@
   "canopusTargetMismatch": "このモジュールには現在のデバイスターゲット用のインストールファイルがありません",
   "canopusTransferTimeout": "モジュールの転送がタイムアウトしました\n接続を維持して再試行してください",
   "canopusRejected": "デバイスにこのモジュールをインストールできませんでした",
+  "canopusResponseInvalid": "Canopus から異常なデータが返されました\nデバイスを再起動して再試行してください",
   "canopusTargetDetails": "現在のデバイスターゲット：{target}\n対応するデバイスターゲット：{targets}",
   "@canopusTargetDetails": {
     "placeholders": {
@@ -3030,11 +2841,6 @@
     }
   },
   "canopusIncompatible": "このモジュールはデバイスの Canopus と互換性がありません",
-  "canopusRestartDevice": "デバイスを再起動",
-  "creatorMetadataUnavailable": "リソースの詳細を読み込めませんでした。タップして再試行",
-  "creatorUploadChanged": "内容が変更されました\n審査に提出する前に再アップロードしてください",
-  "creatorRecommendationsEmpty": "一致する項目がありません",
-  "creatorTrialFileSelected": "選択済みファイル",
   "pluginPythonDownloadTitle": "Python ランタイムをダウンロード",
   "pluginPythonDownloadMessage": "このプラグインには Python ランタイムが必要です\nダウンロードサイズは約 14.8 MiB\nインストール後はすべての Python プラグインで共有されます",
   "pluginRuntimeDownloadFailed": "ランタイムを準備できませんでした",
@@ -3102,9 +2908,7 @@
   "unofficialBuildTitle": "非公式ビルド",
   "unofficialBuildMessage": "このバージョンは OronBox 公式のものではありません\n入手元が信頼できるか確認してください",
   "unofficialBuildUnavailable": "利用できない機能",
-  "unofficialFeatureBandBbs": "BandBBS へのサインインと同時公開",
   "unofficialFeatureBandBbsLogin": "BandBBS へのサインイン",
-  "unofficialFeatureBandBbsPublish": "BandBBS への同時公開",
   "unofficialFeatureFirmware": "Xiaomi オンラインファームウェア一覧",
   "unofficialFeatureOPlus": "OPPO へのサインインとクラウドデバイス同期",
   "unofficialFeatureOfficialOnly": "{feature}は公式版でのみ利用できます",

@@ -103,8 +103,13 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetViewInsets);
     await mount(tester);
+    host.region = 'sg';
     unawaited(showMiAccountLoginDialog(homeContext));
     await tester.pumpAndSettle();
+    expect(
+      find.text(AppLocalizations.of(homeContext)!.settingsMiAccountRegionSg),
+      findsOneWidget,
+    );
     await tester.tap(find.byType(TextField).last);
     tester.view.viewInsets = const FakeViewPadding(bottom: 280);
     await tester.pumpAndSettle();
@@ -314,6 +319,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(router!.routeInformationProvider.value.uri.path, '/');
+      final l10n = AppLocalizations.of(homeContext)!;
+      await tester.tap(find.text(l10n.settingsMiAccountRegionCn));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.settingsMiAccountRegionSg).last);
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'user');
       await tester.enterText(find.byType(TextField).last, 'password');
       await tester.tap(find.byType(FilledButton));
@@ -326,6 +336,12 @@ void main() {
       platform.controllers.single.navigation!.finished!(initialUrl.toString());
       await tester.pumpAndSettle();
       expect(find.byType(MiAccountLoginDialog), findsNothing);
+      for (final method in ['account.login', 'account.xiaomi.complete']) {
+        expect(
+          host.commands.singleWhere((c) => c.method == method).params['region'],
+          'sg',
+        );
+      }
       expect(
         host.commands
             .where((command) => command.method == 'account.xiaomi.complete')
@@ -383,6 +399,7 @@ void main() {
 class _AccountHost implements OronBoxCommandBus {
   final commands = <OronBoxCommand>[];
   bool requiresVerification = true;
+  String? region;
 
   @override
   Stream<CommandEvent> get events => const Stream.empty();
@@ -395,7 +412,7 @@ class _AccountHost implements OronBoxCommandBus {
     commands.add(command);
     return switch (command.method) {
       'account.list' => const CommandResult.success([]),
-      'account.credentials.get' => const CommandResult.success({}),
+      'account.credentials.get' => CommandResult.success({'region': region}),
       'account.login' when !requiresVerification => const CommandResult.success(
         {'provider': 'xiaomi', 'signedIn': true, 'userId': '123'},
       ),

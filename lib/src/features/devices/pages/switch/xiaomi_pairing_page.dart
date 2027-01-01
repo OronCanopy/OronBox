@@ -423,9 +423,7 @@ class _XiaomiPairingPageState extends ConsumerState<XiaomiPairingPage> {
           );
           final name = Text(
             widget.device.localizedName(Localizations.localeOf(context)),
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: theme.textTheme.titleLargeEmphasized,
           );
           return CustomScrollView(
             slivers: [

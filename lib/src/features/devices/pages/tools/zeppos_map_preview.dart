@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 class ZeppOsMapPreview extends StatefulWidget {
   const ZeppOsMapPreview({
@@ -64,7 +65,7 @@ class _ZeppOsMapPreviewState extends State<ZeppOsMapPreview> {
             child: AspectRatio(
               aspectRatio: safeGrid ? columns / rows : 1,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(StyleConstants.radiusLarge),
                 child: LayoutBuilder(
                   builder: (context, constraints) => Listener(
                     onPointerDown: (event) =>

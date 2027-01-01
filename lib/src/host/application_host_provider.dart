@@ -3,8 +3,7 @@ import 'package:oronbox/src/commands/command_protocol.dart';
 
 /// The single seam used by GUI feature adapters
 ///
-/// Desktop resolves to an IPC client and mobile resolves to an in-process
-/// host. Feature code must not branch on the platform
+/// Secondary windows forward commands to the main window.
 final applicationHostProvider = Provider<OronBoxCommandBus>((ref) {
   return const _UnavailableApplicationHost();
 });

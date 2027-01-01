@@ -345,7 +345,7 @@ extension _HealthDetailVitalsSection on _HealthDetailPageState {
     return _HealthTrendSection(
       data: args.data,
       metric: HealthMetric.restingHeartRate,
-      color: _color(context, HealthMetric.restingHeartRate),
+      color: healthMetricColor(context, HealthMetric.restingHeartRate),
       period: _period,
       anchorDate: _anchorDate,
     );
@@ -373,9 +373,7 @@ extension _HealthDetailVitalsSection on _HealthDetailPageState {
               Expanded(
                 child: Text(
                   title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: theme.textTheme.titleMediumEmphasized,
                 ),
               ),
               Text(

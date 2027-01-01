@@ -9,6 +9,8 @@ import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 
 enum _ExternalLinkAction { openInOronBox, openExternally }
 
+enum _ResourceCompatibilityAction { cancel, continueInstall, openExternally }
+
 ResourceRef? astroBoxResourceRefFromUri(Uri uri) {
   final host = uri.host.toLowerCase();
   if ((uri.scheme != 'https' && uri.scheme != 'http') ||
@@ -100,6 +102,56 @@ Future<void> showAstroBoxResourcePurchaseDialog(
     ),
   );
   if (openExternally != true || !context.mounted) return;
+  await _openAstroBoxResource(context, resource);
+}
+
+Future<bool> showAstroBoxResourceCompatibilityDialog(
+  BuildContext context,
+  ResourceRef resource,
+) async {
+  final l10n = AppLocalizations.of(context)!;
+  final action = await OronBoxDialog.show<_ResourceCompatibilityAction>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      icon: const Icon(Icons.lock_outline),
+      title: Text(l10n.resourceAstroBoxCompatibilityTitle),
+      content: Text(l10n.resourceAstroBoxCompatibilityMessage),
+      actions: [
+        TextButton(
+          onPressed: () =>
+              Navigator.pop(dialogContext, _ResourceCompatibilityAction.cancel),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(
+            dialogContext,
+            _ResourceCompatibilityAction.continueInstall,
+          ),
+          child: Text(l10n.resourceAstroBoxCompatibilityContinue),
+        ),
+        FilledButton.icon(
+          onPressed: () => Navigator.pop(
+            dialogContext,
+            _ResourceCompatibilityAction.openExternally,
+          ),
+          icon: const Icon(Icons.open_in_new),
+          label: Text(l10n.openExternally),
+        ),
+      ],
+    ),
+  );
+  if (!context.mounted) return false;
+  if (action == _ResourceCompatibilityAction.openExternally) {
+    await _openAstroBoxResource(context, resource);
+  }
+  return action == _ResourceCompatibilityAction.continueInstall;
+}
+
+Future<void> _openAstroBoxResource(
+  BuildContext context,
+  ResourceRef resource,
+) async {
+  final l10n = AppLocalizations.of(context)!;
   final uri = Uri.https('astrobox.online', '/open', {
     'source': 'resv2',
     'id': resource.id,

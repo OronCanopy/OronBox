@@ -148,7 +148,7 @@ class _ZeppOsAppSettingsPageState extends State<ZeppOsAppSettingsPage> {
             );
           }
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: LoadingIndicator());
           }
           final items = snapshot.data!;
           if (items.isEmpty) {

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/widgets/app_checkbox_tile.dart';
@@ -10,21 +9,15 @@ import 'package:url_launcher/url_launcher.dart';
 
 enum OfficialFeature {
   bandBbsLogin,
-  bandBbsPublish,
-  gitHubLogin,
   oplusCloud;
 
   bool get available => switch (this) {
-    bandBbsLogin ||
-    bandBbsPublish ||
-    gitHubLogin => BuildCapabilities.current.oronBoxServer,
+    bandBbsLogin => BuildCapabilities.current.oronBoxServer,
     oplusCloud => BuildCapabilities.current.oplusCloud,
   };
 
   String label(AppLocalizations l10n) => switch (this) {
     bandBbsLogin => l10n.unofficialFeatureBandBbsLogin,
-    bandBbsPublish => l10n.unofficialFeatureBandBbsPublish,
-    gitHubLogin => l10n.creatorGitHubLogin,
     oplusCloud => l10n.unofficialFeatureOPlus,
   };
 }
@@ -128,8 +121,7 @@ class _UnofficialBuildDialogState extends State<UnofficialBuildDialog> {
             ),
             const SizedBox(height: 4),
             if (!capabilities.oronBoxServer) ...[
-              Text(l10n.unofficialFeatureBandBbs),
-              if (kIsWeb) Text(l10n.creatorGitHubLogin),
+              Text(l10n.unofficialFeatureBandBbsLogin),
               Text(l10n.unofficialFeatureFirmware),
             ],
             if (!capabilities.oplusCloud) Text(l10n.unofficialFeatureOPlus),

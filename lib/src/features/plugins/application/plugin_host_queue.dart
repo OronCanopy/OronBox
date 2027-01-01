@@ -1,5 +1,8 @@
 part of 'plugin_manager.dart';
 
+bool isValidPluginQueueWatchfaceId(String id) =>
+    RegExp(r'^(?=.*[A-Za-z0-9])[A-Za-z0-9_-]{1,16}$').hasMatch(id);
+
 extension PluginTaskQueue on PluginManager {
   void attachTaskQueue(HostTaskQueue queue) {
     if (_taskQueue != null) {
@@ -78,8 +81,7 @@ extension _PluginInstallQueue on PluginManager {
     }
     if (watchface != null &&
         watchface.isNotEmpty &&
-        (type != 'watchface' ||
-            !RegExp(r'^[A-Za-z0-9]{1,16}$').hasMatch(watchface))) {
+        (type != 'watchface' || !isValidPluginQueueWatchfaceId(watchface))) {
       throw const FormatException('Invalid watchface-id');
     }
     final icon = (options['icon'] as String?)?.trim();

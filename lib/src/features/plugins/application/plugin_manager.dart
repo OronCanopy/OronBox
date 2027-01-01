@@ -1,3 +1,7 @@
+import 'package:cross_file/cross_file.dart';
+import 'package:uuid/uuid.dart';
+import 'package:oronbox/src/device/core/device_state.dart';
+import 'package:oronbox/src/core/errors/coded_error.dart';
 import 'package:oronbox/src/features/plugins/application/plugin_repository.dart'
     show comparePluginVersions;
 import 'package:oronbox/src/features/settings/application/app_data_maintenance.dart';
@@ -61,6 +65,7 @@ import 'package:oronbox/src/features/plugins/storage/plugin_storage_factory.dart
 export 'package:oronbox/src/features/plugins/domain/plugin_execution_models.dart';
 
 part 'plugin_management.dart';
+part 'plugin_file_install.dart';
 part 'plugin_background_lifecycle.dart';
 part 'plugin_host.dart';
 part 'plugin_ng_host.dart';
@@ -147,7 +152,11 @@ class PluginManager {
   Future<void>? _automaticStartup;
   final _views = <String, Map<String, bool>>{};
   final _backgroundTasks = <String, BackgroundTaskHandle>{};
+  final _updating = <String>{};
   final _suspendedPlugins = <String>{};
+
+  /// Stopped on request or unable to start, so attached views stay stopped.
+  final _haltedPlugins = <String>{};
   final _suspendedDeadlines = <String, DateTime>{};
   bool _foreground = true;
   final _runtimeStarts = <String, Future<PluginRuntime>>{};
@@ -272,7 +281,7 @@ class PluginManager {
           'id': plugin.manifest.id,
           'name': plugin.manifest.name,
           'runtime': plugin.manifest.runtime.name,
-          'running': _runtimes.containsKey(plugin.manifest.id),
+          'running': _runtimeState(plugin.manifest.id) == 'running',
         },
       )
       .toList(growable: false);
@@ -282,14 +291,15 @@ class PluginManager {
 
   Map<String, Object?> diagnosticSnapshot(String id) {
     final plugin = _requirePlugin(id);
-    final running = _runtimes.containsKey(id);
+    final state = _runtimeState(id);
+    final running = state == 'running';
     return {
       'id': id,
       'name': plugin.manifest.name,
       'version': plugin.manifest.version,
       'runtime': plugin.manifest.runtime.name,
       'running': running,
-      'state': running ? 'running' : 'stopped',
+      'state': state,
       'runtimeState': _runtimes[id]?.diagnostics ?? const {},
       if (_sessions[id] case final session?)
         'hostState': {
@@ -421,33 +431,78 @@ class PluginManager {
         (id != expectedUpdate.id ||
             package.manifest.runtime.name != expectedUpdate.runtime ||
             package.manifest.version != expectedUpdate.version)) {
-      throw StateError('Plugin update does not match the catalog');
+      throw const PluginPackageInvalid(
+        'Plugin update does not match the catalog',
+      );
     }
-    return _withManagement(id, () async {
-      final previous = _plugins[id];
-      if (expectedUpdate != null) {
-        if (previous == null ||
-            previous.manifest.runtime != package.manifest.runtime) {
-          throw StateError('Plugin is no longer installed');
+    var replacing = false;
+    var resumeBackground = false;
+    try {
+      await _withManagement(id, () async {
+        final previous = _plugins[id];
+        if (expectedUpdate != null) {
+          if (previous == null ||
+              previous.manifest.runtime != package.manifest.runtime) {
+            throw const PluginRuntimeException(
+              'Plugin is no longer installed',
+              code: 'plugin_not_found',
+            );
+          }
+          if (comparePluginVersions(
+                package.manifest.version,
+                previous.manifest.version,
+              ) <=
+              0) {
+            return;
+          }
         }
-        if (comparePluginVersions(
-              package.manifest.version,
-              previous.manifest.version,
-            ) <=
-            0) {
-          return _summary(previous, includeIcon: includeIcon);
+        resumeBackground =
+            _runtimeState(id) == 'running' &&
+            _settings(id).background != PluginBackgroundMode.forbidden;
+        replacing = previous != null;
+        if (replacing) {
+          _updating.add(id);
+          _emitState(id);
         }
+        try {
+          await _closeRuntime(id);
+          final config = _plugins[id]?.config ?? const <String, Object?>{};
+          _plugins[id] = await (await _storage).install(
+            package,
+            config: config,
+          );
+          _failures.remove(id);
+          unawaited(_pruneCompilationCache());
+        } finally {
+          _updating.remove(id);
+        }
+      });
+    } finally {
+      if (replacing &&
+          !_closed &&
+          !maintainingData &&
+          _plugins.containsKey(id) &&
+          _settings(id).enabled &&
+          !_safeMode &&
+          !_haltedPlugins.contains(id) &&
+          !_failures.containsKey(id) &&
+          (_hasVisibleView(id) ||
+              resumeBackground &&
+                  _settings(id).background != PluginBackgroundMode.forbidden)) {
+        await _resumePlugin(id);
+      } else if (_plugins.containsKey(id)) {
+        _emitState(id);
       }
-      await _closeRuntime(id);
-      // Closing drains accepted storage writes before the replacement snapshots them.
-      final config = _plugins[id]?.config ?? const <String, Object?>{};
-      _failures.remove(id);
-      final plugin = await (await _storage).install(package, config: config);
-      _plugins[id] = plugin;
-      unawaited(_pruneCompilationCache());
-      _emitState(id);
-      return _summary(plugin, includeIcon: includeIcon);
-    });
+    }
+    return _summary(_requirePlugin(id), includeIcon: includeIcon);
+  }
+
+  Future<void> _resumePlugin(String id) async {
+    try {
+      await open(id);
+    } catch (error, stack) {
+      _log.warning('Plugin restoration failed for $id', error, stack);
+    }
   }
 
   Future<Map<String, Object?>> get(String id) async {
@@ -467,8 +522,25 @@ class PluginManager {
     await initialize();
     final plugin = _requirePlugin(id);
     _checkActivation(id);
-    await WasmCompatibility.shared.ensureAllowed(interactive: interactive);
+    _haltedPlugins.remove(id);
     _failures.remove(id);
+    final lifetime = _runtimeLifetimes.putIfAbsent(id, Object.new);
+    try {
+      await WasmCompatibility.shared.ensureAllowed(interactive: interactive);
+    } catch (error, stack) {
+      if (identical(_runtimeLifetimes[id], lifetime)) {
+        await _recordFailure(plugin, error, stack, phase: 'open');
+      }
+      rethrow;
+    }
+    if (!identical(_runtimeLifetimes[id], lifetime)) {
+      throw PluginExecutionException(
+        id,
+        plugin.manifest.name,
+        'Plugin stopped',
+        code: 'cancelled',
+      );
+    }
     return _runPluginOperation(plugin, 'open', () async {
       await _ensureRuntime(id);
       return _uiNodes[id] ?? const <Object?>[];
@@ -482,7 +554,10 @@ class PluginManager {
     return _runPluginOperation(plugin, 'callback', () async {
       final failure = _failures[id];
       if (failure != null) throw PluginExecutionException.fromFailure(failure);
-      final runtime = await _ensureRuntime(id);
+      final runtime = _runtimes[id];
+      if (runtime == null || _runtimeState(id) != 'running') {
+        throw const PluginRuntimeException('Plugin stopped', code: 'cancelled');
+      }
       await runtime.invokeCallback(callbackId, value);
       return _uiNodes[id] ?? const <Object?>[];
     });
@@ -491,6 +566,8 @@ class PluginManager {
   Future<void> closePlugin(String id) async {
     await initialize();
     _requirePlugin(id);
+    _haltedPlugins.add(id);
+    _failures.remove(id);
     _suspendedPlugins.remove(id);
     _suspendedDeadlines.remove(id);
     await _closeRuntime(id);
@@ -500,9 +577,11 @@ class PluginManager {
   Future<void> clearData(String id, {bool cacheOnly = false}) async {
     if (maintainingData) throw StateError('Data maintenance is active');
     await initialize();
-    final wasRunning = await _withManagement(id, () async {
+    final restart = await _withManagement(id, () async {
       final plugin = _requirePlugin(id);
-      final wasRunning = _runtimes.containsKey(id);
+      final restart =
+          _runtimes.containsKey(id) ||
+          _failures.containsKey(id) && _hasVisibleView(id);
       _suspendedPlugins.remove(id);
       _suspendedDeadlines.remove(id);
       await _closeRuntime(id);
@@ -519,9 +598,9 @@ class PluginManager {
       _uiNodes.remove(id);
       _openPages.remove(id);
       _emitState(id);
-      return wasRunning;
+      return restart;
     });
-    if (wasRunning) await _ensureRuntime(id);
+    if (restart) await open(id);
   }
 
   Future<void> remove(String id) async {
@@ -535,6 +614,7 @@ class PluginManager {
       await (await _storage).removePlugin(id);
       _hostSettings.remove(id);
       _views.remove(id);
+      _haltedPlugins.remove(id);
       _suspendedPlugins.remove(id);
       _suspendedDeadlines.remove(id);
       _plugins.remove(id);
@@ -578,12 +658,6 @@ class PluginManager {
         }
       });
     }
-  }
-
-  Future<Map<String, Object?>> installResource(
-    Map<String, Object?> params,
-  ) async {
-    return {'kind': 'unavailable', 'plugin': params['plugin']};
   }
 
   Future<List<Map<String, Object?>>> providers() async {
@@ -632,16 +706,19 @@ class PluginManager {
   String providerDisplayName(String id) => _providers[id]?.name ?? id;
 
   Future<PluginRuntime> _ensureRuntime(String id) async {
-    await initialize();
-    if (_closed) throw StateError('Plugin manager is closed');
-    final plugin = _requirePlugin(id);
+    final lifetime = _runtimeLifetimes[id];
     await _managementOperations[id];
+    if (_closed ||
+        lifetime == null ||
+        !identical(lifetime, _runtimeLifetimes[id])) {
+      throw const PluginRuntimeException('Plugin stopped', code: 'cancelled');
+    }
+    final plugin = _requirePlugin(id);
     _checkActivation(id);
     if (_safeMode || maintainingData) {
-      throw PluginExecutionException(
-        plugin.manifest.id,
-        plugin.manifest.name,
-        'Plugins are disabled in safe mode',
+      throw const PluginRuntimeException(
+        'Plugin activation blocked',
+        code: 'cancelled',
       );
     }
     final failure = _failures[id];
@@ -649,7 +726,6 @@ class PluginManager {
     final pending = _runtimeStarts[id];
     if (pending != null) return pending;
     if (_runtimes[id] case final runtime?) return runtime;
-    final lifetime = _runtimeLifetimes.putIfAbsent(id, Object.new);
     late final Future<PluginRuntime> start;
     start = _runtimeTransition.catchError((_) {}).then((_) {
       if (_closed || !identical(_runtimeStarts[id], start)) {
@@ -659,11 +735,22 @@ class PluginManager {
     });
     _runtimeTransition = start.then<void>((_) {}, onError: (_, _) {});
     _runtimeStarts[id] = start;
+    _emitState(id);
     try {
       return await start;
+    } catch (error, stack) {
+      if (identical(_runtimeStarts[id], start)) {
+        if (_suspendedPlugins.contains(id)) {
+          await _closeRuntime(id, cancelStart: false);
+        } else {
+          await _recordFailure(plugin, error, stack, phase: 'open');
+        }
+      }
+      rethrow;
     } finally {
       if (identical(_runtimeStarts[id], start)) {
         _runtimeStarts.remove(id);
+        _emitState(id);
       }
     }
   }
@@ -671,15 +758,13 @@ class PluginManager {
   Future<PluginRuntime> _startRuntime(String id, Object lifetime) async {
     final plugin = _requirePlugin(id);
     await _closeRuntime(id, cancelStart: false);
-    _uiNodes.remove(id);
-    _providers.removeWhere((_, provider) => provider.pluginId == id);
     final storage = await _storage;
     if (_closed || !identical(_runtimeLifetimes[id], lifetime)) {
       throw StateError('Plugin startup cancelled');
     }
     _webGenerations[id] = (_webGenerations[id] ?? 0) + 1;
     if (plugin.manifest.retired) {
-      throw UnsupportedError('This plugin format has been retired');
+      throw const PluginFormatRetired();
     }
     final PluginRuntime runtime = switch (plugin.manifest.runtime) {
       PluginRuntimeType.javascript || PluginRuntimeType.python =>
@@ -691,55 +776,46 @@ class PluginManager {
             (plugin.manifest.installExtensions.isNotEmpty ? true : null),
       ),
     };
-    if (_closed || !identical(_runtimeLifetimes[id], lifetime)) {
-      throw StateError('Plugin startup cancelled');
-    }
     _sessions[id] = _PluginSession();
     _runtimes[id] = runtime;
-    try {
-      if (!_foreground &&
-          _settings(id).background != PluginBackgroundMode.forbidden) {
-        await _beginPluginBackground(id);
-      }
-      if (_closed ||
-          !identical(_runtimes[id], runtime) ||
-          !identical(_runtimeLifetimes[id], lifetime)) {
-        throw StateError('Plugin startup cancelled');
-      }
-      if (!_foreground && !_backgroundTasks.containsKey(id)) {
-        _suspendedPlugins.add(id);
-        throw PluginExecutionException(
-          id,
-          plugin.manifest.name,
-          'Background execution unavailable',
-        );
-      }
-      await runtime.start(
-        pluginId: id,
-        pluginName: plugin.manifest.name,
-        pluginVersion: plugin.manifest.version,
-        runtimeVersion: BuildInfoService.appVersion,
-        apiLevel: plugin.manifest.apiLevel,
-        entryBytes: plugin.entryBytes,
-        hostCall: (method, arguments) {
-          if (!identical(_runtimes[id], runtime)) {
-            throw StateError('Plugin instance has stopped');
-          }
-          return _handleHostCall(plugin, method, arguments);
-        },
-      );
-      if (!identical(_runtimes[id], runtime)) {
-        await runtime.close();
-        throw StateError('Plugin stopped during startup');
-      }
-      await runtime.renderUi();
-      _emitState(id);
-      return runtime;
-    } catch (_) {
-      _providers.removeWhere((_, provider) => provider.pluginId == id);
-      if (identical(_runtimes[id], runtime)) await _closeRuntime(id);
-      rethrow;
+    if (!_foreground &&
+        _settings(id).background != PluginBackgroundMode.forbidden) {
+      await _beginPluginBackground(id);
     }
+    if (_closed ||
+        !identical(_runtimes[id], runtime) ||
+        !identical(_runtimeLifetimes[id], lifetime)) {
+      throw StateError('Plugin startup cancelled');
+    }
+    if (!_foreground && !_backgroundTasks.containsKey(id)) {
+      _suspendedPlugins.add(id);
+      throw PluginExecutionException(
+        id,
+        plugin.manifest.name,
+        'Background execution unavailable',
+        code: 'cancelled',
+      );
+    }
+    await runtime.start(
+      pluginId: id,
+      pluginName: plugin.manifest.name,
+      pluginVersion: plugin.manifest.version,
+      runtimeVersion: BuildInfoService.appVersion,
+      apiLevel: plugin.manifest.apiLevel,
+      entryBytes: plugin.entryBytes,
+      hostCall: (method, arguments) {
+        if (!identical(_runtimes[id], runtime)) {
+          throw StateError('Plugin instance has stopped');
+        }
+        return _handleHostCall(plugin, method, arguments);
+      },
+    );
+    if (!identical(_runtimes[id], runtime)) {
+      await runtime.close();
+      throw StateError('Plugin stopped during startup');
+    }
+    if (plugin.manifest.apiLevel != 5) await runtime.renderUi();
+    return runtime;
   }
 
   Future<void> _closeRuntime(String id, {bool cancelStart = true}) {
@@ -811,6 +887,8 @@ class PluginManager {
   }
 
   Future<void> _closeAllRuntimes() async {
+    // Nothing restarts these on its own, unlike suspended plugins.
+    _haltedPlugins.addAll(_views.keys);
     for (final id in {
       ..._runtimes.keys,
       ..._runtimeStarts.keys,
@@ -826,11 +904,9 @@ class PluginManager {
     List<Object?> arguments,
   ) async {
     if (method == 'runtime.error') {
-      if (_isPermissionError(arguments.single)) return null;
-      if (_isCapabilityError(arguments.single)) return null;
       await _recordFailure(
         plugin,
-        StateError(arguments.single.toString()),
+        arguments.single!,
         StackTrace.current,
         phase: 'background',
       );
@@ -845,15 +921,12 @@ class PluginManager {
         return await dispatch();
       }
       return await _withActivity(plugin.manifest.id, dispatch);
-    } catch (error) {
-      if (_isCapabilityError(error)) {
+    } on CodedError catch (error) {
+      if (error.code == 'platform_capability_unavailable') {
         emitEvent(
           CommandEvent(
             'plugin.notice',
-            data: {
-              'pluginId': plugin.manifest.id,
-              'code': 'platform_capability_unavailable',
-            },
+            data: {'pluginId': plugin.manifest.id, 'code': error.code},
           ),
         );
       }
@@ -1316,7 +1389,12 @@ class PluginManager {
 
   InstalledPlugin _requirePlugin(String id) {
     final plugin = _plugins[id];
-    if (plugin == null) throw StateError('Plugin not found: $id');
+    if (plugin == null) {
+      throw const PluginRuntimeException(
+        'Plugin not found',
+        code: 'plugin_not_found',
+      );
+    }
     return plugin;
   }
 
@@ -1351,7 +1429,9 @@ class PluginManager {
       json['failure'] = failure.toJson();
     }
     json['safeMode'] = _safeMode;
-    json['running'] = _runtimes.containsKey(plugin.manifest.id);
+    final state = _runtimeState(plugin.manifest.id);
+    json['state'] = state;
+    json['running'] = state == 'running';
     json['backgroundActive'] = _backgroundTasks.containsKey(plugin.manifest.id);
     json.addAll(_settings(plugin.manifest.id).toJson());
     return json;
@@ -1386,18 +1466,29 @@ class PluginManager {
         }
       }
       return result;
-    } on PluginExecutionException {
-      rethrow;
     } catch (error, stackTrace) {
-      if (identical(_runtimeLifetimes[id], lifetime) &&
-          !_isPermissionError(error) &&
-          !_isCapabilityError(error)) {
+      if (!identical(_runtimeLifetimes[id], lifetime)) {
+        final failure = _failures[id];
+        if (failure != null) {
+          throw PluginExecutionException.fromFailure(failure);
+        }
+        throw PluginExecutionException(
+          id,
+          plugin.manifest.name,
+          'Plugin stopped',
+          code: 'cancelled',
+        );
+      }
+      if ((phase == 'open' || phase == 'on-install') &&
+          error is TimeoutException) {
         await _recordFailure(plugin, error, stackTrace, phase: phase);
       }
+      if (error is CodedError) rethrow;
       throw PluginExecutionException(
-        plugin.manifest.id,
+        id,
         plugin.manifest.name,
         error.toString(),
+        code: error is TimeoutException ? 'request_timeout' : 'plugin_error',
       );
     } finally {
       if (session != null) session.activeOperations--;
@@ -1413,14 +1504,18 @@ class PluginManager {
     StackTrace stackTrace, {
     required String phase,
   }) async {
-    if (_isCapabilityError(error)) return;
     final id = plugin.manifest.id;
     if (_closed || _failures.containsKey(id)) return;
     final failure = PluginExecutionFailure(
       pluginId: id,
       pluginName: plugin.manifest.name,
       phase: phase,
-      message: error.toString(),
+      code: error is CodedError
+          ? error.code
+          : error is TimeoutException
+          ? 'request_timeout'
+          : 'plugin_error',
+      message: error is CodedError ? error.message : error.toString(),
       occurredAt: DateTime.now(),
     );
     _failures[id] = failure;

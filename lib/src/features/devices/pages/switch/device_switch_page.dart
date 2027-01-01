@@ -43,6 +43,7 @@ import 'package:oronbox/src/features/accounts/widgets/mi_account_login_dialog.da
 import 'package:oronbox/src/features/settings/pages/settings_page.dart'
     show MiLogo;
 import 'package:oronbox/src/device/core/device_state.dart' as proto;
+import 'package:segmented_list/segmented_list.dart';
 
 List<BTDeviceInfo> _visibleScannedDevices(DeviceManagerState state) {
   final visible = <BTDeviceInfo>[];
@@ -171,8 +172,9 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
           .showSnackBar(SnackBar(content: Text(l10n.downloadStarted)));
     } catch (error) {
       if (!mounted) return;
-      appScaffoldMessengerOf(context)
-          .showSnackBar(SnackBar(content: Text(error.toString())));
+      appScaffoldMessengerOf(context).showSnackBar(
+        SnackBar(content: Text(localizedErrorMessage(l10n, error))),
+      );
     } finally {
       confirmationController.dispose();
     }
@@ -261,7 +263,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
               children: [
                 AnimatedOpacity(
                   opacity: state.scanning ? 1 : 0,
-                  duration: const Duration(milliseconds: 300),
+                  duration: Durations.medium2,
                   child: const LinearProgressIndicator(minHeight: 2),
                 ),
                 Expanded(
@@ -270,12 +272,6 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                     children: [
                       Expanded(
                         child: _ListWrapper(isFirst: true, child: savedList),
-                      ),
-                      Container(
-                        width: 1,
-                        margin: const EdgeInsets.symmetric(vertical: 12),
-                        color: Theme.of(context).colorScheme.outlineVariant
-                            .withValues(alpha: 0.5),
                       ),
                       Expanded(
                         child: _ListWrapper(isFirst: false, child: scanList),
@@ -303,7 +299,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                   ),
                   child: AnimatedOpacity(
                     opacity: state.scanning ? 1 : 0,
-                    duration: const Duration(milliseconds: 300),
+                    duration: Durations.medium2,
                     child: const LinearProgressIndicator(minHeight: 2),
                   ),
                 ),
@@ -340,16 +336,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                     showWearableLogSyncDialog(context, ref),
                 onQrScan: _supportsQrScanner ? _scanQrCode : null,
               ),
-              SliverToBoxAdapter(
-                child: PageContainer(
-                  safeArea: false,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: StyleConstants.pagePadding,
-                    vertical: 12,
-                  ),
-                  child: const Divider(height: 1),
-                ),
-              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
               SliverToBoxAdapter(
                 child: PageContainer(
                   safeArea: false,
@@ -405,12 +392,6 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: _ListWrapper(isFirst: true, child: savedList)),
-                Container(
-                  width: 1,
-                  margin: const EdgeInsets.symmetric(vertical: 12),
-                  color: Theme.of(context).colorScheme.outlineVariant
-                      .withValues(alpha: 0.5),
-                ),
                 const Expanded(
                   child: _ListWrapper(isFirst: false, child: _WebSerialHint()),
                 ),
@@ -465,7 +446,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                               showWearableLogSyncDialog(context, ref),
                         ),
                         const SizedBox(
-                          height: 96,
+                          height: 144,
                           child: EmptyStateView(
                             icon: Icons.devices_other,
                             compact: true,
@@ -496,16 +477,7 @@ class _DeviceSwitchPageState extends ConsumerState<DeviceSwitchPage> {
                     );
                   },
                 ),
-              SliverToBoxAdapter(
-                child: PageContainer(
-                  safeArea: false,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: StyleConstants.pagePadding,
-                    vertical: 12,
-                  ),
-                  child: const Divider(height: 1),
-                ),
-              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 16)),
               const SliverFillRemaining(
                 hasScrollBody: false,
                 child: PageContainer(
@@ -553,10 +525,7 @@ class _WebSerialHint extends StatelessWidget {
         children: [
           Icon(Icons.cable, size: 64, color: colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),
-          Text(
-            l10n.webSerialTitle,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-          ),
+          Text(l10n.webSerialTitle, style: textTheme.titleLargeEmphasized),
           const SizedBox(height: 8),
           Text(
             l10n.webSerialHint,
@@ -675,29 +644,32 @@ class _DeviceImportActions extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: SegmentedSection(
+        margin: EdgeInsetsDirectional.zero,
+        tiles: [
           if (onQrScan != null)
-            _DeviceImportActionCard(
+            SegmentedTile.navigation(
               leading: const Icon(Icons.qr_code_scanner),
-              title: l10n.deviceSwitchQrImport,
-              onTap: onQrScan!,
+              title: Text(l10n.deviceSwitchQrImport),
+              onPressed: (_) => onQrScan!(),
+              trailing: const Icon(Icons.chevron_right),
             ),
           if (_supportsMiAccountDeviceImport)
-            _DeviceImportActionCard(
+            SegmentedTile.navigation(
               leading: const MiLogo(),
-              title: l10n.deviceSwitchMiAccountImport,
-              onTap: onMiAccountLogin,
+              title: Text(l10n.deviceSwitchMiAccountImport),
+              onPressed: (_) => onMiAccountLogin(),
+              trailing: const Icon(Icons.chevron_right),
             ),
           if (_supportsWearableLogDeviceImport)
-            _DeviceImportActionCard(
+            SegmentedTile.navigation(
               leading: const XiaomiFitnessLogo(),
-              title: l10n.deviceSwitchWearableLogImport,
-              onTap: onWearableLogImport,
+              title: Text(l10n.deviceSwitchWearableLogImport),
+              onPressed: (_) => onWearableLogImport(),
+              trailing: const Icon(Icons.chevron_right),
             ),
           if (_supportsMiAccountDeviceImport)
-            _DeviceImportActionCard(
+            SegmentedTile.navigation(
               leading: SvgPicture.asset(
                 'assets/images/brands/oplus.svg',
                 width: 24,
@@ -707,10 +679,11 @@ class _DeviceImportActions extends StatelessWidget {
                   BlendMode.srcIn,
                 ),
               ),
-              title: l10n.deviceSwitchOPlusAccountImport,
-              onTap:
-                  onOPlusAccountLogin ??
-                  () => showOPlusAccountLogin(context, importDevices: true),
+              title: Text(l10n.deviceSwitchOPlusAccountImport),
+              onPressed: (_) => onOPlusAccountLogin == null
+                  ? showOPlusAccountLogin(context, importDevices: true)
+                  : onOPlusAccountLogin!(),
+              trailing: const Icon(Icons.chevron_right),
             ),
         ],
       ),
@@ -757,7 +730,7 @@ class _DeviceImportButton extends StatelessWidget {
     if (!_supportsMiAccountDeviceImport && !_supportsWearableLogDeviceImport) {
       return const SizedBox.shrink();
     }
-    return IconButton(
+    return IconButton.filledTonal(
       icon: const Icon(Icons.add),
       tooltip: l10n.add,
       onPressed: () => _showDeviceImportSheet(
@@ -846,38 +819,6 @@ Future<void> _showDeviceImportSheetWithResult(
   if (context.mounted) onQrScan();
 }
 
-class _DeviceImportActionCard extends StatelessWidget {
-  const _DeviceImportActionCard({
-    required this.leading,
-    required this.title,
-    required this.onTap,
-  });
-
-  final Widget leading;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ListTile(
-          leading: SizedBox(
-            width: 24,
-            height: 32,
-            child: Center(child: leading),
-          ),
-          title: Text(title),
-          trailing: const Icon(Icons.chevron_right),
-        ),
-      ),
-    );
-  }
-}
-
 List<DeviceRecord> _currentFirst(DeviceManagerState state) {
   final current = state.currentDevice?.addr;
   final devices = [...state.pairedDevices];
@@ -925,12 +866,13 @@ class _SavedDeviceList extends ConsumerWidget {
             onWearableLogImport: onWearableLogImport,
             onQrScan: onQrScan,
           ),
-          const Flexible(
-            child: SizedBox(
-              height: 240,
-              child: EmptyStateView(icon: Icons.devices_other, compact: true),
+          if (kIsWeb)
+            const Flexible(
+              child: SizedBox(
+                height: 240,
+                child: EmptyStateView(icon: Icons.devices_other, compact: true),
+              ),
             ),
-          ),
         ] else
           Expanded(
             child: ListView.separated(
@@ -976,10 +918,10 @@ class _ScanDeviceListState extends ConsumerState<_ScanDeviceList> {
       children: [
         _SectionHeader(
           title: l10n.scanAndAdd,
-          trailing: IconButton(
+          trailing: IconButton.filledTonal(
             icon: AnimatedRotation(
               turns: state.scanning ? 1 : 0,
-              duration: const Duration(milliseconds: 500),
+              duration: Durations.long2,
               child: const Icon(Icons.refresh),
             ),
             onPressed: state.scanning
@@ -991,11 +933,12 @@ class _ScanDeviceListState extends ConsumerState<_ScanDeviceList> {
           ),
         ),
         if (!state.scanning && visibleDevices.isEmpty)
-          const Flexible(
+          Flexible(
             child: SizedBox(
               height: 240,
               child: EmptyStateView(
                 icon: Icons.bluetooth_searching,
+                title: AppLocalizations.of(context)!.deviceScanEmpty,
                 compact: true,
               ),
             ),
@@ -1004,7 +947,7 @@ class _ScanDeviceListState extends ConsumerState<_ScanDeviceList> {
           const Flexible(
             child: SizedBox(
               height: 240,
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: LoadingIndicator()),
             ),
           )
         else
@@ -1069,10 +1012,6 @@ class _SliverSavedDeviceList extends ConsumerWidget {
                 onWearableLogImport: onWearableLogImport,
                 onQrScan: onQrScan,
               ),
-              const SizedBox(
-                height: 240,
-                child: EmptyStateView(icon: Icons.devices_other, compact: true),
-              ),
             ],
           ),
         ),
@@ -1113,10 +1052,10 @@ class _ScanSectionHeader extends ConsumerWidget {
     final state = ref.watch(deviceManagerProvider);
     return _SectionHeader(
       title: l10n.scanAndAdd,
-      trailing: IconButton(
+      trailing: IconButton.filledTonal(
         icon: AnimatedRotation(
           turns: state.scanning ? 1 : 0,
-          duration: const Duration(milliseconds: 500),
+          duration: Durations.long2,
           child: const Icon(Icons.refresh),
         ),
         onPressed: state.scanning
@@ -1153,10 +1092,11 @@ class _SliverScanDeviceListState extends ConsumerState<_SliverScanDeviceList> {
           padding: const EdgeInsets.symmetric(
             horizontal: StyleConstants.pagePadding,
           ),
-          child: const SizedBox(
+          child: SizedBox(
             height: 240,
             child: EmptyStateView(
               icon: Icons.bluetooth_searching,
+              title: AppLocalizations.of(context)!.deviceScanEmpty,
               compact: true,
             ),
           ),
@@ -1172,7 +1112,7 @@ class _SliverScanDeviceListState extends ConsumerState<_SliverScanDeviceList> {
           ),
           child: const SizedBox(
             height: 240,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: LoadingIndicator()),
           ),
         ),
       );
@@ -1235,12 +1175,7 @@ class _SectionHeader extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                title,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              child: Text(title, style: textTheme.titleMediumEmphasized),
             ),
             trailing ?? const SizedBox.shrink(),
           ],
@@ -1529,7 +1464,7 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
       margin: EdgeInsets.zero,
       color: connected
           ? context.appSelectionContainer.withValues(alpha: 0.3)
-          : colorScheme.surfaceContainerHigh,
+          : colorScheme.surfaceBright,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(StyleConstants.cardRadius),
       ),
@@ -1754,7 +1689,8 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
             ),
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 200),
+            duration: Durations.short4,
+            curve: Easing.standard,
             child: _showInput || isConnectingThisDevice
                 ? Padding(
                     padding: isConnectingThisDevice && !_showInput
@@ -1804,14 +1740,18 @@ class _DeviceCardState extends ConsumerState<_DeviceCard> {
                                     )
                                   : null,
                               errorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(
+                                  StyleConstants.radiusLargeIncreased,
+                                ),
                                 borderSide: BorderSide(
                                   color: colorScheme.error,
                                   width: 2,
                                 ),
                               ),
                               focusedErrorBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(
+                                  StyleConstants.radiusLargeIncreased,
+                                ),
                                 borderSide: BorderSide(
                                   color: colorScheme.error,
                                   width: 2,

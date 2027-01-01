@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:oronbox/src/app/widgets/app_refresh_indicator.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
@@ -40,7 +41,7 @@ class HuamiPublisherPage extends ConsumerWidget {
                     title: l10n.notFound,
                   );
                 }
-                return RefreshIndicator(
+                return AppRefreshIndicator(
                   onRefresh: () async {
                     ref.invalidate(huamiPublisherResourcesProvider(name));
                   },

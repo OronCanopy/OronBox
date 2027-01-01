@@ -47,7 +47,7 @@ class LoadingView extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircularProgressIndicator(),
+        const LoadingIndicator(),
         const SizedBox(height: 14),
         Text(message, textAlign: TextAlign.center),
       ],
@@ -78,7 +78,7 @@ class SectionCard extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: margin,
-      color: color ?? Theme.of(context).colorScheme.surfaceContainerHigh,
+      color: color ?? Theme.of(context).colorScheme.surfaceBright,
       shape: RoundedRectangleBorder(borderRadius: resolvedBorderRadius),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
@@ -108,8 +108,7 @@ class SectionHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMediumEmphasized,
             ),
           ),
           if (action != null) action!,
@@ -124,4 +123,3 @@ double bottomContentPadding(BuildContext context, {double extra = 16}) {
   final viewPaddingBottom = MediaQuery.paddingOf(context).bottom;
   return viewPaddingBottom + extra;
 }
-

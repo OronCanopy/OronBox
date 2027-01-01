@@ -105,6 +105,43 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.enterText(find.byType(SearchBar), 'fixture');
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(ResourceLibraryView)),
+      )!;
+      final search = find.byType(SearchBar);
+      final leading = tester.getRect(
+        find.descendant(of: search, matching: find.byIcon(Icons.search)),
+      );
+      final trailing = tester.getRect(
+        find.descendant(of: search, matching: find.byIcon(Icons.clear)),
+      );
+      final bounds = tester.getRect(search);
+      expect(
+        leading.center.dx - bounds.left,
+        closeTo(bounds.right - trailing.center.dx, .1),
+      );
+      final clear = tester.getRect(
+        find.ancestor(
+          of: find.byTooltip(l10n.clear),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(clear.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+      expect(clear.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+      await tester.tapAt(clear.topLeft + const Offset(2, 2));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<SearchBar>(find.byType(SearchBar)).controller!.text,
+        isEmpty,
+      );
+      expect(find.byTooltip(l10n.clear), findsNothing);
+      final filters = find.byType(FilterChip);
+      expect(
+        tester.getTopLeft(filters.first).dx,
+        closeTo(420 - tester.getTopRight(filters.last).dx, .1),
+      );
       final original = tester.getRect(find.byType(ResourceCard).first);
       await tester.tap(find.byIcon(Icons.view_list));
       await tester.pump();

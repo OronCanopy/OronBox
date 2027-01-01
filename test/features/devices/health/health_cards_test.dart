@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/app_localizations_delegates.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/features/devices/health/health_cards.dart';
@@ -467,7 +468,10 @@ void main() {
     final progress = tester.widget<LinearProgressIndicator>(
       find.byType(LinearProgressIndicator),
     );
-    expect(progress.color, Colors.amber);
+    expect(
+      progress.color,
+      AppSemanticColors.defaults(Brightness.light).healthVitality,
+    );
     final trainingLabels = [
       '恢复时间',
       '今日负荷',

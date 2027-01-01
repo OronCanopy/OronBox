@@ -59,8 +59,8 @@ class _HorizontalScrollerState extends State<HorizontalScroller> {
     );
     _controller.animateTo(
       target,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOut,
+      duration: Durations.medium2,
+      curve: Easing.standardDecelerate,
     );
   }
 
@@ -120,19 +120,6 @@ class _ScrollButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.surfaceContainerHighest.withValues(alpha: .85),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Icon(icon, size: 22, color: colors.onSurface),
-        ),
-      ),
-    );
+    return IconButton.filledTonal(onPressed: onPressed, icon: Icon(icon));
   }
 }

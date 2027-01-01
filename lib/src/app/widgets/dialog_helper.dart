@@ -84,18 +84,17 @@ class OronBoxDialog {
         barrierDismissible: barrierDismissible,
         builder: (context) => Center(
           child: Card(
-            elevation: 8,
             shape: Theme.of(context).cardTheme.shape,
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(),
+                  const LoadingIndicator(),
                   const SizedBox(height: 16),
                   Text(
                     msg ?? 'Loading...',
-                    style: const TextStyle(fontSize: 16),
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ],
               ),

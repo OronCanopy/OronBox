@@ -174,5 +174,4 @@ String updateReminderTitle(AppLocalizations l10n, UpdateReminderKind kind) =>
       UpdateReminderKind.firmware => l10n.updateReminderFirmwareTitle,
       UpdateReminderKind.resources => l10n.updateReminderResourcesTitle,
       UpdateReminderKind.plugins => l10n.updateReminderPluginsTitle,
-      UpdateReminderKind.inbox => l10n.updateReminderInbox,
     };

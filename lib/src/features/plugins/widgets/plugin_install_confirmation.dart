@@ -1,7 +1,15 @@
+import 'dart:convert';
+
+import 'package:cross_file/cross_file.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
+import 'package:oronbox/src/commands/command_protocol.dart';
 
+import '../domain/plugin_package.dart';
 import '../domain/plugin_permission.dart';
+
+import 'plugin_icon.dart';
 import 'plugin_summary.dart';
 
 Future<bool> confirmPluginInstall({
@@ -88,4 +96,68 @@ Future<bool> confirmPluginInstall({
         ),
       ) ??
       false;
+}
+
+Future<bool> confirmLocalPluginInstall(
+  BuildContext context,
+  OronBoxCommandBus host,
+  XFile file, {
+  required bool allowResourceZip,
+}) async {
+  final bytes = await file.readAsBytes();
+  late final PluginPackage package;
+  try {
+    package = const PluginPackageReader().read(bytes);
+  } on PluginPackageInvalid {
+    if (allowResourceZip) return false;
+    rethrow;
+  }
+  final listResult = await host.execute(
+    const OronBoxCommand(
+      method: 'plugin.list',
+      params: {'includeIcons': false},
+    ),
+  );
+  if (!listResult.ok) {
+    throw listResult.error!;
+  }
+  final manifest = package.manifest;
+  final updating = (listResult.value as List? ?? const []).whereType<Map>().any(
+    (plugin) => plugin['id']?.toString() == manifest.id,
+  );
+  if (!context.mounted ||
+      !await confirmPluginInstall(
+        context: context,
+        name: manifest.name,
+        author: manifest.author,
+        version: manifest.version,
+        description: manifest.description,
+        runtime: manifest.runtime.manifestValue,
+        icon: PluginIcon(
+          base64: manifest.iconPath == null
+              ? null
+              : base64Encode(package.files[manifest.iconPath] ?? const []),
+          size: 56,
+        ),
+        permissions: manifest.permissions,
+        updating: updating,
+      )) {
+    return true;
+  }
+  final result = await host.execute(
+    OronBoxCommand(
+      method: 'plugin.install',
+      params: {'bytes': base64Encode(bytes), 'includeIcon': false},
+    ),
+  );
+  if (!result.ok) {
+    throw result.error!;
+  }
+  if (context.mounted) {
+    final l10n = AppLocalizations.of(context)!;
+    appScaffoldMessengerOf(context).showSnackBar(
+      SnackBar(content: Text('${manifest.name}: ${l10n.pluginInstalled}')),
+    );
+  }
+  return true;
 }

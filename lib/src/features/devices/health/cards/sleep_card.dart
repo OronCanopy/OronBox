@@ -87,20 +87,20 @@ class HealthSleepCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: color),
+              HealthMetricBadge(icon: icon, color: color),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
               Icon(Icons.chevron_right, color: theme.hintColor),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
           Text(
             sleep == null
                 ? '—'
                 : _formatSleepDuration(
                     totalDurationSeconds ?? sleep.durationSeconds,
                   ),
-            style: theme.textTheme.headlineSmall,
+            style: theme.textTheme.headlineSmallEmphasized,
           ),
           const SizedBox(height: 2),
           Text(
@@ -140,9 +140,7 @@ class _SleepCardStatsRow extends StatelessWidget {
     final labelStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final valueStyle = theme.textTheme.titleSmall?.copyWith(
-      fontWeight: FontWeight.w600,
-    );
+    final valueStyle = theme.textTheme.titleSmallEmphasized;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -287,7 +285,7 @@ class HealthSleepHrvChart extends StatelessWidget {
                 end: summary.endedAt,
                 points: points,
                 bounds: bounds,
-                color: theme.colorScheme.tertiary,
+                color: context.appColors.healthHrv,
                 gridColor: theme.colorScheme.outlineVariant,
                 labelStyle: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,

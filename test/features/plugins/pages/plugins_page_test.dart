@@ -44,9 +44,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.pluginSearchEmpty), findsOneWidget);
     expect(find.text(l10n.pluginMarketEmpty), findsNothing);
-    await tester.enterText(find.byType(SearchBar), '');
+    final search = find.byType(SearchBar);
+    final leading = tester.getRect(
+      find.descendant(of: search, matching: find.byIcon(Icons.search)),
+    );
+    final trailing = tester.getRect(
+      find.descendant(of: search, matching: find.byIcon(Icons.clear)),
+    );
+    final bounds = tester.getRect(search);
+    expect(
+      leading.center.dx - bounds.left,
+      closeTo(bounds.right - trailing.center.dx, .1),
+    );
+    final clear = tester.getRect(
+      find.ancestor(
+        of: find.byTooltip(l10n.clear),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(clear.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+    expect(clear.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+    await tester.tapAt(clear.topLeft + const Offset(2, 2));
     await tester.pumpAndSettle();
     expect(find.text('Fixture'), findsOneWidget);
+    expect(
+      tester.widget<SearchBar>(find.byType(SearchBar)).controller!.text,
+      isEmpty,
+    );
+    expect(find.byTooltip(l10n.clear), findsNothing);
     await tester.tap(find.text(l10n.pluginInstalled));
     await tester.pumpAndSettle();
     expect(find.text('Installed fixture'), findsOneWidget);

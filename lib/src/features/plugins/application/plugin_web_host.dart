@@ -1,6 +1,18 @@
 part of 'plugin_manager.dart';
 
 extension PluginWebHost on PluginManager {
+  PluginRuntime _webRuntime(String id, int? generation) {
+    if (generation == null ||
+        generation != _webGenerations[id] ||
+        _runtimeState(id) != 'running') {
+      throw const PluginRuntimeException(
+        'Plugin session changed',
+        code: 'cancelled',
+      );
+    }
+    return _runtimes[id]!;
+  }
+
   Future<Map<String, Object?>> webFrontend(String id) async {
     await initialize();
     final plugin = _requirePlugin(id);
@@ -9,12 +21,14 @@ extension PluginWebHost on PluginManager {
       throw StateError('Plugin has no Web frontend');
     }
     _checkActivation(id);
-    await _ensureRuntime(id);
+    final generation = _webGenerations[id];
+    _webRuntime(id, generation);
     final html = await (await _storage).readFile(
       id,
       PluginStoragePath.parse('/plugin/$entry'),
     );
-    return {'html': utf8.decode(html), 'generation': _webGenerations[id]};
+    _webRuntime(id, generation);
+    return {'html': utf8.decode(html), 'generation': generation};
   }
 
   Future<String> webRequest(
@@ -23,24 +37,17 @@ extension PluginWebHost on PluginManager {
     String method,
     String payload,
   ) async {
-    if (generation != _webGenerations[id]) {
-      throw StateError('Plugin session changed');
-    }
+    final runtime = _webRuntime(id, generation);
     if (!RegExp(r'^[A-Za-z0-9._:-]{1,96}$').hasMatch(method) ||
         utf8.encode(payload).length > 256 * 1024) {
       throw const FormatException('Invalid plugin Web request');
     }
     jsonDecode(payload);
-    final runtime = _runtimes[id];
-    if (runtime == null) throw StateError('Plugin is stopped');
     final result = await _withActivity(
       id,
       () => runtime.callExport('on-web-request', [method, payload]),
     );
-    if (generation != _webGenerations[id] ||
-        !identical(_runtimes[id], runtime)) {
-      throw StateError('Plugin session changed');
-    }
+    _webRuntime(id, generation);
     return result;
   }
 }

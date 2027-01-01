@@ -1,63 +1,32 @@
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 
 enum MiAccountRegion {
-  cn(
-    tag: 'cn',
-    hostPrefix: '',
-    labelZh: '中国大陆 (CN)',
-    labelEn: 'China Mainland (CN)',
-  ),
-  de(
-    tag: 'de',
-    hostPrefix: 'de.',
-    labelZh: '欧洲 (DE)',
-    labelEn: 'Europe (DE)',
-  ),
-  ru(
-    tag: 'ru',
-    hostPrefix: 'ru.',
-    labelZh: '俄罗斯 (RU)',
-    labelEn: 'Russia (RU)',
-  ),
-  sg(
-    tag: 'sg',
-    hostPrefix: 'sg.',
-    labelZh: '全球 / 新加坡 (SG)',
-    labelEn: 'Global / Singapore (SG)',
-  ),
-  us(
-    tag: 'us',
-    hostPrefix: 'us.',
-    labelZh: '美洲 (US)',
-    labelEn: 'United States (US)',
-  ),
-  inRegion(
-    tag: 'in',
-    hostPrefix: 'in.',
-    labelZh: '印度 (IN)',
-    labelEn: 'India (IN)',
-  );
+  cn('cn'),
+  de('de'),
+  ru('ru'),
+  sg('sg'),
+  us('us'),
+  inRegion('i2');
 
-  const MiAccountRegion({
-    required this.tag,
-    required this.hostPrefix,
-    required this.labelZh,
-    required this.labelEn,
-  });
+  const MiAccountRegion(this.tag);
 
   final String tag;
-  final String hostPrefix;
-  final String labelZh;
-  final String labelEn;
+
+  String get healthHost =>
+      this == cn ? 'hlth.io.mi.com' : '$tag.hlth.io.mi.com';
 
   static MiAccountRegion fromTag(String? tag) {
-    if (tag == null || tag.isEmpty) return MiAccountRegion.cn;
-    final normalized = tag.toLowerCase().trim();
-    if (normalized == 'sgp') return MiAccountRegion.sg;
-    for (final r in values) {
-      if (r.tag == normalized) return r;
-    }
-    return MiAccountRegion.cn;
+    final value = tag?.trim().toLowerCase();
+    return switch (value) {
+      null || '' => cn,
+      'in' => inRegion,
+      'sgp' || 'tw' || 'hk' || 'mo' => sg,
+      _ => values.firstWhere(
+        (region) => region.tag == value,
+        orElse: () =>
+            throw const FormatException('Unknown Xiaomi health region'),
+      ),
+    };
   }
 
   String localizedName(AppLocalizations l10n) {
@@ -269,7 +238,7 @@ class MiAccountTwoFactorRequired implements Exception {
   final String deviceId;
 
   @override
-  String toString() => 'Xiaomi account requires two-factor verification: $url';
+  String toString() => 'Xiaomi account requires two-factor verification';
 }
 
 class MiAccountSessionExpired implements Exception {

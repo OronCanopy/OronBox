@@ -128,89 +128,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creatorCenter => 'クリエイターセンター';
 
   @override
-  String get creatorNewResource => '新しいリソース';
-
-  @override
-  String get creatorResourceName => 'リソース名';
-
-  @override
-  String get creatorCreateRepository => '新しいリポジトリを作成';
-
-  @override
-  String get creatorSelectRepository => '既存のリポジトリを選択';
-
-  @override
-  String get creatorRepositoryName => 'GitHub リポジトリ名';
-
-  @override
-  String get creatorNoRepositories => '利用可能なリポジトリがありません';
-
-  @override
-  String get creatorResourceSummary => 'リソース概要';
-
-  @override
-  String get creatorSummaryHint => '1〜2文の簡単な紹介（1行プレーンテキスト）';
-
-  @override
-  String get creatorDescriptionHint => '詳細な説明（複数行の Markdown を使用可能）';
-
-  @override
-  String get creatorResourceMetadataRequired => 'リソース名を入力してください';
-
-  @override
-  String get creatorSubmitValidationFailed => '送信前に次の項目を確認してください';
-
-  @override
   String get creatorPaidType => '支払いタイプ';
-
-  @override
-  String get creatorSaveDraft => '下書きを保存';
-
-  @override
-  String get creatorAddArtifact => 'リソースファイルを追加';
-
-  @override
-  String get creatorBindDevices => 'デバイスを紐付け';
-
-  @override
-  String get creatorDeleteResource => '削除';
-
-  @override
-  String get creatorIconCover => 'アイコンとカバー';
-
-  @override
-  String get creatorInvalidImage => '画像を読み込めません。PNG/JPEG/WebPを使用してください';
-
-  @override
-  String get creatorInvalidPackage => 'Velaクイックアプリまたは文字盤ではありません';
-
-  @override
-  String creatorPublishPreparing(Object done, Object total) {
-    return 'ファイルを処理中 $done/$total';
-  }
-
-  @override
-  String creatorPublishUploading(Object percent) {
-    return 'アップロード中 $percent%';
-  }
-
-  @override
-  String get creatorPublishServer => 'サーバーで処理中…';
-
-  @override
-  String get creatorAstroBoxItemId => 'アイテムID';
-
-  @override
-  String get creatorAstroBoxRepository => 'リポジトリ名';
-
-  @override
-  String get creatorAstroBoxTags => 'タグ';
-
-  @override
-  String get creatorAstroBoxAuthor => '作者（AstroBoxユーザー名と一致）';
-
-  @override
-  String get creatorAstroBoxBindAccount => 'AstroBoxアカウントを連携';
 
   @override
   String get replace => '置換';
@@ -219,55 +137,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get delete => '削除';
 
   @override
-  String get creatorSubmitReview => '送信';
-
-  @override
-  String get creatorArchiveAction => '非公開';
-
-  @override
-  String get creatorArchiveConfirm => '非公開にするとストアから隠れます。いつでも再公開できます';
-
-  @override
-  String get creatorRestoreAction => '再公開';
-
-  @override
-  String get creatorDeleteConfirm => 'この下書きリソースを完全に削除します';
-
-  @override
-  String get creatorDeletePublishedConfirm =>
-      'AstroBox-Repo に公開終了を申請します\n承認後にカタログから削除され、同時公開が停止します\nBandBBS のリソースは残ります';
-
-  @override
-  String creatorArtifactCount(Object count) {
-    return '$count個のパッケージ';
-  }
-
-  @override
-  String creatorKindMismatchMessage(Object detected, Object expected) {
-    return 'このファイルは$detectedのようですが、リソースは$expectedです。保持できますが、審査送信前に確認してください';
-  }
-
-  @override
-  String creatorDeviceMoveBlocked(Object name) {
-    return '「$name」にはこのデバイスしか紐付いていないため移動できません';
-  }
-
-  @override
-  String get creatorSelectDevices => '対応デバイスを選択';
-
-  @override
-  String creatorSelectedDeviceCount(Object count) {
-    return '$count台を選択';
-  }
-
-  @override
-  String get creatorNoDevicesSelected => 'デバイスが選択されていません';
-
-  @override
   String get creatorDeviceSelectionDone => '完了';
-
-  @override
-  String get creatorAtLeastOneDevice => '各リソースファイルには少なくとも1台のデバイスを紐付けてください';
 
   @override
   String get resourceAstroBoxPurchaseAction => '了解';
@@ -301,9 +171,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get firmwareTools => 'ファームウェア / ツール';
-
-  @override
-  String get oronBox => 'OronBox';
 
   @override
   String get bandbbs => 'BandBBS';
@@ -359,128 +226,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get myResources => 'マイリソース';
 
   @override
-  String get drafts => '下書き';
-
-  @override
-  String get pendingReview => '審査中';
-
-  @override
-  String get published => '公開済み';
-
-  @override
-  String get creatorStateSuspended => '非公開';
-
-  @override
-  String get creatorStateFrozen => '凍結';
-
-  @override
-  String get creatorSuspendedByOwnerNotice =>
-      'このリソースは非公開です。編集して審査に再送するか、直接再公開してください';
-
-  @override
-  String get creatorSuspendedByAdminNotice =>
-      '管理者がこのリソースを非公開にしました。編集して審査に再送してください。承認後に再公開されます';
-
-  @override
-  String get creatorFrozenNotice => '管理者がこのリソースを凍結しました。編集できず、解除できるのは管理者のみです';
-
-  @override
-  String creatorModerationReason(Object reason) {
-    return '理由：$reason';
-  }
-
-  @override
-  String get creatorBannedTitle => 'アカウント停止';
-
-  @override
-  String get creatorBannedDescription => '管理者によりアカウントが停止され、クリエイターセンターを利用できません';
-
-  @override
-  String get creatorFrozenTitle => 'クリエイター機能の凍結';
-
-  @override
-  String get creatorFrozenDescription =>
-      '管理者によりクリエイター機能が凍結されているため、現在リソースの送信や管理はできません。その他のアカウント機能には影響しません';
-
-  @override
-  String get creatorBandBbsNoDevices => '先にリソースファイルへ対応デバイスを選択してください';
-
-  @override
-  String creatorBandBbsUnmappedDevices(Object devices) {
-    return '対応するBandBBSカテゴリーが見つかりません：$devices';
-  }
-
-  @override
-  String get creatorBandBbsSharedCategory => '米壇の各カテゴリに公開するファイルを選択';
-
-  @override
-  String get creatorBandBbsUnresolved => 'BandBBSカテゴリーを解決できません';
-
-  @override
-  String get creatorOptionalIcon => 'アイコン（任意、1:1）';
-
-  @override
-  String get creatorOptionalCover => 'カバー（任意、3:2）';
-
-  @override
-  String get creatorRequiredIcon => 'アイコン（AstroBox必須、1:1）';
-
-  @override
-  String get creatorRequiredCover => 'カバー（AstroBox必須、3:2）';
-
-  @override
-  String get creatorIconShapeHint =>
-      'アイコンが正方形ではないため、AstroBoxで正しく表示されない可能性があります';
-
-  @override
-  String get creatorCoverShapeHint =>
-      'カバーが3:2ではないため、AstroBoxで正しく表示されない可能性があります';
-
-  @override
-  String get creatorTermsBandBbs => 'BandBBSコミュニティの利用規約とルール';
-
-  @override
-  String get creatorTermsAstroBox => 'AstroBox-Repo投稿基準';
-
-  @override
-  String get creatorTermsAccept => '上記の公開規約を読み、同意します';
-
-  @override
-  String get creatorTermsContinue => 'クリエイターセンターへ';
-
-  @override
   String get agree => '同意する';
-
-  @override
-  String get creatorRulesAccept => '上記の審査ルールを読み、同意します';
-
-  @override
-  String get creatorBandBbsTermsNotice =>
-      'AstroBox-Repo での公開後、設定に従って BandBBS に同期します\n公開終了後は同期を停止し、連携解除または BandBBS リソースの削除を選べます';
-
-  @override
-  String get creatorBandBbsLimitsNotice =>
-      'BandBBSへのワンクリック公開には次の制限があります。公開後に手動で修正してください：\\n1. BandBBSにはリソースアイコンのアップロードAPIがないため、アイコンが空欄になります。BandBBSサイトで手動更新してください\\n2. BandBBSにはディスカッションフォーラムタグのAPIがないため、フォーラム属性が設定されず削除される可能性があります。BandBBSサイトで正しいフォーラムを手動設定してください';
-
-  @override
-  String get creatorAstroBoxTermsNotice =>
-      'ファイルを自分の GitHub リポジトリにコミットし、カタログ変更は AstroBox-Repo 管理者が審査します\nクリエイターセンターで申請を確認・修正できます';
-
-  @override
-  String get creatorAstroBoxReviewNotice =>
-      'AstroBox-Repoへ公開するリソースは次の審査要件を満たす必要があります：\\n1. わいせつ、政治的に敏感、その他違法な内容を含まないこと\\n2. テンプレートを置き換えただけの文字盤や単純すぎるクイックアプリなど、品質が低すぎないこと\\n3. カバーは魅力的で3:2比率（推奨1200x800）、アイコンは192x192を推奨\\n4. 対応デバイスで基本機能が正常に動作すること\\n5. 許可なく他者のリソースをアップロードしないこと\\n6. 有名IPの素材を使用する場合、AstroBoxおよびXiaomiとは無関係であることを示す著作権表示画像をプレビューに含めること';
 
   @override
   String get failed => '失敗 / 要対応';
 
   @override
   String get basicInfo => '基本情報';
-
-  @override
-  String get packageFiles => 'リソースファイル';
-
-  @override
-  String get publishTargets => '公開先';
 
   @override
   String get scan => 'スキャン';
@@ -582,9 +334,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorDownloadQuotaExceeded => '本日のダウンロード上限に達しました';
 
   @override
-  String get errorGitHubNotConfigured => 'GitHub公開が設定されていません';
-
-  @override
   String get errorRateLimited => 'リクエストが多すぎます。少し待って再試行してください';
 
   @override
@@ -636,7 +385,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resources => 'リソース';
 
   @override
-  String get communitySourceAstroBoxRepo => 'AstroBox ソース';
+  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
 
   @override
   String get communitySourceBandBbs => 'BandBBSコミュニティ';
@@ -646,11 +395,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get devices => 'デバイス';
-
-  @override
-  String creatorCompatibleDeviceCount(int count) {
-    return '$count台のデバイス';
-  }
 
   @override
   String get categories => 'カテゴリー';
@@ -1608,6 +1352,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scanAndAdd => 'スキャンして追加';
 
   @override
+  String get deviceScanEmpty => 'デバイスが見つかりません';
+
+  @override
   String get authkey => '認証キー';
 
   @override
@@ -1962,14 +1709,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bandBbsLoggedOut => 'ログアウトしました';
-
-  @override
-  String accountSignOutTitle(Object accountName) {
-    return '$accountName からサインアウトしますか？';
-  }
-
-  @override
-  String get accountSignOutMessage => 'このアカウントからサインアウトしますか？';
 
   @override
   String get bandBbsLoadPreviews => 'プレビューを読み込む';
@@ -2408,19 +2147,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAccountBandBbsAccount => 'BandBBSアカウント';
 
   @override
-  String get settingsAccountGitHub => 'GitHubアカウント';
-
-  @override
-  String get settingsAccountGitHubDesc =>
-      'GitHubを接続してAstroBox-Repoリソースを自分の名前で公開';
-
-  @override
-  String get githubAccountNeedsBandBbs => '先にBandBBSへサインインしてください';
-
-  @override
-  String get bandBbsPublishAuthTitle => '公開の認証';
-
-  @override
   String get bandBbsResourceQueryTitle => '購入済みリソースをインストール';
 
   @override
@@ -2567,25 +2293,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginPermissionOperateAppSide => 'AppSideセッションを管理';
 
   @override
-  String get pluginErrorTitle => 'プラグインが破損しています';
+  String get pluginErrorTitle => 'プラグインのインストールに失敗しました';
 
   @override
-  String pluginErrorMessage(Object plugin, Object error) {
-    return '「$plugin」を実行できません。破損している可能性があります。\\n\\nエラー：$error\\n\\nこのプラグインをアンインストールしますか？';
-  }
+  String get pluginRunFailed => 'プラグインの実行に失敗しました';
+
+  @override
+  String get pluginPermissionDenied => 'プラグインにこの操作の権限がありません';
+
+  @override
+  String get pluginUpdating => '更新中';
+
+  @override
+  String get pluginPaused => '一時停止中';
 
   @override
   String get pluginPackageCorruptedMessage =>
       '選択したプラグインパッケージを読み取れません。破損している可能性があります。再取得してからインポートしてください。';
-
-  @override
-  String get pluginErrorClearData => 'プラグインデータを消去';
-
-  @override
-  String get pluginErrorUninstall => 'プラグインをアンインストール';
-
-  @override
-  String get pluginErrorSafeMode => 'セーフモードに入る';
 
   @override
   String get pluginSafeModeTitle => 'プラグインセーフモードが有効';
@@ -2694,6 +2418,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resourceTypeFirmware => 'ファームウェア';
 
   @override
+  String get installFilesTitle => 'ファイルをインストール';
+
+  @override
+  String get chooseFilePlugin => 'プラグインを選択';
+
+  @override
   String resourceInstallConfirmTitle(Object type) {
     return '$typeをインストール';
   }
@@ -2716,159 +2446,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get submit => '送信';
 
   @override
-  String get creatorConfirmTitle => 'コミットを確認';
-
-  @override
-  String get creatorConfirmOronBox => 'AstroBox-Repo に提出';
-
-  @override
-  String creatorConfirmBandBbs(Object category) {
-    return 'BandBBSへ同期：$category';
-  }
-
-  @override
-  String creatorConfirmAstroBox(Object owner, Object repository) {
-    return 'AstroBox-Repoへ同期：$owner/$repository';
-  }
-
-  @override
-  String get creatorBandBbsDirectPublish => 'BandBBSへ同期';
-
-  @override
-  String get creatorBandBbsBoundUpdate => '連携済み・BandBBSへ同期';
-
-  @override
-  String get creatorBandBbsVersionTitle => 'バージョンタイトル';
-
-  @override
-  String get creatorBandBbsVersionMessage => '更新内容';
-
-  @override
-  String get creatorBandBbsVersionPairRequired =>
-      'バージョンタイトルと更新内容は両方入力するか、両方空欄にしてください';
-
-  @override
-  String creatorLinkedSections(int count) {
-    return '$countセクションを連携';
-  }
-
-  @override
-  String creatorBandBbsBindingIds(Object categoryId, Object resourceId) {
-    return 'セクション$categoryId・リソース$resourceId';
-  }
-
-  @override
-  String get creatorAstroBoxBoundSync => '連携済み・AstroBox-Repoへ同期';
-
-  @override
-  String get creatorThisCommit => 'このコミット';
-
-  @override
-  String creatorAstroBoxPrPublish(Object repository) {
-    return 'AstroBox-Repoへ同期・$repository';
-  }
-
-  @override
-  String get creatorOronBoxRequired => '必須。リソースはOronBoxで審査されます';
-
-  @override
-  String get creatorOpenInOronBox => 'OronBoxで表示';
-
-  @override
-  String get creatorAstroTagsHint => '英語セミコロン ; でタグを区切る';
-
-  @override
   String get retry => '再試行';
-
-  @override
-  String get reviewNote => '審査メモ';
-
-  @override
-  String get creatorReviewRejected => 'リソースの修正が必要です';
-
-  @override
-  String creatorReviewState(Object state) {
-    return '審査状態：$state';
-  }
-
-  @override
-  String get creatorOperationWorking => '処理中';
-
-  @override
-  String get creatorProcessingImage => '画像を処理中';
-
-  @override
-  String get creatorOperationRefreshing => 'クリエイターデータを更新中';
-
-  @override
-  String get creatorOperationCreating => 'リソースを作成中';
-
-  @override
-  String get creatorOperationCreatingCollection => 'コレクションを作成中';
-
-  @override
-  String get creatorOperationSaving => '変更を保存中';
-
-  @override
-  String get creatorOperationDeleting => '削除中';
-
-  @override
-  String get creatorOperationSubmitting => '審査へ送信中';
-
-  @override
-  String get creatorOperationAuthorizing => '認証を待機中';
-
-  @override
-  String get creatorResolvingPublicationTarget => '公開カテゴリーを解決中';
-
-  @override
-  String get creatorStateApproved => '承認済み';
-
-  @override
-  String get creatorStateReviewing => '審査中';
-
-  @override
-  String get creatorStatePublishing => '公開中';
-
-  @override
-  String get creatorStateExternalReview => '外部審査中';
-
-  @override
-  String get creatorStateFailed => '公開に失敗';
-
-  @override
-  String get creatorStateSuperseded => '新しい改訂に置き換え済み';
-
-  @override
-  String get creatorStateCancelled => 'キャンセル済み';
-
-  @override
-  String get creatorNoResources => '作成したリソースはありません';
-
-  @override
-  String get creatorLoginRequiredTitle => 'クリエイターセンターを利用するにはサインインしてください';
-
-  @override
-  String get creatorLoginRequiredDescription =>
-      'リソースの作成、編集、送信を行うにはBandBBSへサインインし、OronBoxアカウントを連携してください';
-
-  @override
-  String get creatorLoginAction => 'BandBBSにサインイン';
-
-  @override
-  String get creatorBandBbsWriteReady => 'BandBBS公開の認証済み';
-
-  @override
-  String get creatorBandBbsWriteMissing => 'BandBBS公開が未認証';
-
-  @override
-  String get creatorGitHubOwnPublishReady => 'GitHub接続済み';
-
-  @override
-  String get creatorGitHubOwnPublishMissing => 'GitHub未接続';
-
-  @override
-  String get creatorAuthorize => '認証';
 
   @override
   String get installQueueFixWatchfaceId => '文字盤IDを修正';
@@ -2917,29 +2495,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authorize => '認証';
 
   @override
-  String get creatorBandBbsAuthorized => 'BandBBSリソース公開が認証済み';
-
-  @override
-  String get creatorBandBbsAuthorizationRequired =>
-      'BandBBSリソースを代理公開するにはOronBoxを別途認証してください';
-
-  @override
   String get connect => '接続';
 
   @override
   String get legalAndPrivacy => '法務とプライバシー';
 
   @override
-  String get termsTitle => '利用規約と免責事項';
+  String get termsTitle => '利用規約';
 
   @override
   String get privacyTitle => 'プライバシー通知';
 
   @override
   String get resourcePublishingTitle => 'リソース公開規約';
-
-  @override
-  String get reviewRulesTitle => 'リソース審査ルール';
 
   @override
   String get joinQqGroup => 'QQグループに参加';
@@ -3004,7 +2572,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get oobeOpenSourceBody =>
-      'OronBoxクライアントとサーバーはGNU AGPL-3.0に従い、ソースコードを公開しています';
+      'OronBoxクライアントとサーバーはAGPL-3.0に従い、ソースコードを公開しています';
 
   @override
   String get oobeAgreementHint => '最後まで読んでスクロールしてください';
@@ -3022,8 +2590,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get oobeLoginTitle => 'アカウントを接続';
 
   @override
-  String get oobeLoginBandBbsDesc =>
-      'BandBBSリソースを利用し、クリエイター機能を準備するためBandBBSにサインイン';
+  String get oobeLoginBandBbsDesc => 'BandBBS にログインしてリソースを利用できます';
 
   @override
   String get oobeLoginLocalNote =>
@@ -3067,15 +2634,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsReplayOobeDesc => 'ようこそガイドと初期設定をもう一度表示';
 
   @override
-  String get creatorConnect => '接続';
-
-  @override
-  String get commentEmpty => 'コメントはまだありません';
-
-  @override
-  String get comments => 'コメント';
-
-  @override
   String get loadMore => 'もっと見る';
 
   @override
@@ -3083,108 +2641,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reply => '返信';
-
-  @override
-  String get inbox => '受信箱';
-
-  @override
-  String get inboxLoading => 'メッセージを読み込み中';
-
-  @override
-  String get inboxEmpty => 'メッセージはありません';
-
-  @override
-  String get inboxClear => 'メッセージを消去';
-
-  @override
-  String get inboxClearFailed => 'メッセージを消去できません。後でもう一度お試しください';
-
-  @override
-  String get messageUnknownTitle => '通知';
-
-  @override
-  String get messageUnknownBody => '通知の詳細データを取得できません。';
-
-  @override
-  String get messageReviewApprovedTitle => 'リソースが承認されました';
-
-  @override
-  String get messageReviewRejectedTitle => 'リソースの修正が必要です';
-
-  @override
-  String get messageResourceSuspendedTitle => 'リソースが公開停止になりました';
-
-  @override
-  String get messageResourceFrozenTitle => 'リソースが凍結されました';
-
-  @override
-  String get messageResourceDeletedTitle => 'リソースが削除されました';
-
-  @override
-  String get messageResourceRestoredTitle => 'リソースが復元されました';
-
-  @override
-  String get messageAccountBannedTitle => 'アカウントが停止されました';
-
-  @override
-  String get messageAccountUnbannedTitle => 'アカウント停止が解除されました';
-
-  @override
-  String get messageCreatorFrozenTitle => 'クリエイター権限が凍結されました';
-
-  @override
-  String get messageCreatorUnfrozenTitle => 'クリエイター権限が復元されました';
-
-  @override
-  String get messageRoleChangedTitle => 'アカウントの役割が変更されました';
-
-  @override
-  String get messageRoleUser => 'ユーザー';
-
-  @override
-  String get messageRoleReviewer => 'レビュアー';
-
-  @override
-  String get messageRoleAdministrator => '管理者';
-
-  @override
-  String get messageApprovedBody => '提出内容は審査に合格しました。';
-
-  @override
-  String get messageNeedsChangesBody => '審査で修正が必要な問題が見つかりました。';
-
-  @override
-  String messageReasonBody(String reason) {
-    return '理由：$reason';
-  }
-
-  @override
-  String messageReviewNoteBody(String note) {
-    return '審査メモ：$note';
-  }
-
-  @override
-  String messageReviewerPrefix(String reviewer) {
-    return '審査員：$reviewer';
-  }
-
-  @override
-  String messageOperatorPrefix(String operator) {
-    return '操作者：$operator';
-  }
-
-  @override
-  String messageReferencePrefix(String reference) {
-    return '関連：$reference';
-  }
-
-  @override
-  String get messageStatusChangedBody => 'この項目の状態が変更されました。';
-
-  @override
-  String messageRoleChangedBody(String role) {
-    return 'アカウントの役割は $role になりました。';
-  }
 
   @override
   String get cleanMode => '機能スイッチ';
@@ -3205,9 +2661,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cleanExplore => 'リソースライブラリ';
 
   @override
-  String get cleanInbox => '受信箱';
-
-  @override
   String get cleanAnnouncements => 'お知らせポップアップ';
 
   @override
@@ -3220,16 +2673,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cleanBandBbsLogin => 'BandBBSサインイン';
 
   @override
-  String get cleanGitHubLogin => 'GitHubサインイン';
-
-  @override
   String get cleanSourceOronBox => 'OronBoxソース';
 
   @override
-  String get cleanSourceBandBbs => 'BandBBSソース';
+  String get cleanSourceBandBbs => 'BandBBSコミュニティ';
 
   @override
-  String get cleanSourceAstroBox => 'AstroBox ソース';
+  String get cleanSourceAstroBox => 'AstroBox-Repo';
 
   @override
   String get cleanExploreEntry => '探索入口';
@@ -3368,176 +2818,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get creatorCollections => 'リソースコレクション';
-
-  @override
-  String get creatorCollectionTag => 'コレクション';
-
-  @override
-  String get creatorNewCollection => '新しいコレクション';
-
-  @override
-  String get creatorMoveToCollection => 'コレクションへ移動';
-
-  @override
-  String creatorMoveToCollectionConfirm(int count) {
-    return '選択した$count件のリソースをこのコレクションへ移動しますか？';
-  }
-
-  @override
-  String get creatorDissolveCollection => 'コレクションを解散';
-
-  @override
-  String get creatorResourceList => 'リソース';
-
-  @override
-  String get creatorAdditionalLinks => '追加リンク';
-
-  @override
-  String get creatorAddLink => 'リンクを追加';
-
-  @override
-  String get creatorLinkTitle => 'リンク名';
-
-  @override
-  String get creatorLinkUrl => 'リンクURL';
-
-  @override
-  String get creatorCollectionName => 'コレクション名';
-
-  @override
-  String get creatorCollectionSummary => 'コレクション概要';
-
-  @override
-  String get creatorCollectionRepresentative => '代表リソース';
-
-  @override
-  String get creatorCollectionDeleteConfirm =>
-      'このコレクションを削除しますか？リソースとの紐付けだけ解除されます';
-
-  @override
-  String get creatorContentAttributes => 'コンテンツ属性';
-
-  @override
   String get creatorConfirm => '確認';
-
-  @override
-  String get creatorCollectionAddResource => 'コレクションに追加';
-
-  @override
-  String creatorCollectionResourceCount(int count) {
-    return '$count件のリソース';
-  }
-
-  @override
-  String communityImportSelected(int count) {
-    return '$count件を選択';
-  }
-
-  @override
-  String get communityImportResultCreated => '下書きを作成しました';
-
-  @override
-  String get communityImportResultFailed => '失敗';
-
-  @override
-  String get communityImportUnsupported => 'この種別はまだインポートできません';
-
-  @override
-  String get communityImportDuplicate => 'クリエイターセンターにすでに存在します';
-
-  @override
-  String get communityImportNoArtifacts => 'インポート可能なリソースファイルがありません';
-
-  @override
-  String get creatorImportExternal => '他のプラットフォームから既存リソースをインポート';
-
-  @override
-  String get creatorNewResourceDescription => 'OronBoxでリソースを作成・管理';
-
-  @override
-  String get creatorNewCollectionDescription => '関連リソースのコレクションを作成';
-
-  @override
-  String get creatorImportExternalDescription =>
-      '試験的機能：BandBBSまたはAstroBox-Repoから既存リソースをインポート';
-
-  @override
-  String get creatorImportAlreadyImported => 'インポート済み・連携済み';
-
-  @override
-  String get creatorImportReviewNotice =>
-      'インポート内容が不完全または誤認識されている可能性があります。送信前にすべての項目を確認・修正してください';
-
-  @override
-  String get creatorImportLogTitle => '処理ログ';
-
-  @override
-  String get communityImportPickerEmpty => 'リソースはありません';
-
-  @override
-  String get creatorWizardChooseAction => '作成';
-
-  @override
-  String get creatorImportSelectTitle => 'リソースを選択';
-
-  @override
-  String get creatorImportProgressTitle => 'インポート中';
-
-  @override
-  String get creatorImportResultTitle => 'インポート結果';
-
-  @override
-  String get creatorImportGitHubHint => 'GitHubを接続してAstroBox-Repoリソースを一覧表示';
-
-  @override
-  String get creatorImportGitHubConnect => 'GitHubを接続';
-
-  @override
-  String get creatorImportStageDetails => '詳細を取得中';
-
-  @override
-  String get creatorImportStageDownloading => 'ファイルをダウンロード中';
-
-  @override
-  String get creatorImportStageMedia => '画像を処理中';
-
-  @override
-  String get creatorImportStageUploading => '下書きを作成中';
-
-  @override
-  String get creatorImportContinue => '続けてインポート';
-
-  @override
-  String get creatorImportPartialFailureTitle => '一部のリソースを読み込めませんでした';
-
-  @override
-  String creatorImportPartialFailureMessage(int count) {
-    return '$count件のリソースを読み込めませんでした\n失敗した項目を再試行するか、正常に読み込めたリソースだけで続行できます';
-  }
-
-  @override
-  String get creatorImportRetryFailed => '失敗した項目を再試行';
-
-  @override
-  String get creatorImportContinuePartial => '続行';
-
-  @override
-  String creatorImportWarnings(int count) {
-    return '$count件の警告';
-  }
-
-  @override
-  String get creatorDeleteExternalBandbbs => 'BandBBSのリソースも削除';
-
-  @override
-  String get creatorDeleteExternalAstrobox => 'AstroBox-Repoへ削除PRも送信';
-
-  @override
-  String get creatorDeleteExternalWarning => '外部での削除は取り消せません';
-
-  @override
-  String get creatorDeletePrSubmitted => '削除PRを送信しました';
 
   @override
   String githubCdnFallback(Object cdn) {
@@ -3597,88 +2878,49 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateDownloadFromOfficial => '公式サイトからダウンロード';
 
   @override
-  String get creatorImportNoticeTitle => '既存リソースをインポート';
-
-  @override
-  String get creatorImportNoticeMessage =>
-      '複数デバイスに対応するリソースはBandBBSの複数セクションに公開されている場合があります\nインポート時は複数のBandBBS項目を選択できますが、同じリソースの項目だけを選択してください\nインポートを押すと選択項目を1つのリソースへ統合します\nインポートに失敗した場合は対応する下書きを開いて削除してください\n下書きを削除しても他プラットフォームに連携済みのリソースは削除されません';
-
-  @override
-  String get creatorImportNoticeConfirm => 'インポートを続行';
-
-  @override
-  String get creatorImportSameResourceHint => '1回のインポートでは同じリソースだけを選択してください';
-
-  @override
-  String get creatorFullVersionExternalPurchase => '外部購入が必要';
-
-  @override
-  String get creatorExternalPurchaseDescription =>
-      'リソースに購入リンクを追加\nBandBBS では「第三者購入」を使用し、決済はご自身で管理してください';
-
-  @override
-  String get creatorExternalPurchaseLink => '購入リンク';
-
-  @override
-  String get creatorExternalPurchaseAmount => '金額（CNY）';
-
-  @override
-  String get creatorExternalPurchaseLinkRequired => '有効な外部購入リンクを入力してください';
-
-  @override
-  String get creatorExternalPurchaseAmountRequired => '有効な CNY 金額を入力してください';
-
-  @override
   String get resourcePurchaseFullVersion => '外部購入';
 
   @override
-  String get creatorBandBbsOverwritePrevious => '前回の投稿を上書き';
+  String get deviceAboutTitle => 'デバイスについて';
 
   @override
-  String get creatorBandBbsOverwritePreviousDescription =>
-      '新しいバージョンを作成してから、BandBBS の前回の投稿を削除します';
+  String get deviceValueUnavailable => '情報なし';
 
   @override
-  String get deviceAboutTitle => 'About device';
+  String get deviceHealthActivityOverview => 'アクティビティ概要';
 
   @override
-  String get deviceValueUnavailable => 'Not provided';
+  String get deviceHealthActiveCalories => 'アクティブカロリー';
 
   @override
-  String get deviceHealthActivityOverview => 'Activity overview';
+  String get deviceHealthStanding => 'スタンド';
 
   @override
-  String get deviceHealthActiveCalories => 'Active calories';
+  String get deviceHealthBloodOxygen => '血中酸素';
 
   @override
-  String get deviceHealthStanding => 'Standing';
+  String get deviceHealthStress => 'ストレス';
 
   @override
-  String get deviceHealthBloodOxygen => 'Blood oxygen';
+  String get deviceHealthVitality => '活力';
 
   @override
-  String get deviceHealthStress => 'Stress';
+  String get deviceHealthWorkout => 'ワークアウト';
 
   @override
-  String get deviceHealthVitality => 'Vitality';
+  String get deviceHealthTodayTotal => '今日の合計';
 
   @override
-  String get deviceHealthWorkout => 'Workouts';
+  String get deviceHealthRecordCount => '件の記録';
 
   @override
-  String get deviceHealthTodayTotal => 'Today\'s total';
+  String get deviceHealthNoDetailedRange => '詳細な範囲データなし';
 
   @override
-  String get deviceHealthRecordCount => 'records';
+  String get deviceHealthActivityTrend => 'アクティビティの推移';
 
   @override
-  String get deviceHealthNoDetailedRange => 'No detailed range';
-
-  @override
-  String get deviceHealthActivityTrend => 'Activity trend';
-
-  @override
-  String get deviceHealthTrend => 'Trend';
+  String get deviceHealthTrend => '推移';
 
   @override
   String get deviceHealthDayView => '日';
@@ -3690,31 +2932,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deviceHealthMonthView => '月';
 
   @override
-  String get deviceHealthLatest => 'Latest';
+  String get deviceHealthLatest => '最新';
 
   @override
-  String get deviceHealthAverage => 'Average';
+  String get deviceHealthAverage => '平均';
 
   @override
-  String get deviceHealthRange => 'Range';
+  String get deviceHealthRange => '範囲';
 
   @override
-  String get deviceHealthNoSamples => 'No detailed samples';
+  String get deviceHealthNoSamples => '詳細な測定データなし';
 
   @override
-  String get deviceHealthCurrentVitality => 'Current vitality';
+  String get deviceHealthCurrentVitality => '現在の活力';
 
   @override
-  String get deviceHealthLightIntensity => 'Light intensity';
+  String get deviceHealthLightIntensity => '低強度';
 
   @override
-  String get deviceHealthModerateHighIntensity => 'Moderate to high intensity';
+  String get deviceHealthModerateHighIntensity => '中～高強度';
 
   @override
-  String get deviceHealthNoSleep => 'No sleep data';
+  String get deviceHealthNoSleep => '睡眠データなし';
 
   @override
-  String get deviceHealthNoWorkouts => 'No workout records';
+  String get deviceHealthNoWorkouts => 'ワークアウトの記録なし';
 
   @override
   String get deviceHealthSleepStages => '睡眠ステージ';
@@ -3749,19 +2991,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String deviceHealthStepValue(Object value) {
-    return '$value steps';
+    return '$value 歩';
   }
 
   @override
   String get deviceHealthFeatureDescription =>
-      'View activity, heart rate, blood oxygen, stress, and sleep data';
+      'アクティビティ、心拍数、血中酸素、ストレス、睡眠のデータを表示';
 
   @override
-  String get weatherSyncTitle => 'Weather sync';
+  String get weatherSyncTitle => '天気の同期';
 
   @override
-  String get weatherSyncDescription =>
-      'Select a city and sync current weather and forecasts';
+  String get weatherSyncDescription => '都市を選んで現在の天気と予報を同期';
 
   @override
   String get weatherAutoSyncTitle => '天気データを自動同期';
@@ -3776,159 +3017,153 @@ class AppLocalizationsJa extends AppLocalizations {
   String get alarmManagementNone => '設定されたアラームはありません';
 
   @override
-  String get alarmManagementDescription =>
-      'Add, edit, enable, or delete device alarms';
+  String get alarmManagementDescription => 'デバイスのアラームを追加、編集、有効化、削除';
 
   @override
-  String get findDeviceDescription =>
-      'Make the device vibrate or ring continuously';
+  String get findDeviceDescription => 'デバイスを振動または鳴動させ続けます';
 
   @override
-  String get appOrderTitle => 'App order';
+  String get appOrderTitle => 'アプリの並び順';
 
   @override
-  String get appOrderDescription =>
-      'Drag to reorder apps in the device launcher';
+  String get appOrderDescription => 'ドラッグしてランチャーのアプリを並べ替え';
 
   @override
-  String get appOrderSaved => 'App order saved';
+  String get appOrderSaved => 'アプリの並び順を保存しました';
 
   @override
-  String get appOrderReload => 'Reload';
+  String get appOrderReload => '再読み込み';
 
   @override
-  String get appOrderUndo => 'Undo changes';
+  String get appOrderUndo => '変更を元に戻す';
 
   @override
-  String get appOrderSaving => 'Saving…';
+  String get appOrderSaving => '保存中…';
 
   @override
-  String get appOrderSave => 'Save changes';
+  String get appOrderSave => '変更を保存';
 
   @override
-  String get appOrderEmpty => 'The device returned no reorderable apps';
+  String get appOrderEmpty => '並べ替えできるアプリがデバイスから返されませんでした';
 
   @override
-  String get appLayoutTitle => 'App layout';
+  String get appLayoutTitle => 'アプリのレイアウト';
 
   @override
-  String get appLayoutDescription =>
-      'Choose how the device app list is displayed';
+  String get appLayoutDescription => 'デバイスのアプリ一覧の表示方法を選択';
 
   @override
-  String get appLayoutLoadFailed => 'Unable to load app layout';
+  String get appLayoutLoadFailed => 'アプリのレイアウトを読み込めません';
 
   @override
-  String get appLayoutList => 'List';
+  String get appLayoutList => 'リスト';
 
   @override
-  String get appLayoutGrid => 'Grid';
+  String get appLayoutGrid => 'グリッド';
 
   @override
-  String get appLayoutTextGrid => 'Grid with labels';
+  String get appLayoutTextGrid => 'ラベル付きグリッド';
 
   @override
-  String get firmwareUpdateDescription =>
-      'Check for updates or install local firmware';
+  String get firmwareUpdateDescription => '更新を確認するか、ローカルファームウェアをインストール';
 
   @override
-  String get deviceAboutDescription =>
-      'View model, system version, storage, and device identifiers';
+  String get deviceAboutDescription => 'モデル、システムバージョン、ストレージ、デバイス識別子を表示';
 
   @override
-  String get alarmAdd => 'Add alarm';
+  String get alarmAdd => 'アラームを追加';
 
   @override
-  String get alarmEdit => 'Edit alarm';
+  String get alarmEdit => 'アラームを編集';
 
   @override
-  String get alarmHour => 'Hour';
+  String get alarmHour => '時';
 
   @override
-  String get alarmMinute => 'Minute';
+  String get alarmMinute => '分';
 
   @override
-  String get alarmRepeat => 'Repeat';
+  String get alarmRepeat => '繰り返し';
 
   @override
-  String get alarmOnce => 'Once';
+  String get alarmOnce => '1 回のみ';
 
   @override
-  String get alarmEveryDay => 'Every day';
+  String get alarmEveryDay => '毎日';
 
   @override
-  String get alarmWorkdays => 'Workdays';
+  String get alarmWorkdays => '平日';
 
   @override
-  String get alarmHolidays => 'Holidays';
+  String get alarmHolidays => '休日';
 
   @override
-  String get alarmCustom => 'Custom';
+  String get alarmCustom => 'カスタム';
 
   @override
-  String get alarmLabel => 'Label';
+  String get alarmLabel => 'ラベル';
 
   @override
-  String get alarmDeleteTitle => 'Delete alarm?';
+  String get alarmDeleteTitle => 'アラームを削除しますか？';
 
   @override
-  String get alarmWeekly => 'Weekly';
+  String get alarmWeekly => '毎週';
 
   @override
-  String get alarmMonthly => 'Monthly';
+  String get alarmMonthly => '毎月';
 
   @override
-  String get alarmYearly => 'Yearly';
+  String get alarmYearly => '毎年';
 
   @override
-  String get alarmNoRepeat => 'Does not repeat';
+  String get alarmNoRepeat => '繰り返しなし';
 
   @override
   String alarmCustomDays(Object days) {
-    return 'Week $days';
+    return '毎週 $days';
   }
 
   @override
-  String get weekdayMonShort => 'M';
+  String get weekdayMonShort => '月';
 
   @override
-  String get weekdayTueShort => 'T';
+  String get weekdayTueShort => '火';
 
   @override
-  String get weekdayWedShort => 'W';
+  String get weekdayWedShort => '水';
 
   @override
-  String get weekdayThuShort => 'T';
+  String get weekdayThuShort => '木';
 
   @override
-  String get weekdayFriShort => 'F';
+  String get weekdayFriShort => '金';
 
   @override
-  String get weekdaySatShort => 'S';
+  String get weekdaySatShort => '土';
 
   @override
-  String get weekdaySunShort => 'S';
+  String get weekdaySunShort => '日';
 
   @override
-  String get weatherCityLabel => 'Sync city';
+  String get weatherCityLabel => '同期する都市';
 
   @override
-  String get weatherCityHint => 'Enter a city name';
+  String get weatherCityHint => '都市名を入力';
 
   @override
-  String get weatherSyncAction => 'Sync weather';
+  String get weatherSyncAction => '天気を同期';
 
   @override
-  String get weatherSyncing => 'Syncing…';
+  String get weatherSyncing => '同期中…';
 
   @override
-  String get weatherHumidity => 'Humidity';
+  String get weatherHumidity => '湿度';
 
   @override
-  String get weatherWind => 'Wind';
+  String get weatherWind => '風';
 
   @override
-  String get weatherAirQuality => 'Air quality';
+  String get weatherAirQuality => '大気質';
 
   @override
   String get weatherAqiGood => '良好';
@@ -3949,16 +3184,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get weatherAqiHazardous => '危険';
 
   @override
-  String get weatherUv => 'UV index';
+  String get weatherUv => 'UV 指数';
 
   @override
-  String get weatherPressure => 'Pressure';
+  String get weatherPressure => '気圧';
 
   @override
-  String get weatherNext24Hours => 'Next 24 hours';
+  String get weatherNext24Hours => '今後 24 時間';
 
   @override
-  String get weatherNext7Days => 'Next 7 days';
+  String get weatherNext7Days => '今後 7 日間';
 
   @override
   String weatherDataSource(Object source) {
@@ -3967,12 +3202,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String weatherLevelDirection(Object level, Object direction) {
-    return 'Level $level · $direction';
+    return '風力 $level · $direction';
   }
 
   @override
   String weatherLevelDirectionCompact(Object level, Object direction) {
-    return 'Level $level $direction';
+    return '$level $direction';
   }
 
   @override
@@ -3981,67 +3216,67 @@ class AppLocalizationsJa extends AppLocalizations {
     Object sunrise,
     Object sunset,
   ) {
-    return '$condition · Sunrise $sunrise · Sunset $sunset';
+    return '$condition · 日の出 $sunrise · 日の入り $sunset';
   }
 
   @override
-  String get weatherClear => 'Clear';
+  String get weatherClear => '晴れ';
 
   @override
-  String get weatherPartlyCloudy => 'Partly cloudy';
+  String get weatherPartlyCloudy => '晴れ時々曇り';
 
   @override
-  String get weatherCloudy => 'Cloudy';
+  String get weatherCloudy => '曇り';
 
   @override
-  String get weatherLightRain => 'Light rain';
+  String get weatherLightRain => '小雨';
 
   @override
-  String get weatherHeavyRain => 'Heavy rain';
+  String get weatherHeavyRain => '大雨';
 
   @override
-  String get weatherThunderstorm => 'Thunderstorm';
+  String get weatherThunderstorm => '雷雨';
 
   @override
-  String get weatherSnow => 'Snow';
+  String get weatherSnow => '雪';
 
   @override
-  String get weatherFog => 'Fog';
+  String get weatherFog => '霧';
 
   @override
-  String get weatherUnknown => 'Unknown';
+  String get weatherUnknown => '不明';
 
   @override
-  String get weatherUnknownDate => 'Unknown date';
+  String get weatherUnknownDate => '日付不明';
 
   @override
   String weatherUpdatedAt(Object time) {
-    return 'Updated $time';
+    return '$time 更新';
   }
 
   @override
-  String get windNorth => 'N';
+  String get windNorth => '北';
 
   @override
-  String get windNorthEast => 'NE';
+  String get windNorthEast => '北東';
 
   @override
-  String get windEast => 'E';
+  String get windEast => '東';
 
   @override
-  String get windSouthEast => 'SE';
+  String get windSouthEast => '南東';
 
   @override
-  String get windSouth => 'S';
+  String get windSouth => '南';
 
   @override
-  String get windSouthWest => 'SW';
+  String get windSouthWest => '南西';
 
   @override
-  String get windWest => 'W';
+  String get windWest => '西';
 
   @override
-  String get windNorthWest => 'NW';
+  String get windNorthWest => '北西';
 
   @override
   String get xiaomiScreenshotTitle => 'デバイスのスクリーンショット';
@@ -4408,6 +3643,62 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthVitalitySevenDayTotal => '直近7日間の合計';
+
+  @override
+  String get deviceHealthVitalityNextTarget => '次の目標';
+
+  @override
+  String deviceHealthMinutes(Object minutes) {
+    return '$minutes 分';
+  }
+
+  @override
+  String deviceHealthDurationHoursMinutes(Object hours, Object minutes) {
+    return '$hours時間$minutes分';
+  }
+
+  @override
+  String deviceHealthDurationHours(Object hours) {
+    return '$hours時間';
+  }
+
+  @override
+  String deviceHealthDurationMinutes(Object minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String deviceHealthPeriodDay(Object year, Object month, Object day) {
+    return '$year年$month月$day日';
+  }
+
+  @override
+  String deviceHealthPeriodWeek(Object year, Object week) {
+    return '$year年第$week週';
+  }
+
+  @override
+  String deviceHealthPeriodMonth(Object year, Object month) {
+    return '$year年$month月';
+  }
+
+  @override
+  String get deviceHealthRouteShowSketch => 'ルート略図に切り替え';
+
+  @override
+  String get deviceHealthRouteShowMap => '地図に切り替え';
+
+  @override
+  String get deviceHealthRouteRecenter => '中央に戻す';
+
+  @override
+  String get deviceHealthRouteStartMark => '始';
+
+  @override
+  String get deviceHealthRouteFinishMark => '終';
+
+  @override
   String get deviceHealthLatestHeartRate => '最新の心拍数';
 
   @override
@@ -4452,155 +3743,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String deviceHealthDebugFiles(Object count) {
     return '$count 個のファイル';
   }
-
-  @override
-  String get creatorAccounts => 'アカウント';
-
-  @override
-  String get creatorPendingItems => '対応が必要な項目';
-
-  @override
-  String get creatorResourceStatus => 'リソースの状態';
-
-  @override
-  String get creatorOverview => '概要';
-
-  @override
-  String get creatorManage => '管理';
-
-  @override
-  String get creatorManageUnavailable => '管理機能は現在利用できません';
-
-  @override
-  String get creatorReviewTab => '審査';
-
-  @override
-  String get creatorReviewQueue => '審査キュー';
-
-  @override
-  String get creatorReviewStatus => '審査状態';
-
-  @override
-  String get creatorReviewActive => '進行中';
-
-  @override
-  String get creatorReviewChangesRequested => '修正が必要';
-
-  @override
-  String get creatorReviewDeclined => '拒否済み';
-
-  @override
-  String get creatorReviewClosed => 'クローズ済み';
-
-  @override
-  String get creatorReviewFixedPending => '修正済み・再審査待ち';
-
-  @override
-  String get creatorNoPendingReviews => '保留中の審査はありません';
-
-  @override
-  String get creatorNoReviews => '審査はありません';
-
-  @override
-  String get creatorNeedsChanges => '修正が必要';
-
-  @override
-  String get creatorConnected => '接続済み';
-
-  @override
-  String get creatorNotConnected => '未接続';
-
-  @override
-  String get creatorCenterExitTitle => 'クリエイターセンターを終了';
-
-  @override
-  String get creatorCenterExitMessage => 'クリエイターセンターを終了してもよろしいですか？';
-
-  @override
-  String get creatorEditComment => 'コメントを編集';
-
-  @override
-  String get creatorReply => '返信';
-
-  @override
-  String creatorReplyingTo(Object id) {
-    return '#$id に返信中';
-  }
-
-  @override
-  String creatorReplyPrefix(Object id) {
-    return '返信 #$id: ';
-  }
-
-  @override
-  String get creatorSupplement => '補足';
-
-  @override
-  String get creatorModifyResource => 'リソースを修正';
-
-  @override
-  String get creatorAstroBoxReview => 'AstroBox-Repo 審査';
-
-  @override
-  String get creatorGithubPr => 'GitHub リポジトリと PR';
-
-  @override
-  String get creatorApplyChanges => '変更を適用';
-
-  @override
-  String get creatorUpdatedAt => '更新日時';
-
-  @override
-  String get creatorSubmittedAt => '提出日時';
-
-  @override
-  String get creatorPublicationStatus => '公開状態';
-
-  @override
-  String get creatorStageInfo => '情報の編集';
-
-  @override
-  String get creatorStageFiles => 'ファイルの紐付け';
-
-  @override
-  String get creatorStagePublish => '公開設定';
-
-  @override
-  String get creatorNextStep => '次へ';
-
-  @override
-  String get creatorWatchfaceMissingId =>
-      'ウォッチフェイスの認識に失敗、または全てゼロ：ID がないためアップロードできません';
-
-  @override
-  String get creatorWatchfaceZeroIdTitle =>
-      'ウォッチフェイス ID が全てゼロです。修正してからアップロードしてください';
-
-  @override
-  String get creatorWatchfacePayloadTooShort =>
-      'このウォッチフェイスファイルは小さすぎて ID フィールドを含できません';
-
-  @override
-  String get creatorQuickAppMissingPackage =>
-      'クイックアプリの認識に失敗：パッケージ名がないためアップロードできません';
-
-  @override
-  String get creatorVelajsDefaultPackage =>
-      'クイックアプリのパッケージ名が com.application.watch.demo です。これは VelaJS プロジェクトの既定値なので、変更してからアップロードしてください';
-
-  @override
-  String get creatorFilteredSupport => 'サポートを絞り込み';
-
-  @override
-  String get creatorSkippedPublication => '公開をスキップ';
-
-  @override
-  String get creatorAstroBoxUnsupportedDevicesNotice =>
-      '選択した一部の対応デバイスは AstroBox-Repo への同期公開に未対応のため、これらのサポート宣言を除外します';
-
-  @override
-  String get creatorBandBbsUnsupportedDevicesNotice =>
-      '選択した一部の対応デバイスは BandBBS への同期公開に未対応のため、これらの公開をスキップします';
 
   @override
   String get errorSppBondRemovalFailed =>
@@ -4663,97 +3805,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deviceSwitchQrImport => '共有 QR コードをスキャンして既存のデバイスを追加';
 
   @override
-  String get creatorCollectionReplacePendingDescription =>
-      '審査待ちのバージョンを置き換えます\n公開済みのバージョンは引き続き利用できます';
-
-  @override
-  String get creatorCollectionNoMatchingResources =>
-      '同じ種類のリソースがありません\n先にクリエイターセンターで作成してください';
-
-  @override
   String get errorRequestTimeout => 'リクエストがタイムアウトしました 再試行してください';
-
-  @override
-  String get creatorCollectionReplacePendingTitle => '審査待ちのバージョンを置き換えますか？';
-
-  @override
-  String get creatorCollectionReplaceAndSubmit => '置き換えて審査に提出';
-
-  @override
-  String get creatorCollectionCreateTitle => 'コレクションを作成';
-
-  @override
-  String get creatorCollectionEditTitle => 'コレクションを編集';
-
-  @override
-  String creatorCollectionCurrentRevision(String number) {
-    return '公開中のバージョン：$number';
-  }
-
-  @override
-  String creatorCollectionPendingRevision(String number) {
-    return '審査待ちのバージョン：$number';
-  }
-
-  @override
-  String get creatorCollectionHistory => '過去のバージョンを表示';
-
-  @override
-  String get creatorCollectionBody => '本文（Markdown）';
-
-  @override
-  String get creatorMediaIcon => 'アイコン';
-
-  @override
-  String get creatorMediaCover => 'カバー';
-
-  @override
-  String get creatorMediaUnset => '未設定';
-
-  @override
-  String get creatorMediaSet => '設定済み';
-
-  @override
-  String get creatorCollectionMemberOrder => 'メンバーの順序と代表リソース';
-
-  @override
-  String get creatorCollectionMemberUnavailable => 'リソースを利用できません 削除してください';
-
-  @override
-  String get creatorCollectionSetRepresentative => '代表リソースに設定';
-
-  @override
-  String get creatorCollectionAddMember => 'メンバーを追加';
-
-  @override
-  String get creatorImageReadFailed => '画像を読み込めません';
-
-  @override
-  String get creatorImageProcessFailed => '画像を処理できません';
-
-  @override
-  String get creatorPublicationRetry => '公開を再試行';
-
-  @override
-  String get creatorTermsLoadFailed => '公開条件を読み込めません';
-
-  @override
-  String get creatorReviewItems => '修正項目';
-
-  @override
-  String get creatorReviewFixReplied => '修正を報告済み';
-
-  @override
-  String get creatorReviewReplyFix => '修正を報告';
-
-  @override
-  String get creatorTermsUpdated => '公開条件が更新されました';
-
-  @override
-  String get creatorPublishingLater => '今は公開しない';
-
-  @override
-  String get creatorTermsAgree => '確認して同意';
 
   @override
   String get updateAssetUnavailable => 'このバージョンには現在の環境用のインストーラーがありません';
@@ -5339,65 +4391,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'システムロック解除ダイアログが表示された場合は、ユーザーパスワードを入力してキーリングを解除してください';
 
   @override
-  String get creatorSubmissionPreview => '送信内容を確認';
-
-  @override
-  String get creatorResourceBinding => 'リソースの関連付け';
-
-  @override
-  String get creatorPublicationIdentity => '公開アカウント';
-
-  @override
-  String get creatorPublicationRange => '今回の公開内容';
-
-  @override
-  String get creatorNewPublication => '初回公開';
-
-  @override
-  String get creatorUpdatePublication => '既存のリソースを更新';
-
-  @override
-  String creatorAppendSubmission(String number) {
-    return 'PR #$number に追加';
-  }
-
-  @override
-  String creatorPublicationExcludedDevices(String devices) {
-    return '公開対象外のデバイス：$devices';
-  }
-
-  @override
-  String get creatorBackToEdit => '編集に戻る';
-
-  @override
-  String get creatorPackageVersionCodeMissing =>
-      'パッケージに有効なバージョンコードがありません\n再ビルドしてアップロードしてください';
-
-  @override
-  String get creatorReopenSubmission => '再審査を申請';
-
-  @override
-  String get creatorReopenRequested => '再審査を申請しました';
-
-  @override
-  String get creatorFixesForSubmission => '今回修正した項目';
-
-  @override
-  String get creatorFixNote => '修正内容';
-
-  @override
-  String get creatorNameRequired => 'リソース名を入力してください';
-
-  @override
-  String get creatorSummaryRequired => 'リソースの概要を入力してください';
-
-  @override
-  String get creatorSubmitForReview => '審査に提出';
-
-  @override
-  String get creatorAstroBoxPRBody => 'PR の説明（任意）';
-
-  @override
   String get autoBackupTitle => '定期バックアップ';
 
   @override
@@ -5555,150 +4548,138 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get globalAiTitle => 'Global AI';
+  String get globalAiTitle => 'グローバル AI';
 
   @override
-  String get globalAiDescription =>
-      'Configure LLM and wearable voice assistant integration';
+  String get globalAiDescription => 'LLM とウェアラブルのアシスタント連携を設定';
 
   @override
-  String get globalAiEnableSwitch => 'Enable Global AI';
+  String get globalAiEnableSwitch => 'グローバル AI を有効化';
 
   @override
-  String get globalAiEnableSwitchDesc =>
-      'Enable client-wide LLM integration and intelligent capabilities';
+  String get globalAiEnableSwitchDesc => 'アプリ全体で LLM とインテリジェント機能を利用';
 
   @override
-  String get globalAiProviders => 'Provider Management';
+  String get globalAiProviders => 'プロバイダー管理';
 
   @override
   String globalAiProvidersCount(int count) {
-    return '$count providers configured';
+    return '$count 件のプロバイダーを設定済み';
   }
 
   @override
-  String get globalAiModelSettings => 'Model Settings';
+  String get globalAiModelSettings => 'モデル設定';
 
   @override
-  String get globalAiTestConnection => 'Test Connection';
+  String get globalAiTestConnection => '接続テスト';
 
   @override
-  String get globalAiStreamResponse => 'Streaming Response';
+  String get globalAiStreamResponse => 'ストリーミング応答';
 
   @override
-  String get globalAiStreamResponseDesc =>
-      'Stream output progressively to wearable device';
+  String get globalAiStreamResponseDesc => '応答を少しずつデバイスに表示';
 
   @override
-  String get globalAiWearableSection => 'Wearable Device';
+  String get globalAiWearableSection => 'ウェアラブルデバイス';
 
   @override
-  String get globalAiWearableEnable => 'Wearable Enable';
+  String get globalAiWearableEnable => 'ウェアラブルで有効化';
 
   @override
-  String get globalAiWearableEnableDesc =>
-      'Wearable voice assistant will be handled by LLM when triggered';
+  String get globalAiWearableEnableDesc => 'デバイスの音声アシスタントに LLM が応答します';
 
   @override
-  String get globalAiWearableAdvancedSettings => 'Wearable Settings';
+  String get globalAiWearableAdvancedSettings => 'ウェアラブルの設定';
 
   @override
-  String get globalAiToolsScope => 'Tool Permission Scopes';
+  String get globalAiToolsScope => 'ツールの権限範囲';
 
   @override
-  String get globalAiToolDeviceStatus => 'Device Status';
+  String get globalAiToolDeviceStatus => 'デバイスの状態';
 
   @override
-  String get globalAiToolDeviceStatusDesc =>
-      'Read device connection, battery and basic info';
+  String get globalAiToolDeviceStatusDesc => '接続状態、バッテリー残量、基本情報を読み取り';
 
   @override
-  String get globalAiToolHealthData => 'Health Data';
+  String get globalAiToolHealthData => 'ヘルスデータ';
 
   @override
-  String get globalAiToolHealthDataDesc =>
-      'Read steps, calories, distance and heart rate';
+  String get globalAiToolHealthDataDesc => '歩数、カロリー、距離、心拍数を読み取り';
 
   @override
-  String get globalAiToolWeather => 'Weather Query';
+  String get globalAiToolWeather => '天気の確認';
 
   @override
-  String get globalAiToolWeatherDesc => 'Query real-time weather and forecast';
+  String get globalAiToolWeatherDesc => '現在の天気と予報を確認';
 
   @override
-  String get globalAiToolSearchResources => 'Search Resources';
+  String get globalAiToolSearchResources => 'リソースの検索';
 
   @override
-  String get globalAiToolSearchResourcesDesc =>
-      'Search watch faces and third-party apps';
+  String get globalAiToolSearchResourcesDesc => '文字盤とサードパーティ製アプリを検索';
 
   @override
-  String get globalAiToolInstallResources => 'Install Resources';
+  String get globalAiToolInstallResources => 'リソースのインストール';
 
   @override
-  String get globalAiToolInstallResourcesDesc =>
-      'Download and install watch faces or apps to device';
+  String get globalAiToolInstallResourcesDesc => '文字盤やアプリをダウンロードしてデバイスにインストール';
 
   @override
-  String get globalAiToolDeleteResources => 'Delete Resources';
+  String get globalAiToolDeleteResources => 'リソースの削除';
 
   @override
-  String get globalAiToolDeleteResourcesDesc =>
-      'Uninstall or delete resources on device';
+  String get globalAiToolDeleteResourcesDesc => 'デバイス上のリソースをアンインストールまたは削除';
 
   @override
-  String get globalAiToolManageAlarms => 'Manage Alarms';
+  String get globalAiToolManageAlarms => 'アラーム管理';
 
   @override
-  String get globalAiToolManageAlarmsDesc => 'Create or manage wearable alarms';
+  String get globalAiToolManageAlarmsDesc => 'デバイスのアラームを作成、管理';
 
   @override
-  String get globalAiToolFindDevice => 'Find Device';
+  String get globalAiToolFindDevice => 'デバイスを探す';
 
   @override
-  String get globalAiToolFindDeviceDesc =>
-      'Make wearable device vibrate or ring continuously';
+  String get globalAiToolFindDeviceDesc => 'デバイスを振動または鳴動させ続けます';
 
   @override
-  String get globalAiToolAppArrangement => 'App Layout';
+  String get globalAiToolAppArrangement => 'アプリの配置';
 
   @override
-  String get globalAiToolAppArrangementDesc =>
-      'Query and rearrange device app ordering';
+  String get globalAiToolAppArrangementDesc => 'デバイスのアプリの並び順を確認、変更';
 
   @override
-  String get globalAiToolPhoneLocation => 'Phone Location';
+  String get globalAiToolPhoneLocation => 'スマートフォンの位置情報';
 
   @override
-  String get globalAiToolPhoneLocationDesc =>
-      'Supported on client phone only, assist queries with location';
+  String get globalAiToolPhoneLocationDesc => 'スマートフォンのみ対応\n位置情報を検索の補助に使用';
 
   @override
-  String get globalAiAddProvider => 'Add Provider';
+  String get globalAiAddProvider => 'プロバイダーを追加';
 
   @override
-  String get globalAiEditProvider => 'Edit Provider';
+  String get globalAiEditProvider => 'プロバイダーを編集';
 
   @override
-  String get globalAiProviderName => 'Provider Name';
+  String get globalAiProviderName => 'プロバイダー名';
 
   @override
-  String get globalAiProviderBaseUrl => 'API Base URL';
+  String get globalAiProviderBaseUrl => 'API ベース URL';
 
   @override
-  String get globalAiProviderApiKey => 'API Key';
+  String get globalAiProviderApiKey => 'API キー';
 
   @override
-  String get globalAiProviderModels => 'Model List';
+  String get globalAiProviderModels => 'モデル一覧';
 
   @override
-  String get globalAiAddModel => 'Add Model';
+  String get globalAiAddModel => 'モデルを追加';
 
   @override
-  String get globalAiModelId => 'Model ID';
+  String get globalAiModelId => 'モデル ID';
 
   @override
-  String get globalAiProtocolType => 'Protocol Type';
+  String get globalAiProtocolType => 'プロトコルの種類';
 
   @override
   String get globalAiProtocolCompletions => 'Completions';
@@ -5707,209 +4688,203 @@ class AppLocalizationsJa extends AppLocalizations {
   String get globalAiProtocolResponses => 'Responses';
 
   @override
-  String get globalAiMultimodalSupport => 'Multimodal Capabilities';
+  String get globalAiMultimodalSupport => 'マルチモーダル機能';
 
   @override
-  String get globalAiSupportImages => 'Images';
+  String get globalAiSupportImages => '画像';
 
   @override
-  String get globalAiSupportAudio => 'Audio';
+  String get globalAiSupportAudio => '音声';
 
   @override
-  String get globalAiContextLength => 'Context Window';
+  String get globalAiContextLength => 'コンテキスト長';
 
   @override
-  String get globalAiWearableReplyLength => 'Wearable Reply Length';
+  String get globalAiWearableReplyLength => 'ウェアラブルでの返信の長さ';
 
   @override
-  String get globalAiWearableLengthShort => 'Short (<50 chars)';
+  String get globalAiWearableLengthShort => '短い（50 文字以内）';
 
   @override
-  String get globalAiWearableLengthMedium => 'Medium (<100 chars)';
+  String get globalAiWearableLengthMedium => '普通（100 文字以内）';
 
   @override
-  String get globalAiWearableLengthLong => 'Long (<200 chars)';
+  String get globalAiWearableLengthLong => '長い（200 文字以内）';
 
   @override
-  String get globalAiWearableLengthUnlimited => 'Unlimited';
+  String get globalAiWearableLengthUnlimited => '制限なし';
 
   @override
-  String get globalAiWearableToolPolicy => 'Tool Calling Policy';
+  String get globalAiWearableToolPolicy => 'ツール呼び出しポリシー';
 
   @override
-  String get globalAiToolPolicyDisabled => 'Disabled';
+  String get globalAiToolPolicyDisabled => '無効';
 
   @override
-  String get globalAiToolPolicyReadOnly => 'Read-Only';
+  String get globalAiToolPolicyReadOnly => '読み取り専用';
 
   @override
-  String get globalAiToolPolicyReadWrite => 'Read-Write';
+  String get globalAiToolPolicyReadWrite => '読み取りと書き込み';
 
   @override
-  String get globalAiConfirmationMode => 'Confirmation Mode';
+  String get globalAiConfirmationMode => '重要な操作の確認方法';
 
   @override
-  String get globalAiConfirmModeWearableVoice => 'Wearable Voice Confirmation';
+  String get globalAiConfirmModeWearableVoice => 'ウェアラブルで音声確認';
 
   @override
-  String get globalAiConfirmModeManual => 'Client Manual Confirmation';
+  String get globalAiConfirmModeManual => 'アプリで手動確認';
 
   @override
-  String get globalAiTesting => 'Testing connection...';
+  String get globalAiTesting => '接続中...';
 
   @override
-  String get globalAiTestSuccess => 'Connection successful';
+  String get globalAiTestSuccess => '接続に成功しました';
 
   @override
-  String get globalAiTestFailed => 'Connection failed';
+  String get globalAiTestFailed => '接続テストに失敗しました';
 
   @override
   String globalAiTestDuration(int ms) {
-    return 'Latency $ms ms';
+    return '所要時間 $ms ミリ秒';
   }
 
   @override
-  String get globalAiSectionModelAndProvider => 'Model and Provider';
+  String get globalAiSectionModelAndProvider => 'モデルとプロバイダー';
 
   @override
-  String get globalAiTestConnectionDesc =>
-      'Verify connectivity and latency of current provider and model';
+  String get globalAiTestConnectionDesc => '現在のプロバイダーとモデルの接続と遅延を確認';
 
   @override
-  String get globalAiWearableAdvancedDesc =>
-      'Reply length, tool permission mode and confirmation mode';
+  String get globalAiWearableAdvancedDesc => '返信の長さ、ツールの権限、操作の確認方法';
 
   @override
-  String get globalAiNoModelSelected => 'No model configured or selected';
+  String get globalAiNoModelSelected => 'モデルが未設定または未選択です';
 
   @override
-  String get globalAiSave => 'Save';
+  String get globalAiSave => '保存';
 
   @override
-  String get globalAiCancel => 'Cancel';
+  String get globalAiCancel => 'キャンセル';
 
   @override
-  String get globalAiClose => 'Close';
+  String get globalAiClose => '閉じる';
 
   @override
-  String get globalAiBack => 'Back';
+  String get globalAiBack => '戻る';
 
   @override
-  String get globalAiRetry => 'Retry';
+  String get globalAiRetry => '再試行';
 
   @override
-  String get globalAiDelete => 'Delete';
+  String get globalAiDelete => '削除';
 
   @override
-  String get globalAiSystemPrompt => 'System prompt';
+  String get globalAiSystemPrompt => 'システムプロンプト';
 
   @override
   String get globalAiSystemPromptDescription =>
-      'Edit the model instructions. Device and tool safety rules are added automatically.';
+      'モデルへの指示を編集\nデバイスとツールの安全ルールは自動で追加されます';
 
   @override
-  String get globalAiSystemPromptHint => 'Enter the system prompt template';
+  String get globalAiSystemPromptHint => 'システムプロンプトのテンプレートを入力';
 
   @override
-  String get globalAiSystemPromptPlaceholders => 'Available placeholders';
+  String get globalAiSystemPromptPlaceholders => '使用できるプレースホルダー';
 
   @override
-  String get globalAiDeleteProvider => 'Delete this Provider';
+  String get globalAiDeleteProvider => 'このプロバイダーを削除';
 
   @override
-  String get globalAiDeleteModel => 'Delete Model';
+  String get globalAiDeleteModel => 'モデルを削除';
 
   @override
-  String get globalAiConnecting => 'Connecting...';
+  String get globalAiConnecting => '接続しています...';
 
   @override
-  String get globalAiReceiving => 'Receiving response...';
+  String get globalAiReceiving => '応答を受信中...';
 
   @override
-  String get globalAiWaitingFirstToken => 'Waiting for first token...';
+  String get globalAiWaitingFirstToken => '最初の応答を待機中...';
 
   @override
   String globalAiTargetLabel(String provider, String model) {
-    return 'Target $provider / $model';
+    return '対象 $provider / $model';
   }
 
   @override
-  String get globalAiNoProviderConfigured =>
-      'No valid provider or model configured';
+  String get globalAiNoProviderConfigured => '有効なプロバイダーまたはモデルが設定されていません';
 
   @override
-  String get globalAiNoApiKeyConfigured =>
-      'No API key found, please check provider settings';
+  String get globalAiNoApiKeyConfigured => 'API キーがありません\nプロバイダー設定を確認してください';
 
   @override
-  String get globalAiSelectActiveModel => 'Select Active Model';
+  String get globalAiSelectActiveModel => '使用するモデルを選択';
 
   @override
-  String get globalAiContextLengthHint => 'e.g. 4096, 8192, 131072';
+  String get globalAiContextLengthHint => '例：4096、8192、131072';
 
   @override
-  String get globalAiModelNameHint => 'e.g. deepseek-flash, qwen3.8-flash';
+  String get globalAiModelNameHint => '例：deepseek-flash、qwen3.8-flash';
 
   @override
-  String get globalAiProviderNameHint => 'e.g. DeepSeek, OpenAI, SiliconFlow';
+  String get globalAiProviderNameHint => '例：DeepSeek、OpenAI、SiliconFlow';
 
   @override
-  String get globalAiBaseUrlHint => 'e.g. https://api.deepseek.com';
+  String get globalAiBaseUrlHint => '例：https://api.deepseek.com';
 
   @override
   String get globalAiApiKeyHint => 'sk-...';
 
   @override
-  String get globalAiConfirmDeleteProvider =>
-      'Delete this provider and all its models?';
+  String get globalAiConfirmDeleteProvider => 'このプロバイダーとすべてのモデルを削除しますか？';
 
   @override
-  String get globalAiConfirmDeleteModel => 'Delete this model configuration?';
+  String get globalAiConfirmDeleteModel => 'このモデル設定を削除しますか？';
 
   @override
-  String get globalAiModelAlreadyExists => 'Model ID already exists';
+  String get globalAiModelAlreadyExists => 'このモデル ID はすでに存在します';
 
   @override
-  String get globalAiModelAdded => 'Model added';
+  String get globalAiModelAdded => 'モデルを追加しました';
 
   @override
-  String get globalAiProviderAdded => 'Provider added';
+  String get globalAiProviderAdded => 'プロバイダーを追加しました';
 
   @override
-  String get globalAiVoiceAssistantProcessing =>
-      'AI is thinking and streaming reply...';
+  String get globalAiVoiceAssistantProcessing => 'AI が考えながら返信中...';
 
   @override
   String globalAiVoiceAssistantError(String error) {
-    return 'AI reply error: $error';
+    return 'AI の返信エラー：$error';
   }
 
   @override
-  String get globalAiAsrEngine => 'Speech Recognition Engine';
+  String get globalAiAsrEngine => '音声認識エンジン';
 
   @override
-  String get globalAiAsrManual => 'Manual Input';
+  String get globalAiAsrManual => '手動入力';
 
   @override
-  String get globalAiAsrNative => 'Local Offline Model';
+  String get globalAiAsrNative => 'ローカルのオフラインモデル';
 
   @override
-  String get globalAiAsrWeType => 'WeType Cloud';
+  String get globalAiAsrWeType => 'WeChat 入力';
 
   @override
   String get globalAiAsrDoubao => 'Volcengine Doubao';
 
   @override
-  String get globalAiTestRequestLabel => 'Request Sent';
+  String get globalAiTestRequestLabel => '送信したリクエスト';
 
   @override
-  String get globalAiTestResponseLabel => 'Model Response';
+  String get globalAiTestResponseLabel => 'モデルの応答';
 
   @override
-  String get globalAiTestStart => 'Start Test';
+  String get globalAiTestStart => 'テストを開始';
 
   @override
-  String get settingsMiAccountRegion => 'サーバー地域';
+  String get settingsMiAccountRegion => 'Mi Fitness の地域';
 
   @override
   String get settingsMiAccountRegionCn => '中国本土 (CN)';
@@ -5921,7 +4896,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMiAccountRegionRu => 'ロシア (RU)';
 
   @override
-  String get settingsMiAccountRegionSg => 'グローバル / シンガポール (SG)';
+  String get settingsMiAccountRegionSg => 'グローバル / シンガポール（台湾・香港・マカオを含む）';
 
   @override
   String get settingsMiAccountRegionUs => 'アメリカ (US)';
@@ -6081,6 +5056,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get resourceAstroBoxPurchaseMessage =>
       'このリソースは AstroBox Creator Console で暗号化してアップロードされています\n復号には購入または利用許可が必要です\nAstroBox で開いてください';
+
+  @override
+  String get resourceAstroBoxCompatibilityTitle => '暗号化リソースの互換性について';
+
+  @override
+  String get resourceAstroBoxCompatibilityMessage =>
+      'AstroBox の新しいリソース暗号化方式にはまだ対応していません\nインストールに失敗した場合は AstroBox をお試しください';
+
+  @override
+  String get resourceAstroBoxCompatibilityContinue => 'インストールを続行';
 
   @override
   String get resourceAstroBoxAccessCheckFailed =>
@@ -6313,12 +5298,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deviceNotificationAppsEmpty => 'アプリが見つかりません';
-
-  @override
-  String get updateReminderInbox => '受信トレイの通知';
-
-  @override
-  String get inboxNotificationUnread => '未読のメッセージがあります';
 
   @override
   String get notificationPermissionsSection => '通知の権限';
@@ -7313,29 +6292,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resourceSensitiveContinue => '表示を続ける';
 
   @override
-  String get resourceUnlink => '連携を解除';
-
-  @override
-  String get resourceDelisted => '公開終了';
-
-  @override
-  String get resourceUnlinkConfirm => '連携を解除すると同時公開を停止します\n米壇の公開済みリソースは残ります';
-
-  @override
-  String get resourceDeleteLinkedConfirm =>
-      '米壇の公開済みリソースを削除して連携を解除します\nこの操作は元に戻せません';
-
-  @override
   String get resourceExtensionSettings => '拡張設定';
 
   @override
   String get resourceExtensionInvalid => '有効な JSON オブジェクトを入力してください';
-
-  @override
-  String get creatorGitHubDeviceCode => 'GitHub 認証コード';
-
-  @override
-  String get creatorCopyAndContinue => 'コピーして続行';
 
   @override
   String get pluginPermissionTcp => 'TCP 接続の確立';
@@ -7353,35 +6313,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginRetiredFormat => '形式の提供終了';
 
   @override
-  String get creatorRequestDelisting => '公開終了を申請';
-
-  @override
-  String get creatorSubmitPlugin => 'プラグインを投稿';
-
-  @override
-  String get creatorPluginSubmitted => 'プラグインを送信しました';
-
-  @override
-  String get creatorNoPlugins => '公開済みのプラグインはありません';
-
-  @override
   String get creatorAstroBoxAccount => 'AstroBox';
-
-  @override
-  String get creatorAstroBoxAccountDescription => '未ログイン';
-
-  @override
-  String get creatorAccountName => 'ユーザー名';
-
-  @override
-  String get creatorAccountPassword => 'パスワード';
-
-  @override
-  String get creatorEncryptPackages => '新規アップロードファイルを暗号化';
-
-  @override
-  String get creatorEncryptPackagesDescription =>
-      'AstroBox Creator Plus または Creator Pro が必要です';
 
   @override
   String get creatorAstroBoxLoginRequired => '先に AstroBox にログインしてください';
@@ -7408,9 +6340,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creatorWeekDownloads => '今週のダウンロード';
 
   @override
-  String get creatorPublishedCount => '公開済みリソース';
-
-  @override
   String get creatorTopResource => '最多ダウンロードのリソース';
 
   @override
@@ -7426,10 +6355,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creatorStatisticsUnavailable => 'このアカウントでは分布統計を利用できません';
 
   @override
-  String get creatorGitHubLogin => 'GitHub ログイン';
+  String get creatorAstroBoxLogout => 'AstroBox からログアウト';
 
   @override
-  String get creatorChooseLoginMethod => 'ログイン方法を選択';
+  String get creatorAstroBoxSigningIn => 'ログイン中';
 
   @override
   String get creatorAstroBoxLogin => 'AstroBox にログイン';
@@ -7444,15 +6373,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resourceContinue => '続ける';
 
   @override
-  String get creatorAddRecommendation => '推奨項目を追加';
-
-  @override
-  String get creatorTranslations => '多言語情報';
-
-  @override
-  String get creatorTrialFiles => '試用ファイル';
-
-  @override
   String get creatorUnsupportedInstall => 'このインストール方法は未対応です';
 
   @override
@@ -7465,24 +6385,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get creatorLocalDraftsDescription => 'ローカルに保存した下書きと関連ファイル';
 
   @override
-  String get creatorUploadRepository => 'ファイルをアップロード';
-
-  @override
-  String get creatorUploadComplete => 'ファイルをアップロードしました';
-
-  @override
-  String get creatorUploadConfirm =>
-      'GitHub リポジトリにファイルをアップロードします\n完了後に審査へ提出できます';
-
-  @override
-  String get creatorAuthorizationWaiting => 'Web ページでログインを完了してください';
-
-  @override
   String get creatorDayChange => '前日からの変化';
-
-  @override
-  String get githubDeviceFlowUnavailableWeb =>
-      'このブラウザでは Device Flow を利用できません\nOAuth でログインしてください';
 
   @override
   String get resourceUpdateLogs => '更新内容';
@@ -7561,16 +6464,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get canopusRestartTitle => 'デバイスの再起動が必要です';
 
   @override
-  String canopusRestartEnabled(String name) {
-    return 'モジュール $name を有効化しました\n変更を適用するにはデバイスを再起動してください';
-  }
-
-  @override
-  String canopusRestartInstalled(String name) {
-    return '$name をインストールしました\n変更を適用するにはデバイスを再起動してください';
-  }
-
-  @override
   String canopusManualRestartEnabled(String name) {
     return 'モジュール $name を有効化しました\n変更を適用するにはデバイスを手動で再起動してください';
   }
@@ -7598,27 +6491,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get canopusRejected => 'デバイスにこのモジュールをインストールできませんでした';
 
   @override
+  String get canopusResponseInvalid =>
+      'Canopus から異常なデータが返されました\nデバイスを再起動して再試行してください';
+
+  @override
   String canopusTargetDetails(String target, String targets) {
     return '現在のデバイスターゲット：$target\n対応するデバイスターゲット：$targets';
   }
 
   @override
   String get canopusIncompatible => 'このモジュールはデバイスの Canopus と互換性がありません';
-
-  @override
-  String get canopusRestartDevice => 'デバイスを再起動';
-
-  @override
-  String get creatorMetadataUnavailable => 'リソースの詳細を読み込めませんでした。タップして再試行';
-
-  @override
-  String get creatorUploadChanged => '内容が変更されました\n審査に提出する前に再アップロードしてください';
-
-  @override
-  String get creatorRecommendationsEmpty => '一致する項目がありません';
-
-  @override
-  String get creatorTrialFileSelected => '選択済みファイル';
 
   @override
   String get pluginPythonDownloadTitle => 'Python ランタイムをダウンロード';
@@ -7827,13 +6709,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unofficialBuildUnavailable => '利用できない機能';
 
   @override
-  String get unofficialFeatureBandBbs => 'BandBBS へのサインインと同時公開';
-
-  @override
   String get unofficialFeatureBandBbsLogin => 'BandBBS へのサインイン';
-
-  @override
-  String get unofficialFeatureBandBbsPublish => 'BandBBS への同時公開';
 
   @override
   String get unofficialFeatureFirmware => 'Xiaomi オンラインファームウェア一覧';

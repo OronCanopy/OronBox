@@ -176,7 +176,7 @@ class _XiaomiAppOrderPageState extends ConsumerState<XiaomiAppOrderPage> {
               title: l10n.deviceNotConnected,
             )
           : _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: LoadingIndicator())
           : _error != null
           ? ErrorStateView(
               message: localizedErrorMessage(l10n, _error),
@@ -252,8 +252,12 @@ class _ReorderableAppTile extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(tileInfo.isTopTile ? radius : 3),
-            bottom: Radius.circular(tileInfo.isBottomTile ? radius : 3),
+            top: Radius.circular(
+              tileInfo.isTopTile ? radius : StyleConstants.radiusExtraSmall,
+            ),
+            bottom: Radius.circular(
+              tileInfo.isBottomTile ? radius : StyleConstants.radiusExtraSmall,
+            ),
           ),
           child: Material(
             color:
@@ -262,7 +266,8 @@ class _ReorderableAppTile extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 52,
+                  height: 56,
+                  width: 56,
                   child: Center(
                     child: Text(
                       '${index + 1}',
@@ -277,7 +282,7 @@ class _ReorderableAppTile extends StatelessWidget {
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 22),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
                       title,
                       style: TextStyle(
@@ -661,9 +666,10 @@ class _XiaomiAlarmsPageState extends ConsumerState<XiaomiAlarmsPage> {
     for (var index = 0; index < labels.length; index++) {
       if (days & (1 << index) != 0) selected.add(labels[index]);
     }
-    return selected.isEmpty
-        ? l10n.alarmCustom
-        : l10n.alarmCustomDays(selected.join('、'));
+    if (selected.isEmpty) return l10n.alarmCustom;
+    final cjk =
+        l10n.localeName.startsWith('zh') || l10n.localeName.startsWith('ja');
+    return l10n.alarmCustomDays(selected.join(cjk ? '、' : ', '));
   }
 
   @override
@@ -694,7 +700,7 @@ class _XiaomiAlarmsPageState extends ConsumerState<XiaomiAlarmsPage> {
               title: l10n.deviceNotConnected,
             )
           : _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: LoadingIndicator())
           : _error != null
           ? ErrorStateView(
               message: localizedErrorMessage(l10n, _error),
@@ -760,14 +766,15 @@ class _AlarmWeekDayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: selected
-          ? context.appSelectionContainer
-          : colors.surfaceContainerHigh,
-      shape: const CircleBorder(),
+      color: selected ? context.appSelectionContainer : colors.surfaceBright,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          selected ? StyleConstants.radiusMedium : 18,
+        ),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onPressed,
-        customBorder: const CircleBorder(),
         child: SizedBox.square(
           dimension: 36,
           child: Center(
@@ -990,7 +997,7 @@ class _DeviceWeatherPageState extends ConsumerState<DeviceWeatherPage> {
                                     weather.cityName,
                                     style: Theme.of(context)
                                         .textTheme
-                                        .titleMedium,
+                                        .titleMediumEmphasized,
                                   ),
                                   Text(
                                     '${weather.temperature}℃',
@@ -1106,7 +1113,9 @@ class _DeviceWeatherPageState extends ConsumerState<DeviceWeatherPage> {
                       children: [
                         Text(
                           l10n.weatherNext24Hours,
-                          style: Theme.of(context).textTheme.titleMedium,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMediumEmphasized,
                         ),
                         const SizedBox(height: 12),
                         SizedBox(
@@ -1150,6 +1159,7 @@ class _DeviceWeatherPageState extends ConsumerState<DeviceWeatherPage> {
                                             l10n,
                                             hour.conditionCode,
                                           ),
+                                          textAlign: TextAlign.center,
                                           style: Theme.of(context)
                                               .textTheme
                                               .bodySmall,
@@ -1192,7 +1202,9 @@ class _DeviceWeatherPageState extends ConsumerState<DeviceWeatherPage> {
                       children: [
                         Text(
                           l10n.weatherNext7Days,
-                          style: Theme.of(context).textTheme.titleMedium,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMediumEmphasized,
                         ),
                         const SizedBox(height: 8),
                         for (final day in weather.daily)
@@ -1242,7 +1254,7 @@ class _WeatherMetric extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(StyleConstants.radiusMedium),
     ),
     child: Row(
       children: [
@@ -1257,8 +1269,7 @@ class _WeatherMetric extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMediumEmphasized,
               ),
             ],
           ),

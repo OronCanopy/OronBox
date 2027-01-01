@@ -38,8 +38,6 @@ const backupPreferenceKeys = {
   'clean_creator',
   'clean_explore',
   'clean_explore_entry',
-  'clean_github_login',
-  'clean_inbox',
   'clean_plugins_entry',
   'clean_source_astrobox',
   'clean_source_bandbbs',

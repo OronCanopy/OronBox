@@ -18,7 +18,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
-import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/utils/picked_file.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
@@ -319,9 +318,7 @@ class _DeviceInfoPanel extends StatelessWidget {
       final displayName = device!.localizedName(
         Localizations.localeOf(context),
       );
-      final nameStyle = textTheme.titleLarge?.copyWith(
-        fontWeight: FontWeight.w600,
-      );
+      final nameStyle = textTheme.titleLargeEmphasized;
       final namePainter = TextPainter(
         text: TextSpan(text: displayName, style: nameStyle),
         textDirection: Directionality.of(context),
@@ -338,7 +335,11 @@ class _DeviceInfoPanel extends StatelessWidget {
             : CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(displayName, style: nameStyle),
+          Text(
+            displayName,
+            textAlign: isNarrow ? TextAlign.center : TextAlign.start,
+            style: nameStyle,
+          ),
           const SizedBox(height: 8),
           SizedBox(
             width: statusRowWidth,
@@ -428,6 +429,7 @@ class _DeviceInfoPanel extends StatelessWidget {
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             alignment: WrapAlignment.center,
             children: [
               if (_isConnecting)
@@ -440,6 +442,7 @@ class _DeviceInfoPanel extends StatelessWidget {
                 _ActionButton(
                   icon: Icons.link,
                   label: l10n.deviceReconnect,
+                  primary: true,
                   onPressed: onReconnect,
                 ),
               if (_isConnected)
@@ -463,14 +466,12 @@ class _DeviceInfoPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            l10n.deviceNotConnected,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-          ),
+          Text(l10n.deviceNotConnected, style: textTheme.titleLargeEmphasized),
           const SizedBox(height: 12),
           _ActionButton(
-            icon: Icons.swap_horiz,
+            icon: Icons.link,
             label: l10n.deviceConnect,
+            primary: true,
             onPressed: onSwitch,
           ),
         ],
@@ -478,7 +479,7 @@ class _DeviceInfoPanel extends StatelessWidget {
     }
 
     final metricCards = Padding(
-      padding: EdgeInsetsDirectional.only(start: 16, top: 18, end: 16),
+      padding: EdgeInsetsDirectional.only(start: 16, top: 16, end: 16),
       child: Row(
         children: [
           Expanded(
@@ -489,20 +490,26 @@ class _DeviceInfoPanel extends StatelessWidget {
                   : BorderRadiusDirectional.only(
                       topStart: Radius.circular(cardRadiusFor(context)),
                       bottomStart: Radius.circular(cardRadiusFor(context)),
-                      topEnd: Radius.circular(3),
-                      bottomEnd: Radius.circular(3),
+                      topEnd: Radius.circular(StyleConstants.radiusExtraSmall),
+                      bottomEnd: Radius.circular(
+                        StyleConstants.radiusExtraSmall,
+                      ),
                     ),
             ),
           ),
-          SizedBox(width: isNarrow ? 12 : 2),
+          SizedBox(width: isNarrow ? StyleConstants.cardSpace : 2),
           Expanded(
             child: _StorageCard(
               storage: storage,
               borderRadius: isNarrow
                   ? BorderRadius.circular(cardRadiusFor(context))
                   : BorderRadiusDirectional.only(
-                      topStart: Radius.circular(3),
-                      bottomStart: Radius.circular(3),
+                      topStart: Radius.circular(
+                        StyleConstants.radiusExtraSmall,
+                      ),
+                      bottomStart: Radius.circular(
+                        StyleConstants.radiusExtraSmall,
+                      ),
                       topEnd: Radius.circular(cardRadiusFor(context)),
                       bottomEnd: Radius.circular(cardRadiusFor(context)),
                     ),
@@ -587,7 +594,6 @@ class _BatteryCard extends StatelessWidget {
       iconColor: scheme.onSurfaceVariant,
       valueIcon: charging ? Icons.bolt : null,
       valueColor: charging ? scheme.primary : scheme.onSurface,
-      progressColor: charging ? scheme.primary : scheme.onSurfaceVariant,
       supportingText: supportingText,
       borderRadius: borderRadius,
     );
@@ -639,6 +645,9 @@ class _StorageCard extends ConsumerWidget {
   }
 }
 
+double _summaryHeight(BuildContext context) =>
+    math.max(104.0, MediaQuery.textScalerOf(context).scale(72) + 32);
+
 class _DeviceMetricCard extends StatelessWidget {
   const _DeviceMetricCard({
     required this.icon,
@@ -648,7 +657,6 @@ class _DeviceMetricCard extends StatelessWidget {
     this.iconColor,
     this.valueIcon,
     this.valueColor,
-    this.progressColor,
     this.supportingText,
     this.borderRadius,
   });
@@ -660,45 +668,42 @@ class _DeviceMetricCard extends StatelessWidget {
   final Color? iconColor;
   final IconData? valueIcon;
   final Color? valueColor;
-  final Color? progressColor;
   final String? supportingText;
   final BorderRadiusGeometry? borderRadius;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final valueStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
-      color: valueColor ?? scheme.onSurface,
-      fontWeight: FontWeight.w600,
-      height: 1,
-    );
+    final valueStyle = Theme.of(context).textTheme.titleLargeEmphasized
+        ?.copyWith(color: valueColor ?? scheme.onSurface, height: 1);
     final resolvedIconColor = iconColor ?? scheme.onSurfaceVariant;
     final resolvedValueColor = valueColor ?? scheme.onSurface;
-    final resolvedProgressColor = progressColor ?? scheme.onSurfaceVariant;
     return LayoutBuilder(
       builder: (context, constraints) {
         final valuePainter =
             TextPainter(
               text: TextSpan(text: value, style: valueStyle),
+              textScaler: MediaQuery.textScalerOf(context),
               maxLines: 1,
               textDirection: Directionality.of(context),
             )..layout(
-              maxWidth: (constraints.maxWidth - 28).clamp(0, double.infinity),
+              maxWidth: (constraints.maxWidth - 2 * StyleConstants.safeSpace)
+                  .clamp(0, double.infinity),
             );
         final valueWraps = valuePainter.didExceedMaxLines;
         return SizedBox(
-          height: 104,
+          height: _summaryHeight(context),
           child: Card(
             margin: EdgeInsets.zero,
             elevation: 0,
-            color: scheme.surfaceContainerHigh,
+            color: scheme.surfaceBright,
             shape: RoundedRectangleBorder(
               borderRadius:
                   borderRadius ?? BorderRadius.circular(cardRadiusFor(context)),
             ),
             clipBehavior: Clip.antiAlias,
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(StyleConstants.safeSpace),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -707,10 +712,15 @@ class _DeviceMetricCard extends StatelessWidget {
                     children: [
                       Icon(icon, size: 20, color: resolvedIconColor),
                       const SizedBox(width: 8),
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(fontWeight: FontWeight.w600),
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelLargeEmphasized,
+                        ),
                       ),
                     ],
                   ),
@@ -732,7 +742,14 @@ class _DeviceMetricCard extends StatelessWidget {
                           ),
                         )
                       else ...[
-                        Text(value, maxLines: 1, style: valueStyle),
+                        Flexible(
+                          child: Text(
+                            value,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: valueStyle,
+                          ),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Align(
@@ -754,10 +771,8 @@ class _DeviceMetricCard extends StatelessWidget {
                     SizedBox(height: valueWraps ? 4 : 8),
                     LinearProgressIndicator(
                       value: progress,
-                      minHeight: 5,
-                      borderRadius: BorderRadius.circular(3),
-                      color: resolvedProgressColor,
-                      backgroundColor: scheme.surfaceContainerHighest,
+                      stopIndicatorRadius: 0,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ],
                 ],
@@ -1135,7 +1150,10 @@ class _DeviceStatusGrid extends StatelessWidget {
         ),
     ];
 
-    Widget row(Iterable<Widget> children, {double spacing = 12}) => Row(
+    Widget row(
+      Iterable<Widget> children, {
+      double spacing = StyleConstants.cardSpace,
+    }) => Row(
       children: children.expand((card) sync* {
         if (card != children.first) yield SizedBox(width: spacing);
         yield Expanded(child: card);
@@ -1233,8 +1251,12 @@ class _InstallSection extends StatelessWidget {
                       : BorderRadiusDirectional.only(
                           topStart: Radius.circular(cardRadiusFor(context)),
                           bottomStart: Radius.circular(cardRadiusFor(context)),
-                          topEnd: const Radius.circular(3),
-                          bottomEnd: const Radius.circular(3),
+                          topEnd: const Radius.circular(
+                            StyleConstants.radiusExtraSmall,
+                          ),
+                          bottomEnd: const Radius.circular(
+                            StyleConstants.radiusExtraSmall,
+                          ),
                         ),
                 ),
               ),
@@ -1252,13 +1274,21 @@ class _InstallSection extends StatelessWidget {
                   borderRadius: isNarrow
                       ? BorderRadius.circular(cardRadiusFor(context))
                       : BorderRadiusDirectional.only(
-                          topStart: const Radius.circular(3),
-                          bottomStart: const Radius.circular(3),
+                          topStart: const Radius.circular(
+                            StyleConstants.radiusExtraSmall,
+                          ),
+                          bottomStart: const Radius.circular(
+                            StyleConstants.radiusExtraSmall,
+                          ),
                           topEnd: Radius.circular(
-                            hasCanopus ? 3 : cardRadiusFor(context),
+                            hasCanopus
+                                ? StyleConstants.radiusExtraSmall
+                                : cardRadiusFor(context),
                           ),
                           bottomEnd: Radius.circular(
-                            hasCanopus ? 3 : cardRadiusFor(context),
+                            hasCanopus
+                                ? StyleConstants.radiusExtraSmall
+                                : cardRadiusFor(context),
                           ),
                         ),
                 ),
@@ -1278,8 +1308,12 @@ class _InstallSection extends StatelessWidget {
                     borderRadius: isNarrow
                         ? BorderRadius.circular(cardRadiusFor(context))
                         : BorderRadiusDirectional.only(
-                            topStart: const Radius.circular(3),
-                            bottomStart: const Radius.circular(3),
+                            topStart: const Radius.circular(
+                              StyleConstants.radiusExtraSmall,
+                            ),
+                            bottomStart: const Radius.circular(
+                              StyleConstants.radiusExtraSmall,
+                            ),
                             topEnd: Radius.circular(cardRadiusFor(context)),
                             bottomEnd: Radius.circular(cardRadiusFor(context)),
                           ),
@@ -1326,18 +1360,18 @@ class _InstallSummaryCard extends StatelessWidget {
       Directionality.of(context),
     );
     return Material(
-      color: colors.surfaceContainerHigh,
+      color: colors.surfaceBright,
       borderRadius: resolvedBorderRadius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: enabled ? onOpen : null,
         child: SizedBox(
-          height: 104,
+          height: _summaryHeight(context),
           child: Stack(
             children: [
               Positioned.fill(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(StyleConstants.safeSpace),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1350,10 +1384,8 @@ class _InstallSummaryCard extends StatelessWidget {
                               label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: foreground,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: theme.textTheme.labelLargeEmphasized
+                                  ?.copyWith(color: foreground),
                             ),
                           ),
                         ],
@@ -1364,10 +1396,8 @@ class _InstallSummaryCard extends StatelessWidget {
                         children: [
                           Text(
                             '$count',
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              color: foreground,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: theme.textTheme.headlineSmallEmphasized
+                                ?.copyWith(color: foreground),
                           ),
                           Text(
                             countLabel,
@@ -1386,37 +1416,12 @@ class _InstallSummaryCard extends StatelessWidget {
                 ),
               ),
               PositionedDirectional(
-                end: 8,
-                bottom: 8,
-                child: Tooltip(
-                  message: installTooltip,
-                  child: Material(
-                    color: enabled
-                        ? Theme.of(context).useMaterial3
-                              ? colors.secondaryContainer
-                              : context.appSelectionContainer
-                        : colors.surfaceContainerHighest,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: enabled ? onInstall : null,
-                      customBorder: const CircleBorder(),
-                      child: SizedBox.square(
-                        dimension: 36,
-                        child: Center(
-                          child: Icon(
-                            Icons.add,
-                            size: 20,
-                            color: enabled
-                                ? Theme.of(context).useMaterial3
-                                      ? colors.onSecondaryContainer
-                                      : context.appSelectionForeground
-                                : theme.disabledColor,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                end: 4,
+                bottom: 4,
+                child: IconButton.filledTonal(
+                  tooltip: installTooltip,
+                  onPressed: enabled ? onInstall : null,
+                  icon: const Icon(Icons.add),
                 ),
               ),
             ],
@@ -1431,35 +1436,36 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.icon,
     required this.label,
+    this.primary = false,
     this.loading = false,
     this.onPressed,
   });
 
   final IconData icon;
   final String label;
+  final bool primary;
   final bool loading;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return TextButton.icon(
-      onPressed: loading ? null : onPressed,
-      icon: loading
-          ? SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: colorScheme.onSurface.withAlpha(96),
-              ),
-            )
-          : Icon(icon, size: 18),
-      label: Text(label),
-      style: TextButton.styleFrom(
-        foregroundColor: colorScheme.onSurface,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      ),
-    );
+    final iconWidget = loading
+        ? const SizedBox.square(
+            dimension: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : Icon(icon);
+    final onPressed = loading ? null : this.onPressed;
+    return primary
+        ? FilledButton.icon(
+            onPressed: onPressed,
+            icon: iconWidget,
+            label: Text(label),
+          )
+        : FilledButton.tonalIcon(
+            onPressed: onPressed,
+            icon: iconWidget,
+            label: Text(label),
+          );
   }
 }

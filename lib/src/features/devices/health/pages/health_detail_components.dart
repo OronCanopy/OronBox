@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 class HealthDetailCard extends StatelessWidget {
   const HealthDetailCard({super.key, required this.child, this.onTap});
@@ -14,12 +15,14 @@ class HealthDetailCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
           width: double.infinity,
-          child: Padding(padding: const EdgeInsets.all(18), child: child),
+          child: Padding(
+            padding: const EdgeInsets.all(StyleConstants.pagePadding),
+            child: child,
+          ),
         ),
       ),
     );
@@ -75,9 +78,7 @@ class HealthSummaryStats extends StatelessWidget {
     final labelStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final valueStyle = theme.textTheme.titleSmall?.copyWith(
-      fontWeight: FontWeight.w600,
-    );
+    final valueStyle = theme.textTheme.titleSmallEmphasized;
     return LayoutBuilder(
       builder: (context, constraints) {
         final count = (columns ?? entries.length).clamp(1, entries.length);
@@ -285,7 +286,7 @@ class HealthFlChart extends StatelessWidget {
           ),
         ),
       ),
-      duration: const Duration(milliseconds: 180),
+      duration: Durations.short4,
       curve: Curves.linear,
     );
   }

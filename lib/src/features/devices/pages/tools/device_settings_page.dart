@@ -129,7 +129,7 @@ class _DeviceNotificationAppsPageState
           ),
           Expanded(
             child: installed.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: LoadingIndicator()),
               error: (_, _) => Center(
                 child: TextButton(
                   onPressed: () => ref.invalidate(notificationAppsProvider),

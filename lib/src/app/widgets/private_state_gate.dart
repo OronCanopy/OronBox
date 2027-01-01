@@ -175,10 +175,10 @@ class _PrivateStateLoadingIndicatorState
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CircularProgressIndicator(),
+        const LoadingIndicator(),
         AnimatedOpacity(
           opacity: _showNotice ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 250),
+          duration: Durations.medium1,
           child: _showNotice
               ? Padding(
                   padding: const EdgeInsets.only(top: 24),

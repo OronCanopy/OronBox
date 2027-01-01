@@ -50,18 +50,6 @@ class _PluginWebContentState extends ConsumerState<PluginWebContent> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final insets = MediaQuery.viewPaddingOf(context);
-    _session.setInsets({
-      'top': 0,
-      'right': insets.right,
-      'bottom': insets.bottom,
-      'left': insets.left,
-    });
-  }
-
-  @override
   void dispose() {
     _session.removeListener(_changed);
     _session.dispose();
@@ -70,6 +58,13 @@ class _PluginWebContentState extends ConsumerState<PluginWebContent> {
 
   @override
   Widget build(BuildContext context) {
+    final insets = MediaQuery.viewPaddingOf(context);
+    _session.setInsets({
+      'top': 0,
+      'right': insets.right,
+      'bottom': insets.bottom,
+      'left': insets.left,
+    });
     if (_session.error case final error?) {
       final l10n = AppLocalizations.of(context)!;
       return ErrorStateView(
@@ -84,7 +79,7 @@ class _PluginWebContentState extends ConsumerState<PluginWebContent> {
     }
     final view = _session.view;
     if (view == null || !view.ready) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: LoadingIndicator());
     }
     return NotificationListener<AppBackGestureProgressNotification>(
       onNotification: (notification) {

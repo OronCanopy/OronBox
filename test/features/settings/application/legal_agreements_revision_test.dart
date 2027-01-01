@@ -23,12 +23,12 @@ void main() {
         ],
       }),
     );
-    expect(LegalAgreements.requiredRevision('privacy'), 4);
+    expect(LegalAgreements.requiredRevision('privacy'), 5);
     expect(LegalAgreements.accepted('privacy'), isFalse);
     expect(LegalAgreements.accepted('terms'), isFalse);
     await prefs.setInt('legal.shown.privacy', 1);
     expect(await LegalAgreements.acceptShown('privacy'), isFalse);
-    await prefs.setInt('legal.shown.privacy', 4);
+    await prefs.setInt('legal.shown.privacy', 5);
     expect(await LegalAgreements.acceptShown('privacy'), isTrue);
     expect(LegalAgreements.accepted('privacy'), isTrue);
   });
@@ -39,12 +39,12 @@ void main() {
         'legal.manifest',
         jsonEncode({
           'documents': [
-            {'id': 'privacy', 'revision': 5},
+            {'id': 'privacy', 'revision': 6},
           ],
         }),
       );
-      expect(LegalAgreements.requiredRevision('privacy'), 5);
-      expect(LegalAgreements.bundledRevision('publishing'), 4);
+      expect(LegalAgreements.requiredRevision('privacy'), 6);
+      expect(LegalAgreements.bundledRevision('publishing'), 5);
     },
   );
 }

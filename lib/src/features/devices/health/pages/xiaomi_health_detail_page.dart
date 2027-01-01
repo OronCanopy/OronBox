@@ -201,8 +201,8 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
                 ),
                 const SizedBox(height: 20),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 240),
-                  reverseDuration: const Duration(milliseconds: 180),
+                  duration: Durations.medium1,
+                  reverseDuration: Durations.short4,
                   transitionBuilder: (child, animation) => FadeTransition(
                     opacity: animation,
                     child: SlideTransition(
@@ -264,10 +264,10 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
               ),
               const SizedBox(height: 20),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 240),
-                reverseDuration: const Duration(milliseconds: 180),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
+                duration: Durations.medium1,
+                reverseDuration: Durations.short4,
+                switchInCurve: Easing.standardDecelerate,
+                switchOutCurve: Easing.standardAccelerate,
                 transitionBuilder: (child, animation) {
                   final offset = Tween<Offset>(
                     begin: const Offset(.035, 0),
@@ -347,7 +347,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
               ),
               start: range.start,
               end: range.end,
-              color: colors.primary,
+              color: context.appColors.healthActiveCalories,
               gridColor: colors.outlineVariant,
             ),
           ),
@@ -363,7 +363,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
               ),
               start: range.start,
               end: range.end,
-              color: colors.tertiary,
+              color: context.appColors.healthSteps,
               gridColor: colors.outlineVariant,
             ),
           ),
@@ -375,7 +375,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
               values: _standingHourlySeries(range.start, samples),
               start: range.start,
               end: range.end,
-              color: colors.secondary,
+              color: context.appColors.healthStanding,
               gridColor: colors.outlineVariant,
               showYAxis: false,
             ),
@@ -394,10 +394,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
     final chartMetric = args.metric == HealthMetric.activeCalories
         ? HealthMetric.activeCalories
         : HealthMetric.activity;
-    final activityColors = Theme.of(context).colorScheme;
-    final chartColor = chartMetric == HealthMetric.activeCalories
-        ? activityColors.primary
-        : activityColors.tertiary;
+    final chartColor = healthMetricColor(context, chartMetric);
     final hasTrend = _period == HealthChartPeriod.day
         ? activitySamples.isNotEmpty
         : chartDays.any(
@@ -480,7 +477,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
     return _HealthTrendSection(
       data: args.data,
       metric: args.metric,
-      color: _color(context, args.metric),
+      color: healthMetricColor(context, args.metric),
       period: _period,
       anchorDate: _anchorDate,
     );
@@ -560,7 +557,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
         ),
     ];
     final theme = Theme.of(context);
-    final vitalityColor = _color(context, HealthMetric.vitality);
+    final vitalityColor = healthMetricColor(context, HealthMetric.vitality);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -598,9 +595,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
                         const SizedBox(height: 2),
                         Text(
                           _number(day.vitalityCurrent ?? vitalityScore),
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: theme.textTheme.headlineMediumEmphasized,
                         ),
                       ],
                     ),
@@ -615,9 +610,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
                       const SizedBox(height: 2),
                       Text(
                         _number(vitalityScore),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: theme.textTheme.titleLargeEmphasized,
                       ),
                     ],
                   ),
@@ -625,9 +618,12 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
               ),
               const SizedBox(height: 12),
               ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(
+                  StyleConstants.radiusExtraSmall,
+                ),
                 child: LinearProgressIndicator(
                   minHeight: 8,
+                  stopIndicatorRadius: 0,
                   value: vitalityScore == null
                       ? 0
                       : (vitalityScore / 100).clamp(0.0, 1.0),
@@ -729,7 +725,7 @@ class _HealthDetailPageState extends State<HealthDetailPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            workoutName(context, workout),
+                            healthWorkoutName(context, workout),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           Text(

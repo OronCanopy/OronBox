@@ -426,11 +426,7 @@ class BandBbsAuthNotifier extends Notifier<BandBbsAuthState>
     return null;
   }
 
-  Future<void> startLogin() => _startAuthorization();
-
-  Future<void> authorizePublishing() => _startAuthorization(purpose: 'publish');
-
-  Future<void> _startAuthorization({String? purpose}) async {
+  Future<void> startLogin() async {
     if (!BuildCapabilities.current.oronBoxServer) {
       throw const UnofficialBuildException();
     }
@@ -440,34 +436,16 @@ class BandBbsAuthNotifier extends Notifier<BandBbsAuthState>
         reserveBandBbsAuthorization();
       }
       final returnUri = bandBbsBrowserReturnUri ?? _callbackUri;
-      late final Uri uri;
-      if (purpose == 'publish') {
-        final session = await sessionIfNeeded();
-        if (session == null) {
-          throw StateError('BandBBS account is not signed in');
-        }
-        final response = await OronBoxSessionClient(this).send<Object?>(
-          (authorization) => _dio.post<Object?>(
-            '/api/v1/oauth/bandbbs/publish/start',
-            data: {'return_uri': returnUri},
-            options: authorization,
-          ),
-        );
-        uri = Uri.parse(
-          _objectMap(response.data)['authorization_url']!.toString(),
-        );
-      } else {
-        final response = await _send<Object?>(
-          () async => _dio.post<Object?>(
-            '/api/v1/oauth/bandbbs/start',
-            data: {'return_uri': returnUri},
-            options: Options(headers: await _clientHeaders()),
-          ),
-        );
-        uri = Uri.parse(
-          _objectMap(response.data)['authorization_url']!.toString(),
-        );
-      }
+      final response = await _send<Object?>(
+        () async => _dio.post<Object?>(
+          '/api/v1/oauth/bandbbs/start',
+          data: {'return_uri': returnUri},
+          options: Options(headers: await _clientHeaders()),
+        ),
+      );
+      final uri = Uri.parse(
+        _objectMap(response.data)['authorization_url']!.toString(),
+      );
       _log.info(
         'BandBBS OAuth start method=GET endpoint=${_endpoint(uri)} '
         'platform=${_platformName()} appVersion=${BuildInfoService.appVersion}',
@@ -522,8 +500,6 @@ class BandBbsAuthNotifier extends Notifier<BandBbsAuthState>
       ++_credentialRevision;
       _sessionRefresh = null;
       _tokenRefresh = null;
-      // Login tickets carry the read-only BandBBS access token; publish
-      // authorization tickets do not, so the existing read token survives.
       final bandbbs = payload['bandbbs'];
       BandBbsToken? token;
       if (bandbbs is Map) {

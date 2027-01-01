@@ -52,42 +52,9 @@
   "newlyPublished": "最新發佈",
   "resourceCollectionDetails": "合集詳情",
   "resourceArticleDetails": "文章詳情",
-  "creatorNewResource": "新增資源",
-  "creatorResourceName": "資源名稱",
-  "creatorCreateRepository": "建立新儲存庫",
-  "creatorSelectRepository": "選擇現有儲存庫",
-  "creatorRepositoryName": "GitHub 儲存庫名稱",
-  "creatorNoRepositories": "沒有可用的儲存庫",
-  "creatorResourceSummary": "資源簡介",
-  "creatorSummaryHint": "一兩句話簡單介紹，單行純文字",
-  "creatorDescriptionHint": "詳細描述，可使用多行 Markdown",
-  "creatorResourceMetadataRequired": "請輸入資源名稱",
-  "creatorSubmitValidationFailed": "提交前請先處理以下問題",
-  "creatorSaveDraft": "儲存草稿",
-  "creatorAddArtifact": "新增資源檔案",
-  "creatorBindDevices": "繫結裝置",
-  "creatorDeleteResource": "刪除",
-  "creatorIconCover": "圖示與封面",
-  "creatorInvalidImage": "無法讀取圖片，請使用 PNG/JPEG/WebP",
-  "creatorInvalidPackage": "此檔案不是 Vela 快應用或錶盤",
-  "creatorPublishPreparing": "正在處理檔案 {done}/{total}",
-  "creatorPublishUploading": "正在上傳 {percent}%",
-  "creatorPublishServer": "伺服器處理中…",
-  "creatorAstroBoxItemId": "項目 ID",
-  "creatorAstroBoxRepository": "儲存庫名稱",
-  "creatorAstroBoxTags": "標籤",
-  "creatorAstroBoxBindAccount": "繫結 AstroBox 帳戶",
   "replace": "取代",
   "delete": "刪除",
-  "creatorSubmitReview": "提交",
-  "creatorArchiveAction": "下架",
-  "creatorRestoreAction": "重新上架",
-  "creatorArtifactCount": "{count} 個套件",
-  "creatorSelectDevices": "選擇支援的裝置",
-  "creatorSelectedDeviceCount": "已選擇 {count} 部裝置",
-  "creatorNoDevicesSelected": "尚未選擇裝置",
   "creatorDeviceSelectionDone": "完成",
-  "creatorAtLeastOneDevice": "每個資源檔案至少要繫結一部裝置",
   "resourceAstroBoxPurchaseAction": "知道了",
   "currentDevice": "目前裝置",
   "currentWatchface": "目前錶盤",
@@ -97,13 +64,8 @@
   "notFound": "找不到",
   "downloadStarted": "已開始下載",
   "myResources": "我的資源",
-  "drafts": "草稿",
-  "pendingReview": "審核中",
-  "published": "已發佈",
   "failed": "失敗 / 需要處理",
   "basicInfo": "基本資訊",
-  "packageFiles": "資源檔案",
-  "publishTargets": "發佈目標",
   "scan": "掃描",
   "logs": "日誌",
   "pairedDevices": "已配對裝置",
@@ -155,33 +117,6 @@
   "updateGoToPage": "前往下載頁面",
   "updateDownloadFromCloud": "從網盤下載",
   "updateDownloadFromOfficial": "從官方網站下載",
-  "@creatorPublishPreparing": {
-    "placeholders": {
-      "done": {},
-      "total": {}
-    }
-  },
-  "@creatorPublishUploading": {
-    "placeholders": {
-      "percent": {}
-    }
-  },
-  "@creatorArtifactCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "@creatorKindMismatchMessage": {
-    "placeholders": {
-      "detected": {},
-      "expected": {}
-    }
-  },
-  "@creatorDeviceMoveBlocked": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "@downloadTimes": {
     "placeholders": {
       "count": {
@@ -189,26 +124,9 @@
       }
     }
   },
-  "@creatorModerationReason": {
-    "placeholders": {
-      "reason": {}
-    }
-  },
-  "@creatorBandBbsUnmappedDevices": {
-    "placeholders": {
-      "devices": {}
-    }
-  },
   "@errorUnknownWithDetail": {
     "placeholders": {
       "detail": {}
-    }
-  },
-  "@creatorCompatibleDeviceCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
     }
   },
   "@deviceLastChargedMinutes": {
@@ -472,11 +390,6 @@
       }
     }
   },
-  "@accountSignOutTitle": {
-    "placeholders": {
-      "accountName": {}
-    }
-  },
   "@settingsWearableLogFound": {
     "placeholders": {
       "count": {
@@ -558,12 +471,6 @@
       "operation": {}
     }
   },
-  "@pluginErrorMessage": {
-    "placeholders": {
-      "plugin": {},
-      "error": {}
-    }
-  },
   "@resourceTypeMismatchMessage": {
     "placeholders": {
       "detectedType": {},
@@ -619,40 +526,6 @@
       "fileSize": {}
     }
   },
-  "@creatorConfirmBandBbs": {
-    "placeholders": {
-      "category": {}
-    }
-  },
-  "@creatorConfirmAstroBox": {
-    "placeholders": {
-      "owner": {},
-      "repository": {}
-    }
-  },
-  "@creatorLinkedSections": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@creatorBandBbsBindingIds": {
-    "placeholders": {
-      "categoryId": {},
-      "resourceId": {}
-    }
-  },
-  "@creatorAstroBoxPrPublish": {
-    "placeholders": {
-      "repository": {}
-    }
-  },
-  "@creatorReviewState": {
-    "placeholders": {
-      "state": {}
-    }
-  },
   "@newVersionAvailable": {
     "placeholders": {
       "version": {}
@@ -669,41 +542,6 @@
     "placeholders": {
       "type": {
         "type": "String"
-      }
-    }
-  },
-  "@creatorMoveToCollectionConfirm": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@creatorCollectionResourceCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@communityImportSelected": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@creatorImportPartialFailureMessage": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "@creatorImportWarnings": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -726,13 +564,6 @@
   },
   "pluginLegacyWarningTitle": "舊版外掛程式",
   "pluginLegacyWarningMessage": "這是 AstroBox v1 外掛程式\nOronBox 會嘗試以相容模式執行，但可能遇到問題\n請檢查是否有更新的 OronBox 原生外掛程式，或聯絡作者進行移植",
-  "creatorAstroBoxAuthor": "作者（需與 AstroBox 使用者名稱相同）",
-  "creatorArchiveConfirm": "下架後，這項資源會從商店隱藏\n你可以隨時重新上架",
-  "creatorDeleteConfirm": "這項草稿資源將永久刪除",
-  "creatorDeletePublishedConfirm": "將向 AstroBox-Repo 提交下架申請，審核通過後資源會從目錄移除\n米壇聯發將在確認下架後停止，米壇資源會保留",
-  "creatorKindMismatchMessage": "這似乎是一個{detected}檔案，而你正在建立{expected}資源\n可以繼續保留，但提交審核前請確認",
-  "creatorDeviceMoveBlocked": "「{name}」只繫結了這部裝置，無法移動",
-  "oronBox": "OronBox",
   "bandbbs": "BandBBS",
   "astroBox": "AstroBox-Repo",
   "local": "本機",
@@ -741,36 +572,7 @@
   "compatible": "相容於",
   "incompatible": "不相容於",
   "incompatibleSuffix": "",
-  "creatorStateSuspended": "已下架",
-  "creatorStateFrozen": "已凍結",
-  "creatorSuspendedByOwnerNotice": "此資源已下架\n你可以繼續編輯並重新提交審核，也可以直接重新上架",
-  "creatorSuspendedByAdminNotice": "管理員已將此資源下架\n編輯後重新提交審核，審核通過後即可重新上架",
-  "creatorFrozenNotice": "管理員已凍結此資源\n你目前無法繼續編輯，只有管理員可以解除凍結",
-  "creatorModerationReason": "原因：{reason}",
-  "creatorBannedTitle": "帳號已被封禁",
-  "creatorBannedDescription": "你的帳號已被管理員封禁，無法使用創作者中心",
-  "creatorFrozenTitle": "創作者功能已凍結",
-  "creatorFrozenDescription": "你的創作者功能已被管理員凍結，暫時無法提交或管理資源\n帳號的其它功能不受影響",
-  "creatorBandBbsNoDevices": "請先為資源檔案選擇支援的裝置",
-  "creatorBandBbsUnmappedDevices": "找不到對應的 BandBBS 分類：{devices}",
-  "creatorBandBbsSharedCategory": "請選擇每個米壇分區要發布的檔案",
-  "creatorBandBbsUnresolved": "找不到對應的 BandBBS 分類",
-  "creatorOptionalIcon": "圖示（選填，1:1）",
-  "creatorOptionalCover": "封面（選填，3:2）",
-  "creatorRequiredIcon": "圖示（AstroBox 必填，1:1）",
-  "creatorRequiredCover": "封面（AstroBox 必填，3:2）",
-  "creatorIconShapeHint": "圖示不是正方形，在 AstroBox 中可能顯示異常",
-  "creatorCoverShapeHint": "封面不是 3:2，在 AstroBox 中可能顯示異常",
-  "creatorTermsBandBbs": "BandBBS 社群條款與規則",
-  "creatorTermsAstroBox": "AstroBox-Repo 提交規範",
-  "creatorTermsAccept": "我已閱讀並接受以上發佈協議",
-  "creatorTermsContinue": "進入創作者中心",
   "agree": "同意",
-  "creatorRulesAccept": "我已閱讀並同意以上審核規則",
-  "creatorBandBbsTermsNotice": "資源在 AstroBox-Repo 發佈後，依聯發設定同步到 BandBBS\n資源下架後停止聯發，可選擇解除綁定或刪除 BandBBS 資源",
-  "creatorBandBbsLimitsNotice": "一鍵發佈至 BandBBS 有以下限制，發佈後需要手動處理：\n1. BandBBS 沒有提供上傳資源圖示的 API，因此資源圖示在 BandBBS 上會留白，請前往 BandBBS 網站手動更新\n2. BandBBS 沒有提供討論區標籤的 API，因此資源的討論區屬性不會自動設定，可能導致資源被移除，請前往 BandBBS 網站手動設定正確的討論區",
-  "creatorAstroBoxTermsNotice": "檔案提交至你的 GitHub 儲存庫，目錄變更交由 AstroBox-Repo 維護者審核\n可在創作者中心查看和修改提交",
-  "creatorAstroBoxReviewNotice": "提交至 AstroBox-Repo 的資源必須符合以下審核要求：\n1. 不得包含色情、政治敏感或其他違法內容\n2. 資源品質不得過低，例如僅替換範本製作的錶盤或過於簡單的快應用\n3. 封面應美觀且具吸引力，比例為 3:2（建議 1200x800）；圖示建議為 192x192\n4. 資源必須能在支援的裝置上正常執行基本功能\n5. 禁止未經授權上傳他人的資源\n6. 使用知名 IP 素材時，預覽圖必須包含版權聲明圖片（說明素材與 AstroBox 及 Xiaomi 無關）",
   "deviceAppCount": "應用程式數量",
   "deviceWatchfaceCount": "錶盤數量",
   "deviceModuleCount": "模組數量",
@@ -794,7 +596,6 @@
   "errorOperationFailed": "操作失敗，請再試一次",
   "errorUnknown": "發生未知錯誤，請再試一次",
   "errorDownloadQuotaExceeded": "今日下載次數已達上限",
-  "errorGitHubNotConfigured": "尚未設定 GitHub 發佈功能",
   "errorRateLimited": "請求過於頻繁，請稍候再試",
   "errorFileTooLarge": "選取的檔案過大",
   "errorInvalidRequest": "提交的部分資訊無效，請檢查後再試",
@@ -808,10 +609,9 @@
   "errorInvalidOperation": "目前狀態下無法執行此操作",
   "errorCertificateVerificationFailed": "憑證驗證失敗，如果你正在使用代理伺服器，請停用此應用程式的 HTTPS 攔截，或確認代理憑證受到信任",
   "errorUnknownWithDetail": "操作失敗：{detail}",
-  "communitySourceAstroBoxRepo": "AstroBox 資源來源",
+  "communitySourceAstroBoxRepo": "AstroBox-Repo",
   "communitySourceBandBbs": "BandBBS 社群",
   "communitySourceHuamiAppStore": "Amazfit 應用程式商店",
-  "creatorCompatibleDeviceCount": "{count} 部裝置",
   "acknowledgements": "特別致謝",
   "deviceLastChargedNow": "剛剛充電",
   "deviceLastChargedMinutes": "{count} 分鐘前充電",
@@ -1050,6 +850,7 @@
   "savedDevices": "已儲存的裝置",
   "deviceSwitchAddDevice": "新增裝置",
   "scanAndAdd": "掃描並新增",
+  "deviceScanEmpty": "未發現裝置",
   "authkey": "認證密鑰",
   "authkeyPrompt": "輸入裝置 Auth key",
   "authkeyPlaceholder": "認證密鑰",
@@ -1175,8 +976,6 @@
   "bandBbsQueryResource": "查詢",
   "bandBbsLogout": "登出",
   "bandBbsLoggedOut": "已登出",
-  "accountSignOutTitle": "要登出 {accountName} 嗎？",
-  "accountSignOutMessage": "你需要重新登入才能使用相關功能",
   "bandBbsLoadPreviews": "載入文章預覽",
   "bandBbsLoadPreviewsDesc": "自動載入資源清單中的附件預覽",
   "bandBbsShowAllCategories": "顯示全部分類",
@@ -1319,10 +1118,6 @@
   "timeTodayAt": "今天 {time}",
   "timeYesterdayAt": "昨天 {time}",
   "settingsAccountBandBbsAccount": "BandBBS帳號",
-  "settingsAccountGitHub": "GitHub帳號",
-  "settingsAccountGitHubDesc": "連線 GitHub，以你的身分發佈 AstroBox-Repo 資源",
-  "githubAccountNeedsBandBbs": "請先登入 BandBBS",
-  "bandBbsPublishAuthTitle": "發佈授權",
   "bandBbsResourceQueryTitle": "安裝已購買的資源",
   "settingsAboutLogs": "執行環境日誌",
   "settingsAboutLogsDescription": "檢視、匯出並管理應用程式與已連線裝置的執行環境日誌",
@@ -1367,12 +1162,12 @@
   "pluginPermissionSendProtocol": "向裝置傳送原始通訊協定資料",
   "pluginPermissionReadAppSide": "讀取 AppSide 指令碼與事件",
   "pluginPermissionOperateAppSide": "管理 AppSide 工作階段",
-  "pluginErrorTitle": "外掛程式已損壞",
-  "pluginErrorMessage": "「{plugin}」無法正常執行，可能已損壞\n\n錯誤：{error}\n\n是否解除安裝此外掛程式？",
+  "pluginErrorTitle": "外掛程式安裝失敗",
+  "pluginRunFailed": "外掛程式執行失敗",
+  "pluginPermissionDenied": "外掛程式沒有執行此操作的權限",
+  "pluginUpdating": "正在更新",
+  "pluginPaused": "已暫停",
   "pluginPackageCorruptedMessage": "所選外掛程式套件無法讀取，可能已損壞\n請重新取得後再匯入",
-  "pluginErrorClearData": "清除插件資料",
-  "pluginErrorUninstall": "解除安裝外掛程式",
-  "pluginErrorSafeMode": "進入安全模式",
   "pluginSafeModeTitle": "外掛程式安全模式已啟用",
   "pluginSafeModeDescription": "所有外掛程式都已停止，停用安全模式後會重新載入",
   "pluginSafeModeExit": "離開安全模式",
@@ -1401,59 +1196,15 @@
   "resourceTypeResPack": "資源包",
   "resourceTypeWatchface": "錶盤",
   "resourceTypeFirmware": "韌體",
+  "installFilesTitle": "安裝檔案",
+  "chooseFilePlugin": "選擇處理外掛程式",
   "resourceInstallConfirmTitle": "安裝 {type}",
   "resourceInstallConfirmMessage": "要安裝 {fileName}（{fileSize}）嗎？",
   "resourceInstallConfirm": "安裝",
   "previewImages": "預覽圖片",
   "add": "新增",
   "submit": "提交",
-  "creatorConfirmTitle": "確認提交",
-  "creatorConfirmOronBox": "提交至 AstroBox-Repo",
-  "creatorConfirmBandBbs": "同步至 BandBBS：{category}",
-  "creatorConfirmAstroBox": "同步至 AstroBox-Repo：{owner}/{repository}",
-  "creatorBandBbsDirectPublish": "同步至 BandBBS",
-  "creatorBandBbsBoundUpdate": "已繫結 · 同步至 BandBBS",
-  "creatorBandBbsVersionTitle": "版本標題",
-  "creatorBandBbsVersionMessage": "更新說明",
-  "creatorBandBbsVersionPairRequired": "版本標題和更新說明需要同時填寫，或同時留白",
-  "creatorLinkedSections": "已繫結 {count} 個分區",
-  "creatorBandBbsBindingIds": "分區 {categoryId} · 資源 {resourceId}",
-  "creatorAstroBoxBoundSync": "已繫結 · 同步至 AstroBox-Repo",
-  "creatorThisCommit": "此次提交",
-  "creatorAstroBoxPrPublish": "同步至 AstroBox-Repo · {repository}",
-  "creatorOronBoxRequired": "必填，資源會由 OronBox 審核",
-  "creatorOpenInOronBox": "在 OronBox 中查看",
-  "creatorAstroTagsHint": "請使用英文分號 ; 分隔標籤",
   "retry": "重試",
-  "reviewNote": "審核備註",
-  "creatorReviewRejected": "資源變更已被退回",
-  "creatorReviewState": "審核狀態：{state}",
-  "creatorOperationWorking": "處理中",
-  "creatorProcessingImage": "正在處理圖片",
-  "creatorOperationRefreshing": "正在重新整理創作者資料",
-  "creatorOperationCreating": "正在建立資源",
-  "creatorOperationCreatingCollection": "正在建立合集",
-  "creatorOperationSaving": "正在儲存變更",
-  "creatorOperationDeleting": "正在刪除",
-  "creatorOperationSubmitting": "正在提交審核",
-  "creatorOperationAuthorizing": "等待授權",
-  "creatorResolvingPublicationTarget": "正在解析發佈分類",
-  "creatorStateApproved": "已通過",
-  "creatorStateReviewing": "審核中",
-  "creatorStatePublishing": "發布中",
-  "creatorStateExternalReview": "外部審核中",
-  "creatorStateFailed": "發佈失敗",
-  "creatorStateSuperseded": "已由較新的修訂取代",
-  "creatorStateCancelled": "已取消",
-  "creatorNoResources": "尚未建立資源",
-  "creatorLoginRequiredTitle": "登入以使用創作者中心",
-  "creatorLoginRequiredDescription": "請登入 BandBBS 並連線 OronBox 帳號，才能建立、編輯或提交資源",
-  "creatorLoginAction": "登入 BandBBS",
-  "creatorBandBbsWriteReady": "BandBBS 發佈已授權",
-  "creatorBandBbsWriteMissing": "BandBBS 發佈尚未授權",
-  "creatorGitHubOwnPublishReady": "GitHub 已連線",
-  "creatorGitHubOwnPublishMissing": "GitHub 尚未連線",
-  "creatorAuthorize": "授權",
   "installQueueFixWatchfaceId": "修正錶盤 ID",
   "installQueueFixWatchfaceIdHint": "輸入新的錶盤 ID",
   "installQueueReinstallWatchface": "重新安裝錶盤",
@@ -1475,14 +1226,11 @@
   },
   "watchfaceDowngradeMessage": "裝置上已有相同 ID 的錶盤\n目前版本無法直接安裝",
   "authorize": "授權",
-  "creatorBandBbsAuthorized": "BandBBS 資源發佈已授權",
-  "creatorBandBbsAuthorizationRequired": "請另外授權 OronBox 代表你發佈 BandBBS 資源",
   "connect": "連線",
   "legalAndPrivacy": "法律與隱私",
-  "termsTitle": "條款與免責聲明",
+  "termsTitle": "使用者協議",
   "privacyTitle": "隱私權聲明",
   "resourcePublishingTitle": "資源發布協議",
-  "reviewRulesTitle": "資源審核規則",
   "joinQqGroup": "加入 QQ 群",
   "joinQqGroupDesc": "與開發者及其他使用者交流並取得協助",
   "oobeWelcomeSlogan": "一款美觀快速的 VelaOS／ZeppOS／OPPO 穿戴式裝置管理工具，以 Flutter 打造",
@@ -1495,13 +1243,13 @@
   "oobeFeaturePlatformsTitle": "多平台",
   "oobeFeaturePlatformsBody": "可在 Android、Windows、macOS、Linux 與 Web 上使用",
   "oobeOpenSourceTitle": "完全開放原始碼",
-  "oobeOpenSourceBody": "OronBox 用戶端與伺服器均採用 GNU AGPL-3.0，完整原始碼公開",
+  "oobeOpenSourceBody": "OronBox 用戶端與伺服器均採用 AGPL-3.0，完整原始碼公開",
   "oobeAgreementHint": "請閱讀並捲動至底部",
   "oobeAgreeCheckbox": "我已閱讀並同意",
   "oobeDeclineExit": "離開",
   "oobeDeclineWebHint": "你必須接受協議才能繼續；請關閉此頁面",
   "oobeLoginTitle": "連線你的帳號",
-  "oobeLoginBandBbsDesc": "登入 BandBBS 帳號以存取 BandBBS 資源並準備創作者服務",
+  "oobeLoginBandBbsDesc": "登入 BandBBS 帳號以存取社群資源",
   "oobeLoginLocalNote": "Xiaomi 與 Amazfit 登入完全在此裝置上進行\n除 Xiaomi／Amazfit 外，相關資料不會傳送給任何第三方",
   "oobeLoginXiaomiDesc": "登入 Xiaomi 帳號以同步已繫結的 Xiaomi 裝置",
   "oobeLoginHuamiDesc": "登入 Amazfit 帳號以存取 Amazfit 應用程式商店資源",
@@ -1512,52 +1260,17 @@
   "oobeDoneBody": "開始探索 OronBox",
   "settingsReplayOobe": "重新開始導覽",
   "settingsReplayOobeDesc": "再次查看歡迎導覽與初始設定",
-  "creatorConnect": "連線",
-  "commentEmpty": "目前沒有留言",
-  "comments": "留言",
-  "inbox": "收件匣",
-  "inboxLoading": "正在載入訊息",
-  "inboxEmpty": "沒有訊息",
-  "inboxClear": "清除訊息",
-  "inboxClearFailed": "無法清除訊息，請稍後再試",
-  "messageUnknownTitle": "通知",
-  "messageUnknownBody": "無法取得此通知的詳細資料",
-  "messageReviewApprovedTitle": "資源審核已通過",
-  "messageReviewRejectedTitle": "資源需要修改",
-  "messageResourceSuspendedTitle": "資源已下架",
-  "messageResourceFrozenTitle": "資源已凍結",
-  "messageResourceDeletedTitle": "資源已刪除",
-  "messageResourceRestoredTitle": "資源已恢復",
-  "messageAccountBannedTitle": "帳號已停用",
-  "messageAccountUnbannedTitle": "帳號已解除停用",
-  "messageCreatorFrozenTitle": "創作者權限已凍結",
-  "messageCreatorUnfrozenTitle": "創作者權限已恢復",
-  "messageRoleChangedTitle": "帳號角色已變更",
-  "messageRoleUser": "一般使用者",
-  "messageRoleReviewer": "審核員",
-  "messageRoleAdministrator": "管理員",
-  "messageApprovedBody": "你的提交已通過審核",
-  "messageNeedsChangesBody": "審核發現需要修改的問題",
-  "messageReasonBody": "原因：{reason}",
-  "messageReviewNoteBody": "審核意見：{note}",
-  "messageReviewerPrefix": "審核員：{reviewer}",
-  "messageOperatorPrefix": "操作人：{operator}",
-  "messageReferencePrefix": "關聯：{reference}",
-  "messageStatusChangedBody": "該項目的狀態已發生變化",
-  "messageRoleChangedBody": "你的帳號角色已變更為 {role}",
   "cleanPluginsEntry": "外掛程式入口",
   "cleanSourceHuamiAppStore": "Amazfit 應用程式商店",
   "announcementAcknowledge": "知道了",
   "cleanExplore": "資源庫",
-  "cleanInbox": "收件匣",
   "cleanAnnouncements": "公告彈窗",
   "cleanComments": "留言",
   "cleanCreator": "創作者中心",
   "cleanBandBbsLogin": "BandBBS 登入",
-  "cleanGitHubLogin": "GitHub 登入",
   "cleanSourceOronBox": "OronBox 來源",
-  "cleanSourceBandBbs": "BandBBS 來源",
-  "cleanSourceAstroBox": "AstroBox 資源來源",
+  "cleanSourceBandBbs": "BandBBS 社群",
+  "cleanSourceAstroBox": "AstroBox-Repo",
   "cleanExploreEntry": "探索入口",
   "cleanNavigationGroup": "主要導覽",
   "cleanExploreContentGroup": "探索內容",
@@ -1569,59 +1282,7 @@
   "resourceFeatured": "精選",
   "resourceCollection": "合集",
   "resourceCollectionType": "{type}合集",
-  "creatorCollections": "資源合集",
-  "creatorCollectionTag": "合集",
-  "creatorNewCollection": "新增合集",
-  "creatorMoveToCollection": "移至合集",
-  "creatorMoveToCollectionConfirm": "要將選取的 {count} 項資源移至此合集嗎？",
-  "creatorDissolveCollection": "解散合集",
-  "creatorResourceList": "資源",
-  "creatorAdditionalLinks": "其他連結",
-  "creatorAddLink": "新增連結",
-  "creatorLinkTitle": "連結名稱",
-  "creatorLinkUrl": "連結 URL",
-  "creatorCollectionName": "合集名稱",
-  "creatorCollectionSummary": "合集簡介",
-  "creatorCollectionRepresentative": "代表資源",
-  "creatorCollectionDeleteConfirm": "要刪除此合集嗎？其中的資源只會解除繫結",
-  "creatorContentAttributes": "內容屬性",
   "creatorConfirm": "確認",
-  "creatorCollectionAddResource": "加入合集",
-  "creatorCollectionResourceCount": "{count} 項資源",
-  "communityImportSelected": "已選取 {count} 項",
-  "communityImportResultCreated": "已建立草稿",
-  "communityImportResultFailed": "失敗",
-  "communityImportUnsupported": "目前尚未支援匯入此類型",
-  "communityImportDuplicate": "創作者中心中已存在此資源",
-  "communityImportNoArtifacts": "沒有可匯入的資源檔案",
-  "creatorImportExternal": "從其他平台匯入現有資源",
-  "creatorNewResourceDescription": "從 OronBox 建立並維護資源",
-  "creatorNewCollectionDescription": "建立合集以整理相關資源",
-  "creatorImportExternalDescription": "實驗功能：從 BandBBS 或 AstroBox-Repo 匯入現有資源",
-  "creatorImportAlreadyImported": "已匯入並繫結",
-  "creatorImportReviewNotice": "匯入內容可能不完整或辨識錯誤\n提交前請逐一檢查並調整所有欄位",
-  "creatorImportLogTitle": "處理日誌",
-  "communityImportPickerEmpty": "沒有資源",
-  "creatorWizardChooseAction": "建立",
-  "creatorImportSelectTitle": "選擇資源",
-  "creatorImportProgressTitle": "正在匯入",
-  "creatorImportResultTitle": "匯入結果",
-  "creatorImportGitHubHint": "連線 GitHub 以列出你的 AstroBox-Repo 資源",
-  "creatorImportGitHubConnect": "連線 GitHub",
-  "creatorImportStageDetails": "正在取得詳細資料",
-  "creatorImportStageDownloading": "正在下載檔案",
-  "creatorImportStageMedia": "正在處理圖片",
-  "creatorImportStageUploading": "正在建立草稿",
-  "creatorImportContinue": "匯入其他資源",
-  "creatorImportPartialFailureTitle": "部分資源讀取失敗",
-  "creatorImportPartialFailureMessage": "{count} 項資源讀取失敗\n你可以重試失敗項目，或繼續匯入已成功讀取的資源",
-  "creatorImportRetryFailed": "重試失敗項目",
-  "creatorImportContinuePartial": "仍然繼續",
-  "creatorImportWarnings": "{count} 個警告",
-  "creatorDeleteExternalBandbbs": "同時刪除 BandBBS 資源",
-  "creatorDeleteExternalAstrobox": "同時向 AstroBox-Repo 提交刪除 PR",
-  "creatorDeleteExternalWarning": "外部刪除無法復原",
-  "creatorDeletePrSubmitted": "已提交刪除 PR",
   "githubCdnFallback": "GitHub 請求失敗，正在透過 {cdn} 重試",
   "deviceConnectBle": "透過 BLE 連線",
   "deviceConnectBtClassic": "透過 Bluetooth Classic 連線",
@@ -1633,10 +1294,6 @@
   "updateNoApkForAbi": "沒有適用於 ABI {abi} 的 APK",
   "cleanUpdateGroup": "更新",
   "cleanCheckUpdates": "啟動時檢查更新",
-  "creatorImportNoticeTitle": "匯入現有資源",
-  "creatorImportNoticeMessage": "支援多部裝置的資源可能已發佈至 BandBBS 的多個分區\n匯入時可以選取多個 BandBBS 項目，但請只選擇同一項資源\n點擊「匯入」會將選取的項目合併為一項資源\n如果匯入失敗，可以開啟對應草稿並刪除\n刪除草稿不會刪除其他平台上已繫結的資源",
-  "creatorImportNoticeConfirm": "繼續匯入",
-  "creatorImportSameResourceHint": "每次匯入請只選擇同一項資源",
   "deviceHealthTitle": "運動健康",
   "deviceHealthDescription": "同步裝置上的活動與睡眠資料",
   "deviceHealthSyncCardTitle": "健康資料",
@@ -1744,15 +1401,7 @@
   "wifiPasswordInputPlaceholder": "請輸入 Wi-Fi 密碼",
   "wifiConnectButton": "連線",
   "wifiCancelButton": "取消",
-  "creatorFullVersionExternalPurchase": "需要外部購買",
-  "creatorExternalPurchaseDescription": "為資源新增購買連結\nBandBBS 聯發使用「第三方購買」，付款事務由你自行處理",
-  "creatorExternalPurchaseLink": "購買連結",
-  "creatorExternalPurchaseAmount": "金額（CNY）",
-  "creatorExternalPurchaseLinkRequired": "請輸入有效的外部購買連結",
-  "creatorExternalPurchaseAmountRequired": "請輸入有效的 CNY 金額",
   "resourcePurchaseFullVersion": "外部購買",
-  "creatorBandBbsOverwritePrevious": "覆蓋上次提交",
-  "creatorBandBbsOverwritePreviousDescription": "建立新版本後刪除米壇上一次提交的版本",
   "deviceHealthAutoSyncTitle": "自動同步運動健康資料",
   "deviceHealthAutoSyncDescription": "同步裝置資料時自動同步運動健康資料",
   "weatherAutoSyncTitle": "自動同步天氣資料",
@@ -1916,6 +1565,60 @@
       "minutes": {}
     }
   },
+  "deviceHealthVitalitySevenDayTotal": "近 7 日累計",
+  "deviceHealthVitalityNextTarget": "下一目標",
+  "deviceHealthMinutes": "{minutes} 分鐘",
+  "@deviceHealthMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "deviceHealthDurationHoursMinutes": "{hours}小時{minutes}分",
+  "@deviceHealthDurationHoursMinutes": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
+  "deviceHealthDurationHours": "{hours}小時",
+  "@deviceHealthDurationHours": {
+    "placeholders": {
+      "hours": {}
+    }
+  },
+  "deviceHealthDurationMinutes": "{minutes}分",
+  "@deviceHealthDurationMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
+  "deviceHealthPeriodDay": "{year}年{month}月{day}日",
+  "@deviceHealthPeriodDay": {
+    "placeholders": {
+      "year": {},
+      "month": {},
+      "day": {}
+    }
+  },
+  "deviceHealthPeriodWeek": "{year}年{week}週",
+  "@deviceHealthPeriodWeek": {
+    "placeholders": {
+      "year": {},
+      "week": {}
+    }
+  },
+  "deviceHealthPeriodMonth": "{year}年{month}月",
+  "@deviceHealthPeriodMonth": {
+    "placeholders": {
+      "year": {},
+      "month": {}
+    }
+  },
+  "deviceHealthRouteShowSketch": "切換至向量簡圖",
+  "deviceHealthRouteShowMap": "切換至街道底圖",
+  "deviceHealthRouteRecenter": "重新置中",
+  "deviceHealthRouteStartMark": "起",
+  "deviceHealthRouteFinishMark": "終",
   "deviceHealthLatestHeartRate": "最近心率",
   "deviceHealthLatestBloodOxygen": "最近血氧",
   "deviceHealthLatestStress": "最近壓力",
@@ -1935,62 +1638,6 @@
       "count": {}
     }
   },
-  "creatorAccounts": "帳號",
-  "creatorPendingItems": "待處理事項",
-  "creatorResourceStatus": "資源狀態",
-  "creatorOverview": "概覽",
-  "creatorManage": "管理",
-  "creatorManageUnavailable": "管理功能暫不可用",
-  "creatorReviewTab": "審核",
-  "creatorReviewQueue": "審核清單",
-  "creatorReviewStatus": "審核狀態",
-  "creatorReviewActive": "進行中",
-  "creatorReviewChangesRequested": "需要修改",
-  "creatorReviewDeclined": "已拒絕",
-  "creatorReviewClosed": "已關閉",
-  "creatorReviewFixedPending": "已修復待複核",
-  "creatorNoPendingReviews": "暫無待審核",
-  "creatorNoReviews": "暫無審核",
-  "creatorNeedsChanges": "需要修改",
-  "creatorConnected": "已連接",
-  "creatorNotConnected": "未連接",
-  "creatorCenterExitTitle": "結束創作者中心",
-  "creatorCenterExitMessage": "確定要結束創作者中心嗎？",
-  "creatorEditComment": "編輯評論",
-  "creatorReply": "回覆",
-  "creatorReplyingTo": "正在回覆 #{id}",
-  "@creatorReplyingTo": {
-    "placeholders": {
-      "id": {}
-    }
-  },
-  "creatorReplyPrefix": "回覆 #{id}：",
-  "@creatorReplyPrefix": {
-    "placeholders": {
-      "id": {}
-    }
-  },
-  "creatorSupplement": "補充說明",
-  "creatorModifyResource": "修改資源",
-  "creatorAstroBoxReview": "AstroBox-Repo 審核",
-  "creatorGithubPr": "GitHub 儲存庫與 PR",
-  "creatorApplyChanges": "套用修改",
-  "creatorUpdatedAt": "更新時間",
-  "creatorSubmittedAt": "提交時間",
-  "creatorPublicationStatus": "發佈狀態",
-  "creatorStageInfo": "編輯資訊",
-  "creatorStageFiles": "檔案綁定",
-  "creatorStagePublish": "發佈設定",
-  "creatorNextStep": "下一步",
-  "creatorWatchfaceMissingId": "錶盤辨識失敗或全為零：錶盤缺少 ID，無法上傳",
-  "creatorWatchfaceZeroIdTitle": "偵測到錶盤 ID 全為零，請修改後上傳",
-  "creatorWatchfacePayloadTooShort": "錶盤檔案過小，無法寫入 ID 欄位",
-  "creatorQuickAppMissingPackage": "快應用辨識失敗：快應用缺少套件名稱，無法上傳",
-  "creatorVelajsDefaultPackage": "偵測到快應用套件名為 com.application.watch.demo，這是 VelaJS 專案預設套件名，請先修改後再上傳",
-  "creatorFilteredSupport": "過濾支援",
-  "creatorSkippedPublication": "略過發佈",
-  "creatorAstroBoxUnsupportedDevicesNotice": "勾選的部分支援裝置暫不支援同步發佈到 AstroBox-Repo，將會過濾這部分裝置的支援宣告",
-  "creatorBandBbsUnsupportedDevicesNotice": "勾選的部分支援裝置暫不支援同步發佈到米壇社群，將會略過這部分裝置的發佈",
   "errorSppBondRemovalFailed": "無法移除裝置的藍牙配對\n請在手機藍牙設定中取消配對後再試",
   "viewAllResources": "查看全部",
   "deviceHealthMinimum": "最低",
@@ -2008,49 +1655,7 @@
   "deviceHealthDebugImportFailed": "無法匯入活動檔案：{error}",
   "scanQrCode": "掃描 QR 碼",
   "deviceSwitchQrImport": "掃描分享 QR 碼匯入現有裝置",
-  "creatorCollectionReplacePendingDescription": "提交後將取代待審版本\n已上線版本不受影響",
-  "creatorCollectionNoMatchingResources": "暫無同類型資源\n請先在創作者中心建立資源",
   "errorRequestTimeout": "請求逾時，請重試",
-  "creatorCollectionReplacePendingTitle": "替換待審版本？",
-  "creatorCollectionReplaceAndSubmit": "替換並提審",
-  "creatorCollectionCreateTitle": "建立合集",
-  "creatorCollectionEditTitle": "編輯合集",
-  "creatorCollectionCurrentRevision": "線上版本：{number}",
-  "@creatorCollectionCurrentRevision": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorCollectionPendingRevision": "待審版本：{number}",
-  "@creatorCollectionPendingRevision": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorCollectionHistory": "查看／參考歷史版本",
-  "creatorCollectionBody": "正文（Markdown）",
-  "creatorMediaIcon": "圖示",
-  "creatorMediaCover": "封面",
-  "creatorMediaUnset": "未設定",
-  "creatorMediaSet": "已設定",
-  "creatorCollectionMemberOrder": "成員順序與代表資源",
-  "creatorCollectionMemberUnavailable": "資源無法使用，請移除",
-  "creatorCollectionSetRepresentative": "設為代表資源",
-  "creatorCollectionAddMember": "新增成員",
-  "creatorImageReadFailed": "無法讀取圖片",
-  "creatorImageProcessFailed": "無法處理圖片",
-  "creatorPublicationRetry": "重試發布",
-  "creatorTermsLoadFailed": "發布條款載入失敗",
-  "creatorReviewItems": "整改項",
-  "creatorReviewFixReplied": "已回覆修正",
-  "creatorReviewReplyFix": "回覆修正",
-  "creatorTermsUpdated": "資源發布條款已更新",
-  "creatorPublishingLater": "暫不發布",
-  "creatorTermsAgree": "已閱讀並同意",
   "updateAssetUnavailable": "此版本沒有適用於目前平台的安裝包",
   "legalDocumentUnavailable": "文件暫時無法使用，請重試",
   "deviceImportTitle": "匯入裝置",
@@ -2270,38 +1875,6 @@
   "privateStateAccessPromptTitle": "OronBox 需要存取系統安全儲存保護的帳號憑據",
   "privateStateAccessPromptMacOs": "若出現系統授權彈窗，請輸入使用者密碼並點擊「始終允許」以避免重複提示",
   "privateStateAccessPromptLinux": "若出現系統解鎖彈窗，請輸入使用者密碼解鎖金鑰圈",
-  "creatorSubmissionPreview": "檢視提交預覽",
-  "creatorResourceBinding": "資源關聯",
-  "creatorPublicationIdentity": "發布帳號",
-  "creatorPublicationRange": "本次發布",
-  "creatorNewPublication": "首次發布",
-  "creatorUpdatePublication": "更新已有資源",
-  "creatorAppendSubmission": "追加至 PR #{number}",
-  "@creatorAppendSubmission": {
-    "placeholders": {
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorPublicationExcludedDevices": "暫不發布到這些裝置：{devices}",
-  "@creatorPublicationExcludedDevices": {
-    "placeholders": {
-      "devices": {
-        "type": "String"
-      }
-    }
-  },
-  "creatorBackToEdit": "返回修改",
-  "creatorPackageVersionCodeMissing": "安裝套件缺少有效的版本代碼，請重新打包後上傳",
-  "creatorReopenSubmission": "請求重新審核",
-  "creatorReopenRequested": "已請求重新審核",
-  "creatorFixesForSubmission": "本次已修復的問題",
-  "creatorFixNote": "修復說明",
-  "creatorNameRequired": "請填寫資源名稱",
-  "creatorSummaryRequired": "請填寫資源簡介",
-  "creatorSubmitForReview": "提交審核",
-  "creatorAstroBoxPRBody": "PR 說明（選填）",
   "autoBackupTitle": "定時備份",
   "autoBackupDescription": "定期將應用程式資料備份並儲存至系統文件目錄",
   "autoBackupEnabled": "啟用定時備份",
@@ -2382,11 +1955,11 @@
       }
     }
   },
-  "settingsMiAccountRegion": "伺服器區域",
+  "settingsMiAccountRegion": "小米運動健康地區",
   "settingsMiAccountRegionCn": "中國大陸 (CN)",
   "settingsMiAccountRegionDe": "歐洲 (DE)",
   "settingsMiAccountRegionRu": "俄羅斯 (RU)",
-  "settingsMiAccountRegionSg": "全球 / 新加坡 (SG)",
+  "settingsMiAccountRegionSg": "全球 / 新加坡（含港澳台）",
   "settingsMiAccountRegionUs": "美洲 (US)",
   "settingsMiAccountRegionIn": "印度 (IN)",
   "alarmManagementTitle": "鬧鐘管理",
@@ -2441,6 +2014,9 @@
   "externalOpenFailed": "無法開啟瀏覽器",
   "resourceAstroBoxPurchaseTitle": "此檔案需要購買或授權",
   "resourceAstroBoxPurchaseMessage": "此資源透過 AstroBox Creator Console 加密上傳\n需購買或取得授權後才能解密\n請改用 AstroBox 開啟",
+  "resourceAstroBoxCompatibilityTitle": "加密資源相容性提示",
+  "resourceAstroBoxCompatibilityMessage": "目前尚未支援 AstroBox 新版加密資源\n若安裝失敗，可嘗試使用 AstroBox",
+  "resourceAstroBoxCompatibilityContinue": "繼續安裝",
   "resourceAstroBoxAccessCheckFailed": "無法確認此檔案的存取狀態\n請重試",
   "resourceAstroBoxDecryptionFailed": "檔案解密失敗\n請重試",
   "appDataClearPluginCacheDescription": "清除外掛快取和暫存檔案\n需要時會重新產生或下載",
@@ -2516,8 +2092,6 @@
   "deviceNotificationSyncDescription": "將所選應用程式的通知同步到此裝置",
   "deviceNotificationApps": "同步的應用程式",
   "deviceNotificationAppsEmpty": "找不到應用程式",
-  "updateReminderInbox": "訊息匣通知",
-  "inboxNotificationUnread": "您有未讀訊息",
   "notificationPermissionsSection": "通知權限",
   "notificationPermissionDisplay": "顯示通知",
   "notificationPermissionRead": "讀取通知",
@@ -2856,29 +2430,14 @@
   "resourceRecommendations": "推薦安裝",
   "resourceSensitiveContent": "敏感內容",
   "resourceSensitiveContinue": "繼續查看",
-  "resourceUnlink": "解除綁定",
-  "resourceDelisted": "已下架",
-  "resourceUnlinkConfirm": "解除綁定後停止聯發\n米壇已發布的資源會保留",
-  "resourceDeleteLinkedConfirm": "將刪除米壇已發布的資源並解除關聯\n此操作無法復原",
   "resourceExtensionSettings": "擴充設定",
   "resourceExtensionInvalid": "請輸入有效的 JSON 物件",
-  "creatorGitHubDeviceCode": "GitHub 授權碼",
-  "creatorCopyAndContinue": "複製並繼續",
   "pluginPermissionTcp": "建立 TCP 連線",
   "pluginPermissionTcpListen": "監聽 TCP 連線",
   "pluginPermissionUdp": "使用 UDP",
   "pluginPermissionLan": "存取本機與區域網路",
   "pluginRetiredFormat": "格式已停用",
-  "creatorRequestDelisting": "提交下架申請",
-  "creatorSubmitPlugin": "提交外掛",
-  "creatorPluginSubmitted": "外掛已提交",
-  "creatorNoPlugins": "暫無已上架的外掛",
   "creatorAstroBoxAccount": "AstroBox",
-  "creatorAstroBoxAccountDescription": "未登入",
-  "creatorAccountName": "使用者名稱",
-  "creatorAccountPassword": "密碼",
-  "creatorEncryptPackages": "加密新上傳的檔案",
-  "creatorEncryptPackagesDescription": "需要 AstroBox Creator Plus 或 Creator Pro 權益",
   "creatorAstroBoxLoginRequired": "請先登入 AstroBox",
   "creatorPeriodAll": "全部時間",
   "creatorPeriod7": "過去 7 天",
@@ -2887,31 +2446,22 @@
   "creatorOverviewLogin": "登入 AstroBox 後查看統計",
   "creatorTodayDownloads": "今日下載",
   "creatorWeekDownloads": "本週下載",
-  "creatorPublishedCount": "已發布資源",
   "creatorTopResource": "下載最多的資源",
   "creatorTopDevice": "下載最多的裝置",
   "creatorResourceDistribution": "資源下載分布",
   "creatorDeviceDistribution": "裝置下載分布",
   "creatorStatisticsUnavailable": "此帳號暫不可查看分布統計",
-  "creatorGitHubLogin": "GitHub 登入",
-  "creatorChooseLoginMethod": "請選擇登入方式",
+  "creatorAstroBoxLogout": "登出 AstroBox",
+  "creatorAstroBoxSigningIn": "登入中",
   "creatorAstroBoxLogin": "登入 AstroBox",
   "resourceRecommendationsMessage": "此資源的作者設定了需要您同時安裝以下資源",
   "resourceRequiredInstall": "強制安裝",
   "resourceContinue": "繼續",
-  "creatorAddRecommendation": "新增推薦",
-  "creatorTranslations": "多語言資料",
-  "creatorTrialFiles": "試用檔案",
   "creatorUnsupportedInstall": "暫不支援此安裝方式",
   "creatorPluginInstallNotice": "此資源需要透過外掛安裝",
   "creatorLocalDrafts": "創作者草稿",
   "creatorLocalDraftsDescription": "本機儲存的草稿和相關檔案",
-  "creatorUploadRepository": "上傳檔案",
-  "creatorUploadComplete": "檔案已上傳",
-  "creatorUploadConfirm": "將檔案上傳至你的 GitHub 倉庫\n上傳完成後可提交審核",
-  "creatorAuthorizationWaiting": "請在網頁完成登入",
   "creatorDayChange": "較昨日變化",
-  "githubDeviceFlowUnavailableWeb": "目前瀏覽器不支援 Device Flow\n請選擇 OAuth 登入",
   "resourceUpdateLogs": "更新說明",
   "pluginRetiredInstallNotice": "此外掛格式已停用\n無法安裝此外掛",
   "canopusManagerTitle": "Canopus 管理器未响應",
@@ -2981,22 +2531,6 @@
   },
   "canopusRetryActivate": "重試激活",
   "canopusRestartTitle": "需要重啟設備",
-  "canopusRestartEnabled": "模塊 {name} 已啟用\n請重啟設備，使更改生效",
-  "@canopusRestartEnabled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "canopusRestartInstalled": "已安装 {name}\n請重啟設備，使更改生效",
-  "@canopusRestartInstalled": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "canopusManualRestartEnabled": "模塊 {name} 已啟用\n請手動重新啟動裝置，使更改生效",
   "@canopusManualRestartEnabled": {
     "placeholders": {
@@ -3018,6 +2552,7 @@
   "canopusTargetMismatch": "此模塊没有适用于當前設備目標的安装文件",
   "canopusTransferTimeout": "模塊傳輸超時\n請保持設備连接，然後重試",
   "canopusRejected": "設備未能安装此模塊",
+  "canopusResponseInvalid": "Canopus 傳回的資料異常\n請重新啟動裝置後重試",
   "canopusTargetDetails": "當前設備目標：{target}\n模塊支持的設備目標：{targets}",
   "@canopusTargetDetails": {
     "placeholders": {
@@ -3030,11 +2565,6 @@
     }
   },
   "canopusIncompatible": "此模塊與設備的 Canopus 不兼容",
-  "canopusRestartDevice": "重新啟動裝置",
-  "creatorMetadataUnavailable": "資源詳情載入失敗，點擊重試",
-  "creatorUploadChanged": "內容已修改\n請重新上傳後再提交審核",
-  "creatorRecommendationsEmpty": "暫無符合的內容",
-  "creatorTrialFileSelected": "已選擇檔案",
   "pluginPythonDownloadTitle": "下載 Python 執行環境",
   "pluginPythonDownloadMessage": "執行此外掛需要 Python 執行環境\n下載大小約 14.8 MiB\n下載後可供所有 Python 外掛使用",
   "pluginRuntimeDownloadFailed": "執行階段準備失敗",
@@ -3102,9 +2632,7 @@
   "unofficialBuildTitle": "非官方建置",
   "unofficialBuildMessage": "此版本並非由 OronBox 官方發布\n請確認你信任它的來源",
   "unofficialBuildUnavailable": "以下功能無法使用",
-  "unofficialFeatureBandBbs": "BandBBS 帳號登入與聯合發布",
   "unofficialFeatureBandBbsLogin": "BandBBS 帳號登入",
-  "unofficialFeatureBandBbsPublish": "BandBBS 聯合發布",
   "unofficialFeatureFirmware": "小米韌體線上目錄",
   "unofficialFeatureOPlus": "OPPO 登入與雲端裝置同步",
   "unofficialFeatureOfficialOnly": "{feature}僅在官方版本中提供",

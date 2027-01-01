@@ -16,7 +16,6 @@ abstract final class LegalAgreements {
   static SharedPrefsService get _prefs => SharedPrefsService.instance;
   static String canonical(String id) => switch (id) {
     'publishing' => 'resource-publishing',
-    'review_rules' => 'review-rules',
     _ => id,
   };
   static Map<String, Object?> _manifest() {
@@ -31,7 +30,7 @@ abstract final class LegalAgreements {
   }
 
   static int bundledRevision(String id) => switch (canonical(id)) {
-    'terms' || 'privacy' || 'resource-publishing' || 'review-rules' => 4,
+    'terms' || 'privacy' || 'resource-publishing' => 5,
     _ => 1,
   };
 

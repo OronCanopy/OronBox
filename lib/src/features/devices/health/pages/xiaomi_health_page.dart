@@ -305,7 +305,7 @@ class _HealthPageState extends ConsumerState<HealthPage> {
           if (_loading && data == null)
             const SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
+              child: Center(child: LoadingIndicator()),
             )
           else
             SliverToBoxAdapter(
@@ -459,7 +459,7 @@ class _HealthPageState extends ConsumerState<HealthPage> {
           metric: metric,
           title: title,
           icon: icon,
-          color: context.appColors.info,
+          color: healthMetricColor(context, metric),
           summaryValue: null,
           unit: unit,
           detail: '',

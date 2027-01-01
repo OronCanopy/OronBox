@@ -21,6 +21,11 @@ import 'package:oronbox/src/app/window/debug_window_preference.dart';
 import 'package:oronbox/src/app/window/window_launch_spec.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
+import 'package:oronbox/src/commands/command_protocol.dart';
+
+import 'window_command_bus.dart';
+
+import 'package:oronbox/src/app/integrations/app_link_handler.dart';
 
 nativeapi.Window? _mainWindow;
 nativeapi.Window? _secondaryWindow;
@@ -154,6 +159,15 @@ class _DesktopWindowHostState extends ConsumerState<DesktopWindowHost> {
   void initState() {
     super.initState();
     if (_isDesktop) {
+      _coordinator.host = ref.read(applicationHostProvider);
+      if (isDebugWindowEnabled() &&
+          !ref.read(initialDeepLinksProvider).contains('--nogui')) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (mounted && !await openDebugWindow()) {
+            await setDebugWindowEnabled(false);
+          }
+        });
+      }
       _lifecycleListener = AppLifecycleListener(
         onExitRequested: () async {
           unawaited(_exitApplication());
@@ -229,6 +243,7 @@ class _DesktopWindowHostState extends ConsumerState<DesktopWindowHost> {
       if (_windowListenerId case final listener?) {
         _mainWindow?.removeListener(listener);
       }
+      _coordinator.host = null;
       _onUnsupportedWindowClose = null;
       _disposeTray();
     }
@@ -446,6 +461,9 @@ class _SecondaryWindowHostState extends State<SecondaryWindowHost> {
 bool get supportsSecondaryWindows =>
     Platform.isLinux || Platform.isMacOS || Platform.isWindows;
 
+OronBoxCommandBus secondaryWindowBus(WindowLaunchSpec spec) =>
+    WindowCommandBus(spec.storageKey);
+
 final _coordinator = _WindowCoordinator();
 
 final _pendingPrimaryLaunchArguments = <List<String>>[];
@@ -621,6 +639,8 @@ Future<void> reportSecondaryWindowBounds({
 }
 
 class _WindowCoordinator {
+  OronBoxCommandBus? host;
+  final _bridges = <String, WindowCommandBridge>{};
   final Map<String, WindowController> _controllers = {};
   StreamSubscription<void>? _windowsChangedSub;
   bool _initialized = false;
@@ -636,9 +656,12 @@ class _WindowCoordinator {
     try {
       final all = await WindowController.getAll();
       final activeIds = all.map((c) => c.windowId).toSet();
-      _controllers.removeWhere(
-        (key, controller) => !activeIds.contains(controller.windowId),
-      );
+      for (final entry in _controllers.entries.toList()) {
+        if (!activeIds.contains(entry.value.windowId)) {
+          _controllers.remove(entry.key);
+          unawaited(_bridges.remove(entry.key)?.close());
+        }
+      }
     } catch (_) {}
   }
 
@@ -657,10 +680,18 @@ class _WindowCoordinator {
         return true;
       } catch (_) {
         _controllers.remove(key);
+        await _bridges.remove(key)?.close();
       }
     }
 
     try {
+      if (role != 'webview') {
+        final mainHost = host;
+        if (mainHost == null || _bridges.containsKey(key)) return false;
+        final bridge = WindowCommandBridge(mainHost, targetId);
+        _bridges[key] = bridge;
+        await bridge.start();
+      }
       final payload = jsonEncode({
         'role': role,
         if (targetId != null) 'targetId': targetId,
@@ -668,10 +699,11 @@ class _WindowCoordinator {
       final controller = await WindowController.create(
         WindowConfiguration(arguments: payload, hiddenAtLaunch: true),
       );
-      _controllers[key] = controller;
       await controller.show();
+      _controllers[key] = controller;
       return true;
     } catch (_) {
+      await _bridges.remove(key)?.close();
       return false;
     }
   }
@@ -682,6 +714,7 @@ class _WindowCoordinator {
     try {
       await controller.invokeMethod('close');
     } catch (_) {}
+    await _bridges.remove(key)?.close();
     return true;
   }
 
@@ -700,6 +733,8 @@ class _WindowCoordinator {
         await controller.invokeMethod('close');
       } catch (_) {}
     }
+    await Future.wait(_bridges.values.map((bridge) => bridge.close()));
+    _bridges.clear();
     await _windowsChangedSub?.cancel();
     _windowsChangedSub = null;
     _initialized = false;

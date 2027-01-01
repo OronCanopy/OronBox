@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:segmented_list/tile/abstract_segmented_tile.dart';
 import 'package:segmented_list/tile/segmented_tile_info.dart';
@@ -139,6 +140,9 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
     },
   );
 
+  bool get _interactive =>
+      enabled && (onPressed != null || onToggle != null || onChanged != null);
+
   @override
   Widget build(BuildContext context) {
     final settingsTileInfo = SegmentedTileInfo.of(context);
@@ -148,12 +152,14 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(settingsTileInfo.isTopTile ? radius : 3),
-            bottom: Radius.circular(settingsTileInfo.isBottomTile ? radius : 3),
-          ),
-          child: buildTileContent(context),
+        _TileSurface(
+          outerRadius: radius,
+          isTopTile: settingsTileInfo.isTopTile,
+          isBottomTile: settingsTileInfo.isBottomTile,
+          selected: tileType == SettingsTileType.radioTile &&
+              groupValue == radioValue,
+          interactive: _interactive,
+          builder: buildTileContent,
         ),
         if (settingsTileInfo.needDivider) SizedBox(height: 2),
       ],
@@ -162,7 +168,7 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
 
   Widget buildLeading(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 16.0),
+      padding: const EdgeInsetsDirectional.only(start: 16.0),
       child: IconTheme.merge(
         data: IconThemeData(
           color: enabled
@@ -179,8 +185,8 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
     final inheritedTextStyle = DefaultTextStyle.of(context).style;
 
     return Padding(
-      padding: EdgeInsetsDirectional.symmetric(
-        vertical: description != null ? 17 : 24,
+      padding: const EdgeInsetsDirectional.symmetric(
+        vertical: 10,
         horizontal: 16,
       ),
       child: Column(
@@ -222,24 +228,21 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
       children: [
         if (trailing != null)
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsetsDirectional.only(end: 16),
             child: trailing!,
           ),
         if (tileType == SettingsTileType.switchTile)
           Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Transform.scale(
-              scale: 0.85,
-              child: Switch(
-                thumbIcon: thumbIcon,
-                value: initialValue ?? true,
-                onChanged: (enabled) ? onToggle : null,
-              ),
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: Switch(
+              thumbIcon: thumbIcon,
+              value: initialValue ?? true,
+              onChanged: (enabled) ? onToggle : null,
             ),
           ),
         if (tileType == SettingsTileType.checkboxTile)
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsetsDirectional.only(end: 12),
             child: Checkbox(
               tristate: true,
               value: initialValue,
@@ -248,7 +251,7 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
           ),
         if (tileType == SettingsTileType.radioTile)
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsetsDirectional.only(end: 12),
             child: Icon(
               groupValue == radioValue
                   ? Icons.radio_button_checked
@@ -258,7 +261,7 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
           ),
         if (value != null)
           Padding(
-            padding: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsetsDirectional.only(end: 16),
             child: DefaultTextStyle(
               style: inheritedTextStyle.merge(TextStyle(
                 color: enabled
@@ -274,19 +277,26 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
     );
   }
 
-  Widget buildTileContent(BuildContext context) {
+  Widget buildTileContent(
+    BuildContext context,
+    BorderRadius borderRadius,
+    WidgetStatesController statesController,
+  ) {
     final theme = Theme.of(context);
     // You need to wrap Ink widgets with Material to clip it properly.
     return Material(
       color: theme.cardTheme.color ?? theme.colorScheme.surfaceContainerHighest,
+      borderRadius: borderRadius,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
+        statesController: statesController,
         splashFactory: tileType == SettingsTileType.checkboxTile
             ? NoSplash.splashFactory
             : null,
         overlayColor: tileType == SettingsTileType.checkboxTile
             ? const WidgetStatePropertyAll(Colors.transparent)
             : null,
-        onTap: (enabled)
+        onTap: _interactive
             ? () {
                 if (onPressed != null) {
                   onPressed!.call(context);
@@ -307,25 +317,15 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
                 }
               }
             : null,
-        mouseCursor: SystemMouseCursors.click,
-        child: Row(
-          children: [
+        mouseCursor:
+            _interactive ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: description == null ? 56 : 72),
+          child: Row(children: [
             if (leading != null) buildLeading(context),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: buildTitle(context)),
-                      buildTrailing(context),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
+            Expanded(child: buildTitle(context)),
+            buildTrailing(context),
+          ]),
         ),
       ),
     );
@@ -337,5 +337,79 @@ class SegmentedTile<T> extends AbstractSegmentedTile {
       return shape.borderRadius.resolve(TextDirection.ltr).topLeft.x;
     }
     return Theme.of(context).useMaterial3 ? 16 : 10;
+  }
+}
+
+/// Rounds the inner corners of a tile while it is hovered, pressed or selected.
+class _TileSurface extends StatefulWidget {
+  const _TileSurface({
+    required this.outerRadius,
+    required this.isTopTile,
+    required this.isBottomTile,
+    required this.selected,
+    required this.interactive,
+    required this.builder,
+  });
+
+  final double outerRadius;
+  final bool isTopTile;
+  final bool isBottomTile;
+  final bool selected;
+  final bool interactive;
+  final Widget Function(BuildContext, BorderRadius, WidgetStatesController)
+      builder;
+
+  @override
+  State<_TileSurface> createState() => _TileSurfaceState();
+}
+
+class _TileSurfaceState extends State<_TileSurface> {
+  final _states = WidgetStatesController();
+  double? _builtRadius;
+
+  @override
+  void initState() {
+    super.initState();
+    _states.addListener(_handleStatesChanged);
+  }
+
+  // The ink well also reports states while it is being rebuilt.
+  void _handleStatesChanged() {
+    if (_innerRadius == _builtRadius) return;
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      scheduler.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _states.dispose();
+    super.dispose();
+  }
+
+  double get _innerRadius {
+    if (widget.selected) return widget.outerRadius;
+    if (!widget.interactive) return 4;
+    if (_states.value.contains(WidgetState.pressed)) return widget.outerRadius;
+    return _states.value.contains(WidgetState.hovered) ? 12 : 4;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = _builtRadius = _innerRadius;
+    return widget.builder(
+      context,
+      BorderRadius.vertical(
+        top: Radius.circular(widget.isTopTile ? widget.outerRadius : inner),
+        bottom:
+            Radius.circular(widget.isBottomTile ? widget.outerRadius : inner),
+      ),
+      _states,
+    );
   }
 }

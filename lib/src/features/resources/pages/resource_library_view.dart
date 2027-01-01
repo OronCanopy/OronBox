@@ -1,33 +1,37 @@
 import 'dart:async';
 
-import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
+import 'package:oronbox/src/app/widgets/app_refresh_indicator.dart';
+import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
+import 'package:oronbox/src/app/widgets/page_section_switch.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
 import 'package:oronbox/src/core/providers/app_settings_providers.dart';
 import 'package:oronbox/src/core/services/shared_prefs_service.dart';
-import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/data/bandbbs/bandbbs_resource_provider.dart';
+import 'package:oronbox/src/data/community/community_source.dart';
 import 'package:oronbox/src/device/core/device_kind.dart';
-import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
 import 'package:oronbox/src/device/core/device_profile.dart';
-import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
+import 'package:oronbox/src/device/xiaomi/xiaomi_device_catalog.dart';
 import 'package:oronbox/src/features/accounts/application/host_accounts.dart';
 import 'package:oronbox/src/features/accounts/services/bandbbs_auth_service.dart';
+import 'package:oronbox/src/features/devices/controllers/device_manager.dart';
 import 'package:oronbox/src/features/resources/application/resource_catalog_providers.dart';
 import 'package:oronbox/src/features/resources/controllers/resource_filter_controller.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
 import 'package:oronbox/src/features/resources/widgets/bandbbs_category_sidebar.dart';
 import 'package:oronbox/src/features/resources/widgets/bandbbs_resource_card.dart';
+import 'package:oronbox/src/features/resources/widgets/community_source_icon.dart';
 import 'package:oronbox/src/features/resources/widgets/resource_card.dart';
+import 'package:oronbox/src/features/resources/widgets/resource_filter_row.dart';
 
 typedef _ResourceCard = ResourceCard;
 
@@ -72,7 +76,7 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
     super.initState();
     _layoutAnimation = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 360),
+      duration: Durations.medium3,
     );
     _scrollController.addListener(_onScroll);
     _searchFocus.addListener(() {
@@ -328,8 +332,8 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeInOut,
+                          duration: Durations.short4,
+                          curve: Easing.standard,
                           width: expanded ? 260 : 0,
                           clipBehavior: Clip.hardEdge,
                           decoration: const BoxDecoration(),
@@ -359,19 +363,22 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
     required bool showLayoutToggle,
   }) {
     final colors = Theme.of(context).colorScheme;
-    final compact = MediaQuery.sizeOf(context).width < 600;
     final toolbarButtonStyle = IconButton.styleFrom(
-      backgroundColor: colors.surfaceContainerHigh,
+      minimumSize: Size.square(searchBarConstraints(context).minHeight),
+      backgroundColor: colors.surfaceBright,
       foregroundColor: colors.onSurfaceVariant,
       hoverColor: colors.surfaceContainerHighest,
       highlightColor: colors.surfaceContainerHighest,
     );
     return PageContainer(
-      padding: EdgeInsets.symmetric(
-        horizontal: StyleConstants.pagePadding,
-        vertical: compact ? 10 : StyleConstants.pagePadding,
+      padding: const EdgeInsets.fromLTRB(
+        StyleConstants.pagePadding,
+        0,
+        StyleConstants.pagePadding,
+        StyleConstants.cardSpace,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -386,19 +393,21 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
               ],
               Expanded(
                 child: SearchBar(
-                  constraints: BoxConstraints.tightFor(
-                    height: compact ? 48 : 56,
-                  ),
+                  constraints: searchBarConstraints(context),
+                  padding: const MaterialStatePropertyAll(EdgeInsets.zero),
                   enabled: capabilities.search,
-                  elevation: const WidgetStatePropertyAll(0),
                   controller: _searchController,
                   focusNode: _searchFocus,
                   hintText: l10n.search,
-                  leading: const Icon(Icons.search),
+                  leading: const SizedBox(
+                    width: kMinInteractiveDimension,
+                    child: Icon(Icons.search),
+                  ),
                   trailing: [
                     if (_searchText.isNotEmpty)
                       IconButton(
                         icon: const Icon(Icons.clear),
+                        tooltip: l10n.clear,
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _searchText = '');
@@ -421,7 +430,7 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
                       : l10n.resourceGridView,
                   onPressed: _toggleLayout,
                   icon: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 140),
+                    duration: Durations.short4,
                     transitionBuilder: (child, animation) =>
                         FadeTransition(opacity: animation, child: child),
                     child: Icon(
@@ -433,7 +442,7 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
               ],
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: StyleConstants.cardSpace),
           const _FilterBar(),
         ],
       ),
@@ -447,7 +456,7 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
     CommunitySourceId source, {
     required bool gridView,
   }) {
-    return RefreshIndicator(
+    return AppRefreshIndicator(
       onRefresh: () {
         unawaited(_reset());
         return Future<void>.value();
@@ -460,7 +469,7 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
           slivers: [
             if (_loading)
               const SliverFillRemaining(
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: LoadingIndicator()),
               )
             else if (_error != null)
               SliverFillRemaining(
@@ -519,7 +528,7 @@ class _ResourceLibraryViewState extends ConsumerState<ResourceLibraryView>
                 const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(child: LoadingIndicator()),
                   ),
                 )
               else if (_items.isEmpty)
@@ -641,32 +650,26 @@ class CommunitySourceMenu extends ConsumerWidget {
       });
     }
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     return MenuAnchor(
-      menuChildren: sourceById.values
-          .map(
-            (candidate) => MenuItemButton(
-              trailingIcon: candidate == source
-                  ? Icon(
-                      Icons.check,
-                      color: Theme.of(context).colorScheme.primary,
-                    )
-                  : null,
-              onPressed: candidate == source
-                  ? null
-                  : () => _switchCommunitySource(context, ref, candidate),
-              child: Text(_communitySourceLabel(l10n, candidate)),
-            ),
-          )
-          .toList(),
-      builder: (_, controller, _) => TextButton(
-        onPressed: controller.isOpen ? controller.close : controller.open,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(_communitySourceLabel(l10n, source)),
-            const Icon(Icons.arrow_drop_down),
-          ],
-        ),
+      alignmentOffset: const Offset(0, 4),
+      menuChildren: [
+        for (final candidate in sourceById.values)
+          MenuItemButton(
+            leadingIcon: CommunitySourceIcon(candidate),
+            trailingIcon: candidate == source
+                ? Icon(Icons.check, color: colors.primary)
+                : null,
+            onPressed: candidate == source
+                ? () {}
+                : () => _switchCommunitySource(context, ref, candidate),
+            child: Text(communitySourceLabel(l10n, candidate)),
+          ),
+      ],
+      builder: (_, controller, _) => PageSourceButton(
+        controller: controller,
+        label: communitySourceLabel(l10n, source),
+        icon: CommunitySourceIcon(source),
       ),
     );
   }
@@ -706,13 +709,9 @@ class _OtherSourcesFooter extends ConsumerWidget {
             children: [
               for (final candidate in others)
                 FilledButton.tonal(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: colors.surfaceContainerHighest,
-                    foregroundColor: colors.onSurface,
-                  ),
                   onPressed: () =>
                       _switchCommunitySource(context, ref, candidate),
-                  child: Text(_communitySourceLabel(l10n, candidate)),
+                  child: Text(communitySourceLabel(l10n, candidate)),
                 ),
             ],
           ),
@@ -744,39 +743,33 @@ class _FilterBar extends ConsumerWidget {
         filters.hidePaid ||
         (source == CommunitySourceId.astroboxRepo && filters.hideForcePaid);
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _FilterButton(
-            icon: Icons.category_outlined,
-            label: l10n.resourceTypeFilter,
-            selected: hasTypeFilters,
-            onPressed: () => unawaited(
-              _showFilters(context, ref, _ResourceFilterSection.type),
-            ),
+    return ResourceFilterRow(
+      children: [
+        _FilterButton(
+          icon: Icons.category_outlined,
+          label: l10n.resourceTypeFilter,
+          selected: hasTypeFilters,
+          onPressed: () => unawaited(
+            _showFilters(context, ref, _ResourceFilterSection.type),
           ),
-          const SizedBox(width: 8),
-          _FilterButton(
-            icon: Icons.devices_other_outlined,
-            label: l10n.resourceCompatibleDevicesFilter,
-            selected: hasDeviceFilters,
-            onPressed: () => unawaited(
-              _showFilters(context, ref, _ResourceFilterSection.devices),
-            ),
+        ),
+        _FilterButton(
+          icon: Icons.devices_other_outlined,
+          label: l10n.resourceCompatibleDevicesFilter,
+          selected: hasDeviceFilters,
+          onPressed: () => unawaited(
+            _showFilters(context, ref, _ResourceFilterSection.devices),
           ),
-          const SizedBox(width: 8),
-          _FilterButton(
-            icon: Icons.payments_outlined,
-            label: l10n.creatorPaidType,
-            selected: hasPaidFilters,
-            onPressed: () => unawaited(
-              _showFilters(context, ref, _ResourceFilterSection.paid),
-            ),
+        ),
+        _FilterButton(
+          icon: Icons.payments_outlined,
+          label: l10n.creatorPaidType,
+          selected: hasPaidFilters,
+          onPressed: () => unawaited(
+            _showFilters(context, ref, _ResourceFilterSection.paid),
           ),
-          const SizedBox(width: 8),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -828,31 +821,12 @@ class _FilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return FilledButton.icon(
-      style: FilledButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        minimumSize: const Size(0, 36),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.compact,
-        backgroundColor: selected
-            ? Theme.of(context).useMaterial3
-                  ? colors.secondaryContainer
-                  : context.appSelectionContainer
-            : colors.surfaceContainerHighest,
-        foregroundColor: selected
-            ? Theme.of(context).useMaterial3
-                  ? colors.onSecondaryContainer
-                  : context.appSelectionForeground
-            : colors.onSurfaceVariant,
-        elevation: 0,
-        shadowColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        overlayColor: Colors.transparent,
-      ).copyWith(elevation: const WidgetStatePropertyAll(0)),
-      onPressed: onPressed,
-      icon: Icon(selected ? Icons.check : icon, size: 18),
+    return FilterChip(
+      selected: selected,
+      showCheckmark: false,
+      avatar: Icon(selected ? Icons.check : icon, size: 18),
       label: Text(label),
+      onSelected: (_) => onPressed(),
     );
   }
 }
@@ -1233,14 +1207,6 @@ String _typeLabel(
   CommunityResourceType.resPack => l10n.resourceTypeResPack,
 };
 
-String _communitySourceLabel(AppLocalizations l10n, CommunitySourceId source) =>
-    switch (source) {
-      CommunitySourceId.astroboxRepo => l10n.communitySourceAstroBoxRepo,
-      CommunitySourceId.bandbbs => l10n.communitySourceBandBbs,
-      CommunitySourceId.huamiAppStore => l10n.communitySourceHuamiAppStore,
-      _ => source.displayName,
-    };
-
 class _ResourceGrid extends StatelessWidget {
   const _ResourceGrid({required this.items, required this.animateItem});
   final List<CommunityResource> items;
@@ -1255,7 +1221,7 @@ class _ResourceGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final spacing = 10.0;
+        const spacing = StyleConstants.cardSpace;
         final minTrackWidth = 150.0;
         final crossAxisCount = ((width + spacing) / (minTrackWidth + spacing))
             .floor()
@@ -1344,7 +1310,7 @@ class _RenderResourceLayoutTransition extends RenderProxyBox {
     if (source == null || size.isEmpty || animation.isCompleted) {
       return Matrix4.identity();
     }
-    final remaining = 1 - Curves.easeInOutCubic.transform(animation.value);
+    final remaining = 1 - Easing.standard.transform(animation.value);
     final origin = localToGlobal(Offset.zero);
     return Matrix4.diagonal3Values(
       1 + (source.width / size.width - 1) * remaining,

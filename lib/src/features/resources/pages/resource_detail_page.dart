@@ -135,7 +135,7 @@ class _DelayedLoadingIndicatorState extends State<_DelayedLoadingIndicator> {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: const Duration(milliseconds: 160),
+    duration: Durations.short4,
     child: _visible
         ? const LinearProgressIndicator(key: ValueKey('detail-progress'))
         : const SizedBox.shrink(key: ValueKey('detail-progress-delay')),
@@ -260,7 +260,7 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
             const SizedBox(height: 24),
             Text(
               AppLocalizations.of(context)!.description,
-              style: theme.textTheme.titleLarge,
+              style: theme.textTheme.titleMediumEmphasized,
             ),
             const SizedBox(height: 12),
             switch (detail.content.format) {
@@ -298,7 +298,10 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
           ],
           if (detail.files.any((file) => file.updateLogs.isNotEmpty)) ...[
             const SizedBox(height: 24),
-            Text(l10n.resourceUpdateLogs, style: theme.textTheme.titleLarge),
+            Text(
+              l10n.resourceUpdateLogs,
+              style: theme.textTheme.titleMediumEmphasized,
+            ),
             for (final file in detail.files.where(
               (file) => file.updateLogs.isNotEmpty,
             )) ...[
@@ -353,7 +356,7 @@ class _PreviewGallery extends StatelessWidget {
       children: [
         Text(
           AppLocalizations.of(context)!.preview,
-          style: Theme.of(context).textTheme.titleLarge,
+          style: Theme.of(context).textTheme.titleMediumEmphasized,
         ),
         const SizedBox(height: 10),
         HorizontalScroller(
@@ -362,7 +365,7 @@ class _PreviewGallery extends StatelessWidget {
           children: [
             for (final image in previews)
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
                 child: _sized(image)
                     ? NetworkImgLayer(
                         src: image.url.toString(),

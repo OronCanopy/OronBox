@@ -143,8 +143,7 @@ class _CallbackPageState extends State<_CallbackPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (_success == null && !_canContinue)
-                const CircularProgressIndicator(),
+              if (_success == null && !_canContinue) const LoadingIndicator(),
               const SizedBox(height: 16),
               Text(
                 _success == true

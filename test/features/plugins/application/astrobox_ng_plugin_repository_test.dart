@@ -56,6 +56,48 @@ void main() {
       expect(entry.iconUrl, contains('icon.png'));
     });
 
+    test(
+      'V5 market installs retain the published Web entry and catalog identity',
+      () async {
+        const base = 'https://raw.githubusercontent.com/test/plugin/main/dist/';
+        final index = {
+          'name': '环上方舟配置器',
+          'version': '1.2.3',
+          'api_level': 5,
+          'entry': 'plugin.wasm',
+          'wasi_version': 2,
+          'additional_files': ['web/index.html'],
+        };
+        final repo = AstroBoxNgPluginRepository(
+          dio: _MockDio({
+            AstroBoxNgPluginRepository.primaryIndexUrl: jsonEncode({
+              'plugins': [
+                {'repo': base, 'manifest': index},
+              ],
+            }),
+            '${base}manifest.json': utf8.encode(
+              jsonEncode({
+                ...index,
+                'id': 'example.ark',
+                'runtime': 'component',
+                'web_entry': 'web/index.html',
+                'storage_dirs': true,
+              }),
+            ),
+            '${base}plugin.wasm': [0, 97, 115, 109],
+            '${base}web/index.html': utf8.encode('<html></html>'),
+          }),
+        );
+        final entry = (await repo.load()).single;
+        final package = const PluginPackageReader().read(
+          await repo.download(entry),
+        );
+        expect(package.manifest.webEntry, 'web/index.html');
+        expect(package.manifest.storageDirs, isTrue);
+        expect(package.manifest.id, entry.installedId);
+      },
+    );
+
     test('downloads and packages plugin into valid .abp archive', () async {
       final wasmBytes = Uint8List.fromList([
         0x00,

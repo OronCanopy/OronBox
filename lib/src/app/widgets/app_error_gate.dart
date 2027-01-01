@@ -40,7 +40,14 @@ class AppErrorGate extends ConsumerWidget {
             .where((old) => old.id == task.id)
             .firstOrNull;
         if (old?.status == ResourceTaskStatus.failed) continue;
-        _showError(context, task.error ?? task.errorCode);
+        _showError(
+          context,
+          taskErrorText(
+            AppLocalizations.of(context)!,
+            task.errorCode,
+            task.error,
+          ),
+        );
       }
     });
     ref.listen(_engineeringInstallNotices, (_, next) {

@@ -47,7 +47,6 @@ class _PluginHostRequestHandlerState
   bool _foreground = true;
   String? _activeRequest;
   DialogRoute<String>? _dialogRoute;
-  final _shownFailures = <String>{};
 
   @override
   void initState() {
@@ -111,12 +110,6 @@ class _PluginHostRequestHandlerState
       );
       return;
     }
-    if (widget.pluginId != null &&
-        (event.event == 'plugin.hostRequest' ||
-            event.event == 'plugin.error') &&
-        event.data['pluginId'] != widget.pluginId) {
-      return;
-    }
     if (event.event == 'plugin.hostCancelled') {
       final id = event.data['requestId'];
       _requests.removeWhere((item) => item.data['requestId'] == id);
@@ -128,11 +121,11 @@ class _PluginHostRequestHandlerState
       }
       return;
     }
-    if (event.event != 'plugin.hostRequest' && event.event != 'plugin.error') {
+    if (event.event != 'plugin.hostRequest' ||
+        widget.pluginId != null && event.data['pluginId'] != widget.pluginId) {
       return;
     }
-    if (event.event == 'plugin.hostRequest' &&
-        {'renderSize', 'enqueueFile'}.contains(event.data['type'])) {
+    if ({'renderSize', 'enqueueFile'}.contains(event.data['type'])) {
       unawaited(_handle(event.data));
       return;
     }
@@ -147,22 +140,18 @@ class _PluginHostRequestHandlerState
       while (mounted && _foreground && _requests.isNotEmpty) {
         final event = _requests.removeAt(0);
         _activeRequest = event.data['requestId']?.toString();
-        if (event.event == 'plugin.hostRequest') {
-          final pending = await _host.execute(
-            OronBoxCommand(
-              method: 'plugin.host.pending',
-              params: {'requestId': _activeRequest},
-            ),
-          );
-          if (pending.value != true) continue;
-          if (!_foreground) {
-            _requests.insert(0, event);
-            break;
-          }
-          await _handle(event.data);
-        } else {
-          await _handlePluginFailure(event.data);
+        final pending = await _host.execute(
+          OronBoxCommand(
+            method: 'plugin.host.pending',
+            params: {'requestId': _activeRequest},
+          ),
+        );
+        if (pending.value != true) continue;
+        if (!_foreground) {
+          _requests.insert(0, event);
+          break;
         }
+        await _handle(event.data);
       }
     } finally {
       _activeRequest = null;
@@ -458,56 +447,6 @@ class _PluginHostRequestHandlerState
     final uri = Uri.tryParse(request['url']?.toString() ?? '');
     if (uri == null) throw const FormatException('Invalid URL');
     return {'opened': await launchUrl(uri)};
-  }
-
-  Future<void> _handlePluginFailure(Map<String, Object?> failure) async {
-    final pluginId = failure['pluginId']?.toString() ?? '';
-    final occurredAt = failure['occurredAt']?.toString() ?? '';
-    final key = '$pluginId:$occurredAt';
-    if (pluginId.isEmpty || _shownFailures.contains(key)) return;
-    final navigator = await _waitForNavigator();
-    if (!mounted || navigator == null || !_shownFailures.add(key)) return;
-    final dialogContext = navigator.context;
-    if (!dialogContext.mounted) return;
-    final l10n = AppLocalizations.of(dialogContext)!;
-    final pluginName = failure['pluginName']?.toString() ?? pluginId;
-    final rawError = failure['message']?.toString() ?? 'Unknown error';
-    final error = rawError.length > 800
-        ? '${rawError.substring(0, 800)}...'
-        : rawError;
-    final action = await _showDialog(
-      context: dialogContext,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.pluginErrorTitle),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: SingleChildScrollView(
-            child: Text(l10n.pluginErrorMessage(pluginName, error)),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, 'cancel'),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, 'uninstall'),
-            child: Text(l10n.pluginErrorUninstall),
-          ),
-        ],
-      ),
-    );
-    final command = switch (action) {
-      'uninstall' => OronBoxCommand(
-        method: 'plugin.remove',
-        params: {'id': pluginId},
-      ),
-      _ => null,
-    };
-    if (command != null) {
-      await _host.execute(command);
-    }
   }
 
   Future<NavigatorState?> _waitForNavigator() async {

@@ -9,6 +9,8 @@ extension _PluginBackgroundLifecycle on PluginManager {
     'transport.send',
     'transport.request',
     'canopusconnect.send',
+    'canopusconnect.send-batch',
+    'canopusconnect.max-payload-bytes',
     'network.fetch',
     'network.download',
     'network.open',
@@ -43,6 +45,19 @@ extension _PluginBackgroundLifecycle on PluginManager {
 
   bool _hasVisibleView(String id) =>
       _foreground && _views[id]?.values.any((visible) => visible) == true;
+
+  String _runtimeState(String id) {
+    if (_updating.contains(id)) return 'updating';
+    if (!_settings(id).enabled || _safeMode) return 'stopped';
+    if (_failures.containsKey(id)) return 'failed';
+    if (_runtimeStarts.containsKey(id)) return 'starting';
+    if (_runtimes.containsKey(id)) return 'running';
+    if (!_haltedPlugins.contains(id) &&
+        (_suspendedPlugins.contains(id) || _views.containsKey(id))) {
+      return 'suspended';
+    }
+    return 'stopped';
+  }
 
   bool _hasExternalInteraction(String id) => _hostRequests.values.any(
     (request) =>
@@ -220,18 +235,14 @@ extension _PluginBackgroundLifecycle on PluginManager {
       ..._views.keys.where(_hasVisibleView),
     }) {
       if (!_foreground || _closed || maintainingData) break;
+      if (!_plugins.containsKey(id) || _runtimeState(id) != 'suspended') {
+        continue;
+      }
       _suspendedPlugins.remove(id);
       final deadline = _suspendedDeadlines.remove(id);
       if (!_hasVisibleView(id) &&
           deadline != null &&
           !deadline.isAfter(DateTime.now())) {
-        continue;
-      }
-      if (_runtimes.containsKey(id)) continue;
-      if (!_plugins.containsKey(id) ||
-          !_settings(id).enabled ||
-          _safeMode ||
-          _failures.containsKey(id)) {
         continue;
       }
       try {

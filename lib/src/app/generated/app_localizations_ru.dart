@@ -129,95 +129,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get creatorCenter => 'Центр автора';
 
   @override
-  String get creatorNewResource => 'Новый ресурс';
-
-  @override
-  String get creatorResourceName => 'Название ресурса';
-
-  @override
-  String get creatorCreateRepository => 'Создать репозиторий';
-
-  @override
-  String get creatorSelectRepository => 'Выбрать существующий репозиторий';
-
-  @override
-  String get creatorRepositoryName => 'Имя репозитория GitHub';
-
-  @override
-  String get creatorNoRepositories => 'Нет доступных репозиториев';
-
-  @override
-  String get creatorResourceSummary => 'Описание ресурса';
-
-  @override
-  String get creatorSummaryHint =>
-      'Краткое описание в одно-два предложения, одна строка обычного текста';
-
-  @override
-  String get creatorDescriptionHint =>
-      'Подробное описание, поддерживается многострочный Markdown';
-
-  @override
-  String get creatorResourceMetadataRequired => 'Введите название ресурса';
-
-  @override
-  String get creatorSubmitValidationFailed =>
-      'Перед отправкой исправьте следующие пункты';
-
-  @override
   String get creatorPaidType => 'Тип оплаты';
-
-  @override
-  String get creatorSaveDraft => 'Сохранить черновик';
-
-  @override
-  String get creatorAddArtifact => 'Добавить файл ресурса';
-
-  @override
-  String get creatorBindDevices => 'Привязать устройства';
-
-  @override
-  String get creatorDeleteResource => 'Удалить';
-
-  @override
-  String get creatorIconCover => 'Иконка и обложка';
-
-  @override
-  String get creatorInvalidImage =>
-      'Не удалось прочитать изображение. Используйте PNG/JPEG/WebP';
-
-  @override
-  String get creatorInvalidPackage =>
-      'Это не быстрое приложение Vela и не циферблат';
-
-  @override
-  String creatorPublishPreparing(Object done, Object total) {
-    return 'Обработка файла $done/$total';
-  }
-
-  @override
-  String creatorPublishUploading(Object percent) {
-    return 'Загрузка $percent%';
-  }
-
-  @override
-  String get creatorPublishServer => 'Обработка на сервере…';
-
-  @override
-  String get creatorAstroBoxItemId => 'ID элемента';
-
-  @override
-  String get creatorAstroBoxRepository => 'Название репозитория';
-
-  @override
-  String get creatorAstroBoxTags => 'Теги';
-
-  @override
-  String get creatorAstroBoxAuthor =>
-      'Автор (должен совпадать с именем пользователя AstroBox)';
-
-  @override
-  String get creatorAstroBoxBindAccount => 'Подключить аккаунт AstroBox';
 
   @override
   String get replace => 'Заменить';
@@ -226,58 +138,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get delete => 'Удалить';
 
   @override
-  String get creatorSubmitReview => 'Отправить';
-
-  @override
-  String get creatorArchiveAction => 'Снять с публикации';
-
-  @override
-  String get creatorArchiveConfirm =>
-      'Снятие с публикации скрывает ресурс в магазине. Его можно восстановить в любое время';
-
-  @override
-  String get creatorRestoreAction => 'Опубликовать снова';
-
-  @override
-  String get creatorDeleteConfirm =>
-      'Этот черновик ресурса будет удалён навсегда';
-
-  @override
-  String get creatorDeletePublishedConfirm =>
-      'Отправить запрос на снятие с публикации в AstroBox-Repo\nПосле одобрения ресурс исчезнет из каталога, а синхронизация остановится\nРесурсы на BandBBS сохранятся';
-
-  @override
-  String creatorArtifactCount(Object count) {
-    return 'Пакетов: $count';
-  }
-
-  @override
-  String creatorKindMismatchMessage(Object detected, Object expected) {
-    return 'Файл похож на ресурс типа $detected, но выбран тип $expected. Его можно оставить, однако перед отправкой на проверку подтвердите выбор';
-  }
-
-  @override
-  String creatorDeviceMoveBlocked(Object name) {
-    return 'Для «$name» привязано только это устройство, поэтому перемещение невозможно';
-  }
-
-  @override
-  String get creatorSelectDevices => 'Выберите поддерживаемые устройства';
-
-  @override
-  String creatorSelectedDeviceCount(Object count) {
-    return 'Выбрано устройств: $count';
-  }
-
-  @override
-  String get creatorNoDevicesSelected => 'Устройства не выбраны';
-
-  @override
   String get creatorDeviceSelectionDone => 'Готово';
-
-  @override
-  String get creatorAtLeastOneDevice =>
-      'Для каждого файла ресурса нужно выбрать хотя бы одно устройство';
 
   @override
   String get resourceAstroBoxPurchaseAction => 'Понятно';
@@ -311,9 +172,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get firmwareTools => 'Прошивка / инструменты';
-
-  @override
-  String get oronBox => 'OronBox';
 
   @override
   String get bandbbs => 'BandBBS';
@@ -369,135 +227,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myResources => 'Мои ресурсы';
 
   @override
-  String get drafts => 'Черновики';
-
-  @override
-  String get pendingReview => 'На проверке';
-
-  @override
-  String get published => 'Опубликовано';
-
-  @override
-  String get creatorStateSuspended => 'Снято с публикации';
-
-  @override
-  String get creatorStateFrozen => 'Заморожено';
-
-  @override
-  String get creatorSuspendedByOwnerNotice =>
-      'Ресурс снят с публикации. Продолжите редактирование и отправьте его на проверку или восстановите напрямую';
-
-  @override
-  String get creatorSuspendedByAdminNotice =>
-      'Администратор снял ресурс с публикации. Отредактируйте его и отправьте на проверку; после одобрения публикация восстановится';
-
-  @override
-  String get creatorFrozenNotice =>
-      'Администратор заморозил ресурс. Редактирование запрещено, снять заморозку может только администратор';
-
-  @override
-  String creatorModerationReason(Object reason) {
-    return 'Причина: $reason';
-  }
-
-  @override
-  String get creatorBannedTitle => 'Аккаунт заблокирован';
-
-  @override
-  String get creatorBannedDescription =>
-      'Администратор заблокировал ваш аккаунт, поэтому центр автора недоступен';
-
-  @override
-  String get creatorFrozenTitle => 'Возможности автора заморожены';
-
-  @override
-  String get creatorFrozenDescription =>
-      'Администратор заморозил возможности автора, поэтому сейчас нельзя отправлять и управлять ресурсами. Остальные функции аккаунта не затронуты';
-
-  @override
-  String get creatorBandBbsNoDevices =>
-      'Сначала выберите поддерживаемые устройства для файла ресурса';
-
-  @override
-  String creatorBandBbsUnmappedDevices(Object devices) {
-    return 'Не удалось определить категорию BandBBS для: $devices';
-  }
-
-  @override
-  String get creatorBandBbsSharedCategory =>
-      'Выберите файл для публикации в каждой категории BandBBS';
-
-  @override
-  String get creatorBandBbsUnresolved =>
-      'Не удалось определить категорию BandBBS';
-
-  @override
-  String get creatorOptionalIcon => 'Иконка (необязательно, 1:1)';
-
-  @override
-  String get creatorOptionalCover => 'Обложка (необязательно, 3:2)';
-
-  @override
-  String get creatorRequiredIcon => 'Иконка (обязательна для AstroBox, 1:1)';
-
-  @override
-  String get creatorRequiredCover => 'Обложка (обязательна для AstroBox, 3:2)';
-
-  @override
-  String get creatorIconShapeHint =>
-      'Иконка не квадратная и может выглядеть неправильно в AstroBox';
-
-  @override
-  String get creatorCoverShapeHint =>
-      'Обложка не имеет соотношение 3:2 и может выглядеть неправильно в AstroBox';
-
-  @override
-  String get creatorTermsBandBbs => 'Условия и правила сообщества BandBBS';
-
-  @override
-  String get creatorTermsAstroBox => 'Правила отправки в AstroBox-Repo';
-
-  @override
-  String get creatorTermsAccept =>
-      'Я прочитал и принимаю указанные соглашения о публикации';
-
-  @override
-  String get creatorTermsContinue => 'Перейти в центр автора';
-
-  @override
   String get agree => 'Согласен';
-
-  @override
-  String get creatorRulesAccept =>
-      'Я прочитал и принимаю указанные правила проверки';
-
-  @override
-  String get creatorBandBbsTermsNotice =>
-      'После публикации в AstroBox-Repo ресурс синхронизируется с BandBBS по вашим настройкам\nСнятие с публикации останавливает синхронизацию; ресурс BandBBS можно отвязать или удалить';
-
-  @override
-  String get creatorBandBbsLimitsNotice =>
-      'Публикация в BandBBS одним нажатием имеет ограничения, которые нужно исправить вручную после публикации:\n1. BandBBS не предоставляет API для загрузки иконки ресурса, поэтому на BandBBS иконка будет пустой; обновите её вручную на сайте BandBBS\n2. BandBBS не предоставляет API для тегов раздела обсуждений, поэтому атрибуты раздела не будут установлены, и ресурс могут удалить; укажите правильный раздел вручную на сайте BandBBS';
-
-  @override
-  String get creatorAstroBoxTermsNotice =>
-      'Файлы записываются в ваш репозиторий GitHub, изменения каталога проверяют сопровождающие AstroBox-Repo\nПросматривайте и изменяйте заявки в центре авторов';
-
-  @override
-  String get creatorAstroBoxReviewNotice =>
-      'Ресурсы, публикуемые в AstroBox-Repo, должны соответствовать требованиям проверки:\n1. Ресурс не должен содержать непристойных, политически чувствительных или иных незаконных материалов\n2. Качество ресурса не должно быть слишком низким: например, циферблатом, где просто заменён шаблон, или чрезмерно простым быстрым приложением\n3. Обложка должна быть привлекательной и эстетичной, с соотношением 3:2 (рекомендуется 1200×800); для иконки рекомендуется 192×192\n4. Ресурс должен корректно выполнять основные функции на поддерживаемых устройствах\n5. Запрещено загружать чужие ресурсы без разрешения\n6. При использовании известных IP-материалов в предпросмотре должно быть изображение с уведомлением об авторских правах (с указанием, что материалы не связаны с AstroBox и Xiaomi)';
 
   @override
   String get failed => 'Ошибка / требуется действие';
 
   @override
   String get basicInfo => 'Основная информация';
-
-  @override
-  String get packageFiles => 'Файлы ресурса';
-
-  @override
-  String get publishTargets => 'Цели публикации';
 
   @override
   String get scan => 'Сканировать';
@@ -605,9 +341,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorDownloadQuotaExceeded => 'Достигнут дневной лимит загрузок';
 
   @override
-  String get errorGitHubNotConfigured => 'GitHub не настроен';
-
-  @override
   String get errorRateLimited =>
       'Слишком много запросов. Подождите немного и повторите';
 
@@ -665,7 +398,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resources => 'Ресурсы';
 
   @override
-  String get communitySourceAstroBoxRepo => 'Источник AstroBox';
+  String get communitySourceAstroBoxRepo => 'AstroBox-Repo';
 
   @override
   String get communitySourceBandBbs => 'Сообщество BandBBS';
@@ -675,11 +408,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get devices => 'Устройства';
-
-  @override
-  String creatorCompatibleDeviceCount(int count) {
-    return 'Устройств: $count';
-  }
 
   @override
   String get categories => 'Категории';
@@ -1681,6 +1409,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scanAndAdd => 'Сканировать и добавить';
 
   @override
+  String get deviceScanEmpty => 'Устройства не найдены';
+
+  @override
   String get authkey => 'Ключ авторизации';
 
   @override
@@ -2045,15 +1776,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get bandBbsLoggedOut => 'Выход из BandBBS выполнен';
-
-  @override
-  String accountSignOutTitle(Object accountName) {
-    return 'Выйти из аккаунта $accountName?';
-  }
-
-  @override
-  String get accountSignOutMessage =>
-      'Сохранённые данные этого аккаунта будут удалены';
 
   @override
   String get bandBbsLoadPreviews => 'Загружать предпросмотры BandBBS';
@@ -2529,19 +2251,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAccountBandBbsAccount => 'Аккаунт BandBBS';
 
   @override
-  String get settingsAccountGitHub => 'Аккаунт GitHub';
-
-  @override
-  String get settingsAccountGitHubDesc =>
-      'Подключите аккаунт, чтобы публиковать ресурсы AstroBox-Repo от своего имени';
-
-  @override
-  String get githubAccountNeedsBandBbs => 'Сначала войдите в BandBBS';
-
-  @override
-  String get bandBbsPublishAuthTitle => 'Авторизация публикации';
-
-  @override
   String get bandBbsResourceQueryTitle => 'Установка купленных ресурсов';
 
   @override
@@ -2695,25 +2404,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginPermissionOperateAppSide => 'управлять сеансами AppSide';
 
   @override
-  String get pluginErrorTitle => 'Плагин повреждён';
+  String get pluginErrorTitle => 'Не удалось установить плагин';
 
   @override
-  String pluginErrorMessage(Object plugin, Object error) {
-    return 'Плагин «$plugin» не удаётся запустить. Возможно, он повреждён.\\n\\nОшибка: $error\\n\\nУдалить этот плагин?';
-  }
+  String get pluginRunFailed => 'Ошибка выполнения плагина';
+
+  @override
+  String get pluginPermissionDenied =>
+      'У плагина нет разрешения на это действие';
+
+  @override
+  String get pluginUpdating => 'Обновление';
+
+  @override
+  String get pluginPaused => 'Приостановлено';
 
   @override
   String get pluginPackageCorruptedMessage =>
       'Не удалось прочитать выбранный пакет плагина. Возможно, он повреждён. Получите пакет заново и повторите импорт.';
-
-  @override
-  String get pluginErrorClearData => 'Очистить данные плагина';
-
-  @override
-  String get pluginErrorUninstall => 'Удалить плагин';
-
-  @override
-  String get pluginErrorSafeMode => 'Включить безопасный режим';
 
   @override
   String get pluginSafeModeTitle => 'Безопасный режим плагинов включён';
@@ -2825,6 +2533,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resourceTypeFirmware => 'прошивка';
 
   @override
+  String get installFilesTitle => 'Установка файлов';
+
+  @override
+  String get chooseFilePlugin => 'Выберите плагин';
+
+  @override
   String resourceInstallConfirmTitle(Object type) {
     return 'Установить: $type';
   }
@@ -2847,166 +2561,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get submit => 'Отправить';
 
   @override
-  String get creatorConfirmTitle => 'Подтвердить публикацию';
-
-  @override
-  String get creatorConfirmOronBox => 'Отправить в AstroBox-Repo';
-
-  @override
-  String creatorConfirmBandBbs(Object category) {
-    return 'Синхронизировать с BandBBS: $category';
-  }
-
-  @override
-  String creatorConfirmAstroBox(Object owner, Object repository) {
-    return 'Синхронизировать с AstroBox-Repo: $owner/$repository';
-  }
-
-  @override
-  String get creatorBandBbsDirectPublish => 'Синхронизировать с BandBBS';
-
-  @override
-  String get creatorBandBbsBoundUpdate =>
-      'Связано · синхронизировать с BandBBS';
-
-  @override
-  String get creatorBandBbsVersionTitle => 'Название версии';
-
-  @override
-  String get creatorBandBbsVersionMessage => 'Описание обновления';
-
-  @override
-  String get creatorBandBbsVersionPairRequired =>
-      'Укажите и название версии, и описание обновления или оставьте оба поля пустыми';
-
-  @override
-  String creatorLinkedSections(int count) {
-    return 'Связанных разделов: $count';
-  }
-
-  @override
-  String creatorBandBbsBindingIds(Object categoryId, Object resourceId) {
-    return 'Раздел $categoryId · ресурс $resourceId';
-  }
-
-  @override
-  String get creatorAstroBoxBoundSync =>
-      'Связано · синхронизировать с AstroBox-Repo';
-
-  @override
-  String get creatorThisCommit => 'Этот коммит';
-
-  @override
-  String creatorAstroBoxPrPublish(Object repository) {
-    return 'Синхронизировать с AstroBox-Repo · $repository';
-  }
-
-  @override
-  String get creatorOronBoxRequired =>
-      'Обязательно. Ресурсы проверяются OronBox';
-
-  @override
-  String get creatorOpenInOronBox => 'Открыть в OronBox';
-
-  @override
-  String get creatorAstroTagsHint =>
-      'Разделяйте теги английской точкой с запятой ;';
-
-  @override
   String get retry => 'Повторить';
-
-  @override
-  String get reviewNote => 'Примечание проверки';
-
-  @override
-  String get creatorReviewRejected => 'Запрошены изменения ресурса';
-
-  @override
-  String creatorReviewState(Object state) {
-    return 'Состояние проверки: $state';
-  }
-
-  @override
-  String get creatorOperationWorking => 'Выполняется';
-
-  @override
-  String get creatorProcessingImage => 'Обработка изображения';
-
-  @override
-  String get creatorOperationRefreshing => 'Обновление данных автора';
-
-  @override
-  String get creatorOperationCreating => 'Создание ресурса';
-
-  @override
-  String get creatorOperationCreatingCollection => 'Создание подборки';
-
-  @override
-  String get creatorOperationSaving => 'Сохранение изменений';
-
-  @override
-  String get creatorOperationDeleting => 'Удаление';
-
-  @override
-  String get creatorOperationSubmitting => 'Отправка на проверку';
-
-  @override
-  String get creatorOperationAuthorizing => 'Ожидание авторизации';
-
-  @override
-  String get creatorResolvingPublicationTarget =>
-      'Определение категории публикации';
-
-  @override
-  String get creatorStateApproved => 'Одобрено';
-
-  @override
-  String get creatorStateReviewing => 'На проверке';
-
-  @override
-  String get creatorStatePublishing => 'Публикация';
-
-  @override
-  String get creatorStateExternalReview => 'Внешняя проверка';
-
-  @override
-  String get creatorStateFailed => 'Публикация не выполнена';
-
-  @override
-  String get creatorStateSuperseded => 'Заменено новой редакцией';
-
-  @override
-  String get creatorStateCancelled => 'Отменено';
-
-  @override
-  String get creatorNoResources => 'Ресурсы ещё не созданы';
-
-  @override
-  String get creatorLoginRequiredTitle =>
-      'Войдите, чтобы использовать центр автора';
-
-  @override
-  String get creatorLoginRequiredDescription =>
-      'Войдите в BandBBS и подключите аккаунт OronBox перед созданием, редактированием и отправкой ресурсов';
-
-  @override
-  String get creatorLoginAction => 'Войти в BandBBS';
-
-  @override
-  String get creatorBandBbsWriteReady => 'Публикация в BandBBS разрешена';
-
-  @override
-  String get creatorBandBbsWriteMissing =>
-      'Публикация в BandBBS не авторизована';
-
-  @override
-  String get creatorGitHubOwnPublishReady => 'GitHub подключён';
-
-  @override
-  String get creatorGitHubOwnPublishMissing => 'GitHub не подключён';
-
-  @override
-  String get creatorAuthorize => 'Авторизовать';
 
   @override
   String get installQueueFixWatchfaceId => 'Исправить ID циферблата';
@@ -3057,30 +2612,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authorize => 'Авторизовать';
 
   @override
-  String get creatorBandBbsAuthorized =>
-      'Публикация ресурсов BandBBS авторизована';
-
-  @override
-  String get creatorBandBbsAuthorizationRequired =>
-      'Отдельно авторизуйте OronBox для публикации ресурсов BandBBS от вашего имени';
-
-  @override
   String get connect => 'Подключить';
 
   @override
   String get legalAndPrivacy => 'Правовые вопросы и конфиденциальность';
 
   @override
-  String get termsTitle => 'Условия и отказ от ответственности';
+  String get termsTitle => 'Пользовательское соглашение';
 
   @override
   String get privacyTitle => 'Уведомление о конфиденциальности';
 
   @override
   String get resourcePublishingTitle => 'Соглашение о публикации ресурсов';
-
-  @override
-  String get reviewRulesTitle => 'Правила проверки ресурсов';
 
   @override
   String get joinQqGroup => 'Вступить в группу QQ';
@@ -3149,7 +2693,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get oobeOpenSourceBody =>
-      'Клиент и сервер OronBox распространяются по GNU AGPL-3.0 с полностью открытым исходным кодом';
+      'Клиент и сервер OronBox распространяются по AGPL-3.0 с полностью открытым исходным кодом';
 
   @override
   String get oobeAgreementHint => 'Прочитайте текст и прокрутите его до конца';
@@ -3169,7 +2713,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get oobeLoginBandBbsDesc =>
-      'Войдите в BandBBS, чтобы пользоваться ресурсами сообщества и функциями автора';
+      'Войдите в BandBBS, чтобы пользоваться ресурсами сообщества';
 
   @override
   String get oobeLoginLocalNote =>
@@ -3215,15 +2759,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Снова открыть приветственное руководство и первоначальную настройку';
 
   @override
-  String get creatorConnect => 'Подключить';
-
-  @override
-  String get commentEmpty => 'Комментариев пока нет';
-
-  @override
-  String get comments => 'Комментарии';
-
-  @override
   String get loadMore => 'Загрузить ещё';
 
   @override
@@ -3231,110 +2766,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get reply => 'Ответить';
-
-  @override
-  String get inbox => 'Входящие';
-
-  @override
-  String get inboxLoading => 'Загрузка сообщений';
-
-  @override
-  String get inboxEmpty => 'Сообщений нет';
-
-  @override
-  String get inboxClear => 'Очистить сообщения';
-
-  @override
-  String get inboxClearFailed =>
-      'Не удалось очистить сообщения. Повторите позже';
-
-  @override
-  String get messageUnknownTitle => 'Уведомление';
-
-  @override
-  String get messageUnknownBody => 'Данные уведомления недоступны.';
-
-  @override
-  String get messageReviewApprovedTitle => 'Ресурс одобрен';
-
-  @override
-  String get messageReviewRejectedTitle => 'Ресурс требует изменений';
-
-  @override
-  String get messageResourceSuspendedTitle => 'Ресурс снят с публикации';
-
-  @override
-  String get messageResourceFrozenTitle => 'Ресурс заморожен';
-
-  @override
-  String get messageResourceDeletedTitle => 'Ресурс удалён';
-
-  @override
-  String get messageResourceRestoredTitle => 'Ресурс восстановлен';
-
-  @override
-  String get messageAccountBannedTitle => 'Аккаунт заблокирован';
-
-  @override
-  String get messageAccountUnbannedTitle => 'Блокировка аккаунта снята';
-
-  @override
-  String get messageCreatorFrozenTitle => 'Доступ автора заморожен';
-
-  @override
-  String get messageCreatorUnfrozenTitle => 'Доступ автора восстановлен';
-
-  @override
-  String get messageRoleChangedTitle => 'Роль аккаунта изменена';
-
-  @override
-  String get messageRoleUser => 'пользователь';
-
-  @override
-  String get messageRoleReviewer => 'рецензент';
-
-  @override
-  String get messageRoleAdministrator => 'администратор';
-
-  @override
-  String get messageApprovedBody => 'Ваша заявка прошла проверку.';
-
-  @override
-  String get messageNeedsChangesBody =>
-      'При проверке обнаружены проблемы, требующие исправления.';
-
-  @override
-  String messageReasonBody(String reason) {
-    return 'Причина: $reason';
-  }
-
-  @override
-  String messageReviewNoteBody(String note) {
-    return 'Комментарий проверки: $note';
-  }
-
-  @override
-  String messageReviewerPrefix(String reviewer) {
-    return 'Проверяющий: $reviewer';
-  }
-
-  @override
-  String messageOperatorPrefix(String operator) {
-    return 'Оператор: $operator';
-  }
-
-  @override
-  String messageReferencePrefix(String reference) {
-    return 'Связано: $reference';
-  }
-
-  @override
-  String get messageStatusChangedBody => 'Статус этого объекта изменился.';
-
-  @override
-  String messageRoleChangedBody(String role) {
-    return 'Новая роль вашего аккаунта: $role.';
-  }
 
   @override
   String get cleanMode => 'Переключатели функций';
@@ -3356,9 +2787,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cleanExplore => 'Библиотека ресурсов';
 
   @override
-  String get cleanInbox => 'Входящие';
-
-  @override
   String get cleanAnnouncements => 'Всплывающие объявления';
 
   @override
@@ -3371,16 +2799,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cleanBandBbsLogin => 'Вход BandBBS';
 
   @override
-  String get cleanGitHubLogin => 'Вход GitHub';
-
-  @override
   String get cleanSourceOronBox => 'Источник OronBox';
 
   @override
-  String get cleanSourceBandBbs => 'Источник BandBBS';
+  String get cleanSourceBandBbs => 'Сообщество BandBBS';
 
   @override
-  String get cleanSourceAstroBox => 'Источник AstroBox';
+  String get cleanSourceAstroBox => 'AstroBox-Repo';
 
   @override
   String get cleanExploreEntry => 'Раздел библиотеки';
@@ -3526,183 +2951,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get creatorCollections => 'Подборки ресурсов';
-
-  @override
-  String get creatorCollectionTag => 'Подборка';
-
-  @override
-  String get creatorNewCollection => 'Новая подборка';
-
-  @override
-  String get creatorMoveToCollection => 'Переместить в подборку';
-
-  @override
-  String creatorMoveToCollectionConfirm(int count) {
-    return 'Переместить выбранные ресурсы ($count) в эту подборку?';
-  }
-
-  @override
-  String get creatorDissolveCollection => 'Расформировать подборку';
-
-  @override
-  String get creatorResourceList => 'Ресурсы';
-
-  @override
-  String get creatorAdditionalLinks => 'Дополнительные ссылки';
-
-  @override
-  String get creatorAddLink => 'Добавить ссылку';
-
-  @override
-  String get creatorLinkTitle => 'Название ссылки';
-
-  @override
-  String get creatorLinkUrl => 'URL ссылки';
-
-  @override
-  String get creatorCollectionName => 'Название подборки';
-
-  @override
-  String get creatorCollectionSummary => 'Описание подборки';
-
-  @override
-  String get creatorCollectionRepresentative => 'Представительный ресурс';
-
-  @override
-  String get creatorCollectionDeleteConfirm =>
-      'Удалить эту подборку? Ресурсы будут только отвязаны';
-
-  @override
-  String get creatorContentAttributes => 'Атрибуты содержимого';
-
-  @override
   String get creatorConfirm => 'Подтвердить';
-
-  @override
-  String get creatorCollectionAddResource => 'Добавить в подборку';
-
-  @override
-  String creatorCollectionResourceCount(int count) {
-    return 'Ресурсов: $count';
-  }
-
-  @override
-  String communityImportSelected(int count) {
-    return 'Выбрано: $count';
-  }
-
-  @override
-  String get communityImportResultCreated => 'Черновик создан';
-
-  @override
-  String get communityImportResultFailed => 'Ошибка';
-
-  @override
-  String get communityImportUnsupported => 'Этот тип пока нельзя импортировать';
-
-  @override
-  String get communityImportDuplicate => 'Уже существует в центре автора';
-
-  @override
-  String get communityImportNoArtifacts => 'Нет файлов ресурсов для импорта';
-
-  @override
-  String get creatorImportExternal =>
-      'Импортировать существующие ресурсы с других платформ';
-
-  @override
-  String get creatorNewResourceDescription =>
-      'Создайте и поддерживайте ресурс в OronBox';
-
-  @override
-  String get creatorNewCollectionDescription =>
-      'Создайте подборку связанных ресурсов';
-
-  @override
-  String get creatorImportExternalDescription =>
-      'Эксперимент: импорт существующих ресурсов из BandBBS или AstroBox-Repo';
-
-  @override
-  String get creatorImportAlreadyImported => 'Импортировано и связано';
-
-  @override
-  String get creatorImportReviewNotice =>
-      'Импортированное содержимое может быть неполным или распознано неверно. Проверьте и исправьте каждое поле перед отправкой';
-
-  @override
-  String get creatorImportLogTitle => 'Журнал обработки';
-
-  @override
-  String get communityImportPickerEmpty => 'Ресурсов нет';
-
-  @override
-  String get creatorWizardChooseAction => 'Создать';
-
-  @override
-  String get creatorImportSelectTitle => 'Выберите ресурсы';
-
-  @override
-  String get creatorImportProgressTitle => 'Импорт';
-
-  @override
-  String get creatorImportResultTitle => 'Результат импорта';
-
-  @override
-  String get creatorImportGitHubHint =>
-      'Подключите GitHub, чтобы увидеть ресурсы AstroBox-Repo';
-
-  @override
-  String get creatorImportGitHubConnect => 'Подключить GitHub';
-
-  @override
-  String get creatorImportStageDetails => 'Получение сведений';
-
-  @override
-  String get creatorImportStageDownloading => 'Загрузка файлов';
-
-  @override
-  String get creatorImportStageMedia => 'Обработка изображений';
-
-  @override
-  String get creatorImportStageUploading => 'Создание черновика';
-
-  @override
-  String get creatorImportContinue => 'Импортировать ещё';
-
-  @override
-  String get creatorImportPartialFailureTitle =>
-      'Некоторые ресурсы не удалось прочитать';
-
-  @override
-  String creatorImportPartialFailureMessage(int count) {
-    return 'Не удалось прочитать ресурсов: $count\\nМожно повторить для неудачных элементов или продолжить с успешно прочитанными';
-  }
-
-  @override
-  String get creatorImportRetryFailed => 'Повторить неудачные элементы';
-
-  @override
-  String get creatorImportContinuePartial => 'Продолжить всё равно';
-
-  @override
-  String creatorImportWarnings(int count) {
-    return 'Предупреждений: $count';
-  }
-
-  @override
-  String get creatorDeleteExternalBandbbs => 'Также удалить ресурсы BandBBS';
-
-  @override
-  String get creatorDeleteExternalAstrobox =>
-      'Также отправить PR на удаление в AstroBox-Repo';
-
-  @override
-  String get creatorDeleteExternalWarning =>
-      'Удаление на внешних платформах нельзя отменить';
-
-  @override
-  String get creatorDeletePrSubmitted => 'PR на удаление отправлен';
 
   @override
   String githubCdnFallback(Object cdn) {
@@ -3762,92 +3011,49 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateDownloadFromOfficial => 'Скачать с официального сайта';
 
   @override
-  String get creatorImportNoticeTitle => 'Импорт существующих ресурсов';
-
-  @override
-  String get creatorImportNoticeMessage =>
-      'Ресурсы для нескольких устройств могут публиковаться в нескольких разделах BandBBS\\nПри импорте можно выбрать несколько записей BandBBS, но выбирайте записи одного ресурса\\nНажмите «Импортировать», чтобы объединить их в один ресурс\\nЕсли импорт завершится ошибкой, откройте соответствующий черновик и удалите его\\nУдаление черновика не удаляет связанные ресурсы на других платформах';
-
-  @override
-  String get creatorImportNoticeConfirm => 'Продолжить импорт';
-
-  @override
-  String get creatorImportSameResourceHint =>
-      'При каждом импорте выбирайте только один ресурс';
-
-  @override
-  String get creatorFullVersionExternalPurchase => 'Требуется внешняя покупка';
-
-  @override
-  String get creatorExternalPurchaseDescription =>
-      'Добавьте ссылку для покупки ресурса\nВ BandBBS используется покупка у третьей стороны; платежами управляете вы';
-
-  @override
-  String get creatorExternalPurchaseLink => 'Ссылка для покупки';
-
-  @override
-  String get creatorExternalPurchaseAmount => 'Сумма (CNY)';
-
-  @override
-  String get creatorExternalPurchaseLinkRequired =>
-      'Введите действительную ссылку на внешнюю покупку';
-
-  @override
-  String get creatorExternalPurchaseAmountRequired =>
-      'Введите действительную сумму в CNY';
-
-  @override
   String get resourcePurchaseFullVersion => 'Внешняя покупка';
 
   @override
-  String get creatorBandBbsOverwritePrevious =>
-      'Перезаписать предыдущую публикацию';
+  String get deviceAboutTitle => 'Об устройстве';
 
   @override
-  String get creatorBandBbsOverwritePreviousDescription =>
-      'Сначала создать новую версию, затем удалить предыдущую публикацию на BandBBS';
+  String get deviceValueUnavailable => 'Не указано';
 
   @override
-  String get deviceAboutTitle => 'About device';
+  String get deviceHealthActivityOverview => 'Обзор активности';
 
   @override
-  String get deviceValueUnavailable => 'Not provided';
+  String get deviceHealthActiveCalories => 'Активные калории';
 
   @override
-  String get deviceHealthActivityOverview => 'Activity overview';
+  String get deviceHealthStanding => 'Стоя';
 
   @override
-  String get deviceHealthActiveCalories => 'Active calories';
+  String get deviceHealthBloodOxygen => 'Кислород в крови';
 
   @override
-  String get deviceHealthStanding => 'Standing';
+  String get deviceHealthStress => 'Стресс';
 
   @override
-  String get deviceHealthBloodOxygen => 'Blood oxygen';
+  String get deviceHealthVitality => 'Индекс активности';
 
   @override
-  String get deviceHealthStress => 'Stress';
+  String get deviceHealthWorkout => 'Тренировки';
 
   @override
-  String get deviceHealthVitality => 'Vitality';
+  String get deviceHealthTodayTotal => 'Итого за сегодня';
 
   @override
-  String get deviceHealthWorkout => 'Workouts';
+  String get deviceHealthRecordCount => 'записей';
 
   @override
-  String get deviceHealthTodayTotal => 'Today\'s total';
+  String get deviceHealthNoDetailedRange => 'Нет подробного диапазона';
 
   @override
-  String get deviceHealthRecordCount => 'records';
+  String get deviceHealthActivityTrend => 'Динамика активности';
 
   @override
-  String get deviceHealthNoDetailedRange => 'No detailed range';
-
-  @override
-  String get deviceHealthActivityTrend => 'Activity trend';
-
-  @override
-  String get deviceHealthTrend => 'Trend';
+  String get deviceHealthTrend => 'Динамика';
 
   @override
   String get deviceHealthDayView => 'День';
@@ -3859,31 +3065,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get deviceHealthMonthView => 'Месяц';
 
   @override
-  String get deviceHealthLatest => 'Latest';
+  String get deviceHealthLatest => 'Последнее';
 
   @override
-  String get deviceHealthAverage => 'Average';
+  String get deviceHealthAverage => 'Среднее';
 
   @override
-  String get deviceHealthRange => 'Range';
+  String get deviceHealthRange => 'Диапазон';
 
   @override
-  String get deviceHealthNoSamples => 'No detailed samples';
+  String get deviceHealthNoSamples => 'Нет подробных измерений';
 
   @override
-  String get deviceHealthCurrentVitality => 'Current vitality';
+  String get deviceHealthCurrentVitality => 'Текущий индекс';
 
   @override
-  String get deviceHealthLightIntensity => 'Light intensity';
+  String get deviceHealthLightIntensity => 'Низкая';
 
   @override
-  String get deviceHealthModerateHighIntensity => 'Moderate to high intensity';
+  String get deviceHealthModerateHighIntensity => 'Средняя и высокая';
 
   @override
-  String get deviceHealthNoSleep => 'No sleep data';
+  String get deviceHealthNoSleep => 'Нет данных о сне';
 
   @override
-  String get deviceHealthNoWorkouts => 'No workout records';
+  String get deviceHealthNoWorkouts => 'Нет записей тренировок';
 
   @override
   String get deviceHealthSleepStages => 'Фазы сна';
@@ -3925,19 +3131,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String deviceHealthStepValue(Object value) {
-    return '$value steps';
+    return 'Шаги: $value';
   }
 
   @override
   String get deviceHealthFeatureDescription =>
-      'View activity, heart rate, blood oxygen, stress, and sleep data';
+      'Просмотр данных об активности, пульсе, кислороде в крови, стрессе и сне';
 
   @override
-  String get weatherSyncTitle => 'Weather sync';
+  String get weatherSyncTitle => 'Синхронизация погоды';
 
   @override
   String get weatherSyncDescription =>
-      'Select a city and sync current weather and forecasts';
+      'Выберите город и синхронизируйте текущую погоду и прогноз';
 
   @override
   String get weatherAutoSyncTitle =>
@@ -3955,158 +3161,159 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get alarmManagementDescription =>
-      'Add, edit, enable, or delete device alarms';
+      'Добавление, изменение, включение и удаление будильников устройства';
 
   @override
   String get findDeviceDescription =>
-      'Make the device vibrate or ring continuously';
+      'Устройство будет непрерывно вибрировать или звонить';
 
   @override
-  String get appOrderTitle => 'App order';
+  String get appOrderTitle => 'Порядок приложений';
 
   @override
   String get appOrderDescription =>
-      'Drag to reorder apps in the device launcher';
+      'Перетащите приложения, чтобы изменить их порядок в меню устройства';
 
   @override
-  String get appOrderSaved => 'App order saved';
+  String get appOrderSaved => 'Порядок приложений сохранён';
 
   @override
-  String get appOrderReload => 'Reload';
+  String get appOrderReload => 'Загрузить заново';
 
   @override
-  String get appOrderUndo => 'Undo changes';
+  String get appOrderUndo => 'Отменить изменения';
 
   @override
-  String get appOrderSaving => 'Saving…';
+  String get appOrderSaving => 'Сохранение…';
 
   @override
-  String get appOrderSave => 'Save changes';
+  String get appOrderSave => 'Сохранить изменения';
 
   @override
-  String get appOrderEmpty => 'The device returned no reorderable apps';
+  String get appOrderEmpty => 'Устройство не вернуло приложений для сортировки';
 
   @override
-  String get appLayoutTitle => 'App layout';
+  String get appLayoutTitle => 'Вид списка приложений';
 
   @override
   String get appLayoutDescription =>
-      'Choose how the device app list is displayed';
+      'Выберите, как отображать список приложений на устройстве';
 
   @override
-  String get appLayoutLoadFailed => 'Unable to load app layout';
+  String get appLayoutLoadFailed =>
+      'Не удалось загрузить вид списка приложений';
 
   @override
-  String get appLayoutList => 'List';
+  String get appLayoutList => 'Список';
 
   @override
-  String get appLayoutGrid => 'Grid';
+  String get appLayoutGrid => 'Сетка';
 
   @override
-  String get appLayoutTextGrid => 'Grid with labels';
+  String get appLayoutTextGrid => 'Сетка с подписями';
 
   @override
   String get firmwareUpdateDescription =>
-      'Check for updates or install local firmware';
+      'Проверить обновления или установить прошивку из файла';
 
   @override
   String get deviceAboutDescription =>
-      'View model, system version, storage, and device identifiers';
+      'Модель, версия системы, память и идентификаторы устройства';
 
   @override
-  String get alarmAdd => 'Add alarm';
+  String get alarmAdd => 'Добавить будильник';
 
   @override
-  String get alarmEdit => 'Edit alarm';
+  String get alarmEdit => 'Изменить будильник';
 
   @override
-  String get alarmHour => 'Hour';
+  String get alarmHour => 'Часы';
 
   @override
-  String get alarmMinute => 'Minute';
+  String get alarmMinute => 'Минуты';
 
   @override
-  String get alarmRepeat => 'Repeat';
+  String get alarmRepeat => 'Повтор';
 
   @override
-  String get alarmOnce => 'Once';
+  String get alarmOnce => 'Один раз';
 
   @override
-  String get alarmEveryDay => 'Every day';
+  String get alarmEveryDay => 'Каждый день';
 
   @override
-  String get alarmWorkdays => 'Workdays';
+  String get alarmWorkdays => 'По рабочим дням';
 
   @override
-  String get alarmHolidays => 'Holidays';
+  String get alarmHolidays => 'По выходным и праздникам';
 
   @override
-  String get alarmCustom => 'Custom';
+  String get alarmCustom => 'Свой вариант';
 
   @override
-  String get alarmLabel => 'Label';
+  String get alarmLabel => 'Название';
 
   @override
-  String get alarmDeleteTitle => 'Delete alarm?';
+  String get alarmDeleteTitle => 'Удалить будильник?';
 
   @override
-  String get alarmWeekly => 'Weekly';
+  String get alarmWeekly => 'Еженедельно';
 
   @override
-  String get alarmMonthly => 'Monthly';
+  String get alarmMonthly => 'Ежемесячно';
 
   @override
-  String get alarmYearly => 'Yearly';
+  String get alarmYearly => 'Ежегодно';
 
   @override
-  String get alarmNoRepeat => 'Does not repeat';
+  String get alarmNoRepeat => 'Без повтора';
 
   @override
   String alarmCustomDays(Object days) {
-    return 'Week $days';
+    return 'Дни: $days';
   }
 
   @override
-  String get weekdayMonShort => 'M';
+  String get weekdayMonShort => 'Пн';
 
   @override
-  String get weekdayTueShort => 'T';
+  String get weekdayTueShort => 'Вт';
 
   @override
-  String get weekdayWedShort => 'W';
+  String get weekdayWedShort => 'Ср';
 
   @override
-  String get weekdayThuShort => 'T';
+  String get weekdayThuShort => 'Чт';
 
   @override
-  String get weekdayFriShort => 'F';
+  String get weekdayFriShort => 'Пт';
 
   @override
-  String get weekdaySatShort => 'S';
+  String get weekdaySatShort => 'Сб';
 
   @override
-  String get weekdaySunShort => 'S';
+  String get weekdaySunShort => 'Вс';
 
   @override
-  String get weatherCityLabel => 'Sync city';
+  String get weatherCityLabel => 'Город для синхронизации';
 
   @override
-  String get weatherCityHint => 'Enter a city name';
+  String get weatherCityHint => 'Введите название города';
 
   @override
-  String get weatherSyncAction => 'Sync weather';
+  String get weatherSyncAction => 'Синхронизировать погоду';
 
   @override
-  String get weatherSyncing => 'Syncing…';
+  String get weatherSyncing => 'Синхронизация…';
 
   @override
-  String get weatherHumidity => 'Humidity';
+  String get weatherHumidity => 'Влажность';
 
   @override
-  String get weatherWind => 'Wind';
+  String get weatherWind => 'Ветер';
 
   @override
-  String get weatherAirQuality => 'Air quality';
+  String get weatherAirQuality => 'Качество воздуха';
 
   @override
   String get weatherAqiGood => 'Хорошо';
@@ -4127,16 +3334,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weatherAqiHazardous => 'Опасно';
 
   @override
-  String get weatherUv => 'UV index';
+  String get weatherUv => 'УФ-индекс';
 
   @override
-  String get weatherPressure => 'Pressure';
+  String get weatherPressure => 'Давление';
 
   @override
-  String get weatherNext24Hours => 'Next 24 hours';
+  String get weatherNext24Hours => 'Ближайшие 24 часа';
 
   @override
-  String get weatherNext7Days => 'Next 7 days';
+  String get weatherNext7Days => 'Ближайшие 7 дней';
 
   @override
   String weatherDataSource(Object source) {
@@ -4145,12 +3352,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String weatherLevelDirection(Object level, Object direction) {
-    return 'Level $level · $direction';
+    return '$level балл. · $direction';
   }
 
   @override
   String weatherLevelDirectionCompact(Object level, Object direction) {
-    return 'Level $level $direction';
+    return '$level б. $direction';
   }
 
   @override
@@ -4159,67 +3366,67 @@ class AppLocalizationsRu extends AppLocalizations {
     Object sunrise,
     Object sunset,
   ) {
-    return '$condition · Sunrise $sunrise · Sunset $sunset';
+    return '$condition · Восход $sunrise · Закат $sunset';
   }
 
   @override
-  String get weatherClear => 'Clear';
+  String get weatherClear => 'Ясно';
 
   @override
-  String get weatherPartlyCloudy => 'Partly cloudy';
+  String get weatherPartlyCloudy => 'Переменная облачность';
 
   @override
-  String get weatherCloudy => 'Cloudy';
+  String get weatherCloudy => 'Облачно';
 
   @override
-  String get weatherLightRain => 'Light rain';
+  String get weatherLightRain => 'Небольшой дождь';
 
   @override
-  String get weatherHeavyRain => 'Heavy rain';
+  String get weatherHeavyRain => 'Сильный дождь';
 
   @override
-  String get weatherThunderstorm => 'Thunderstorm';
+  String get weatherThunderstorm => 'Гроза';
 
   @override
-  String get weatherSnow => 'Snow';
+  String get weatherSnow => 'Снег';
 
   @override
-  String get weatherFog => 'Fog';
+  String get weatherFog => 'Туман';
 
   @override
-  String get weatherUnknown => 'Unknown';
+  String get weatherUnknown => 'Неизвестно';
 
   @override
-  String get weatherUnknownDate => 'Unknown date';
+  String get weatherUnknownDate => 'Дата неизвестна';
 
   @override
   String weatherUpdatedAt(Object time) {
-    return 'Updated $time';
+    return 'Обновлено: $time';
   }
 
   @override
-  String get windNorth => 'N';
+  String get windNorth => 'С';
 
   @override
-  String get windNorthEast => 'NE';
+  String get windNorthEast => 'СВ';
 
   @override
-  String get windEast => 'E';
+  String get windEast => 'В';
 
   @override
-  String get windSouthEast => 'SE';
+  String get windSouthEast => 'ЮВ';
 
   @override
-  String get windSouth => 'S';
+  String get windSouth => 'Ю';
 
   @override
-  String get windSouthWest => 'SW';
+  String get windSouthWest => 'ЮЗ';
 
   @override
-  String get windWest => 'W';
+  String get windWest => 'З';
 
   @override
-  String get windNorthWest => 'NW';
+  String get windNorthWest => 'СЗ';
 
   @override
   String get xiaomiScreenshotTitle => 'Снимок экрана устройства';
@@ -4587,6 +3794,62 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get deviceHealthVitalitySevenDayTotal => 'Итого за 7 дней';
+
+  @override
+  String get deviceHealthVitalityNextTarget => 'Следующая цель';
+
+  @override
+  String deviceHealthMinutes(Object minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String deviceHealthDurationHoursMinutes(Object hours, Object minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String deviceHealthDurationHours(Object hours) {
+    return '$hours ч';
+  }
+
+  @override
+  String deviceHealthDurationMinutes(Object minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String deviceHealthPeriodDay(Object year, Object month, Object day) {
+    return '$day.$month.$year';
+  }
+
+  @override
+  String deviceHealthPeriodWeek(Object year, Object week) {
+    return 'Неделя $week, $year';
+  }
+
+  @override
+  String deviceHealthPeriodMonth(Object year, Object month) {
+    return '$month.$year';
+  }
+
+  @override
+  String get deviceHealthRouteShowSketch => 'Показать схему маршрута';
+
+  @override
+  String get deviceHealthRouteShowMap => 'Показать карту улиц';
+
+  @override
+  String get deviceHealthRouteRecenter => 'Вернуть в центр';
+
+  @override
+  String get deviceHealthRouteStartMark => 'С';
+
+  @override
+  String get deviceHealthRouteFinishMark => 'Ф';
+
+  @override
   String get deviceHealthLatestHeartRate => 'Последний пульс';
 
   @override
@@ -4632,155 +3895,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String deviceHealthDebugFiles(Object count) {
     return 'Файлов: $count';
   }
-
-  @override
-  String get creatorAccounts => 'Аккаунты';
-
-  @override
-  String get creatorPendingItems => 'Требуют внимания';
-
-  @override
-  String get creatorResourceStatus => 'Статус ресурсов';
-
-  @override
-  String get creatorOverview => 'Обзор';
-
-  @override
-  String get creatorManage => 'Управление';
-
-  @override
-  String get creatorManageUnavailable => 'Управление недоступно';
-
-  @override
-  String get creatorReviewTab => 'Проверка';
-
-  @override
-  String get creatorReviewQueue => 'Очередь проверки';
-
-  @override
-  String get creatorReviewStatus => 'Статус проверки';
-
-  @override
-  String get creatorReviewActive => 'Активные';
-
-  @override
-  String get creatorReviewChangesRequested => 'Требуются изменения';
-
-  @override
-  String get creatorReviewDeclined => 'Отклонено';
-
-  @override
-  String get creatorReviewClosed => 'Закрыто';
-
-  @override
-  String get creatorReviewFixedPending => 'Исправлено, ожидает проверки';
-
-  @override
-  String get creatorNoPendingReviews => 'Нет проверок в ожидании';
-
-  @override
-  String get creatorNoReviews => 'Нет проверок';
-
-  @override
-  String get creatorNeedsChanges => 'Требуются изменения';
-
-  @override
-  String get creatorConnected => 'Подключено';
-
-  @override
-  String get creatorNotConnected => 'Не подключено';
-
-  @override
-  String get creatorCenterExitTitle => 'Выйти из центра авторов';
-
-  @override
-  String get creatorCenterExitMessage => 'Выйти из центра авторов?';
-
-  @override
-  String get creatorEditComment => 'Изменить комментарий';
-
-  @override
-  String get creatorReply => 'Ответить';
-
-  @override
-  String creatorReplyingTo(Object id) {
-    return 'Ответ на #$id';
-  }
-
-  @override
-  String creatorReplyPrefix(Object id) {
-    return 'Ответ #$id: ';
-  }
-
-  @override
-  String get creatorSupplement => 'Дополнительно';
-
-  @override
-  String get creatorModifyResource => 'Изменить ресурс';
-
-  @override
-  String get creatorAstroBoxReview => 'Проверка AstroBox-Repo';
-
-  @override
-  String get creatorGithubPr => 'Репозиторий и PR GitHub';
-
-  @override
-  String get creatorApplyChanges => 'Применить изменения';
-
-  @override
-  String get creatorUpdatedAt => 'Обновлено';
-
-  @override
-  String get creatorSubmittedAt => 'Отправлено';
-
-  @override
-  String get creatorPublicationStatus => 'Статус публикации';
-
-  @override
-  String get creatorStageInfo => 'Редактирование';
-
-  @override
-  String get creatorStageFiles => 'Привязка файлов';
-
-  @override
-  String get creatorStagePublish => 'Публикация';
-
-  @override
-  String get creatorNextStep => 'Далее';
-
-  @override
-  String get creatorWatchfaceMissingId =>
-      'Не удалось распознать циферблат или он нулевой: нет ID, загрузка невозможна';
-
-  @override
-  String get creatorWatchfaceZeroIdTitle =>
-      'Обнаружен нулевой ID циферблата, измените его перед загрузкой';
-
-  @override
-  String get creatorWatchfacePayloadTooShort =>
-      'Файл циферблата слишком мал, чтобы содержать поле ID';
-
-  @override
-  String get creatorQuickAppMissingPackage =>
-      'Не удалось распознать мини-приложение: нет имени пакета, загрузка невозможна';
-
-  @override
-  String get creatorVelajsDefaultPackage =>
-      'Обнаружено имя пакета мини-приложения com.application.watch.demo — это значение по умолчанию проекта VelaJS, измените его перед загрузкой';
-
-  @override
-  String get creatorFilteredSupport => 'Поддержка отфильтрована';
-
-  @override
-  String get creatorSkippedPublication => 'Публикация пропущена';
-
-  @override
-  String get creatorAstroBoxUnsupportedDevicesNotice =>
-      'Некоторые выбранные поддерживаемые устройства пока не поддерживают публикацию в AstroBox-Repo; их заявления о поддержке будут отфильтрованы';
-
-  @override
-  String get creatorBandBbsUnsupportedDevicesNotice =>
-      'Некоторые выбранные поддерживаемые устройства пока не поддерживают публикацию в BandBBS; их публикация будет пропущена';
 
   @override
   String get errorSppBondRemovalFailed =>
@@ -4846,103 +3960,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Импортировать устройство по QR-коду общего доступа';
 
   @override
-  String get creatorCollectionReplacePendingDescription =>
-      'Ожидающая проверки версия будет заменена\nОпубликованная версия останется доступной';
-
-  @override
-  String get creatorCollectionNoMatchingResources =>
-      'Нет ресурсов этого типа\nСначала создайте ресурс в центре автора';
-
-  @override
   String get errorRequestTimeout =>
       'Время ожидания запроса истекло, повторите попытку';
-
-  @override
-  String get creatorCollectionReplacePendingTitle =>
-      'Заменить версию на проверке?';
-
-  @override
-  String get creatorCollectionReplaceAndSubmit =>
-      'Заменить и отправить на проверку';
-
-  @override
-  String get creatorCollectionCreateTitle => 'Создать подборку';
-
-  @override
-  String get creatorCollectionEditTitle => 'Изменить подборку';
-
-  @override
-  String creatorCollectionCurrentRevision(String number) {
-    return 'Опубликованная версия: $number';
-  }
-
-  @override
-  String creatorCollectionPendingRevision(String number) {
-    return 'Версия на проверке: $number';
-  }
-
-  @override
-  String get creatorCollectionHistory => 'Просмотр предыдущих версий';
-
-  @override
-  String get creatorCollectionBody => 'Текст (Markdown)';
-
-  @override
-  String get creatorMediaIcon => 'Значок';
-
-  @override
-  String get creatorMediaCover => 'Обложка';
-
-  @override
-  String get creatorMediaUnset => 'Не задано';
-
-  @override
-  String get creatorMediaSet => 'Задано';
-
-  @override
-  String get creatorCollectionMemberOrder =>
-      'Порядок элементов и главный ресурс';
-
-  @override
-  String get creatorCollectionMemberUnavailable =>
-      'Ресурс недоступен, удалите его';
-
-  @override
-  String get creatorCollectionSetRepresentative => 'Сделать главным ресурсом';
-
-  @override
-  String get creatorCollectionAddMember => 'Добавить элементы';
-
-  @override
-  String get creatorImageReadFailed => 'Не удалось прочитать изображение';
-
-  @override
-  String get creatorImageProcessFailed => 'Не удалось обработать изображение';
-
-  @override
-  String get creatorPublicationRetry => 'Повторить публикацию';
-
-  @override
-  String get creatorTermsLoadFailed =>
-      'Не удалось загрузить условия публикации';
-
-  @override
-  String get creatorReviewItems => 'Запрошенные исправления';
-
-  @override
-  String get creatorReviewFixReplied => 'Об исправлении сообщено';
-
-  @override
-  String get creatorReviewReplyFix => 'Сообщить об исправлении';
-
-  @override
-  String get creatorTermsUpdated => 'Условия публикации обновлены';
-
-  @override
-  String get creatorPublishingLater => 'Не сейчас';
-
-  @override
-  String get creatorTermsAgree => 'Прочитано, согласен';
 
   @override
   String get updateAssetUnavailable =>
@@ -5580,65 +4599,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'При появлении системного запроса разблокировки введите пароль пользователя для разблокировки связки ключей';
 
   @override
-  String get creatorSubmissionPreview => 'Проверить отправку';
-
-  @override
-  String get creatorResourceBinding => 'Связанный ресурс';
-
-  @override
-  String get creatorPublicationIdentity => 'Аккаунты публикации';
-
-  @override
-  String get creatorPublicationRange => 'Состав публикации';
-
-  @override
-  String get creatorNewPublication => 'Первая публикация';
-
-  @override
-  String get creatorUpdatePublication => 'Обновить ресурс';
-
-  @override
-  String creatorAppendSubmission(String number) {
-    return 'Дополнить PR #$number';
-  }
-
-  @override
-  String creatorPublicationExcludedDevices(String devices) {
-    return 'Исключённые устройства: $devices';
-  }
-
-  @override
-  String get creatorBackToEdit => 'Вернуться к редактированию';
-
-  @override
-  String get creatorPackageVersionCodeMissing =>
-      'В пакете нет корректного кода версии\nПересоберите пакет и загрузите заново';
-
-  @override
-  String get creatorReopenSubmission => 'Запросить повторную проверку';
-
-  @override
-  String get creatorReopenRequested => 'Повторная проверка запрошена';
-
-  @override
-  String get creatorFixesForSubmission => 'Исправлено в этой отправке';
-
-  @override
-  String get creatorFixNote => 'Описание исправления';
-
-  @override
-  String get creatorNameRequired => 'Введите название ресурса';
-
-  @override
-  String get creatorSummaryRequired => 'Введите краткое описание';
-
-  @override
-  String get creatorSubmitForReview => 'Отправить на проверку';
-
-  @override
-  String get creatorAstroBoxPRBody => 'Описание PR (необязательно)';
-
-  @override
   String get autoBackupTitle => 'Резервное копирование по расписанию';
 
   @override
@@ -5803,150 +4763,151 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get globalAiTitle => 'Global AI';
+  String get globalAiTitle => 'Глобальный ИИ';
 
   @override
   String get globalAiDescription =>
-      'Configure LLM and wearable voice assistant integration';
+      'Настройка языковой модели и её работы с помощником на устройстве';
 
   @override
-  String get globalAiEnableSwitch => 'Enable Global AI';
+  String get globalAiEnableSwitch => 'Включить глобальный ИИ';
 
   @override
   String get globalAiEnableSwitchDesc =>
-      'Enable client-wide LLM integration and intelligent capabilities';
+      'Использовать языковую модель и умные функции во всём приложении';
 
   @override
-  String get globalAiProviders => 'Provider Management';
+  String get globalAiProviders => 'Управление провайдерами';
 
   @override
   String globalAiProvidersCount(int count) {
-    return '$count providers configured';
+    return 'Настроено провайдеров: $count';
   }
 
   @override
-  String get globalAiModelSettings => 'Model Settings';
+  String get globalAiModelSettings => 'Настройки модели';
 
   @override
-  String get globalAiTestConnection => 'Test Connection';
+  String get globalAiTestConnection => 'Проверить подключение';
 
   @override
-  String get globalAiStreamResponse => 'Streaming Response';
+  String get globalAiStreamResponse => 'Потоковый ответ';
 
   @override
   String get globalAiStreamResponseDesc =>
-      'Stream output progressively to wearable device';
+      'Ответ выводится на устройство по мере получения';
 
   @override
-  String get globalAiWearableSection => 'Wearable Device';
+  String get globalAiWearableSection => 'Носимое устройство';
 
   @override
-  String get globalAiWearableEnable => 'Wearable Enable';
+  String get globalAiWearableEnable => 'Включить на устройстве';
 
   @override
   String get globalAiWearableEnableDesc =>
-      'Wearable voice assistant will be handled by LLM when triggered';
+      'На запросы голосового помощника устройства будет отвечать языковая модель';
 
   @override
-  String get globalAiWearableAdvancedSettings => 'Wearable Settings';
+  String get globalAiWearableAdvancedSettings => 'Настройки для устройства';
 
   @override
-  String get globalAiToolsScope => 'Tool Permission Scopes';
+  String get globalAiToolsScope => 'Разрешения инструментов';
 
   @override
-  String get globalAiToolDeviceStatus => 'Device Status';
+  String get globalAiToolDeviceStatus => 'Состояние устройства';
 
   @override
   String get globalAiToolDeviceStatusDesc =>
-      'Read device connection, battery and basic info';
+      'Чтение состояния подключения, заряда и основных сведений';
 
   @override
-  String get globalAiToolHealthData => 'Health Data';
+  String get globalAiToolHealthData => 'Данные о здоровье';
 
   @override
   String get globalAiToolHealthDataDesc =>
-      'Read steps, calories, distance and heart rate';
+      'Чтение шагов, калорий, расстояния и пульса';
 
   @override
-  String get globalAiToolWeather => 'Weather Query';
+  String get globalAiToolWeather => 'Погода';
 
   @override
-  String get globalAiToolWeatherDesc => 'Query real-time weather and forecast';
+  String get globalAiToolWeatherDesc => 'Запрос текущей погоды и прогноза';
 
   @override
-  String get globalAiToolSearchResources => 'Search Resources';
+  String get globalAiToolSearchResources => 'Поиск ресурсов';
 
   @override
   String get globalAiToolSearchResourcesDesc =>
-      'Search watch faces and third-party apps';
+      'Поиск циферблатов и сторонних приложений';
 
   @override
-  String get globalAiToolInstallResources => 'Install Resources';
+  String get globalAiToolInstallResources => 'Установка ресурсов';
 
   @override
   String get globalAiToolInstallResourcesDesc =>
-      'Download and install watch faces or apps to device';
+      'Скачивание и установка циферблатов и приложений на устройство';
 
   @override
-  String get globalAiToolDeleteResources => 'Delete Resources';
+  String get globalAiToolDeleteResources => 'Удаление ресурсов';
 
   @override
   String get globalAiToolDeleteResourcesDesc =>
-      'Uninstall or delete resources on device';
+      'Удаление ресурсов с устройства';
 
   @override
-  String get globalAiToolManageAlarms => 'Manage Alarms';
+  String get globalAiToolManageAlarms => 'Управление будильниками';
 
   @override
-  String get globalAiToolManageAlarmsDesc => 'Create or manage wearable alarms';
+  String get globalAiToolManageAlarmsDesc =>
+      'Создание будильников на устройстве и управление ими';
 
   @override
-  String get globalAiToolFindDevice => 'Find Device';
+  String get globalAiToolFindDevice => 'Поиск устройства';
 
   @override
   String get globalAiToolFindDeviceDesc =>
-      'Make wearable device vibrate or ring continuously';
+      'Устройство будет непрерывно вибрировать или звонить';
 
   @override
-  String get globalAiToolAppArrangement => 'App Layout';
+  String get globalAiToolAppArrangement => 'Расположение приложений';
 
   @override
   String get globalAiToolAppArrangementDesc =>
-      'Query and rearrange device app ordering';
+      'Просмотр и изменение порядка приложений на устройстве';
 
   @override
-  String get globalAiToolPhoneLocation => 'Phone Location';
+  String get globalAiToolPhoneLocation => 'Геолокация телефона';
 
   @override
   String get globalAiToolPhoneLocationDesc =>
-      'Supported on client phone only, assist queries with location';
+      'Только на телефоне\nМестоположение помогает уточнять запросы';
 
   @override
-  String get globalAiAddProvider => 'Add Provider';
+  String get globalAiAddProvider => 'Добавить провайдера';
 
   @override
-  String get globalAiEditProvider => 'Edit Provider';
+  String get globalAiEditProvider => 'Изменить провайдера';
 
   @override
-  String get globalAiProviderName => 'Provider Name';
+  String get globalAiProviderName => 'Название провайдера';
 
   @override
-  String get globalAiProviderBaseUrl => 'API Base URL';
+  String get globalAiProviderBaseUrl => 'Базовый URL API';
 
   @override
-  String get globalAiProviderApiKey => 'API Key';
+  String get globalAiProviderApiKey => 'Ключ API';
 
   @override
-  String get globalAiProviderModels => 'Model List';
+  String get globalAiProviderModels => 'Список моделей';
 
   @override
-  String get globalAiAddModel => 'Add Model';
+  String get globalAiAddModel => 'Добавить модель';
 
   @override
-  String get globalAiModelId => 'Model ID';
+  String get globalAiModelId => 'ID модели';
 
   @override
-  String get globalAiProtocolType => 'Protocol Type';
+  String get globalAiProtocolType => 'Тип протокола';
 
   @override
   String get globalAiProtocolCompletions => 'Completions';
@@ -5955,209 +4916,209 @@ class AppLocalizationsRu extends AppLocalizations {
   String get globalAiProtocolResponses => 'Responses';
 
   @override
-  String get globalAiMultimodalSupport => 'Multimodal Capabilities';
+  String get globalAiMultimodalSupport => 'Мультимодальные возможности';
 
   @override
-  String get globalAiSupportImages => 'Images';
+  String get globalAiSupportImages => 'Изображения';
 
   @override
-  String get globalAiSupportAudio => 'Audio';
+  String get globalAiSupportAudio => 'Аудио';
 
   @override
-  String get globalAiContextLength => 'Context Window';
+  String get globalAiContextLength => 'Размер контекста';
 
   @override
-  String get globalAiWearableReplyLength => 'Wearable Reply Length';
+  String get globalAiWearableReplyLength => 'Длина ответа на устройстве';
 
   @override
-  String get globalAiWearableLengthShort => 'Short (<50 chars)';
+  String get globalAiWearableLengthShort => 'Короткий (до 50 символов)';
 
   @override
-  String get globalAiWearableLengthMedium => 'Medium (<100 chars)';
+  String get globalAiWearableLengthMedium => 'Средний (до 100 символов)';
 
   @override
-  String get globalAiWearableLengthLong => 'Long (<200 chars)';
+  String get globalAiWearableLengthLong => 'Длинный (до 200 символов)';
 
   @override
-  String get globalAiWearableLengthUnlimited => 'Unlimited';
+  String get globalAiWearableLengthUnlimited => 'Без ограничений';
 
   @override
-  String get globalAiWearableToolPolicy => 'Tool Calling Policy';
+  String get globalAiWearableToolPolicy => 'Политика вызова инструментов';
 
   @override
-  String get globalAiToolPolicyDisabled => 'Disabled';
+  String get globalAiToolPolicyDisabled => 'Отключено';
 
   @override
-  String get globalAiToolPolicyReadOnly => 'Read-Only';
+  String get globalAiToolPolicyReadOnly => 'Только чтение';
 
   @override
-  String get globalAiToolPolicyReadWrite => 'Read-Write';
+  String get globalAiToolPolicyReadWrite => 'Чтение и запись';
 
   @override
-  String get globalAiConfirmationMode => 'Confirmation Mode';
+  String get globalAiConfirmationMode => 'Подтверждение важных действий';
 
   @override
-  String get globalAiConfirmModeWearableVoice => 'Wearable Voice Confirmation';
+  String get globalAiConfirmModeWearableVoice => 'Голосом на устройстве';
 
   @override
-  String get globalAiConfirmModeManual => 'Client Manual Confirmation';
+  String get globalAiConfirmModeManual => 'Вручную в приложении';
 
   @override
-  String get globalAiTesting => 'Testing connection...';
+  String get globalAiTesting => 'Проверка подключения...';
 
   @override
-  String get globalAiTestSuccess => 'Connection successful';
+  String get globalAiTestSuccess => 'Подключение установлено';
 
   @override
-  String get globalAiTestFailed => 'Connection failed';
+  String get globalAiTestFailed => 'Не удалось подключиться';
 
   @override
   String globalAiTestDuration(int ms) {
-    return 'Latency $ms ms';
+    return 'Задержка $ms мс';
   }
 
   @override
-  String get globalAiSectionModelAndProvider => 'Model and Provider';
+  String get globalAiSectionModelAndProvider => 'Модель и провайдер';
 
   @override
   String get globalAiTestConnectionDesc =>
-      'Verify connectivity and latency of current provider and model';
+      'Проверка связи и задержки для текущего провайдера и модели';
 
   @override
   String get globalAiWearableAdvancedDesc =>
-      'Reply length, tool permission mode and confirmation mode';
+      'Длина ответа, разрешения инструментов и способ подтверждения';
 
   @override
-  String get globalAiNoModelSelected => 'No model configured or selected';
+  String get globalAiNoModelSelected => 'Модель не настроена или не выбрана';
 
   @override
-  String get globalAiSave => 'Save';
+  String get globalAiSave => 'Сохранить';
 
   @override
-  String get globalAiCancel => 'Cancel';
+  String get globalAiCancel => 'Отмена';
 
   @override
-  String get globalAiClose => 'Close';
+  String get globalAiClose => 'Закрыть';
 
   @override
-  String get globalAiBack => 'Back';
+  String get globalAiBack => 'Назад';
 
   @override
-  String get globalAiRetry => 'Retry';
+  String get globalAiRetry => 'Повторить';
 
   @override
-  String get globalAiDelete => 'Delete';
+  String get globalAiDelete => 'Удалить';
 
   @override
-  String get globalAiSystemPrompt => 'System prompt';
+  String get globalAiSystemPrompt => 'Системный промпт';
 
   @override
   String get globalAiSystemPromptDescription =>
-      'Edit the model instructions. Device and tool safety rules are added automatically.';
+      'Измените инструкции для модели\nПравила безопасности устройства и инструментов добавляются автоматически';
 
   @override
-  String get globalAiSystemPromptHint => 'Enter the system prompt template';
+  String get globalAiSystemPromptHint => 'Введите шаблон системного промпта';
 
   @override
-  String get globalAiSystemPromptPlaceholders => 'Available placeholders';
+  String get globalAiSystemPromptPlaceholders => 'Доступные подстановки';
 
   @override
-  String get globalAiDeleteProvider => 'Delete this Provider';
+  String get globalAiDeleteProvider => 'Удалить этого провайдера';
 
   @override
-  String get globalAiDeleteModel => 'Delete Model';
+  String get globalAiDeleteModel => 'Удалить модель';
 
   @override
-  String get globalAiConnecting => 'Connecting...';
+  String get globalAiConnecting => 'Подключение...';
 
   @override
-  String get globalAiReceiving => 'Receiving response...';
+  String get globalAiReceiving => 'Получение ответа...';
 
   @override
-  String get globalAiWaitingFirstToken => 'Waiting for first token...';
+  String get globalAiWaitingFirstToken => 'Ожидание начала ответа...';
 
   @override
   String globalAiTargetLabel(String provider, String model) {
-    return 'Target $provider / $model';
+    return 'Цель: $provider / $model';
   }
 
   @override
   String get globalAiNoProviderConfigured =>
-      'No valid provider or model configured';
+      'Не настроен действующий провайдер или модель';
 
   @override
   String get globalAiNoApiKeyConfigured =>
-      'No API key found, please check provider settings';
+      'Ключ API не найден\nПроверьте настройки провайдера';
 
   @override
-  String get globalAiSelectActiveModel => 'Select Active Model';
+  String get globalAiSelectActiveModel => 'Выберите активную модель';
 
   @override
-  String get globalAiContextLengthHint => 'e.g. 4096, 8192, 131072';
+  String get globalAiContextLengthHint => 'Например: 4096, 8192, 131072';
 
   @override
-  String get globalAiModelNameHint => 'e.g. deepseek-flash, qwen3.8-flash';
+  String get globalAiModelNameHint => 'Например: deepseek-flash, qwen3.8-flash';
 
   @override
-  String get globalAiProviderNameHint => 'e.g. DeepSeek, OpenAI, SiliconFlow';
+  String get globalAiProviderNameHint =>
+      'Например: DeepSeek, OpenAI, SiliconFlow';
 
   @override
-  String get globalAiBaseUrlHint => 'e.g. https://api.deepseek.com';
+  String get globalAiBaseUrlHint => 'Например: https://api.deepseek.com';
 
   @override
   String get globalAiApiKeyHint => 'sk-...';
 
   @override
   String get globalAiConfirmDeleteProvider =>
-      'Delete this provider and all its models?';
+      'Удалить этого провайдера и все его модели?';
 
   @override
-  String get globalAiConfirmDeleteModel => 'Delete this model configuration?';
+  String get globalAiConfirmDeleteModel => 'Удалить эту конфигурацию модели?';
 
   @override
-  String get globalAiModelAlreadyExists => 'Model ID already exists';
+  String get globalAiModelAlreadyExists => 'Такой ID модели уже существует';
 
   @override
-  String get globalAiModelAdded => 'Model added';
+  String get globalAiModelAdded => 'Модель добавлена';
 
   @override
-  String get globalAiProviderAdded => 'Provider added';
+  String get globalAiProviderAdded => 'Провайдер добавлен';
 
   @override
-  String get globalAiVoiceAssistantProcessing =>
-      'AI is thinking and streaming reply...';
+  String get globalAiVoiceAssistantProcessing => 'ИИ думает и отвечает...';
 
   @override
   String globalAiVoiceAssistantError(String error) {
-    return 'AI reply error: $error';
+    return 'Ошибка ответа ИИ: $error';
   }
 
   @override
-  String get globalAiAsrEngine => 'Speech Recognition Engine';
+  String get globalAiAsrEngine => 'Система распознавания речи';
 
   @override
-  String get globalAiAsrManual => 'Manual Input';
+  String get globalAiAsrManual => 'Ручной ввод';
 
   @override
-  String get globalAiAsrNative => 'Local Offline Model';
+  String get globalAiAsrNative => 'Локальная офлайн-модель';
 
   @override
-  String get globalAiAsrWeType => 'WeType Cloud';
+  String get globalAiAsrWeType => 'WeChat Input';
 
   @override
   String get globalAiAsrDoubao => 'Volcengine Doubao';
 
   @override
-  String get globalAiTestRequestLabel => 'Request Sent';
+  String get globalAiTestRequestLabel => 'Отправленный запрос';
 
   @override
-  String get globalAiTestResponseLabel => 'Model Response';
+  String get globalAiTestResponseLabel => 'Ответ модели';
 
   @override
-  String get globalAiTestStart => 'Start Test';
+  String get globalAiTestStart => 'Начать проверку';
 
   @override
-  String get settingsMiAccountRegion => 'Регион сервера';
+  String get settingsMiAccountRegion => 'Регион Mi Fitness';
 
   @override
   String get settingsMiAccountRegionCn => 'Материковый Китай (CN)';
@@ -6169,7 +5130,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsMiAccountRegionRu => 'Россия (RU)';
 
   @override
-  String get settingsMiAccountRegionSg => 'Глобальный / Сингапур (SG)';
+  String get settingsMiAccountRegionSg => 'Глобальный / Сингапур (TW, HK, MO)';
 
   @override
   String get settingsMiAccountRegionUs => 'США (US)';
@@ -6340,6 +5301,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get resourceAstroBoxPurchaseMessage =>
       'Этот ресурс зашифрован и загружен через AstroBox Creator Console\nДля расшифровки требуется покупка или разрешение на доступ\nОткройте его в AstroBox';
+
+  @override
+  String get resourceAstroBoxCompatibilityTitle =>
+      'Совместимость зашифрованных ресурсов';
+
+  @override
+  String get resourceAstroBoxCompatibilityMessage =>
+      'Новая схема шифрования ресурсов AstroBox пока не поддерживается\nЕсли установка не удалась, попробуйте AstroBox';
+
+  @override
+  String get resourceAstroBoxCompatibilityContinue => 'Продолжить установку';
 
   @override
   String get resourceAstroBoxAccessCheckFailed =>
@@ -6592,12 +5564,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deviceNotificationAppsEmpty => 'Приложения не найдены';
-
-  @override
-  String get updateReminderInbox => 'Уведомления о сообщениях';
-
-  @override
-  String get inboxNotificationUnread => 'У вас есть непрочитанные сообщения';
 
   @override
   String get notificationPermissionsSection => 'Разрешения для уведомлений';
@@ -7627,30 +6593,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resourceSensitiveContinue => 'Продолжить просмотр';
 
   @override
-  String get resourceUnlink => 'Отвязать';
-
-  @override
-  String get resourceDelisted => 'Снят с публикации';
-
-  @override
-  String get resourceUnlinkConfirm =>
-      'Отвязка остановит совместную публикацию\nРесурсы на BandBBS сохранятся';
-
-  @override
-  String get resourceDeleteLinkedConfirm =>
-      'Опубликованные ресурсы BandBBS будут удалены и отвязаны\nЭто действие нельзя отменить';
-
-  @override
   String get resourceExtensionSettings => 'Настройки расширений';
 
   @override
   String get resourceExtensionInvalid => 'Введите корректный объект JSON';
-
-  @override
-  String get creatorGitHubDeviceCode => 'Код авторизации GitHub';
-
-  @override
-  String get creatorCopyAndContinue => 'Скопировать и продолжить';
 
   @override
   String get pluginPermissionTcp => 'Устанавливать TCP-соединения';
@@ -7668,35 +6614,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pluginRetiredFormat => 'Формат больше не поддерживается';
 
   @override
-  String get creatorRequestDelisting => 'Запросить снятие с публикации';
-
-  @override
-  String get creatorSubmitPlugin => 'Отправить плагин';
-
-  @override
-  String get creatorPluginSubmitted => 'Плагин отправлен';
-
-  @override
-  String get creatorNoPlugins => 'Нет опубликованных плагинов';
-
-  @override
   String get creatorAstroBoxAccount => 'AstroBox';
-
-  @override
-  String get creatorAstroBoxAccountDescription => 'Вход не выполнен';
-
-  @override
-  String get creatorAccountName => 'Имя пользователя';
-
-  @override
-  String get creatorAccountPassword => 'Пароль';
-
-  @override
-  String get creatorEncryptPackages => 'Шифровать новые файлы';
-
-  @override
-  String get creatorEncryptPackagesDescription =>
-      'Требуется AstroBox Creator Plus или Creator Pro';
 
   @override
   String get creatorAstroBoxLoginRequired => 'Сначала войдите в AstroBox';
@@ -7724,9 +6642,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get creatorWeekDownloads => 'Загрузки за неделю';
 
   @override
-  String get creatorPublishedCount => 'Опубликованные ресурсы';
-
-  @override
   String get creatorTopResource => 'Самый загружаемый ресурс';
 
   @override
@@ -7743,10 +6658,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Статистика распределения недоступна для этого аккаунта';
 
   @override
-  String get creatorGitHubLogin => 'Вход в GitHub';
+  String get creatorAstroBoxLogout => 'Выйти из AstroBox';
 
   @override
-  String get creatorChooseLoginMethod => 'Выберите способ входа';
+  String get creatorAstroBoxSigningIn => 'Выполняется вход';
 
   @override
   String get creatorAstroBoxLogin => 'Вход в AstroBox';
@@ -7760,15 +6675,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resourceContinue => 'Продолжить';
-
-  @override
-  String get creatorAddRecommendation => 'Добавить рекомендацию';
-
-  @override
-  String get creatorTranslations => 'Переводы';
-
-  @override
-  String get creatorTrialFiles => 'Пробные файлы';
 
   @override
   String get creatorUnsupportedInstall =>
@@ -7786,24 +6692,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сохранённые локально черновики и файлы';
 
   @override
-  String get creatorUploadRepository => 'Загрузить файлы';
-
-  @override
-  String get creatorUploadComplete => 'Файлы загружены';
-
-  @override
-  String get creatorUploadConfirm =>
-      'Файлы будут загружены в ваш репозиторий GitHub\nПосле загрузки можно отправить их на проверку';
-
-  @override
-  String get creatorAuthorizationWaiting => 'Завершите вход на веб-странице';
-
-  @override
   String get creatorDayChange => 'Изменение за день';
-
-  @override
-  String get githubDeviceFlowUnavailableWeb =>
-      'Device Flow недоступен в этом браузере\nВыберите OAuth для входа';
 
   @override
   String get resourceUpdateLogs => 'Описание обновлений';
@@ -7883,16 +6772,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get canopusRestartTitle => 'Требуется перезагрузка';
 
   @override
-  String canopusRestartEnabled(String name) {
-    return 'Модуль $name включён\nПерезагрузите устройство для применения изменений';
-  }
-
-  @override
-  String canopusRestartInstalled(String name) {
-    return 'Установлен $name\nПерезагрузите устройство для применения изменений';
-  }
-
-  @override
   String canopusManualRestartEnabled(String name) {
     return 'Модуль $name включён\nПерезагрузите устройство вручную для применения изменений';
   }
@@ -7922,6 +6801,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get canopusRejected => 'Устройству не удалось установить модуль';
 
   @override
+  String get canopusResponseInvalid =>
+      'Canopus вернул некорректные данные\nПерезапустите устройство и повторите попытку';
+
+  @override
   String canopusTargetDetails(String target, String targets) {
     return 'Текущая цель устройства：$target\nПоддерживаемые цели устройства：$targets';
   }
@@ -7929,23 +6812,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get canopusIncompatible =>
       'Модуль несовместим с Canopus на устройстве';
-
-  @override
-  String get canopusRestartDevice => 'Перезагрузить устройство';
-
-  @override
-  String get creatorMetadataUnavailable =>
-      'Не удалось загрузить сведения о ресурсе. Нажмите для повтора';
-
-  @override
-  String get creatorUploadChanged =>
-      'Содержимое изменено\nЗагрузите файлы повторно перед отправкой на проверку';
-
-  @override
-  String get creatorRecommendationsEmpty => 'Нет подходящих элементов';
-
-  @override
-  String get creatorTrialFileSelected => 'Файл выбран';
 
   @override
   String get pluginPythonDownloadTitle => 'Загрузить среду Python';
@@ -8170,15 +7036,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unofficialBuildUnavailable => 'Недоступные функции';
 
   @override
-  String get unofficialFeatureBandBbs =>
-      'Вход в BandBBS и совместная публикация';
-
-  @override
   String get unofficialFeatureBandBbsLogin => 'Вход в BandBBS';
-
-  @override
-  String get unofficialFeatureBandBbsPublish =>
-      'Совместная публикация в BandBBS';
 
   @override
   String get unofficialFeatureFirmware => 'Онлайн-каталог прошивок Xiaomi';

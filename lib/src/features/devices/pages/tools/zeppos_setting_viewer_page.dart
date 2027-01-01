@@ -116,6 +116,6 @@ class _ZeppOsSettingViewerPageState extends State<ZeppOsSettingViewerPage> {
                     await _open();
                   },
                 )
-              : const Center(child: CircularProgressIndicator()),
+              : const Center(child: LoadingIndicator()),
         );
 }

@@ -1,147 +1,95 @@
-# OronBox Terms of Use and Disclaimer
+# OronBox Terms of Use
 
-Version: 1.2.0
-Effective upon publication of this revision
+## 1. About the service
 
-## 1. Service overview
+OronBox is an open-source tool for managing wearable devices. It provides device connection, data viewing, app and watchface management, and access to community resources. It is maintained by the OronBox operations team (the "maintainers").
 
-OronBox is a community-maintained, third-party, open-source wearable device management tool providing capabilities including device connectivity, status inspection, app and watchface management, resource installation, and community resource access.
+OronBox is not official software of any device manufacturer and has not been authorized or endorsed by any manufacturer. It is not affiliated with BandBBS, AstroBox, GitHub or other third-party platforms.
 
-OronBox is completely independent of wearable device manufacturers, has received no endorsement or authorization from any manufacturer, and operates independently from third-party platforms such as BandBBS, AstroBox, GitHub, and Cloudflare.
+A self-hosted OronBox Server is operated by whoever deploys it. Section 6 of these terms does not apply to it.
 
-The official online service operates independently from self-hosted OronBox Server instances. Operators of self-hosted instances bear exclusive responsibility for their services and data management.
+## 2. Acceptable use
 
-## 2. Conditions of use
+Users must use their own accounts and connect only devices that they own or are authorized to use.
 
-Users shall connect only wearable devices over which they possess lawful ownership or complete authorization, and utilize only lawfully acquired accounts, device authentication credentials, and resource sources.
+Users must not use OronBox to:
 
-When signing in via third-party accounts, users must utilize accounts lawfully owned by themselves; impersonation, unauthorized takeover, renting, or lending of another person's account is strictly prohibited.
+- Break into other people's devices or steal their accounts
+- Lend or transfer their own OronBox account to others
+- Distribute malware or illegal content
+- Infringe the intellectual property, privacy, personal information or other lawful rights of others
+- Attack OronBox or third-party services, or bypass their security measures or access restrictions
+- Inflate metrics, post fake reviews, or impersonate other people or organizations
+- Evade feature restrictions or bans by switching accounts or by other means
 
-When acting on behalf of any legal entity or organization, the operator must possess sufficient lawful authorization and assumes full legal liability for such actions.
+## 3. Risks of use
 
-If associated third-party accounts are suspended or authorizations revoked, online features dependent on login status may become unavailable.
+**Installing apps, watchfaces or firmware carries risk.** It may cause device malfunction, data loss or increased power consumption. In serious cases the device may fail to start, and its warranty may be affected.
 
-Users must not use OronBox to penetrate external devices, bypass security access controls, distribute malware or illegal content, infringe lawful rights of others, or engage in any unlawful activities.
+Users must check the device model, resource version and source before installing.
 
-Users are obligated to protect their device authentication keys, account credentials, and security tokens. If abnormal access or credential leaks are suspected, the user must promptly disconnect devices, revoke authorizations, and notify project maintainers.
+If the app has warned of a risk or a device mismatch and the user chooses to continue, the user bears the corresponding risk.
 
-Users are strictly prohibited from engaging in the following actions:
+Health and workout data is for reference only and does not replace professional medical advice or diagnosis.
 
-- Infringing intellectual property, privacy, personal data rights, reputation, or other lawful rights of others
-- Uploading, transmitting, or deploying resource files containing trojans, backdoors, credential-stealing payloads, or destructive commands
-- Collecting, harvesting, uploading, or distributing user accounts, credentials, personal data, or device communication logs without authorization
-- Attacking, degrading, disrupting, or attempting to bypass security mechanisms or rate limits of OronBox or affiliated third-party services
-- Disclosing, reselling, renting, or abusing authorization credentials, session tokens, or developer publishing pipelines
-- Generating fake reviews, inflating metrics via automation, fabricating interactions, or interfering with normal resource review processes
-- Impersonating OronBox maintainers, device manufacturers, BandBBS, AstroBox, other organizations, or verified creators
-- Evading review decisions, functional restrictions, or account penalties via alternate accounts or evasive mechanisms
+Speech recognition and AI-generated content may be wrong. Users must verify it themselves and should not rely on it for medical diagnosis, emergency rescue or similar matters.
 
-## 3. Device operations and installation risks
+## 4. Third-party services and resources
 
-OronBox cannot guarantee that third-party applications, watchfaces, or firmware are fully compatible with specific device models, firmware builds, or regional hardware variants.
+Third-party platforms and authors are responsible for the services and resources they provide. The maintainers do not guarantee their safety, compatibility or continued availability.
 
-Low-level operations including device connection, firmware interaction, and watchface or app deployment may fail due to package flaws, hardware variances, wireless dropouts, or permission limits. Such failures may lead to functional degradation, local data loss, increased power consumption, or system instability; in severe cases, the device may become unbootable or unresponsive (commonly referred to as "bricking") and forfeit original manufacturer warranty eligibility.
+Third-party plugins are the responsibility of their developers. Users must confirm that the source is trustworthy before installing a plugin or granting it permissions.
 
-Before initiating any installation or flashing operation, users must verify the device model, architecture, resource version, and creator reputation, independently evaluate associated risks, and make prudent decisions.
+When using a third-party service, users must also comply with its terms and rules.
 
-When the client explicitly issues warnings regarding "Risk Operations", "Force Installation", or "Platform Mismatch", continuing the action signifies that the user fully understands and voluntarily assumes all attendant hardware and data risks.
+If a third-party service changes, is interrupted or ends, related OronBox features may be affected.
 
-Diagnostic information generated during installation and hardware interaction is handled in strict accordance with the Privacy Notice.
+## 5. Publishing content
 
-## 4. Speech experiments and local data export
+Users who publish resources through OronBox must hold the necessary rights or authorization and are responsible for what they publish. See the OronBox Resource Publishing Agreement for specific requirements.
 
-The voice assistant experimental feature represents an exploratory test capability activated solely upon explicit user initiation.
+## 6. Official online service
 
-Third-party online recognition test pipelines may encounter latency, transcription errors, or service termination due to provider policy changes, API alterations, rate limits, or maintenance. This capability must never serve as the basis for emergency services, medical triage, legal decisions, or high-risk scenarios. Because acoustic environments and algorithms may produce transcription discrepancies, users must independently verify text accuracy before delivering commands to wearables.
+If a user breaches these terms, or endangers the rights of others or the security of the service, the maintainers may restrict features, stop BandBBS cross-publishing, or suspend or ban the user's OronBox account.
 
-Application data management, local backup exports, and audio exports initiated by users produce plain files stored on user-selected local media. Users bear full responsibility for the preservation, transmission security, and subsequent processing of all exported files.
+When taking these measures, the maintainers will state the reason and how to appeal, except in urgent situations or where the law provides otherwise.
 
-Offline recognition models and third-party runtimes are subject to their respective open-source or commercial licenses, reviewable within in-app notices.
+To handle illegal activity, infringement or security incidents, the maintainers may provide necessary information to the relevant platforms, rights holders or authorities.
 
-## 5. Open-source disclaimer
+The official online service may change or end. The maintainers will give advance notice where reasonably practicable.
 
-The OronBox client and official server source code are licensed under the GNU Affero General Public License v3.0 (AGPL v3.0). Any entity modifying OronBox and providing corresponding functionality over computer networks must make the modified source code available to network users pursuant to AGPL v3.0 requirements.
+## 7. Open-source license
 
-The software and services are provided on an "AS-IS" and "AS-AVAILABLE" basis. To the maximum extent permitted by applicable law, maintainers expressly disclaim all warranties, whether express, implied, or statutory, including implied warranties of merchantability, fitness for a particular purpose, title, non-infringement, defect-free operation, or uninterrupted availability.
+Copying, modifying and distributing the OronBox source code is governed by the open-source license and additional terms in the code repository. These terms do not restrict the rights granted by that license.
 
-Maintainers will make reasonable efforts to resolve known software defects, but cannot guarantee that proprietary wearable protocols, third-party websites, authorization services, community repositories, or CDN acceleration networks will remain permanently accessible or stable.
+That license does not cover third-party resources, materials or trademarks.
 
-To the fullest extent permitted by law, OronBox and its contributors or maintainers shall not be liable for any indirect, incidental, punitive, special, or consequential damages resulting from the use or inability to use the software, including lost profits, goodwill impairment, data loss, device destruction, operational disruption, or disputes arising from third-party resources.
+## 8. Limitation of liability
 
-This section does not exclude liability that cannot be excluded under applicable law, nor liability resulting from intentional misconduct or gross negligence.
+OronBox is provided as is. The maintainers do not guarantee that it is free of defects, continuously available or compatible with all devices.
 
-## 6. Third-party services
+To the extent permitted by law, the maintainers and code contributors are not liable for indirect loss, data loss or device damage caused by using OronBox.
 
-BandBBS, GitHub, AstroBox, Cloudflare, device manufacturers, and other third-party providers operate their services independently under their own terms and policies.
+The preceding paragraph does not limit liability arising from intent or gross negligence, or liability that cannot be excluded by law.
 
-OronBox cannot guarantee the authenticity, legality, safety, or continued availability of third-party content, nor does it guarantee that submissions will be accepted or published by BandBBS or AstroBox-Repo.
+## 9. Changes and termination
 
-When navigating to third-party platforms, utilizing third-party authorization services, or publishing data externally via the client, users must concurrently comply with applicable third-party platform rules.
+If these terms change materially, the maintainers will notify users in the app and ask for their consent again.
 
-Third parties may alter service interfaces, rules, or availability at any time, which may cause latency, degradation, or termination of client features including login, uploading, downloading, synchronization, or querying.
+Users may stop using OronBox at any time.
 
-## 7. Official online service
+To delete an OronBox account, users must contact the maintainers at the email address listed in these terms.
 
-Official maintainers reserve the right, based on reasonable needs of network security, system stability, legal compliance, or community governance, to restrict accounts, pause BandBBS cross-publishing, or discontinue specific online features. Available administrative measures include issuing warnings, restricting permissions, invalidating sessions, pausing BandBBS cross-publishing, and temporary or permanent account bans.
+## 10. Governing law and disputes
 
-Upon discovering malicious payloads, credential-harvesting mechanisms, hardware safety threats, serious intellectual property infringement, fraudulent activities, credential abuse, network attacks, or evasive behavior, maintainers reserve the right to deploy emergency protective interventions prior to notification.
+These terms are governed by the laws of the People's Republic of China.
 
-When enforcing compliance measures, maintainers will consider the severity, degree of fault, actual damage, blast radius, proactive remediation, investigative cooperation, repeat violations, and evasion attempts.
+The parties must first try to resolve any dispute arising from these terms through negotiation. If negotiation fails, either party may bring an action before the competent people's court in Wanzhou District, Chongqing.
 
-Except during emergency containment, regulatory inquiries, or anti-evasion necessity, maintainers will endeavor to inform affected parties of the decision, factual grounds, and appeal channels.
+These terms do not affect users' statutory rights, including the right to file complaints and reports.
 
-The official online service may be adjusted or discontinued due to architectural upgrades or operational roadmaps. Maintainers will provide advance notice to the community where reasonably feasible, excluding urgent security incidents.
+## 11. Contact
 
-## 8. Content and publication
-
-The OronBox-owned resource source, proprietary plugin format and SDK, AstroBox v1 JavaScript plugin compatibility, standalone check-in and coin features are retired. Local JavaScript support for ZeppOS remains available.
-
-The creator center is a third-party client for AstroBox Creator Console. Files are uploaded by the client to the author's GitHub repository. Catalog changes are submitted to AstroBox-Repo through pull requests. AstroBox-Repo controls review and listing; OronBox no longer operates an independent resource review or publishing platform.
-
-Optional BandBBS cross-publishing runs on the OronBox server using the user's authorization and settings. Disabling it stops subsequent synchronization. Delisting upstream stops synchronization without automatically deleting BandBBS resources. Unlinking retains those resources; confirmed deletion removes linked resources.
-
-The client retrieves resources from AstroBox-Repo upstream and uses public CDN fallbacks after request failures. OronBox does not provide a resource mirror or catalog proxy and does not automatically remove historical resources or R2 objects.
-
-Users remain responsible for their submissions and permissions. Third-party terms and resource licenses continue to apply. OronBox's software license does not automatically cover third-party resources, plugins, artwork or trademarks.
-
-## 9. Cooperation with third parties
-
-When specific resources or user actions are suspected of violating laws, infringing intellectual property, threatening cybersecurity, or breaching partner rules, OronBox may report necessary incident data to BandBBS, AstroBox-Repo, GitHub, affected rightsholders, or regulatory authorities. Disclosures adhere strictly to the principle of least privilege, encompassing resource metadata, file hashes, external publication identifiers, repository data, git commits, pull requests, timestamps, and audit records.
-
-User authorization credentials and data unrelated to the incident are strictly excluded from routine cooperation disclosures.
-
-Operational logs and device identifiers are provided only when strictly necessary to address account compromise, network attacks, automated abuse, or malicious evasion.
-
-Third-party platforms investigate and resolve matters under their own governance rules. OronBox decisions and third-party actions operate independently and do not substitute for one another.
-
-## 10. Service changes and termination
-
-Maintainers may dynamically adjust service scope and capabilities based on development milestones, security baselines, regulatory shifts, API iterations, and community resources.
-
-Users may discontinue using the official online service and request account deletion at any time, with post-deletion data handling governed by the Privacy Notice.
-
-Where service disruptions occur due to telecommunication failures, cloud infrastructure outages, cyber attacks, force majeure, or factors beyond reasonable control, maintainers will make reasonable recovery efforts but disclaim liability for resulting damages.
-
-## 11. Document updates
-
-When software capabilities, operational models, or legal standards undergo material changes, maintainers will update these documents accordingly.
-
-Where modifications involve expanded third-party authorization scopes, wider third-party publishing operations, or terms materially impacting user rights, prominent notices will be presented in relevant interfaces, and renewed affirmative consent will be obtained where necessary.
-
-## 12. Governing law and dispute resolution
-
-The official OronBox instance is operated by the OronBox Operations Team, primarily managed from Wanzhou District, Chongqing, China.
-
-The primary server is situated in Hong Kong, China. Account statuses, session data, credentials, resource objects, and other necessary service data may be processed in jurisdictions outside the user's location; public resource copies may be cached and delivered across Cloudflare's global network.
-
-The formation, validity, interpretation, performance, amendment, and dispute resolution of these Terms shall be governed by the laws of the People's Republic of China, excluding conflict-of-law principles.
-
-Any dispute arising from the software or official online service shall first be addressed through amicable negotiation via public contact channels. If negotiations fail or no agreement is reached within 30 days of initial notice, either party may initiate proceedings before a People's Court of competent jurisdiction in Wanzhou District, Chongqing, China.
-
-This section does not limit lawful rights of users to lodge complaints with consumer protection authorities or regulatory bodies pursuant to mandatory laws of the People's Republic of China.
-
-## 13. Contact
-
-- Operator: OronBox Operations Team
-- Contact Email: t3164473115@163.com
-- Open Source Community Discussions: <https://github.com/OronCanopy/OronBox/discussions>
+- Maintainer: OronBox operations team
+- Email: cpwdxbd@gmail.com
+- Public discussions: <https://github.com/OronCanopy/OronBox/discussions>

@@ -8,6 +8,7 @@ class EmptyStateView extends StatelessWidget {
     super.key,
     this.icon,
     this.iconWidget,
+    this.badgeIcon,
     this.title,
     this.message,
     this.action,
@@ -17,6 +18,7 @@ class EmptyStateView extends StatelessWidget {
 
   final IconData? icon;
   final Widget? iconWidget;
+  final Widget? badgeIcon;
   final String? title;
   final String? message;
   final Widget? action;
@@ -30,10 +32,12 @@ class EmptyStateView extends StatelessWidget {
 
     final defaultIcon =
         iconWidget ??
-        Icon(
-          icon ?? Icons.inbox_outlined,
-          size: compact ? 36 : 56,
-          color: colors.onSurfaceVariant.withValues(alpha: 0.75),
+        _StateBadge(
+          icon: badgeIcon ?? Icon(icon ?? Icons.inbox_outlined),
+          shape: MaterialShapes.cookie9Sided,
+          background: colors.secondaryContainer,
+          foreground: colors.onSecondaryContainer,
+          compact: compact,
         );
 
     final resolvedPadding =
@@ -62,18 +66,15 @@ class EmptyStateView extends StatelessWidget {
                   children: [
                     defaultIcon,
                     if (title != null && title!.isNotEmpty) ...[
-                      SizedBox(height: compact ? 8 : 14),
+                      SizedBox(height: compact ? 12 : 20),
                       Text(
                         title!,
                         textAlign: TextAlign.center,
                         style:
                             (compact
-                                    ? textTheme.titleSmall
-                                    : textTheme.titleMedium)
-                                ?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: colors.onSurface,
-                                ),
+                                    ? textTheme.titleSmallEmphasized
+                                    : textTheme.titleLargeEmphasized)
+                                ?.copyWith(color: colors.onSurface),
                       ),
                     ],
                     if (message != null && message!.isNotEmpty) ...[
@@ -139,10 +140,12 @@ class ErrorStateView extends StatelessWidget {
       padding: padding,
       iconWidget:
           iconWidget ??
-          Icon(
-            icon ?? Icons.error_outline,
-            size: compact ? 36 : 56,
-            color: colors.error.withValues(alpha: 0.85),
+          _StateBadge(
+            icon: Icon(icon ?? Icons.priority_high),
+            shape: MaterialShapes.softBurst,
+            background: colors.errorContainer,
+            foreground: colors.onErrorContainer,
+            compact: compact,
           ),
       title: title,
       message: message,
@@ -152,6 +155,40 @@ class ErrorStateView extends StatelessWidget {
               onPressed: onRetry,
               child: Text(retryLabel ?? l10n?.refresh ?? 'Refresh'),
             ),
+    );
+  }
+}
+
+class _StateBadge extends StatelessWidget {
+  const _StateBadge({
+    required this.icon,
+    required this.shape,
+    required this.background,
+    required this.foreground,
+    required this.compact,
+  });
+
+  final Widget icon;
+  final RoundedPolygon shape;
+  final Color background;
+  final Color foreground;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = compact ? 64.0 : 112.0;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: ShapeDecoration(
+        color: background,
+        shape: MaterialShapeBorder(shape: shape),
+      ),
+      child: IconTheme.merge(
+        data: IconThemeData(size: compact ? 28 : 48, color: foreground),
+        child: icon,
+      ),
     );
   }
 }

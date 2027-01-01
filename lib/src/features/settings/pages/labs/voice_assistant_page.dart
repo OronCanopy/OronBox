@@ -10,7 +10,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
-import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
 import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
@@ -601,12 +600,30 @@ class _VoiceAssistantPageState extends ConsumerState<VoiceAssistantPage>
         ],
         Row(
           children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: colors.primary,
-              foregroundColor: colors.onPrimary,
+            AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : Durations.long2,
+              curve: Curves.easeInOutCubicEmphasized,
+              width: 72,
+              height: 72,
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                color: state.xiaoAiActive
+                    ? colors.primary
+                    : colors.primaryContainer,
+                shape: MaterialShapeBorder(
+                  shape: state.xiaoAiActive
+                      ? MaterialShapes.softBurst
+                      : MaterialShapes.cookie9Sided,
+                ),
+              ),
               child: Icon(
                 state.xiaoAiActive ? Icons.graphic_eq : Icons.mic_none,
+                size: 32,
+                color: state.xiaoAiActive
+                    ? colors.onPrimary
+                    : colors.onPrimaryContainer,
               ),
             ),
             const SizedBox(width: 16),
@@ -614,7 +631,10 @@ class _VoiceAssistantPageState extends ConsumerState<VoiceAssistantPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(assistantName, style: theme.textTheme.headlineSmall),
+                  Text(
+                    assistantName,
+                    style: theme.textTheme.headlineSmallEmphasized,
+                  ),
                   Text(
                     state.xiaoAiActive
                         ? l10n.voiceLabReceivingAudio
@@ -626,7 +646,6 @@ class _VoiceAssistantPageState extends ConsumerState<VoiceAssistantPage>
                 ],
               ),
             ),
-            _StatusBadge(active: state.xiaoAiActive),
           ],
         ),
         const SizedBox(height: 20),
@@ -663,7 +682,9 @@ class _VoiceAssistantPageState extends ConsumerState<VoiceAssistantPage>
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: colors.surface.withValues(alpha: 0.72),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(
+              StyleConstants.radiusLargeIncreased,
+            ),
           ),
           child: CustomPaint(
             painter: _AudioWaveformPainter(
@@ -746,7 +767,7 @@ class _VoiceAssistantPageState extends ConsumerState<VoiceAssistantPage>
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: colors.errorContainer,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(StyleConstants.radiusMedium),
             ),
             child: Text(
               _error!,
@@ -792,7 +813,7 @@ class _VoiceAssistantPageState extends ConsumerState<VoiceAssistantPage>
         const SizedBox(height: 8),
         SizedBox(
           width: double.infinity,
-          child: OutlinedButton.icon(
+          child: FilledButton.tonalIcon(
             onPressed: _pcmSamples == 0 ? null : _saveWav,
             icon: const Icon(Icons.audio_file),
             label: Text(l10n.voiceLabExportWav),
@@ -818,7 +839,7 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card.filled(
-    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    color: Theme.of(context).colorScheme.surfaceBright,
     margin: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(StyleConstants.cardRadius),
@@ -829,34 +850,6 @@ class _SectionCard extends StatelessWidget {
       child: child,
     ),
   );
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.active});
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: active
-            ? context.appSelectionContainer
-            : colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        active ? 'LIVE' : 'IDLE',
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: active
-              ? context.appSelectionForeground
-              : colors.onSurfaceVariant,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
 }
 
 class _StatRow extends StatelessWidget {

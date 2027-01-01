@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 class PluginTypeBadge extends StatelessWidget {
   const PluginTypeBadge({super.key, required this.runtime});
@@ -20,7 +21,7 @@ class PluginTypeBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(StyleConstants.chipRadius),
       ),
       child: Text(label, style: theme.textTheme.labelSmall),
     );

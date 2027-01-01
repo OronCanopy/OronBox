@@ -5,6 +5,7 @@ import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/core/ai/ai_models.dart';
 import 'package:oronbox/src/core/ai/ai_secret_store.dart';
 import 'package:oronbox/src/core/ai/ai_settings_store.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 class ProviderManagementDialog extends StatefulWidget {
   const ProviderManagementDialog({super.key});
@@ -333,7 +334,6 @@ class _ProviderManagementDialogState extends State<ProviderManagementDialog>
     final theme = Theme.of(context);
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 580, maxHeight: 720),
         child: Padding(
@@ -342,11 +342,12 @@ class _ProviderManagementDialogState extends State<ProviderManagementDialog>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    l10n.globalAiProviders,
-                    style: theme.textTheme.titleLarge,
+                  Expanded(
+                    child: Text(
+                      l10n.globalAiProviders,
+                      style: theme.textTheme.titleLarge,
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -382,7 +383,7 @@ class _ProviderManagementDialogState extends State<ProviderManagementDialog>
         color: theme.colorScheme.surfaceContainerHighest.withValues(
           alpha: 0.35,
         ),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(StyleConstants.radiusMedium),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -477,7 +478,7 @@ class _ProviderManagementDialogState extends State<ProviderManagementDialog>
               color: theme.colorScheme.surfaceContainerHighest.withValues(
                 alpha: 0.3,
               ),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
             ),
             child: TabBar(
               controller: _tabController,
@@ -496,7 +497,7 @@ class _ProviderManagementDialogState extends State<ProviderManagementDialog>
             color: theme.colorScheme.surfaceContainerHighest.withValues(
               alpha: 0.25,
             ),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(StyleConstants.radiusMedium),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -576,8 +577,10 @@ class _ProviderManagementDialogState extends State<ProviderManagementDialog>
             );
           }),
         const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             OutlinedButton.icon(
               icon: const Icon(Icons.add, size: 18),
@@ -706,7 +709,7 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
         color: theme.colorScheme.surfaceContainerHighest.withValues(
           alpha: 0.45,
         ),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(StyleConstants.radiusMedium),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -738,7 +741,8 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
           const SizedBox(height: 12),
 
           // 协议类型：无边框简约下拉
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 l10n.globalAiProtocolType,
@@ -746,19 +750,26 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(height: 8),
               DropdownButton<AiProtocolType>(
+                isExpanded: true,
                 isDense: true,
                 underline: const SizedBox.shrink(),
                 value: widget.model.protocol,
                 items: [
                   DropdownMenuItem(
                     value: AiProtocolType.completions,
-                    child: Text(l10n.globalAiProtocolCompletions),
+                    child: Text(
+                      l10n.globalAiProtocolCompletions,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   DropdownMenuItem(
                     value: AiProtocolType.responses,
-                    child: Text(l10n.globalAiProtocolResponses),
+                    child: Text(
+                      l10n.globalAiProtocolResponses,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
                 onChanged: (val) {
@@ -771,7 +782,9 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
           ),
           const SizedBox(height: 10),
 
-          Row(
+          Wrap(
+            spacing: 16,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 l10n.globalAiMultimodalSupport,
@@ -779,7 +792,6 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(width: 16),
               AppCheckboxRow(
                 value: widget.model.supportImages,
                 onChanged: (v) {
@@ -792,7 +804,6 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
                   style: theme.textTheme.bodyMedium,
                 ),
               ),
-              const SizedBox(width: 16),
               AppCheckboxRow(
                 value: widget.model.supportAudio,
                 onChanged: (v) {
@@ -810,7 +821,10 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
           const SizedBox(height: 10),
 
           // 上下文长度：纯数字输入框 + 现代大模型常见预设（32K, 64K, 128K, 1M），无冒号
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 l10n.globalAiContextLength,
@@ -818,7 +832,6 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(width: 12),
               SizedBox(
                 width: 110,
                 child: TextField(
@@ -836,38 +849,31 @@ class _ModelBlockCardState extends State<_ModelBlockCard> {
                   onSubmitted: (_) => _submitContextLength(),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _PresetChip(
-                        label: '32K',
-                        selected: widget.model.contextLength == 32768,
-                        onTap: () => _setContextPreset(32768),
-                      ),
-                      const SizedBox(width: 4),
-                      _PresetChip(
-                        label: '64K',
-                        selected: widget.model.contextLength == 65536,
-                        onTap: () => _setContextPreset(65536),
-                      ),
-                      const SizedBox(width: 4),
-                      _PresetChip(
-                        label: '128K',
-                        selected: widget.model.contextLength == 131072,
-                        onTap: () => _setContextPreset(131072),
-                      ),
-                      const SizedBox(width: 4),
-                      _PresetChip(
-                        label: '1M',
-                        selected: widget.model.contextLength == 1048576,
-                        onTap: () => _setContextPreset(1048576),
-                      ),
-                    ],
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  _PresetChip(
+                    label: '32K',
+                    selected: widget.model.contextLength == 32768,
+                    onTap: () => _setContextPreset(32768),
                   ),
-                ),
+                  _PresetChip(
+                    label: '64K',
+                    selected: widget.model.contextLength == 65536,
+                    onTap: () => _setContextPreset(65536),
+                  ),
+                  _PresetChip(
+                    label: '128K',
+                    selected: widget.model.contextLength == 131072,
+                    onTap: () => _setContextPreset(131072),
+                  ),
+                  _PresetChip(
+                    label: '1M',
+                    selected: widget.model.contextLength == 1048576,
+                    onTap: () => _setContextPreset(1048576),
+                  ),
+                ],
               ),
             ],
           ),
@@ -892,7 +898,7 @@ class _PresetChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return InkWell(
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -900,7 +906,7 @@ class _PresetChip extends StatelessWidget {
           color: selected
               ? theme.colorScheme.primaryContainer
               : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(StyleConstants.radiusSmall),
         ),
         child: Text(
           label,

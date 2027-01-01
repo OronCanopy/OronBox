@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/theme/app_theme.dart';
 
-const stableFabAnimationDuration = Duration(milliseconds: 180);
+const stableFabAnimationDuration = Durations.short4;
 
 class StableFabSwitcher extends StatelessWidget {
   const StableFabSwitcher({required this.child, super.key});
@@ -11,8 +11,8 @@ class StableFabSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: stableFabAnimationDuration,
-    switchInCurve: Curves.easeOutCubic,
-    switchOutCurve: Curves.easeInCubic,
+    switchInCurve: Easing.standardDecelerate,
+    switchOutCurve: Easing.standardAccelerate,
     transitionBuilder: (child, animation) =>
         FadeTransition(opacity: animation, child: child),
     child: child,
@@ -74,8 +74,8 @@ class _StableFabContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: stableFabAnimationDuration,
-    switchInCurve: Curves.easeOutCubic,
-    switchOutCurve: Curves.easeInCubic,
+    switchInCurve: Easing.standardDecelerate,
+    switchOutCurve: Easing.standardAccelerate,
     transitionBuilder: (child, animation) =>
         FadeTransition(opacity: animation, child: child),
     child: KeyedSubtree(key: contentKey, child: child),

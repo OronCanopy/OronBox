@@ -73,7 +73,7 @@ void main() {
       );
       expect(built, true);
       expect(find.text('Instant Ready'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(LoadingIndicator), findsNothing);
     },
   );
 

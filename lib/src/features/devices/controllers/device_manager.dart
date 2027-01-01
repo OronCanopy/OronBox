@@ -996,6 +996,7 @@ class LocalDeviceManager extends DeviceManager {
   Future<HealthSyncResult>? _healthSyncFuture;
   int _activeTransfers = 0;
   Completer<void>? _recordingSyncCancellation;
+  Completer<void>? _deviceLogCancellation;
   BluetoothConnection? _bluetoothConnection;
   DeviceEntity? _currentEntity;
   final _pooledConnections = <String, BluetoothConnection>{};
@@ -3923,6 +3924,8 @@ class LocalDeviceManager extends DeviceManager {
     var currentProgress = 0.0;
     var lastActivity = DateTime.now();
     final activity = Completer<void>();
+    final cancellation = Completer<void>();
+    _deviceLogCancellation = cancellation;
     final receive = mass.beginReverseMassReceive(
       channel,
       progressCb: (value) {
@@ -3951,7 +3954,11 @@ class LocalDeviceManager extends DeviceManager {
         reportFuture,
         activity.future.then<Object>((_) => true),
         receive,
+        cancellation.future.then<Object>((_) => Object()),
       ]);
+      if (cancellation.isCompleted) {
+        throw const ProtocolException('Device log transfer was cancelled');
+      }
       if (startEvent is pb_system.ReportData_Result) {
         if (startEvent.status == pb_system.ReportData_Status.URL_DIRECT) {
           throw UnsupportedError(
@@ -3969,24 +3976,35 @@ class LocalDeviceManager extends DeviceManager {
       }
       onStage?.call('waiting_transfer');
       if (!activitySeen) {
-        await Future.any<void>([activity.future, receive.then<void>((_) {})])
-            .timeout(
-              const Duration(seconds: 60),
-              onTimeout: () {
-                throw const ProtocolException(
-                  'Device acknowledged log export but did not start streaming within 60s',
-                );
-              },
+        await Future.any<void>([
+          activity.future,
+          receive.then<void>((_) {}),
+          cancellation.future,
+        ]).timeout(
+          const Duration(seconds: 60),
+          onTimeout: () {
+            throw const ProtocolException(
+              'Device acknowledged log export but did not start streaming within 60s',
             );
+          },
+        );
       }
       onStage?.call('transferring');
-      final result = await _awaitDeviceLogTransfer(
-        receive,
-        lastActivity: () => lastActivity,
-        progress: () => currentProgress,
-      );
+      final result = await Future.any<ReverseMassReceiveResult>([
+        _awaitDeviceLogTransfer(
+          receive,
+          lastActivity: () => lastActivity,
+          progress: () => currentProgress,
+        ),
+        cancellation.future.then((_) {
+          throw const ProtocolException('Device log transfer was cancelled');
+        }),
+      ]);
       return DeviceLogPullResult(fileName: result.fileName, data: result.data);
     } finally {
+      if (identical(_deviceLogCancellation, cancellation)) {
+        _deviceLogCancellation = null;
+      }
       report.cancelDeviceLogExport();
       mass.cancelReverseMassReceive(channel);
     }
@@ -4027,6 +4045,10 @@ class LocalDeviceManager extends DeviceManager {
 
   @override
   Future<void> cancelDeviceLogPull() async {
+    final cancellation = _deviceLogCancellation;
+    if (cancellation != null && !cancellation.isCompleted) {
+      cancellation.complete();
+    }
     final entity = _currentEntity;
     entity?.system<XiaomiReportSystem>()?.cancelDeviceLogExport();
     final mass = entity?.system<XiaomiMassSystem>();

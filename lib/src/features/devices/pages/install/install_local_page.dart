@@ -154,7 +154,9 @@ class _InstallLocalPageState extends ConsumerState<InstallLocalPage> {
                           const SizedBox(height: 16),
                           Text(
                             _fileName ?? l10n.installTapToSelectFile,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMediumEmphasized,
                             textAlign: TextAlign.center,
                           ),
                           if (_fileSize != null)

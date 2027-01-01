@@ -160,7 +160,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
                     child: SizedBox.square(
                       dimension: size,
                       child: Card.outlined(
-                        color: colors.surfaceContainerLow,
+                        color: colors.surfaceBright,
                         clipBehavior: Clip.antiAlias,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
@@ -169,7 +169,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
                           side: BorderSide(color: colors.primary, width: 2),
                         ),
                         child: _pickingImage
-                            ? const Center(child: CircularProgressIndicator())
+                            ? const Center(child: LoadingIndicator())
                             : !_supportsCamera
                             ? EmptyStateView(
                                 compact: true,
@@ -197,13 +197,12 @@ class _QrScannerPageState extends State<QrScannerPage> {
                             : zxing.BarcodeScanner(
                                 key: ValueKey(_cameraGeneration),
                                 controller: _ensureController(),
-                                placeholderBuilder: (_) => const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
+                                placeholderBuilder: (_) =>
+                                    const Center(child: LoadingIndicator()),
                                 errorBuilder: (_, _) {
                                   _cameraError();
                                   return const Center(
-                                    child: CircularProgressIndicator(),
+                                    child: LoadingIndicator(),
                                   );
                                 },
                                 onDetect: (capture) {

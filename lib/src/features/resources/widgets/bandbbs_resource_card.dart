@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oronbox/src/features/resources/widgets/resource_card.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/widgets/horizontal_scroller.dart';
 import 'package:oronbox/src/app/widgets/network_img_layer.dart';
@@ -34,7 +35,7 @@ class BandBbsResourceCard extends ConsumerWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      color: color.surfaceContainerHighest.withValues(alpha: .5),
+      color: color.surfaceBright,
       child: InkWell(
         onTap: () => item.isCollection
             ? context.push('/resources/collection/${item.ref.id}', extra: item)
@@ -89,8 +90,7 @@ class BandBbsResourceCard extends ConsumerWidget {
                           item.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
+                          style: theme.textTheme.titleSmallEmphasized?.copyWith(
                             height: 1.25,
                           ),
                         ),
@@ -116,7 +116,9 @@ class BandBbsResourceCard extends ConsumerWidget {
                       width: 48,
                       height: 48,
                       style: ResourceMediaHeroStyle(
-                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(StyleConstants.radiusMedium),
+                        ),
                       ),
                     ),
                   ],
@@ -128,7 +130,7 @@ class BandBbsResourceCard extends ConsumerWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  _StatChip(
+                  ResourceLabel(
                     label: item.isCollection
                         ? l10n.resourceCollectionType(
                             _typeLabel(
@@ -141,25 +143,28 @@ class BandBbsResourceCard extends ConsumerWidget {
                     color: _typeColor(color, item.type),
                   ),
                   if (item.tags.firstOrNull != null)
-                    _StatChip(
+                    ResourceLabel(
                       label: item.tags.first,
                       color: color.onSurfaceVariant,
                     ),
                   if (item.priceLabel != null)
-                    _StatChip(label: item.priceLabel!, color: color.tertiary)
+                    ResourceLabel(
+                      label: item.priceLabel!,
+                      color: color.tertiary,
+                    )
                   else if (item.paidType != CommunityPaidType.free)
-                    _StatChip(
+                    ResourceLabel(
                       label: _paidLabel(l10n, item.paidType),
                       color: color.tertiary,
                     ),
                   if (item.downloadCount != null)
-                    _StatChip(
+                    ResourceLabel(
                       icon: Icons.download,
                       label: '${item.downloadCount}',
                       color: color.onSurfaceVariant,
                     ),
                   if (item.version != null && item.version!.isNotEmpty)
-                    _StatChip(
+                    ResourceLabel(
                       icon: Icons.upload,
                       label: item.version!,
                       color: color.onSurfaceVariant,
@@ -246,44 +251,6 @@ class _LazyPreviews extends ConsumerWidget {
     final height = image.height;
     if (width == null || height == null || height <= 0) return 1;
     return width / height;
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  const _StatChip({required this.label, required this.color, this.icon});
-
-  final String label;
-  final Color color;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(StyleConstants.chipRadius),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: color,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

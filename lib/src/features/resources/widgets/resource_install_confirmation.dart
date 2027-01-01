@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'package:oronbox/src/app/widgets/app_checkbox_tile.dart';
+
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -32,59 +35,20 @@ Future<bool> confirmAndEnqueueResourceFile({
   bool Function()? isTargetCurrent,
 }) async {
   try {
-    final fileName = file.name;
-    final fileLength = await file.length();
-    final probe = await file
-        .openRead(0, math.min(fileLength, 4096))
-        .fold<List<int>>(<int>[], (bytes, chunk) => bytes..addAll(chunk));
-    final isZip = probe.length >= 2 && probe[0] == 0x50 && probe[1] == 0x4b;
-    final isTar =
-        (probe.length >= 262 &&
-            String.fromCharCodes(probe.sublist(257, 262)) == 'ustar') ||
-        fileName.endsWith('.canopus') ||
-        fileName.endsWith('.tar');
-    var bytes = (isZip || isTar || OPlusFirmware.matches(probe))
-        ? await file.readAsBytes()
-        : Uint8List.fromList(probe);
-    final service = ResourceInstallService();
-    var analysis = service.analyzePayload(
-      fileName: fileName,
-      bytes: bytes,
-      hint: selectedType,
-      source: 'manual-picker',
-    );
-    if (analysis == null &&
-        bytes.length < fileLength &&
-        fileLength <= 64 * 1024 * 1024) {
-      bytes = await file.readAsBytes();
-      analysis = service.analyzePayload(
-        fileName: fileName,
-        bytes: bytes,
-        hint: selectedType,
-        source: 'manual-picker',
-      );
-    }
+    final item = await _inspect(file, selectedType);
     if (!context.mounted || isTargetCurrent?.call() == false) return false;
-    final isWatchface =
-        analysis?.type == LocalDeviceInstallType.watchface ||
-        selectedType == LocalDeviceInstallType.watchface;
-    if (isWatchface) {
-      final restrictedId = restrictedWatchfaceIdFor(
-        payload: analysis?.payload ?? bytes,
-        analyzedIdentifier: analysis?.identifier,
-      );
-      if (restrictedId != null) {
-        await _showRestrictedWatchfaceDialog(context);
-        return false;
-      }
+    if (item.restricted) {
+      await _showRestrictedWatchfaceDialog(context);
+      return false;
     }
+    final analysis = item.analysis;
     final decision = await _confirmInstall(
       context,
       ref,
       analysis,
       selectedType: selectedType,
-      fileName: fileName,
-      fileSize: formatBytes(fileLength),
+      fileName: file.name,
+      fileSize: item.size,
     );
     if (!context.mounted ||
         decision == _InstallDecision.cancel ||
@@ -92,33 +56,239 @@ Future<bool> confirmAndEnqueueResourceFile({
       return false;
     }
 
-    final effectiveType = switch (decision) {
-      _InstallDecision.selectedType =>
-        selectedType ?? analysis?.type ?? LocalDeviceInstallType.app,
-      _InstallDecision.detectedType || _InstallDecision.forceDetectedType =>
-        analysis?.type ?? selectedType ?? LocalDeviceInstallType.app,
-      _InstallDecision.cancel =>
-        selectedType ?? analysis?.type ?? LocalDeviceInstallType.app,
-    };
-    final installMode = switch (decision) {
-      _InstallDecision.selectedType => ResourceInstallMode.forceType,
-      _InstallDecision.forceDetectedType => ResourceInstallMode.forcePlatform,
-      _InstallDecision.detectedType => ResourceInstallMode.automatic,
-      _InstallDecision.cancel => ResourceInstallMode.automatic,
-    };
-    await ref
-        .read(installQueueProvider.notifier)
-        .enqueueConfirmedLocalFile(
-          file,
-          type: effectiveType,
-          installMode: installMode,
-          identifier: analysis?.identifier,
-          deviceId: deviceId,
-        );
+    await _enqueue(ref, item, decision, deviceId, selectedType);
     return true;
   } finally {
     if (!retainSource) await ManagedTemporaryFiles.releaseImport(file.path);
   }
+}
+
+typedef _Detected = ({
+  LocalDeviceInstallType type,
+  ResourcePlatform platform,
+  String? identifier,
+});
+typedef _Item = ({
+  XFile file,
+  String size,
+  _Detected? analysis,
+  bool restricted,
+});
+
+Future<_Item> _inspect(XFile file, LocalDeviceInstallType? selectedType) async {
+  final fileName = file.name;
+  final fileLength = await file.length();
+  final probe = await file
+      .openRead(0, math.min(fileLength, 4096))
+      .fold<List<int>>(<int>[], (bytes, chunk) => bytes..addAll(chunk));
+  final isZip = probe.length >= 2 && probe[0] == 0x50 && probe[1] == 0x4b;
+  final isTar =
+      (probe.length >= 262 &&
+          String.fromCharCodes(probe.sublist(257, 262)) == 'ustar') ||
+      fileName.endsWith('.canopus') ||
+      fileName.endsWith('.tar');
+  var bytes = (isZip || isTar || OPlusFirmware.matches(probe))
+      ? await file.readAsBytes()
+      : Uint8List.fromList(probe);
+  final service = ResourceInstallService();
+  var analysis = service.analyzePayload(
+    fileName: fileName,
+    bytes: bytes,
+    hint: selectedType,
+    source: 'manual-picker',
+  );
+  if (analysis == null &&
+      bytes.length < fileLength &&
+      fileLength <= 64 * 1024 * 1024) {
+    bytes = await file.readAsBytes();
+    analysis = service.analyzePayload(
+      fileName: fileName,
+      bytes: bytes,
+      hint: selectedType,
+      source: 'manual-picker',
+    );
+  }
+  final isWatchface =
+      analysis?.type == LocalDeviceInstallType.watchface ||
+      selectedType == LocalDeviceInstallType.watchface;
+  var restricted = false;
+  if (isWatchface) {
+    final restrictedId = restrictedWatchfaceIdFor(
+      payload: analysis?.payload ?? bytes,
+      analyzedIdentifier: analysis?.identifier,
+    );
+    restricted = restrictedId != null;
+  }
+  return (
+    file: file,
+    size: formatBytes(fileLength),
+    restricted: restricted,
+    analysis: analysis == null
+        ? null
+        : (
+            type: analysis.type,
+            platform: analysis.platform,
+            identifier: analysis.identifier,
+          ),
+  );
+}
+
+Future<void> _enqueue(
+  WidgetRef ref,
+  _Item item,
+  _InstallDecision decision,
+  String? deviceId,
+  LocalDeviceInstallType? selectedType,
+) async {
+  final analysis = item.analysis;
+  final effectiveType = switch (decision) {
+    _InstallDecision.selectedType =>
+      selectedType ?? analysis?.type ?? LocalDeviceInstallType.app,
+    _InstallDecision.detectedType || _InstallDecision.forceDetectedType =>
+      analysis?.type ?? selectedType ?? LocalDeviceInstallType.app,
+    _InstallDecision.cancel =>
+      selectedType ?? analysis?.type ?? LocalDeviceInstallType.app,
+  };
+  final installMode = switch (decision) {
+    _InstallDecision.selectedType => ResourceInstallMode.forceType,
+    _InstallDecision.forceDetectedType => ResourceInstallMode.forcePlatform,
+    _InstallDecision.detectedType => ResourceInstallMode.automatic,
+    _InstallDecision.cancel => ResourceInstallMode.automatic,
+  };
+  await ref
+      .read(installQueueProvider.notifier)
+      .enqueueConfirmedLocalFile(
+        item.file,
+        type: effectiveType,
+        installMode: installMode,
+        identifier: analysis?.identifier,
+        deviceId: deviceId,
+      );
+}
+
+Future<int> confirmAndEnqueueResourceFiles({
+  required BuildContext context,
+  required WidgetRef ref,
+  required List<XFile> files,
+  required String? deviceId,
+  required void Function(Object) onError,
+}) async {
+  bool current() =>
+      context.mounted &&
+      ref.read(deviceManagerProvider).currentDevice?.addr == deviceId;
+  if (files.isEmpty || !current()) return 0;
+  if (files.length == 1) {
+    return await confirmAndEnqueueResourceFile(
+          context: context,
+          ref: ref,
+          file: files.single,
+          retainSource: true,
+          deviceId: deviceId,
+          isTargetCurrent: current,
+        )
+        ? 1
+        : 0;
+  }
+  final kind = ref.read(deviceManagerProvider).currentDevice?.profile.kind;
+  final items = <_Item>[];
+  final ordinary = <_Item>{};
+  for (final file in files) {
+    if (!current()) return 0;
+    try {
+      final item = await _inspect(file, null);
+      items.add(item);
+      final analysis = item.analysis;
+      if (!item.restricted &&
+          analysis != null &&
+          analysis.type != LocalDeviceInstallType.firmware &&
+          (kind == null || kind == analysis.platform.kind)) {
+        ordinary.add(item);
+      }
+    } catch (error) {
+      onError(error);
+    }
+  }
+  Set<_Item>? selected;
+  var added = 0;
+  for (final item in items) {
+    if (!context.mounted || !current()) break;
+    if (item.restricted) {
+      await _showRestrictedWatchfaceDialog(context);
+      continue;
+    }
+    final _InstallDecision decision;
+    if (ordinary.length > 1 && ordinary.contains(item)) {
+      selected ??= await _selectFiles(context, ordinary);
+      if (!selected.contains(item)) continue;
+      decision = _InstallDecision.detectedType;
+    } else {
+      decision = await _confirmInstall(
+        context,
+        ref,
+        item.analysis,
+        fileName: item.file.name,
+        fileSize: item.size,
+      );
+    }
+    if (decision == _InstallDecision.cancel || !current()) continue;
+    try {
+      await _enqueue(ref, item, decision, deviceId, null);
+      added++;
+    } catch (error) {
+      onError(error);
+    }
+  }
+  return added;
+}
+
+Future<Set<_Item>> _selectFiles(BuildContext context, Set<_Item> items) async {
+  final selected = items.toSet();
+  final l10n = AppLocalizations.of(context)!;
+  return await showDialog<Set<_Item>>(
+        context: context,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: Text(l10n.installFilesTitle),
+            content: SizedBox(
+              width: 360,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final item in items)
+                    AppCheckboxTile(
+                      contentPadding: const EdgeInsetsDirectional.only(end: 12),
+                      value: selected.contains(item),
+                      title: Text(item.file.name),
+                      subtitle: Text(
+                        '${_typeLabel(l10n, item.analysis!.type, platform: item.analysis!.platform)} · ${item.size}',
+                      ),
+                      onChanged: (checked) => setDialogState(() {
+                        if (checked == true) {
+                          selected.add(item);
+                        } else {
+                          selected.remove(item);
+                        }
+                      }),
+                    ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.resourceInstallCancel),
+              ),
+              FilledButton(
+                onPressed: selected.isEmpty
+                    ? null
+                    : () => Navigator.pop(context, selected),
+                child: Text(l10n.resourceInstallConfirm),
+              ),
+            ],
+          ),
+        ),
+      ) ??
+      <_Item>{};
 }
 
 Future<void> _showRestrictedWatchfaceDialog(BuildContext context) async {
@@ -141,7 +311,7 @@ Future<void> _showRestrictedWatchfaceDialog(BuildContext context) async {
 Future<_InstallDecision> _confirmInstall(
   BuildContext context,
   WidgetRef ref,
-  ResourcePayloadAnalysis? analysis, {
+  _Detected? analysis, {
   LocalDeviceInstallType? selectedType,
   required String fileName,
   required String fileSize,

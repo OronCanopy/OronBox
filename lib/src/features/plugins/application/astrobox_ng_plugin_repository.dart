@@ -5,7 +5,6 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
-import 'package:oronbox/src/core/logging/logging_service.dart';
 import 'package:oronbox/src/core/network/app_http_transport.dart';
 import 'package:oronbox/src/features/plugins/application/plugin_repository.dart';
 import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
@@ -14,7 +13,6 @@ class AstroBoxNgPluginRepository implements PluginRepository {
   AstroBoxNgPluginRepository({Dio? dio})
     : _dio = dio ?? createAppHttpTransport(githubCdn: () => GitHubCdn.auto);
 
-  static final _log = getLogger('AstroBoxNgPluginRepository');
   static const primaryIndexUrl =
       'https://raw.githubusercontent.com/AstralSightStudios/AstroBox-NG-Plugin-Repo/main/index.json';
   static const fallbackIndexUrl =
@@ -84,20 +82,9 @@ class AstroBoxNgPluginRepository implements PluginRepository {
       final description = (manifest['description'] ?? '').toString().trim();
       final author = (manifest['author'] ?? '').toString().trim();
       final iconName = (manifest['icon'] ?? '').toString().trim();
-      final entryWasm = (manifest['entry'] ?? '').toString().trim();
       final permissions = (manifest['permissions'] as List? ?? [])
           .map((e) => e.toString())
           .toList(growable: false);
-      final additionalFiles =
-          {
-                ...(manifest['additional_files'] as List? ?? []).map(
-                  (e) => e.toString(),
-                ),
-                if (identity.webEntry case final entry?) entry,
-              }
-              .where((path) => path != entryWasm && path != iconName)
-              .toList(growable: false);
-
       final normalizedBase = _buildFolderBase(rawRepo, folder);
       final iconUrl = iconName.isNotEmpty ? '$normalizedBase$iconName' : null;
       final pluginId = 'abng_${name.hashCode.toRadixString(16)}';
@@ -105,9 +92,7 @@ class AstroBoxNgPluginRepository implements PluginRepository {
       final meta = _AbNgPluginSourceMetadata(
         baseUrl: normalizedBase,
         manifestRaw: manifest,
-        entryFile: entryWasm,
-        iconFile: iconName,
-        additionalFiles: additionalFiles,
+        identity: identity,
       );
       _metadataMap[pluginId] = meta;
 
@@ -138,43 +123,47 @@ class AstroBoxNgPluginRepository implements PluginRepository {
       throw StateError('Plugin metadata not found for entry ${entry.id}');
     }
 
+    var manifest = meta.manifestRaw;
+    final indexed = meta.identity;
+    if (indexed.apiLevel == 5) {
+      final bytes = await _downloadFile('${meta.baseUrl}manifest.json');
+      final published = const PluginPackageReader().readManifest(bytes);
+      if (published.name != entry.name ||
+          published.version != entry.version ||
+          published.apiLevel != indexed.apiLevel ||
+          published.runtime != indexed.runtime ||
+          published.entry != indexed.entry ||
+          !indexed.permissions.toSet().containsAll(published.permissions) ||
+          (manifest['id'] != null && published.id != indexed.id)) {
+        throw const PluginPackageInvalid(
+          'Plugin manifest does not match the catalog',
+        );
+      }
+      // The index omits V5 fields. Keep the market installation ID across upgrades.
+      manifest = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+      manifest['id'] = entry.installedId;
+    }
     final archive = Archive();
-
-    // 1. manifest.json
-    final manifestBytes = utf8.encode(jsonEncode(meta.manifestRaw));
+    final manifestBytes = utf8.encode(jsonEncode(manifest));
     archive.addFile(
       ArchiveFile('manifest.json', manifestBytes.length, manifestBytes),
     );
-
-    // 2. entry wasm file
-    if (meta.entryFile.isNotEmpty) {
-      final entryBytes = await _downloadFile(
-        '${meta.baseUrl}${meta.entryFile}',
-      );
-      archive.addFile(
-        ArchiveFile(meta.entryFile, entryBytes.length, entryBytes),
-      );
-    }
-
-    // 3. icon file
-    if (meta.iconFile.isNotEmpty) {
-      try {
-        final iconBytes = await _downloadFile(
-          '${meta.baseUrl}${meta.iconFile}',
-        );
-        archive.addFile(
-          ArchiveFile(meta.iconFile, iconBytes.length, iconBytes),
-        );
-      } catch (e) {
-        _log.warning('Optional icon download failed: $e');
+    final files = <String>{
+      indexed.entry,
+      if (manifest['icon'] case final String icon) icon,
+      ...?(manifest['additional_files'] as List?)?.cast<String>(),
+      if (manifest['web_entry'] case final String web) web,
+    };
+    for (final file in files) {
+      if (file.isEmpty) continue;
+      final base = Uri.parse(meta.baseUrl);
+      final uri = base.resolveUri(Uri(path: file));
+      if (!uri.toString().startsWith(base.toString()) ||
+          file == 'manifest.json') {
+        throw const PluginPackageInvalid('Invalid plugin file path');
       }
-    }
-
-    // 4. additional files
-    for (final addFile in meta.additionalFiles) {
-      if (addFile.isEmpty) continue;
-      final fileBytes = await _downloadFile('${meta.baseUrl}$addFile');
-      archive.addFile(ArchiveFile(addFile, fileBytes.length, fileBytes));
+      final bytes = await _downloadFile(uri.toString());
+      archive.addFile(ArchiveFile(file, bytes.length, bytes));
     }
 
     final encodedZip = ZipEncoder().encode(archive);
@@ -210,14 +199,10 @@ class _AbNgPluginSourceMetadata {
   const _AbNgPluginSourceMetadata({
     required this.baseUrl,
     required this.manifestRaw,
-    required this.entryFile,
-    required this.iconFile,
-    required this.additionalFiles,
+    required this.identity,
   });
 
   final String baseUrl;
   final Map<String, dynamic> manifestRaw;
-  final String entryFile;
-  final String iconFile;
-  final List<String> additionalFiles;
+  final PluginManifest identity;
 }

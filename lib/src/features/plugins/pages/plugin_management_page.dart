@@ -57,8 +57,9 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
     _host = ref.read(applicationHostProvider);
     _events = _host.events.listen((event) {
       if (!_removed &&
-          event.event == 'plugin.state' &&
-          event.data['id'] == widget.pluginId) {
+          (event.event == 'plugin.safeMode' ||
+              event.event == 'plugin.state' &&
+                  event.data['id'] == widget.pluginId)) {
         unawaited(_load());
       }
     });
@@ -110,6 +111,7 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
       await _execute(method, params);
       await _load();
     } catch (error) {
+      if (error is CommandError && error.code == 'cancelled') return;
       if (mounted) {
         appScaffoldMessengerOf(context).showSnackBar(
           SnackBar(
@@ -345,7 +347,7 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
               onRetry: _load,
             )
           : plugin == null
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: LoadingIndicator())
           : SegmentedList(
               maxWidth: StyleConstants.pageMaxWidth,
               contentPadding: EdgeInsets.only(
@@ -457,11 +459,14 @@ class _PluginManagementPageState extends ConsumerState<PluginManagementPage> {
                       SegmentedTile(
                         leading: const Icon(Icons.info_outline),
                         title: Text(l10n.pluginRunStatus),
-                        trailing: Text(
-                          plugin['running'] == true
-                              ? l10n.running
-                              : l10n.pluginStopped,
-                        ),
+                        trailing: Text(switch (plugin['state']) {
+                          'running' => l10n.running,
+                          'starting' => l10n.pluginRuntimePreparing,
+                          'updating' => l10n.pluginUpdating,
+                          'suspended' => l10n.pluginPaused,
+                          'failed' => l10n.pluginRunFailed,
+                          _ => l10n.pluginStopped,
+                        }),
                       ),
                     ],
                   ),

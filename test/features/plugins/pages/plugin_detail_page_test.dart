@@ -88,12 +88,12 @@ void main() {
     final host = _PluginHost();
     host.onOpen = () {
       expect(find.text('Fixture'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LoadingIndicator), findsOneWidget);
     };
     await render(tester, host);
     await tester.pump();
     expect(host.methods, ['plugin.get', 'plugin.view.attach']);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(LoadingIndicator), findsOneWidget);
     final l10n = AppLocalizations.of(
       tester.element(find.byType(PluginDetailPage)),
     )!;
@@ -104,7 +104,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Ready'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(LoadingIndicator), findsNothing);
     await tester.drag(find.text('Ready'), const Offset(-600, 0));
     await tester.pumpAndSettle();
     expect(find.text('Ready'), findsOneWidget);
@@ -128,9 +128,73 @@ void main() {
       tester.element(find.byType(PluginDetailPage)),
     )!;
     expect(find.text(l10n.pluginNoFeatures), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(LoadingIndicator), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
+  });
+
+  testWidgets('never shows stopped while the runtime state catches up', (
+    tester,
+  ) async {
+    final host = _StatefulPluginHost();
+    await render(tester, host);
+    await tester.pump();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(PluginDetailPage)),
+    )!;
+    host.detail = Completer();
+    host.open.complete(
+      const CommandResult.success({'type': 'TEXT', 'content': 'Ready'}),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(l10n.pluginStopped), findsNothing);
+    expect(find.byType(LoadingIndicator), findsOneWidget);
+    host.state = 'running';
+    host.detail!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Ready'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await host.controller.close();
+  });
+
+  testWidgets('restarts an open plugin after it is updated', (tester) async {
+    final host = _StatefulPluginHost();
+    await render(tester, host);
+    await tester.pump();
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(PluginDetailPage)),
+    )!;
+    host.state = 'running';
+    host.open.complete(
+      const CommandResult.success({'type': 'TEXT', 'content': 'Version 1'}),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Version 1'), findsOneWidget);
+
+    host.state = 'updating';
+    host.controller.add(
+      const CommandEvent('plugin.state', data: {'id': 'fixture'}),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(l10n.pluginStopped), findsNothing);
+    expect(find.byType(LoadingIndicator), findsOneWidget);
+    host.state = 'running';
+    host.ui = {'type': 'TEXT', 'content': 'Version 2'};
+    host.controller.add(
+      const CommandEvent('plugin.state', data: {'id': 'fixture'}),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Version 2'), findsOneWidget);
+    expect(
+      host.methods.where((method) => method == 'plugin.view.attach'),
+      hasLength(1),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await host.controller.close();
   });
 
   testWidgets('open failures replace loading with an error', (tester) async {
@@ -142,7 +206,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Open failed'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(LoadingIndicator), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
   });
@@ -315,9 +379,23 @@ class _RoutingPluginHost extends _PluginHost {
   Stream<CommandEvent> get events => controller.stream;
 }
 
+class _StatefulPluginHost extends _RoutingPluginHost {
+  String state = 'stopped';
+  Completer<void>? detail;
+
+  @override
+  Future<CommandResult> execute(OronBoxCommand command) async {
+    final result = await super.execute(command);
+    if (command.method != 'plugin.get') return result;
+    await detail?.future;
+    return CommandResult.success({...result.value! as Map, 'state': state});
+  }
+}
+
 class _PluginHost implements OronBoxCommandBus {
+  Object? ui;
   bool retired = false;
-  final open = Completer<CommandResult>();
+  var open = Completer<CommandResult>();
   final methods = <String>[];
   final visibility = <bool>[];
   VoidCallback? onOpen;
@@ -335,6 +413,8 @@ class _PluginHost implements OronBoxCommandBus {
           'name': 'Fixture',
           'enabled': true,
           'retired': retired,
+          'state': open.isCompleted ? 'running' : 'stopped',
+          'ui': ui,
           'runtime': retired ? 'js' : 'wasm',
         });
       case 'plugin.view.visibility':
@@ -342,7 +422,9 @@ class _PluginHost implements OronBoxCommandBus {
         return const CommandResult.success();
       case 'plugin.view.attach':
         onOpen?.call();
-        return open.future;
+        final result = await open.future;
+        ui = result.value;
+        return result;
       default:
         return const CommandResult.success();
     }

@@ -62,7 +62,9 @@ def check_sources(repository, name):
             continue
         preserved = []
         if repository == ROOT:
-            if relative in PUBLISHED_APP_FILES:
+            if relative.startswith('android/app/src/main/kotlin/org/zxor/oronbox/'):
+                preserved += ['org.zxor.oronbox', 'org/zxor/oronbox']
+            elif relative in PUBLISHED_APP_FILES:
                 preserved += ['org.zxor.oronbox', 'org/zxor/oronbox']
             if relative in {
                 'lib/src/device/xiaomi/systems/install_system.dart',

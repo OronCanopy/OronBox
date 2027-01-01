@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/core/ai/ai_models.dart';
 import 'package:oronbox/src/core/ai/ai_settings_store.dart';
+import 'package:oronbox/src/core/constants/style_constants.dart';
 
 class ModelSelectionDialog extends StatefulWidget {
   const ModelSelectionDialog({super.key});
@@ -42,7 +43,6 @@ class _ModelSelectionDialogState extends State<ModelSelectionDialog> {
     final theme = Theme.of(context);
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480, maxHeight: 600),
         child: Padding(
@@ -105,18 +105,24 @@ class _ModelSelectionDialogState extends State<ModelSelectionDialog> {
                                 ? 'Responses'
                                 : 'Completions';
                             return Container(
-                              margin: const EdgeInsets.only(bottom: 6),
+                              margin: const EdgeInsets.only(
+                                bottom: StyleConstants.cardSpace,
+                              ),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? theme.colorScheme.primaryContainer
                                           .withValues(alpha: 0.4)
                                     : theme.colorScheme.surfaceContainerHighest
                                           .withValues(alpha: 0.3),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(
+                                  StyleConstants.cardRadius,
+                                ),
                               ),
                               child: ListTile(
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(
+                                    StyleConstants.cardRadius,
+                                  ),
                                 ),
                                 title: Text(
                                   m.modelId,

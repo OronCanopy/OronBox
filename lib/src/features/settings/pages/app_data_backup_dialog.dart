@@ -4,6 +4,8 @@ import 'package:oronbox/src/app/generated/app_localizations.dart';
 
 import '../application/app_data_backup.dart';
 
+import 'package:oronbox/src/core/constants/style_constants.dart';
+
 class BackupExportSelection extends BackupSelection {
   const BackupExportSelection({
     super.settings,
@@ -329,7 +331,9 @@ Future<RestoreSourceSelection?> showPublicBackupPickerDialog(
                       margin: const EdgeInsets.symmetric(vertical: 4),
                       clipBehavior: Clip.antiAlias,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(
+                          StyleConstants.radiusMedium,
+                        ),
                       ),
                       child: InkWell(
                         onTap: () => Navigator.pop(

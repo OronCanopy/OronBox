@@ -46,10 +46,7 @@ class _DeviceModulesPageState extends ConsumerState<DeviceModulesPage> {
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      final message =
-          e is CanopusException && e.code == 'canopus_module_list_incomplete'
-          ? l10n.errorUnknown
-          : localizedErrorMessage(l10n, e);
+      final message = localizedErrorMessage(l10n, e);
       if (!ref.read(deviceManagerProvider).hasCanopus) {
         setState(() => _error = message);
       } else {
@@ -165,7 +162,7 @@ class _DeviceModulesPageState extends ConsumerState<DeviceModulesPage> {
               title: l10n.deviceNotConnected,
             )
           : !loaded && _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: LoadingIndicator())
           : !loaded && _error != null
           ? ErrorStateView(message: _error!, onRetry: _refresh)
           : modules.isEmpty

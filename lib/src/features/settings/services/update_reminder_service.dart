@@ -22,7 +22,7 @@ import 'package:oronbox/src/core/services/shared_prefs_service.dart';
 import 'package:oronbox/src/features/resources/services/installed_resource_updates.dart';
 import 'package:oronbox/src/host/application_host_provider.dart';
 
-enum UpdateReminderKind { firmware, resources, plugins, inbox }
+enum UpdateReminderKind { firmware, resources, plugins }
 
 typedef UpdateTaskProgress = ({ResourceTaskStatus status, double progress});
 

@@ -146,7 +146,8 @@ class _ZeppOsMoreFeaturesPageState
                   children: [
                     Text(l10n.zeppOsScreenMirrorDescription),
                     AnimatedSize(
-                      duration: const Duration(milliseconds: 180),
+                      duration: Durations.short4,
+                      curve: Easing.standard,
                       alignment: Alignment.topCenter,
                       child: !_mirrorSettingsExpanded
                           ? const SizedBox.shrink()
@@ -217,7 +218,7 @@ class _ZeppOsMoreFeaturesPageState
                   ),
                   icon: AnimatedRotation(
                     turns: _mirrorSettingsExpanded ? .5 : 0,
-                    duration: const Duration(milliseconds: 180),
+                    duration: Durations.short4,
                     child: const Icon(Icons.keyboard_arrow_down),
                   ),
                 ),
@@ -330,7 +331,9 @@ class _WatchMirrorSheetState extends ConsumerState<_WatchMirrorSheet> {
     final l10n = AppLocalizations.of(context)!;
     return Material(
       color: colors.surface,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(StyleConstants.radiusExtraLarge),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
@@ -342,7 +345,9 @@ class _WatchMirrorSheetState extends ConsumerState<_WatchMirrorSheet> {
               height: 4,
               decoration: BoxDecoration(
                 color: colors.onSurfaceVariant.withValues(alpha: .35),
-                borderRadius: BorderRadius.circular(99),
+                borderRadius: BorderRadius.circular(
+                  StyleConstants.radiusExtraSmall,
+                ),
               ),
             ),
             Row(

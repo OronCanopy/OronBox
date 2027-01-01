@@ -95,6 +95,7 @@ class _MiAccountLoginDialogState extends ConsumerState<MiAccountLoginDialog> {
     try {
       final credentials = await _accounts.rememberedCredentials('xiaomi');
       if (!mounted) return;
+      _region = MiAccountRegion.fromTag(credentials['region']?.toString());
       _remember = credentials['remember'] == true;
       if (_remember) {
         _username.text = credentials['username']?.toString() ?? '';
@@ -209,7 +210,7 @@ class _MiAccountLoginDialogState extends ConsumerState<MiAccountLoginDialog> {
         child: !_ready
             ? const SizedBox(
                 height: 80,
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: LoadingIndicator()),
               )
             : SingleChildScrollView(
                 child: Column(
@@ -217,6 +218,7 @@ class _MiAccountLoginDialogState extends ConsumerState<MiAccountLoginDialog> {
                   children: [
                     DropdownButtonFormField<MiAccountRegion>(
                       isExpanded: true,
+                      itemHeight: null,
                       initialValue: _region,
                       decoration: InputDecoration(
                         labelText: l10n.settingsMiAccountRegion,

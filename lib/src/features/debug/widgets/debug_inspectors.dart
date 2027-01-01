@@ -177,7 +177,7 @@ class _DebugRuntimeInspectorState extends State<DebugRuntimeInspector> {
     }
     final environment = _environment;
     if (environment == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: LoadingIndicator());
     }
     final sections = <(String, Object?)>[
       ('System environment', environment['system']),
@@ -383,8 +383,8 @@ class _DebugStorageInspectorState extends State<DebugStorageInspector> {
         : '$_root/${_path.isEmpty ? '' : _path}';
     return Column(
       children: [
-        SizedBox(
-          height: 48,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: Row(
             children: [
               IconButton(

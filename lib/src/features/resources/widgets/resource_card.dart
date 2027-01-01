@@ -74,7 +74,7 @@ class ResourceCard extends ConsumerWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      color: color.surfaceContainerHighest.withValues(alpha: .5),
+      color: color.surfaceBright,
       child: InkWell(
         onTap:
             onTap ??
@@ -95,12 +95,14 @@ class ResourceCard extends ConsumerWidget {
                 width: double.infinity,
                 height: coverHeight,
                 style: ResourceMediaHeroStyle(
-                  borderRadius: const BorderRadius.all(Radius.circular(12)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(StyleConstants.cardRadius),
+                  ),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(StyleConstants.safeSpace),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -108,8 +110,8 @@ class ResourceCard extends ConsumerWidget {
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w600, height: 1.25),
+                    style: Theme.of(context).textTheme.titleSmallEmphasized
+                        ?.copyWith(height: 1.25),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -160,28 +162,42 @@ class ResourceCard extends ConsumerWidget {
 }
 
 class ResourceLabel extends StatelessWidget {
-  const ResourceLabel({super.key, required this.label, required this.color});
+  const ResourceLabel({
+    super.key,
+    required this.label,
+    required this.color,
+    this.icon,
+  });
 
   final String label;
   final Color color;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(StyleConstants.chipRadius),
+        shape: const StadiumBorder(),
       ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: color),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmallEmphasized
+                  ?.copyWith(color: color),
+            ),
+          ),
+        ],
       ),
     );
   }

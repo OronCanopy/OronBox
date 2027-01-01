@@ -159,8 +159,7 @@ class _ChangelogSection extends ConsumerWidget {
         children: [
           Text(
             'v${value.latestVersion}',
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleMediumEmphasized,
           ),
           const SizedBox(height: 4),
           ReleaseNotesView(data: value.releaseNotes),
@@ -212,19 +211,18 @@ class _AboutHeader extends ConsumerWidget {
     return Column(
       children: [
         const SizedBox(height: 8),
-        Interactive3dIcon(size: 72, child: const AppIcon(size: 72)),
+        Interactive3dIcon(size: 96, child: const AppIcon(size: 96)),
         const SizedBox(height: 16),
         Text(
           'OronBox',
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w800),
+          style: Theme.of(context).textTheme.headlineMediumEmphasized,
         ),
         const SizedBox(height: 6),
         Text(
           l10n.settingsAboutSoftwareTagline,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.35),
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         if (!BuildCapabilities.current.isOfficial) ...[
           const SizedBox(height: 8),
@@ -247,17 +245,17 @@ class _AboutHeader extends ConsumerWidget {
               icon: const Icon(Icons.code_outlined),
               label: Text(l10n.settingsAboutSoftwareRepository),
             ),
-            OutlinedButton.icon(
+            FilledButton.tonalIcon(
               onPressed: () => context.push('/settings/licenses'),
               icon: const Icon(Icons.description_outlined),
               label: Text(l10n.openSourceLicenses),
             ),
-            OutlinedButton.icon(
+            FilledButton.tonalIcon(
               onPressed: () => context.push('/settings/acknowledgements'),
               icon: const Icon(Icons.favorite_outline),
               label: Text(l10n.acknowledgements),
             ),
-            OutlinedButton.icon(
+            FilledButton.tonalIcon(
               onPressed: () => _openUrl(AppConstants.websiteUrl),
               icon: const Icon(Icons.language_outlined),
               label: Text(l10n.settingsAboutWebsite),
@@ -307,8 +305,9 @@ class _UpdatePillState extends ConsumerState<_UpdatePill> {
           await _openUrl(url);
         } catch (error) {
           if (mounted) {
-            appScaffoldMessengerOf(context)
-                .showSnackBar(SnackBar(content: Text(error.toString())));
+            appScaffoldMessengerOf(context).showSnackBar(
+              SnackBar(content: Text(localizedErrorMessage(l10n, error))),
+            );
           }
         } finally {
           dio.close(force: true);
@@ -357,7 +356,6 @@ class _UpdatePillState extends ConsumerState<_UpdatePill> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     final found = _found != null;
     final (icon, label) = _checking
         ? (null, l10n.updateChecking)
@@ -372,13 +370,7 @@ class _UpdatePillState extends ConsumerState<_UpdatePill> {
             Icons.sync,
             'v${BuildInfoService.appVersion} · ${l10n.checkUpdates}',
           );
-    return FilledButton.tonalIcon(
-      style: found
-          ? FilledButton.styleFrom(
-              backgroundColor: colors.primary,
-              foregroundColor: colors.onPrimary,
-            )
-          : null,
+    return FilledButton.icon(
       onPressed: _checking ? null : _check,
       icon: icon == null
           ? const SizedBox.square(
@@ -845,8 +837,7 @@ class _Section extends StatelessWidget {
               const SizedBox(width: 10),
               Text(
                 title,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.titleMediumEmphasized,
               ),
             ],
           ),
@@ -869,7 +860,7 @@ class _TeamMemberTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return InkWell(
       onTap: () => _openUrl(member.githubUrl),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(StyleConstants.radiusMedium),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
@@ -889,8 +880,7 @@ class _TeamMemberTile extends StatelessWidget {
                 children: [
                   Text(
                     member.name,
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleSmallEmphasized,
                   ),
                   const SizedBox(height: 2),
                   Text(

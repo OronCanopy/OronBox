@@ -403,7 +403,7 @@ class _DeviceMusicUploadPageState extends ConsumerState<DeviceMusicUploadPage> {
                           ),
                         ],
                         const SizedBox(height: 20),
-                        OutlinedButton.icon(
+                        FilledButton.tonalIcon(
                           onPressed: canChooseFile ? _chooseFile : null,
                           icon: const Icon(Icons.audio_file_outlined),
                           label: Text(
@@ -593,7 +593,7 @@ class _DeviceMusicUploadPageState extends ConsumerState<DeviceMusicUploadPage> {
                 children: [
                   Text(
                     l10n.deviceMusicPlaylists,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleMediumEmphasized,
                   ),
                   const Spacer(),
                   IconButton.filledTonal(
@@ -656,7 +656,7 @@ class _DeviceMusicUploadPageState extends ConsumerState<DeviceMusicUploadPage> {
             ],
             Text(
               l10n.deviceMusicSongs,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context).textTheme.titleMediumEmphasized,
             ),
             Text(
               l10n.deviceMusicSongsTotal(library.songs.length),

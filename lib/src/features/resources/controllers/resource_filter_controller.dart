@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:oronbox/src/features/resources/domain/community_resource.dart';
 import 'package:oronbox/src/features/resources/domain/resource_catalog.dart';
 
-enum ResourceMode { library, creator }
-
 const Object _unset = Object();
 
 class ResourceFilters {
@@ -43,18 +41,6 @@ class ResourceFilters {
     );
   }
 }
-
-class ResourceModeController extends Notifier<ResourceMode> {
-  @override
-  ResourceMode build() => ResourceMode.library;
-
-  void setMode(ResourceMode mode) => state = mode;
-}
-
-final resourceModeControllerProvider =
-    NotifierProvider<ResourceModeController, ResourceMode>(
-      ResourceModeController.new,
-    );
 
 final resourceFiltersProvider =
     NotifierProvider<ResourceFiltersNotifier, ResourceFilters>(

@@ -1,26 +1,26 @@
-import 'package:oronbox/src/app/widgets/dialog_helper.dart';
-import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
-import 'package:oronbox/src/app/utils/picked_file.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:oronbox/src/app/integrations/file_open_handler.dart';
 
-import 'dart:convert';
 import 'dart:async';
 
-import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oronbox/src/app/generated/app_localizations.dart';
 import 'package:oronbox/src/app/theme/app_theme.dart';
 import 'package:oronbox/src/app/utils/error_localization.dart';
+import 'package:oronbox/src/app/widgets/app_refresh_indicator.dart';
+import 'package:oronbox/src/app/widgets/app_scaffold_messenger.dart';
 import 'package:oronbox/src/app/widgets/app_state_view.dart';
+import 'package:oronbox/src/app/widgets/dialog_helper.dart';
 import 'package:oronbox/src/app/widgets/page_container.dart';
+import 'package:oronbox/src/app/widgets/page_section_switch.dart';
 import 'package:oronbox/src/app/widgets/sys_app_bar.dart';
 import 'package:oronbox/src/app/window/desktop_window.dart';
 import 'package:oronbox/src/commands/command_protocol.dart';
-import 'package:oronbox/src/core/utils/layout.dart';
 import 'package:oronbox/src/core/constants/style_constants.dart';
+import 'package:oronbox/src/core/utils/layout.dart';
+import 'package:oronbox/src/features/plugins/domain/plugin_package.dart';
 import 'package:oronbox/src/features/plugins/widgets/plugin_install_confirmation.dart';
 import 'package:oronbox/src/features/settings/application/update_availability.dart';
 import 'package:oronbox/src/features/settings/services/update_reminder_service.dart';
@@ -43,7 +43,9 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
   StreamSubscription<CommandEvent>? _events;
   var _plugins = <Map<String, Object?>>[];
   var _loading = true;
+  int _revision = 0;
   var _query = '';
+  final _searchController = TextEditingController();
   var _section = 0;
   var _sources = <Map<String, Object?>>[];
   String? _marketSource;
@@ -59,11 +61,14 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
   void initState() {
     super.initState();
     _events = ref.read(applicationHostProvider).events.listen((event) {
-      if (event.event == 'plugin.state') unawaited(_load());
+      if (event.event == 'plugin.state' || event.event == 'plugin.safeMode') {
+        unawaited(_load());
+      }
     });
     if (widget.targetPluginId.isNotEmpty) {
       _section = 1;
       _query = widget.targetPluginId;
+      _searchController.text = _query;
     }
     _load().then((_) {
       if (mounted) unawaited(_checkUpdates());
@@ -74,11 +79,12 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
   @override
   void dispose() {
     _events?.cancel();
+    _searchController.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
-    if (mounted) setState(() => _loading = true);
+    final revision = ++_revision;
     try {
       final values = await Future.wait([
         _execute(
@@ -90,7 +96,7 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
         _execute(const OronBoxCommand(method: 'plugin.safeMode.get')),
         _execute(const OronBoxCommand(method: 'plugin.repositories')),
       ]);
-      if (!mounted) return;
+      if (!mounted || revision != _revision) return;
       setState(() {
         _plugins = (values[0] as List)
             .whereType<Map>()
@@ -110,9 +116,9 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
         }
       });
     } catch (error) {
-      if (mounted) _showError(error);
+      if (mounted && revision == _revision) _showError(error);
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && revision == _revision) setState(() => _loading = false);
     }
   }
 
@@ -175,60 +181,6 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
     }
   }
 
-  Future<Uint8List?> _pickPackage(List<String> extensions) async {
-    final picked = await pickFileData(
-      type: FileType.custom,
-      allowedExtensions: extensions,
-      loadBytes: true,
-    );
-    if (picked == null) return null;
-    final bytes = await picked.readAsBytes();
-    if (bytes == null) {
-      _showError(StateError('Unable to read ${picked.name}'));
-    }
-    return bytes;
-  }
-
-  Future<void> _importPlugin() async {
-    final bytes = await _pickPackage(const ['abp', 'zip']);
-    if (bytes == null) return;
-    if (!mounted) return;
-    try {
-      final package = const PluginPackageReader().read(bytes);
-      final manifest = package.manifest;
-      final updating = _plugins.any(
-        (plugin) => plugin['id']?.toString() == manifest.id,
-      );
-      if (!await confirmPluginInstall(
-        context: context,
-        name: manifest.name,
-        author: manifest.author,
-        version: manifest.version,
-        description: manifest.description,
-        runtime: manifest.runtime.manifestValue,
-        icon: PluginIcon(
-          base64: manifest.iconPath == null
-              ? null
-              : base64Encode(package.files[manifest.iconPath] ?? const []),
-          size: 56,
-        ),
-        permissions: manifest.permissions,
-        updating: updating,
-      )) {
-        return;
-      }
-      await _execute(
-        OronBoxCommand(
-          method: 'plugin.install',
-          params: {'bytes': base64Encode(bytes), 'includeIcon': false},
-        ),
-      );
-      await _load();
-    } catch (error) {
-      if (mounted) _showError(error);
-    }
-  }
-
   Future<void> _installMarketPlugin(Map<String, Object?> entry) async {
     final id = entry['id']?.toString() ?? '';
     if (_installing.contains(id)) return;
@@ -250,6 +202,13 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
   }
 
   Future<void> _showMarketEntry(Map<String, Object?> entry) async {
+    final repair = _plugins.any(
+      (plugin) =>
+          plugin['id'] == entry['installedId'] &&
+          plugin['version'] == entry['version'] &&
+          plugin['apiLevel'] == 5 &&
+          plugin['webEntry'] == null,
+    );
     final confirmed = await confirmPluginInstall(
       context: context,
       name: entry['name']?.toString() ?? '',
@@ -261,7 +220,7 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
       permissions: (entry['permissions'] as List? ?? const [])
           .map((value) => value.toString())
           .toList(growable: false),
-      installed: entry['installed'] == true,
+      installed: entry['installed'] == true && !repair,
       updating: entry['updateAvailable'] == true,
     );
     if (confirmed && mounted) await _installMarketPlugin(entry);
@@ -325,7 +284,7 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
             ),
           ],
           IconButton(
-            onPressed: _importPlugin,
+            onPressed: () => FileOpenHandler.pick(context, pluginsOnly: true),
             icon: const Icon(Icons.add),
             tooltip: l10n.pluginImport,
           ),
@@ -361,6 +320,7 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
                 : l10n.pluginSearchEmpty,
             installedLabel: l10n.pluginInstalled,
             marketLabel: l10n.pluginMarket,
+            searchController: _searchController,
             onQueryChanged: (value) => setState(() => _query = value),
             onSectionChanged: (value) {
               setState(() => _section = value);
@@ -448,43 +408,11 @@ class _PluginsPageState extends ConsumerState<PluginsPage> {
       );
       return;
     }
-    if (_isPluginPackageError(error)) {
-      unawaited(_showPluginPackageCorruptedDialog());
-      return;
-    }
+    if (error is CommandError && error.code == 'cancelled') return;
     final l10n = AppLocalizations.of(context)!;
     appScaffoldMessengerOf(
       context,
     ).showSnackBar(SnackBar(content: Text(localizedErrorMessage(l10n, error))));
-  }
-
-  Future<void> _showPluginPackageCorruptedDialog() async {
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.pluginErrorTitle),
-        content: Text(l10n.pluginPackageCorruptedMessage),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.close),
-          ),
-        ],
-      ),
-    );
-  }
-
-  bool _isPluginPackageError(Object error) {
-    final message = switch (error) {
-      CommandError(:final message) => message,
-      FormatException(:final message) => message,
-      _ => error.toString(),
-    };
-    return message.contains('ABP manifest.json is missing') ||
-        message.contains('ABP package') ||
-        message.contains('ABP entry is missing');
   }
 }
 
@@ -505,6 +433,7 @@ class _PluginSourceMenu extends StatelessWidget {
         .where((source) => source['id'] == selected)
         .firstOrNull;
     return MenuAnchor(
+      alignmentOffset: const Offset(0, 4),
       menuChildren: sources
           .map(
             (source) => MenuItemButton(
@@ -521,16 +450,10 @@ class _PluginSourceMenu extends StatelessWidget {
             ),
           )
           .toList(growable: false),
-      builder: (context, controller, child) => TextButton(
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(current?['name']?.toString() ?? ''),
-            const Icon(Icons.arrow_drop_down),
-          ],
-        ),
+      builder: (_, controller, _) => PageSourceButton(
+        controller: controller,
+        label: current?['name']?.toString() ?? '',
+        icon: const Icon(Icons.storefront_outlined),
       ),
     );
   }
@@ -594,6 +517,7 @@ class _PluginCatalog extends StatelessWidget {
     required this.marketEmptyText,
     required this.installedLabel,
     required this.marketLabel,
+    required this.searchController,
     required this.onQueryChanged,
     required this.onSectionChanged,
     required this.onRefreshMarket,
@@ -613,6 +537,7 @@ class _PluginCatalog extends StatelessWidget {
   final String marketEmptyText;
   final String installedLabel;
   final String marketLabel;
+  final TextEditingController searchController;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<int> onSectionChanged;
   final VoidCallback onRefreshMarket;
@@ -621,57 +546,37 @@ class _PluginCatalog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 600;
     return Column(
       children: [
-        SegmentedButton<int>(
-          showSelectedIcon: false,
-          style: ButtonStyle(
-            visualDensity: VisualDensity.compact,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            side: const WidgetStatePropertyAll(BorderSide.none),
-            backgroundColor: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) {
-                return Theme.of(context).colorScheme.secondaryContainer;
-              }
-              return Theme.of(context).colorScheme.surfaceContainerHighest
-                  .withValues(alpha: 0.5);
-            }),
-          ),
-          segments: [
-            ButtonSegment(
-              value: 0,
-              label: Text(
-                installedLabel,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-              ),
-              icon: const Icon(Icons.extension_outlined),
-            ),
-            ButtonSegment(
-              value: 1,
-              label: Text(
-                marketLabel,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-              ),
-              icon: const Icon(Icons.storefront_outlined),
-            ),
-          ],
-          selected: {section},
-          onSelectionChanged: (value) => onSectionChanged(value.first),
+        PageSectionSwitch(
+          labels: (installedLabel, marketLabel),
+          icons: (Icons.extension_outlined, Icons.storefront_outlined),
+          index: section,
+          onChanged: onSectionChanged,
         ),
-        SizedBox(height: compact ? 10 : StyleConstants.pagePadding),
         SearchBar(
-          constraints: BoxConstraints.tightFor(height: compact ? 48 : 56),
-          elevation: const WidgetStatePropertyAll(0),
-          leading: const Icon(Icons.search),
+          constraints: searchBarConstraints(context),
+          padding: const MaterialStatePropertyAll(EdgeInsets.zero),
+          leading: const SizedBox(
+            width: kMinInteractiveDimension,
+            child: Icon(Icons.search),
+          ),
           hintText: AppLocalizations.of(context)!.search,
+          controller: searchController,
+          trailing: [
+            if (searchController.text.isNotEmpty)
+              IconButton(
+                icon: const Icon(Icons.clear),
+                tooltip: AppLocalizations.of(context)!.clear,
+                onPressed: () {
+                  searchController.clear();
+                  onQueryChanged('');
+                },
+              ),
+          ],
           onChanged: onQueryChanged,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: StyleConstants.cardSpace),
         Expanded(
           child: section == 0
               ? _InstalledPlugins(
@@ -713,7 +618,7 @@ class _InstalledPlugins extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
+    if (loading) return const Center(child: LoadingIndicator());
     if (plugins.isEmpty) {
       return EmptyStateView(icon: Icons.extension_outlined, title: emptyText);
     }
@@ -746,7 +651,7 @@ class _PluginCard extends StatelessWidget {
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: color.surfaceContainerHighest.withValues(alpha: .5),
+      color: color.surfaceBright,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -819,7 +724,7 @@ class _PluginMarket extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading && entries.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: LoadingIndicator());
     }
     if (error != null && entries.isEmpty) {
       return ErrorStateView(
@@ -830,7 +735,7 @@ class _PluginMarket extends StatelessWidget {
     if (entries.isEmpty) {
       return EmptyStateView(icon: Icons.extension_outlined, title: emptyText);
     }
-    return RefreshIndicator(
+    return AppRefreshIndicator(
       onRefresh: () async => onRefresh(),
       child: ListView.separated(
         padding: EdgeInsets.only(
