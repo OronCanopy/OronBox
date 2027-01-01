@@ -1,20 +1,21 @@
 #include "classic_spp_channel.h"
 
+#include <winsock2.h>
+#include <windows.h>
+#include <initguid.h>
 #include <bluetoothapis.h>
+#include <ws2bth.h>
 #include <flutter/encodable_value.h>
 #include <flutter/event_channel.h>
 #include <flutter/event_sink.h>
 #include <flutter/event_stream_handler_functions.h>
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
-#include <initguid.h>
 #include <winrt/Windows.Devices.Bluetooth.Rfcomm.h>
 #include <winrt/Windows.Devices.Bluetooth.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/base.h>
-#include <winsock2.h>
-#include <ws2bth.h>
 
 #include <algorithm>
 #include <atomic>

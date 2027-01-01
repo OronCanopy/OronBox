@@ -117,8 +117,9 @@ class OafSessionCipher {
       _challenges = Uint8List.fromList(challenges);
 
   final Uint8List _key, _challenges;
-  int _sent = 0;
-  int _received = 0;
+  static final _maxCounter = BigInt.parse('7fffffffffffffff', radix: 16);
+  BigInt _sent = BigInt.zero;
+  BigInt _received = BigInt.zero;
 
   Uint8List _process(bool encrypt, List<int> counter, List<int> payload) {
     final derived = Uint8List.fromList(
@@ -138,10 +139,16 @@ class OafSessionCipher {
   }
 
   Uint8List encrypt(List<int> payload) {
-    if (_sent == 0x7fffffffffffffff) {
+    if (_sent == _maxCounter) {
       throw StateError('OAF session counter exhausted');
     }
-    final counter = OafAuthentication._timestamp(++_sent, Endian.big);
+    _sent += BigInt.one;
+    final counter = Uint8List(8);
+    var value = _sent;
+    for (var i = counter.length - 1; i >= 0; i--) {
+      counter[i] = (value & BigInt.from(255)).toInt();
+      value >>= 8;
+    }
     return Uint8List.fromList([
       ...counter,
       ..._process(true, counter, payload),
@@ -151,8 +158,11 @@ class OafSessionCipher {
   Uint8List decrypt(List<int> packet) {
     if (packet.length < 24) throw const FormatException('Truncated OAF packet');
     final bytes = Uint8List.fromList(packet);
-    final counter = ByteData.sublistView(bytes, 0, 8).getUint64(0, Endian.big);
-    if (counter <= _received || counter > 0x7fffffffffffffff) {
+    var counter = BigInt.zero;
+    for (var i = 0; i < 8; i++) {
+      counter = (counter << 8) | BigInt.from(bytes[i]);
+    }
+    if (counter <= _received || counter > _maxCounter) {
       throw const FormatException('Invalid OAF session counter');
     }
     final plain = _process(false, bytes.sublist(0, 8), bytes.sublist(8));
