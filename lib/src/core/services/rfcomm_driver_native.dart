@@ -105,6 +105,12 @@ class NativeRfcommDriver implements RfcommDriver {
     _eventSubscription ??= _events.receiveBroadcastStream().listen(
       _onNativeEvent,
       onError: (Object e, StackTrace st) {
+        if (e is MissingPluginException) {
+          _log.warning('SPP event channel unavailable in this window', e, st);
+          _eventSubscription?.cancel();
+          _eventSubscription = null;
+          return;
+        }
         _log.warning('SPP event stream error', e, st);
         // Event-channel errors do not close the subscription.
         _markDisconnected();
@@ -202,7 +208,12 @@ class NativeRfcommDriver implements RfcommDriver {
 
   @override
   Stream<BluetoothEndpoint> get scanStream {
-    final parsed = _scanEvents.receiveBroadcastStream().map<BluetoothEndpoint?>(
+    final parsed = _scanEvents
+        .receiveBroadcastStream()
+        .handleError((Object error, StackTrace stackTrace) {
+          _log.warning('SPP scan event channel unavailable', error, stackTrace);
+        }, test: (Object error) => error is MissingPluginException)
+        .map<BluetoothEndpoint?>(
       (event) {
         if (event is! Map) {
           _log.warning(
