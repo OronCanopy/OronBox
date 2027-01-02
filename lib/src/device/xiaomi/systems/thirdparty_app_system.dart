@@ -26,6 +26,7 @@ class XiaomiThirdpartyAppSystem extends XiaomiPbSystem {
     String packageName,
     Uint8List payload, {
     ThirdpartyAppInfo? app,
+    bool allowUnverified = false,
   }) async {
     // The XMS service receives the caller package from Binder and can send
     // immediately.  Waiting for a watch-originated BasicInfo packet here
@@ -35,11 +36,22 @@ class XiaomiThirdpartyAppSystem extends XiaomiPbSystem {
     final resolvedApp =
         app ??
         _connectedApps[packageName] ??
-        await _waitForSession(packageName);
+        (allowUnverified
+            ? ThirdpartyAppInfo(
+                packageName: packageName,
+                fingerprint: Uint8List(0),
+              )
+            : await _waitForSession(packageName));
+    if (allowUnverified && app == null && !_connectedApps.containsKey(packageName)) {
+      _log.warning(
+        '[${entity.id}] sending unverified interconnect message to $packageName '
+        '(permissive mode, empty fingerprint)',
+      );
+    }
     _log.info(
       '[${entity.id}] sending interconnect message to $packageName '
       '(${payload.length} bytes, fingerprint=${resolvedApp.fingerprint.length} '
-      'bytes, source=${app != null ? 'installed-app' : 'session'})',
+      'bytes, source=${app != null ? 'installed-app' : (_connectedApps.containsKey(packageName) ? 'session' : 'permissive')})',
     );
     await component.sendPbPacket(
       _buildThirdpartyAppMsgContent(resolvedApp, payload),
